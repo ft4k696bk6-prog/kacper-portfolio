@@ -13,6 +13,8 @@ import { isSecretBody, planets, systemDistance } from "./planets";
 import { fullOrbitEye, resizeOrbitDistance, orbitTourEye, orbitTourStep } from "./cameraOrbit";
 import { constrainToy, toyIds, type Toy, type ToyId } from "./playground";
 import type { ActionPrompt } from "./actionPrompt";
+import { makeExplorer, type ExplorerStatus } from "./explorer";
+import { frontNormal } from "./planetSurface";
 import type { Body, CameraMode, Destination, FindId } from "./discoveries";
 import type { ProjectScene } from "./planetScene";
 import { observatoryDirection } from "./worldLife";
@@ -34,6 +36,9 @@ type Callbacks = {
   toyPlayed: (id: ToyId) => void;
   grabbing: (active: boolean) => void;
   actionPrompt: (prompt: ActionPrompt | null) => void;
+  explorerMode: (active:boolean)=>void;
+  explorerStatus: (status:ExplorerStatus)=>void;
+  signalCollected: (complete:boolean)=>void;
   arrived: (body: Destination) => void;
   traveling: (body: Destination | null, keepPanel?: boolean) => void;
   moonRevealed: () => void;
@@ -107,6 +112,24 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     voyage(destination) { void fly(destination); },
     observatory() { revealMoon(); void fly("system"); },
   });
+  const explorer = makeExplorer(scene);
+  let lastExplorerReport = 0;
+  let pausedExplorer = false;
+  function stopExplorer() {
+    if(!explorer.active)return;
+    explorer.stop(); setUp(body); setControls(false); callbacks.explorerMode(false); redraw();
+  }
+  function startExplorer() {
+    if(!body || flying || isSecretBody(body))return;
+    finishGrab(true);stopOrbitTour();cancelTransition();
+    mode="explore";poseView={zone:null,project:null};pausedExplorer=false;
+    const pad=playground();
+    const spawn=pad?pad.root.getWorldPosition(new T.Vector3()).sub(new T.Vector3(...planets[body].center)).normalize():body==="home"?homeOrbit.clone():frontNormal.clone();
+    const heading=pad?new T.Vector3(0,0,-1).transformDirection(pad.root.matrixWorld):new T.Vector3(0,0,-1);
+    explorer.start(body,spawn,heading);controls.enabled=false;
+    explorer.tick(0,camera,body==="home"?play.bounds:detail?.bounds??[],!motion.matches,()=>{},true);
+    callbacks.explorerMode(true);callbacks.explorerStatus(explorer.status());redraw();
+  }
   const surfaces = new WeakMap<T.Object3D, ReturnType<typeof planetLod>>();
   const homeSurface = [planet.group, home.group, play.homeSurface];
   const bounds = new T.Vector2();
@@ -179,7 +202,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     toy.held = false;
     toy.lift = cancel ? 0 : .22;
     if (cancel) toy.root.position.y = toy.home.y;
-    controls.enabled = !flying && !flight;
+    controls.enabled = !explorer.active && !flying && !flight;
     if (canvas.hasPointerCapture(pointer)) canvas.releasePointerCapture(pointer);
     canvas.style.cursor = "grab";
     callbacks.grabbing(false);
@@ -227,6 +250,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     finishGrab(event.type !== "pointerup");
   }
   function focusPlayground() {
+    stopExplorer();
     const pad = playground();
     if (!pad || !body || flying) return;
     finishGrab(true); stopOrbitTour(); cancelTransition();
@@ -419,7 +443,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     bounds.copy(measured);
     camera.aspect = bounds.x / bounds.y;
     camera.updateProjectionMatrix();
-    if (!flight && !flying) {
+    if (!flight && !flying && !explorer.active) {
       if (!ready || !body) {
         setUp(body);
         setPose(body ? focusOf(body, poseView) : mapPose());
@@ -478,9 +502,14 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
       setPose({ target: tour.center, eye: orbitTourEye(tour.center, tour.start, tour.angle) });
       if (tour.angle >= Math.PI * 2) stopOrbitTour();
     }
-    controls.autoRotate = auto && animate && !grabbed && !tour && now >= manualUntil && !flying && !flight && !dragging && !!body && (!poseView.zone || mode === "explore");
-    const orbiting = !flight && !tour && !grabbed && controls.update(seconds);
-    if (!flight) { keepOutside(); camera.lookAt(controls.target); }
+    controls.autoRotate = auto && animate && !explorer.active && !grabbed && !tour && now >= manualUntil && !flying && !flight && !dragging && !!body && (!poseView.zone || mode === "explore");
+    const orbiting = !explorer.active && !flight && !tour && !grabbed && controls.update(seconds);
+    if(explorer.active && !flying) {
+      if(!pausedExplorer) explorer.tick(seconds,camera,body==="home"?play.bounds:detail?.bounds??[],animate,()=>{
+        play.sound.play("find");callbacks.signalCollected(explorer.status().found===explorer.status().total);
+      });
+      if(now-lastExplorerReport>120){lastExplorerReport=now;callbacks.explorerStatus(explorer.status());}
+    } else if (!flight) { keepOutside(); camera.lookAt(controls.target); }
     if (animate && !flying) detail?.update(worldTime, decorated);
     playground()?.update(seconds,animate);
     universe.update(worldTime, animate);
@@ -496,7 +525,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     sun.intensity = 2.65 - night * 1.68;
     sun.color.setRGB(1 - night * .25, .94 - night * .23, .86 + night * .12);
     ambient.intensity = 1.02 - night * .38;
-    const moving = !!flight || !!tour || dragging || !!orbiting;
+    const moving = explorer.active || !!flight || !!tour || dragging || !!orbiting;
     if (moving && seconds > .064) slow = Math.min(12, slow + 1);
     else slow = Math.max(0, slow - 1);
     if (slow > 5) fastBudget = false;
@@ -518,7 +547,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
       ready = true;
       callbacks.rendered();
     }
-    if (flight || tour || orbiting || dragging || controls.autoRotate) redraw();
+    if (explorer.active || flight || tour || orbiting || dragging || controls.autoRotate) redraw();
     else if (animate && !timer) {
       if (!low && quality !== "economy") redraw();
       else timer = window.setTimeout(() => { timer = 0; redraw(); }, software ? 80 : 19);
@@ -550,6 +579,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
       if (requested) focus(requested, instant);
       return;
     }
+    stopExplorer();
     finishGrab(true);
     stopOrbitTour();
     const token = ++flightToken;
@@ -686,6 +716,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     redraw();
   }
   function focus(view: View, instant: boolean) {
+    stopExplorer();
     finishGrab(true);
     stopOrbitTour();
     poseView = view;
@@ -852,6 +883,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
   }
   function orbitPlanet() {
     if (!body || flying) return;
+    stopExplorer();
     stopOrbitTour();
     cancelTransition();
     mode = "explore";
@@ -886,9 +918,13 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
   const observer = new ResizeObserver(resize);
   const controller = {
     moveView, fly, zoom, nudge, inspect, revealMoon, stopFlight, highlightPlanet, resetCamera, orbitPlanet, startOrbitTour, stopOrbitTour, focusPlayground, tapToy,
+    startExplorer, stopExplorer,
+    setExplorerInput(x:number,y:number,fast=false){explorer.input(x,y,fast);redraw();},
+    pauseExplorer(value:boolean){pausedExplorer=value;if(value)explorer.input(0,0);redraw();},
     refresh() { resize(); redraw(); },
     setMode(next: CameraMode) {
       const previousMode = mode;
+      if(next!=="explore")stopExplorer();
       mode = next;
       if (next !== "explore") stopOrbitTour();
       if (next === "photo") highlightPlanet(null);
@@ -928,7 +964,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     interact() { if (action) action(); else play.interact(); redraw(); },
     ufo: encounter,
     dispose() {
-      disposed = true; finishGrab(true); stopOrbitTour(); stopFlight();
+      disposed = true; stopExplorer(); explorer.dispose(); finishGrab(true); stopOrbitTour(); stopFlight();
       cancelAnimationFrame(pending); window.clearTimeout(timer);
       observer.disconnect(); controls.dispose(); play.dispose(); detail?.dispose(); universe.dispose(); home.dispose(); planet.dispose();
       document.removeEventListener("visibilitychange", visibility);

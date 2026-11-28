@@ -451,3 +451,8 @@ main[data-view]:not([data-view="overview"]) .playControls { left:auto;right:0;bo
 .interactAction kbd { border:1px solid #aac2d36e;border-radius:4px;padding:3px 5px;font:inherit; }
 @media(max-width:830px) { .interactAction { max-width:160px; }.interactAction kbd { display:none; } }
 @media(max-width:430px) { .interactAction span { display:inline; }.interactAction { max-width:130px;font-size:.68rem; } }
+
+main[data-driving="true"] .beacon[data-beacon="landmark"]{display:none}
+main[data-driving="true"] .toyTag{opacity:.75}
+main[data-driving="true"] .notice:not(:empty){top:14px;left:auto;right:0;transform:none;max-width:42%;border-radius:14px}
+@media(max-width:830px){main[data-driving="true"] .notice:not(:empty){top:100px;left:50%;right:auto;transform:translateX(-50%);max-width:90%}}

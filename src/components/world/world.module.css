@@ -543,3 +543,10 @@
 .navBody strong { font-size:.91rem;font-weight:650; }.navBody small { font-size:.72rem;line-height:1.35;color:#aabed2;margin-top:3px; }
 .world[data-camera="explore"] .stage { touch-action:none; }
 @media(max-width:520px) { .world .menuPanel { width:calc(100% - 14px); }.navPlanet { width:25px;height:25px; }.navBody { gap:7px; }.menuPlaces button { min-height:66px;padding:7px; }.navBody small { font-size:.68rem; } }
+
+.world[data-driving="true"] .stage{inset:calc(-1 * var(--bar)) calc(-1 * var(--pad)) auto!important;width:auto!important;height:100svh!important}
+.world[data-driving="true"] .canvas{mask-image:none!important}
+.world[data-driving="true"] .orbitAction,.world[data-driving="true"] .hotspots{display:none}
+.world[data-driving="true"] .header{border-bottom-color:transparent}
+.world[data-driving="true"] .headerContact{display:none}
+.world[data-driving="true"] .canvas canvas{cursor:default}

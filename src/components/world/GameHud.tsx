@@ -3,6 +3,7 @@
 import { ArrowLeft, ArrowRight, ArrowUp, ArrowDown, ArrowUpRight, Camera, ChevronDown, Compass, Crosshair, Gem, House, Minus, Moon, Orbit, Plus, Radio, RotateCcw, SlidersHorizontal, Telescope, X, Hand, Gamepad2, Map } from "lucide-react";
 import { useEffect, useRef, type CSSProperties, type RefObject } from "react";
 import { toyIds } from "./playground";
+import { PilotHud } from "./PilotHud";
 import { awards, findCount, type Body, type CameraMode } from "./discoveries";
 import type { WorldLocale } from "./content";
 import type { GameCopy } from "./gameCopy";
@@ -62,7 +63,7 @@ function DirectionPad({scene,copy}: Pick<Shared,"scene"|"copy">) {
     <span className={styles.padCenter}><Gamepad2 size={17} aria-hidden="true" /></span>
   </div>;
 }
-export function GameHud({ game, copy, scene, change, openLog, openTravel, beginPlay }: Shared & { change: (mode: CameraMode) => void; openLog: () => void; openTravel: () => void; beginPlay: () => void; }) {
+export function GameHud({ game, copy, scene, change, openLog, openTravel, beginPlay,beginDrive,endDrive,paused }: Shared & { change: (mode: CameraMode) => void; openLog: () => void; openTravel: () => void; beginPlay: () => void; beginDrive:()=>void;endDrive:()=>void;paused:boolean; }) {
   const { body, mode, transit, notice, expedition, atlasFocus } = game;
   const destination = transit === "system" ? copy.map : transit === "signal" && !expedition.signal ? copy.faint : transit ? planets[transit].label : "";
   const system = body === "system";
@@ -75,6 +76,7 @@ export function GameHud({ game, copy, scene, change, openLog, openTravel, beginP
     const index = position === -1 ? direction < 0 ? publicBodies.length - 1 : 0 : (position + direction + publicBodies.length) % publicBodies.length;
     void scene.current?.fly(publicBodies[index]);
   };
+  if(game.driving&&!transit)return <><PilotHud game={game} copy={copy} scene={scene} exit={endDrive} travel={openTravel} play={beginPlay} paused={paused}/><div className={styles.notice} role="status" aria-live="polite">{notice&&<><Gem size={16}/><span>{notice}</span></>}</div></>;
   if (mode === "photo") return <button type="button" className={styles.exitPhoto} onClick={() => change("explore")}><X size={16} strokeWidth={1.55} aria-hidden="true" />{copy.photoExit} <kbd>Esc</kbd></button>;
   return <>
     {transit && <div className={styles.transit}>
@@ -103,7 +105,8 @@ export function GameHud({ game, copy, scene, change, openLog, openTravel, beginP
     {!transit && !system && <div className={styles.playControls}>
       <DirectionPad scene={scene} copy={copy} />
       {!(["moon","garage","signal"] as string[]).includes(body) && <div className={styles.playActions}>
-        <button type="button" className={styles.playPrimary} onClick={beginPlay}><Hand size={20} aria-hidden="true"/><span>{copy.playZone}</span></button>
+        <button type="button" className={styles.playPrimary} onClick={beginDrive}><Compass size={20} aria-hidden="true"/><span>{copy.pilot}</span></button>
+        <button type="button" className={styles.interactAction} onClick={beginPlay}><Hand size={17}/><span>{copy.playZone}</span></button>
         <span className={styles.toyCount}>{copy.played} {game.played.filter(key=>key.startsWith(body+":")).length}/3</span>
       </div>}
       {game.actionPrompt && <button type="button" className={styles.interactAction} aria-label={copy.actions[game.actionPrompt] ?? copy.nearby} onClick={() => scene.current?.interact()}><Crosshair size={18} aria-hidden="true"/><span>{copy.actions[game.actionPrompt] ?? copy.interactNow}</span><kbd>E</kbd></button>}

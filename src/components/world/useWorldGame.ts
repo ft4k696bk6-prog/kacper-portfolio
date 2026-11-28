@@ -3,6 +3,7 @@ import { emptyExpedition, gameStorage, readExpedition, type Body, type CameraMod
 import type { Beacon } from "./play";
 import type { ToyId } from "./playground";
 import type { ActionPrompt } from "./actionPrompt";
+import type { ExplorerStatus } from "./explorer";
 import type { WorldController } from "./scene";
 
 export function useWorldGame() {
@@ -12,6 +13,8 @@ export function useWorldGame() {
   const [tourActive, setTourActive] = useState(false);
   const [grabActive, setGrabActive] = useState(false);
   const [actionPrompt, setActionPrompt] = useState<ActionPrompt | null>(null);
+  const [driving,setDriving]=useState(false);
+  const [explorerStatus,setExplorerStatus]=useState<ExplorerStatus>({found:0,total:5,bearing:0,distance:0});
   const [played, setPlayed] = useState<string[]>([]);
   const [chartedMoon, revealMoon] = useState(false);
   const [expedition, setExpedition] = useState<Expedition>(emptyExpedition);
@@ -81,6 +84,6 @@ export function useWorldGame() {
   }
 
   function recordToy(id: ToyId) { setPlayed(previous => { const key = body + ":" + id; return previous.includes(key) ? previous : [...previous,key]; }); }
-  return { body, transit, mode, tourActive, setTourActive, grabActive, setGrabActive, actionPrompt, setActionPrompt, played, recordToy, expedition, equipment, notice, markers, notify, found, arrive, project, init, chartedMoon, revealMoon, setTransit, setMode, setEquipment,
+  return { body, transit, mode, tourActive, setTourActive, grabActive, setGrabActive, actionPrompt, setActionPrompt, driving,setDriving,explorerStatus,setExplorerStatus, played, recordToy, expedition, equipment, notice, markers, notify, found, arrive, project, init, chartedMoon, revealMoon, setTransit, setMode, setEquipment,
     atlasFocus, setAtlasFocus, flightTrack };
 }
