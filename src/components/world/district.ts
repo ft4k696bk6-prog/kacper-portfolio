@@ -1,6 +1,6 @@
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { alignRadially, box, gamePalette, solid } from "./gameObjects";
+import { alignRadially, box, gamePalette, solid, canopyGeometry } from "./gameObjects";
 import { makeCar } from "./vehicle";
 import { frontNormal, worldSurface } from "./planetSurface";
 import { createTraffic, laneMesh, loopLane, regionFrame, type Lane, type TrafficKind } from "./routes";
@@ -8,8 +8,10 @@ import { planets } from "./planets";
 import { globeDirection } from "./globe";
 import { surfaceRadius, terrainField } from "./terrain";
 import type { FindId, ProjectBody } from "./discoveries";
+import { makePlayground } from "./playground";
+import type { ActionPrompt } from "./actionPrompt";
 
-type Action = { root: T.Object3D; action: () => void };
+type Action = { root: T.Object3D; action: () => void; prompt?: ActionPrompt };
 type Effects = { find: (id: FindId) => void; alert: (mode: "horn" | "find" | "warp" | "launch") => void; portal: () => void; beat: (style: number) => void };
 
 const ring = Math.PI * 2;
@@ -48,7 +50,7 @@ export function makeDistrict(id: ProjectBody | "home", low: boolean, effects: Ef
     return group;
   }
   function secret(object: T.Object3D, name: FindId, action?: () => void) {
-    interactive.push({ root: object, action: () => { effects.find(name); action?.(); } });
+    interactive.push({ root: object, prompt: name, action: () => { effects.find(name); action?.(); } });
   }
   function lane(kind: TrafficKind, size: number, center = north, squash = 1) {
     const created = loopLane(kind, size, center, squash, surface, bounds);
@@ -143,6 +145,7 @@ export function makeDistrict(id: ProjectBody | "home", low: boolean, effects: Ef
   // The campus is a clear area around the reused project landmark. Loops run outside its footprint.
   bounds.push({ normal: north, radius: id === "home" ? .19 : .29, height: id === "ai" ? 6.3 : 4.8 });
   const town = district(id === "jalapeno" ? 0 : -.38, id === "jalapeno" ? 0 : .045, .089, 3.4);
+  const playground = makePlayground(town, p);
   let mainPoint: T.Vector3 | undefined;
   if (id === "starcars") {
     booth(town, -.62, 0, 1.31);
@@ -235,7 +238,7 @@ export function makeDistrict(id: ProjectBody | "home", low: boolean, effects: Ef
       box(.20, .61, .08, accent, x, .55, .22));
     const touched = new Set<T.Object3D>();
     let surge = -20, time = 0;
-    for (const object of [wind, battery, sunPanels]) interactive.push({ root: object, action: () => {
+    for (const object of [wind, battery, sunPanels]) interactive.push({ root: object, prompt: object === wind ? "wind" : object === battery ? "battery" : "solar", action: () => {
       touched.add(object);
       if (touched.size === 3) { effects.find("grid"); surge = time; touched.clear(); }
       effects.alert("find");
@@ -308,7 +311,7 @@ export function makeDistrict(id: ProjectBody | "home", low: boolean, effects: Ef
     curtain.visible = false;
     portal.add(curtain);
     let started = -20, time = 0;
-    interactive.push({ root: portal, action: () => { started = time; curtain.visible = true; effects.portal(); } });
+    interactive.push({ root: portal, prompt: "portal", action: () => { started = time; curtain.visible = true; effects.portal(); } });
     animate.push(t => {
       time = t;
       const active = t - started < 2.25;
@@ -662,7 +665,7 @@ export function makeDistrict(id: ProjectBody | "home", low: boolean, effects: Ef
   }
   for (const i of [-1, 1]) { lamp(town, i * 1.13, 1.22); planter(town, i * 1.14, -.95); }
   const groveCount = id === "home" ? 36 : low ? 87 : 156;
-  const leaves = new T.InstancedMesh(new T.SphereGeometry(.42, low ? 7 : 10, low ? 6 : 8), garden, groveCount);
+  const leaves = new T.InstancedMesh(canopyGeometry(.42, low), garden, groveCount);
   const trunks = new T.InstancedMesh(new T.CylinderGeometry(.053, .089, .47, 7), p.ink, groveCount);
   const rocks = new T.InstancedMesh(new T.IcosahedronGeometry(.39, 1), roof, groveCount);
   const dummy = new T.Object3D();
@@ -683,7 +686,8 @@ export function makeDistrict(id: ProjectBody | "home", low: boolean, effects: Ef
       const axis = id === "ai" ? .44 : id === "starcars" ? 1.63 : id === "beatmarket" ? .71 : 1.32;
       dummy.scale.set(s * (id === "ai" ? 1.22 : 1), s * axis, s);
       dummy.updateMatrix();
-      leaves.setMatrixAt(tree++, dummy.matrix);
+      leaves.setMatrixAt(tree, dummy.matrix);
+      leaves.setColorAt(tree++, new T.Color().setRGB(.83 + .17 * Math.abs(Math.sin(i * 2.7)), .87 + .13 * Math.abs(Math.cos(i * 1.9)), .82 + .18 * Math.abs(Math.sin(i * .83))));
     } else if (rock < groveCount && surface.contour(output) > -.07) {
       alignRadially(dummy, output, surface.radius(output) + .032);
       dummy.scale.set(.77 + .30 * Math.cos(i * .71), .44 + .32 * Math.abs(Math.sin(i)), .77);
@@ -697,7 +701,7 @@ export function makeDistrict(id: ProjectBody | "home", low: boolean, effects: Ef
   root.add(leaves, trunks, rocks, traffic.group, laneMesh(lanes));
   for (const activity of animate) activity(0, true);
   return {
-    root, bounds, interactive, lanes, mainPoint,
+    root, bounds, interactive, lanes, mainPoint, playground,
     disposeTextures() { (town.userData.labelTexture as T.Texture | undefined)?.dispose(); },
     update(t: number, effects: boolean) {
       traffic.tick(t);

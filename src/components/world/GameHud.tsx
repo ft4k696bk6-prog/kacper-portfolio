@@ -1,7 +1,8 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, ArrowUpRight, Camera, ChevronDown, Compass, Crosshair, Gem, House, Minus, Moon, Orbit, Plus, Radio, RotateCcw, SlidersHorizontal, Telescope, X } from "lucide-react";
-import type { CSSProperties, RefObject } from "react";
+import { ArrowLeft, ArrowRight, ArrowUp, ArrowDown, ArrowUpRight, Camera, ChevronDown, Compass, Crosshair, Gem, House, Minus, Moon, Orbit, Plus, Radio, RotateCcw, SlidersHorizontal, Telescope, X, Hand, Gamepad2, Map } from "lucide-react";
+import { useEffect, useRef, type CSSProperties, type RefObject } from "react";
+import { toyIds } from "./playground";
 import { awards, findCount, type Body, type CameraMode } from "./discoveries";
 import type { WorldLocale } from "./content";
 import type { GameCopy } from "./gameCopy";
@@ -20,7 +21,7 @@ export function GameBeacons({ game, copy, scene, locale }: Shared & { locale: Wo
   const markers = [
     ["moon", copy.moon, Moon, () => scene.current?.fly("moon")],
     ["ufo", copy.ufo, Radio, () => scene.current?.ufo()],
-    ["nearby", copy.nearby, Crosshair, () => scene.current?.interact()],
+    ["nearby", game.actionPrompt ? copy.actions[game.actionPrompt] ?? copy.nearby : copy.nearby, Crosshair, () => scene.current?.interact()],
     ["landmark", body === "system" ? copy.inspect : landmarkLabel(body, locale), Compass, () => scene.current?.inspect()],
   ] as const;
   const map = visibleBodies(game.chartedMoon, game.expedition.signal, game.expedition.finds.includes("gold"));
@@ -29,6 +30,10 @@ export function GameBeacons({ game, copy, scene, locale }: Shared & { locale: Wo
       data-visible="false" data-beacon={id} tabIndex={-1} onClick={action}>
       <Icon size={15} strokeWidth={1.6} aria-hidden="true" /><span>{label}</span>
     </button>)}
+    {toyIds.map(id => <button key={id} type="button" className={styles.toyTag}
+      ref={node => { game.markers.current[`toy-${id}`] = node; }}
+      data-visible="false" tabIndex={-1} aria-label={copy.toyNames[id]} title={copy.toyNames[id]}
+      onClick={() => scene.current?.tapToy(id)}><Hand size={14} aria-hidden="true" /></button>)}
     {map.map(id => <button key={id} type="button" className={styles.mapTag}
       ref={node => { game.markers.current[`map-${id}`] = node; }}
       data-map-body={id} data-atlas-focus={game.atlasFocus === id || undefined} data-visible="false" tabIndex={-1}
@@ -44,7 +49,20 @@ export function GameBeacons({ game, copy, scene, locale }: Shared & { locale: Wo
   </div>;
 }
 
-export function GameHud({ game, copy, scene, change, openLog }: Shared & { change: (mode: CameraMode) => void; openLog: () => void; }) {
+function DirectionPad({scene,copy}: Pick<Shared,"scene"|"copy">) {
+  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const stop = () => { if (timer.current !== null) clearInterval(timer.current); timer.current = null; };
+  useEffect(() => stop, []);
+  const directions = [[ArrowUp,copy.up,0,-.085,"up"],[ArrowLeft,copy.left,-.11,0,"left"],[ArrowRight,copy.right,.11,0,"right"],[ArrowDown,copy.down,0,.085,"down"]] as const;
+  return <div className={styles.directionPad} role="group" aria-label={copy.controls}>
+    {directions.map(([Icon,label,x,y,slot]) => <button key={slot} type="button" data-direction={slot} title={label} aria-label={label}
+      onPointerDown={event => { if(event.button !== 0) return; stop(); event.currentTarget.setPointerCapture(event.pointerId); scene.current?.nudge(x,y); timer.current=setInterval(()=>scene.current?.nudge(x,y),70); }}
+      onPointerUp={stop} onPointerCancel={stop} onLostPointerCapture={stop} onBlur={stop}
+      onClick={event => { if(event.detail===0) scene.current?.nudge(x,y); }}><Icon size={20} aria-hidden="true" /></button>)}
+    <span className={styles.padCenter}><Gamepad2 size={17} aria-hidden="true" /></span>
+  </div>;
+}
+export function GameHud({ game, copy, scene, change, openLog, openTravel, beginPlay }: Shared & { change: (mode: CameraMode) => void; openLog: () => void; openTravel: () => void; beginPlay: () => void; }) {
   const { body, mode, transit, notice, expedition, atlasFocus } = game;
   const destination = transit === "system" ? copy.map : transit === "signal" && !expedition.signal ? copy.faint : transit ? planets[transit].label : "";
   const system = body === "system";
@@ -68,7 +86,7 @@ export function GameHud({ game, copy, scene, change, openLog }: Shared & { chang
       <button type="button" onClick={() => scene.current?.stopFlight()} aria-label={copy.cancel} title={copy.cancel}><X size={17} strokeWidth={1.55} aria-hidden="true" /></button>
     </div>}
     <div className={styles.notice} role="status" aria-live="polite">{notice && <><Gem size={16} strokeWidth={1.55} aria-hidden="true" /><span>{notice}</span></>}</div>
-    {!transit && body !== "home" && <div className={styles.location} data-location={system ? "atlas" : "world"}>
+    {!transit && (body !== "home" || mode === "explore") && <div className={styles.location} data-location={system ? "atlas" : "world"}>
       <div className={styles.locationCopy}>
         <strong>{caption ? bodyLabel(caption, copy) : copy.map}</strong>
         <p>{system ? caption ? copy.worldNotes[caption] : copy.mapHint : body === "moon" ? copy.moonNote : body === "signal" ? copy.signalNote : copy.worldNotes[body]}</p>
@@ -77,13 +95,23 @@ export function GameHud({ game, copy, scene, change, openLog }: Shared & { chang
         {hasProject && <button type="button" className={styles.caseAction} onClick={() => scene.current?.inspect()}>
           {copy.projectDetails}<ArrowUpRight size={17} strokeWidth={1.55} aria-hidden="true" />
         </button>}
-        <button type="button" className={styles.resetView} onClick={() => scene.current?.resetCamera()} aria-label={copy.reset} title={copy.reset}>
+        <button type="button" className={styles.resetView} onClick={() => body === "home" && mode === "explore" ? change("planet") : scene.current?.resetCamera()} aria-label={copy.reset} title={copy.reset}>
           <RotateCcw size={16} strokeWidth={1.55} aria-hidden="true" />
         </button>
       </div>
     </div>}
+    {!transit && !system && <div className={styles.playControls}>
+      <DirectionPad scene={scene} copy={copy} />
+      {!(["moon","garage","signal"] as string[]).includes(body) && <div className={styles.playActions}>
+        <button type="button" className={styles.playPrimary} onClick={beginPlay}><Hand size={20} aria-hidden="true"/><span>{copy.playZone}</span></button>
+        <span className={styles.toyCount}>{copy.played} {game.played.filter(key=>key.startsWith(body+":")).length}/3</span>
+      </div>}
+      {game.actionPrompt && <button type="button" className={styles.interactAction} aria-label={copy.actions[game.actionPrompt] ?? copy.nearby} onClick={() => scene.current?.interact()}><Crosshair size={18} aria-hidden="true"/><span>{copy.actions[game.actionPrompt] ?? copy.interactNow}</span><kbd>E</kbd></button>}
+    </div>}
+    {!transit && game.grabActive && <div className={styles.grabHint} role="status"><Hand size={18} aria-hidden="true"/>{copy.grabHint}</div>}
     {!transit && <div className={styles.hud} role="group" aria-label={copy.controls} data-hud-body={body}>
-      <div className={styles.dockPair}>
+      <button type="button" className={styles.travelAction} onClick={openTravel} aria-label={copy.travel} title={copy.travel}><Map size={19} aria-hidden="true"/><span>{copy.travel}</span></button>
+      <div className={styles.dockPair} data-traverse="true">
         <button type="button" onClick={() => traverse(-1)} aria-label={copy.previous} title={copy.previous}><ArrowLeft size={17} strokeWidth={1.55} aria-hidden="true" /></button>
         <button type="button" onClick={() => traverse(1)} aria-label={copy.next} title={copy.next}><ArrowRight size={17} strokeWidth={1.55} aria-hidden="true" /></button>
       </div>

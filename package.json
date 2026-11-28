@@ -16,10 +16,11 @@
     "pseo:qa": "node scripts/pseo-autopilot-quality.mjs",
     "pseo:autopilot": "node scripts/pseo-autopilot.mjs",
     "test:toolbox": "vitest run src/lib/toolbox-functional.test.ts src/lib/toolbox-en.test.ts src/lib/arcade-logic.test.ts src/lib/vat-berni-interactions.test.ts src/lib/ai-image-origin.test.ts src/lib/everyday-utils.test.ts src/lib/signature-scenes.test.ts src/lib/signature-timing.test.ts",
-    "prebuild": "npm run verify:bilingual && node scripts/normalize-berni-eye-colors.mjs && npm run test:toolbox && npm run test:companion && npm run test:berni",
+    "prebuild": "npm run verify:bilingual && node scripts/normalize-berni-eye-colors.mjs && npm run test:toolbox && npm run test:companion && npm run test:berni && npm run test:world-camera",
     "test:companion": "vitest run src/lib/companion-scenarios.test.ts src/lib/companion-rotation.test.ts src/lib/companion-verified-location.test.ts",
     "test:berni": "vitest run src/lib/berni-reactions.test.ts src/lib/berni-animation-matrix.test.ts src/lib/berni-premium.test.ts src/lib/berni-rendered-3d.test.ts src/lib/berni-live-motion.test.ts src/lib/berni-reaction-model.test.ts",
-    "verify:bilingual": "node scripts/verify-bilingual-sales.mjs"
+    "verify:bilingual": "node scripts/verify-bilingual-sales.mjs",
+    "test:world-camera": "vitest run src/components/world/cameraOrbit.test.ts src/components/world/premium.test.ts src/components/world/playground.test.ts"
   },
   "dependencies": {
     "@fortawesome/free-brands-svg-icons": "^6.7.2",

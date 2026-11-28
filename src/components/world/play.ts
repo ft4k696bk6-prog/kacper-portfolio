@@ -8,6 +8,7 @@ import { makeDistrict } from "./district";
 import { impactDirection, lakeDirection, makeWorldLife, observatoryDirection, portDirection, ridgeDirection, volcanoDirection } from "./worldLife";
 import { createWorldSound } from "./worldSound";
 import type { Satellite } from "./satellites";
+import type { ActionPrompt } from "./actionPrompt";
 
 export type Beacon = "moon" | "ufo" | "nearby" | "landmark";
 type Hooks = {
@@ -38,7 +39,7 @@ export function createPlay(scene: T.Scene, low: boolean, hooks: Hooks) {
   let strikes = 0;
   let nearby: (() => void) | undefined;
   const center = new T.Vector3(), point = new T.Vector3(), cameraRay = new T.Vector3();
-  const nearHits: { root: T.Object3D; action: () => void; id?: FindId }[] = [];
+  const nearHits: { root: T.Object3D; action: () => void; id?: FindId; prompt?: ActionPrompt }[] = [];
   const worldSphere = new T.Sphere();
   const rayPoint = new T.Vector3();
   const portals = new T.Group();
@@ -105,7 +106,7 @@ export function createPlay(scene: T.Scene, low: boolean, hooks: Hooks) {
   }
 
   nearHits.push({ root: portals, action: portal, id: "terminal" });
-  nearHits.push({ root: life.observatory, action: hooks.observatory });
+  nearHits.push({ root: life.observatory, prompt: "observatory", action: hooks.observatory });
   nearHits.push({ root: life.ufo, id: "ufo", action: () => { find("ufo"); sound.play("ufo"); hooks.voyage("signal"); } });
 
   async function load(body: SecretBody) {
@@ -186,7 +187,7 @@ export function createPlay(scene: T.Scene, low: boolean, hooks: Hooks) {
   reward.visible = false;
 
   function possible() {
-    const list = currentBody === "home" ? nearHits : (isSecretBody(currentBody) ? satellites.get(currentBody) : undefined)?.targets.map(({ id, object }) => ({
+    const list: typeof nearHits = currentBody === "home" ? nearHits : (isSecretBody(currentBody) ? satellites.get(currentBody) : undefined)?.targets.map(({ id, object }) => ({
       root: object, id, action: () => { find(id); object.scale.multiplyScalar(1.045); },
     })) ?? [];
     return list.filter(item => item.root.visible && (!item.id || !unlocked.has(item.id) || item.id === "terminal" || item.id === "ufo"));
@@ -205,6 +206,7 @@ export function createPlay(scene: T.Scene, low: boolean, hooks: Hooks) {
     let previous = Infinity;
     let here: T.Vector3 | null = null;
     nearby = undefined;
+    let prompt: ActionPrompt | null = null;
     for (const item of possible()) {
       if (item.root === life.ufo || !clearLine(item.root, camera.position)) continue;
       const distance = point.distanceToSquared(camera.position);
@@ -215,8 +217,10 @@ export function createPlay(scene: T.Scene, low: boolean, hooks: Hooks) {
       here ??= new T.Vector3();
       here.copy(point);
       nearby = item.action;
+      prompt = item.prompt ?? item.id ?? "investigate";
     }
     project("nearby", here);
+    return prompt;
   }
 
   function pick(ray: T.Raycaster, near: number) {
@@ -243,7 +247,7 @@ export function createPlay(scene: T.Scene, low: boolean, hooks: Hooks) {
       { normal: observatoryDirection, radius: .09, height: 2.68 },
       { normal: lighthouseDirection, radius: .10, height: 2.65 },
       { normal: portDirection, radius: .092, height: 1.7 }],
-    homeSurface: home,
+    homeSurface: home, playground: campus.playground,
     get storm() { return stormActive && currentBody === "home"; },
     cullHome: life.cull,
     setFinds(ids: FindId[]) { for (const id of ids) unlocked.add(id); },

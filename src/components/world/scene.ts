@@ -10,6 +10,9 @@ import { createPlay, type Beacon } from "./play";
 import { makeUniverse } from "./universe";
 import { clearancePose, flightPath, safeDirection, spheres, systemAxis } from "./cameraFlight";
 import { isSecretBody, planets, systemDistance } from "./planets";
+import { fullOrbitEye, resizeOrbitDistance, orbitTourEye, orbitTourStep } from "./cameraOrbit";
+import { constrainToy, toyIds, type Toy, type ToyId } from "./playground";
+import type { ActionPrompt } from "./actionPrompt";
 import type { Body, CameraMode, Destination, FindId } from "./discoveries";
 import type { ProjectScene } from "./planetScene";
 import { observatoryDirection } from "./worldLife";
@@ -26,6 +29,11 @@ type Callbacks = {
   planet: (id: Body, x: number, y: number, visible: boolean) => void;
   atlasFocus: (id: Body | null) => void;
   flightProgress: (progress: number) => void;
+  orbitTour: (active: boolean) => void;
+  toyMarker: (id: ToyId, x: number, y: number, visible: boolean) => void;
+  toyPlayed: (id: ToyId) => void;
+  grabbing: (active: boolean) => void;
+  actionPrompt: (prompt: ActionPrompt | null) => void;
   arrived: (body: Destination) => void;
   traveling: (body: Destination | null, keepPanel?: boolean) => void;
   moonRevealed: () => void;
@@ -53,26 +61,28 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
   renderer.setClearColor(0x181b28, 0);
   renderer.outputColorSpace = T.SRGBColorSpace;
   renderer.toneMapping = T.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.15;
+  renderer.toneMappingExposure = 1.06;
   canvas.setAttribute("aria-hidden", "true");
   canvas.dataset.renderer = software ? "software" : "hardware";
   host.appendChild(canvas);
   const scene = new T.Scene();
   scene.environment = environment;
-  scene.environmentIntensity = .55;
+  scene.environmentIntensity = .72;
   const camera = new T.PerspectiveCamera(36, 1, .20, 2300);
   const controls = new OrbitControls(camera, canvas);
   controls.enablePan = false;
   controls.enableZoom = true;
   controls.zoomSpeed = .79;
-  controls.rotateSpeed = .60;
+  controls.rotateSpeed = .86;
+  controls.autoRotateSpeed = .45;
+  controls.enableRotate = true;
   controls.enableDamping = !motion.matches;
   controls.dampingFactor = software ? .18 : .095;
   controls.mouseButtons = { LEFT: T.MOUSE.ROTATE, MIDDLE: T.MOUSE.DOLLY, RIGHT: T.MOUSE.ROTATE };
   controls.touches = { ONE: T.TOUCH.ROTATE, TWO: T.TOUCH.DOLLY_ROTATE };
-  const ambient = new T.HemisphereLight(0xf2f5ff, 0x586581, 1.32);
-  const sun = new T.DirectionalLight(0xffe6c8, 2.18);
-  const fill = new T.DirectionalLight(0xb5d6ff, .56);
+  const ambient = new T.HemisphereLight(0xe4f0ff, 0x48576c, 1.02);
+  const sun = new T.DirectionalLight(0xfff0de, 2.65);
+  const fill = new T.DirectionalLight(0xa6c8ff, .74);
   sun.position.set(38, 49, 44);
   fill.position.set(-15, 17, -31);
   scene.add(ambient, sun, sun.target, fill, fill.target);
@@ -80,11 +90,11 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
   renderer.shadowMap.type = T.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
   sun.castShadow = !low;
-  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.mapSize.set(low ? 1024 : 2048, low ? 1024 : 2048);
   Object.assign(sun.shadow.camera, { left: -32, right: 32, top: 32, bottom: -32, near: .5, far: 128 });
   sun.shadow.normalBias = .08;
   sun.shadow.bias = -.00015;
-  sun.shadow.intensity = .62;
+  sun.shadow.intensity = .76;
 
   const planet = loadPlanet(software, low, terrainFinish(low));
   shapeTerrain(planet.sphere);
@@ -111,6 +121,8 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
   let quality: "auto" | "economy" | "high" = "auto";
   let day: "cycle" | "day" | "night" = "cycle";
   let auto = false;
+  let manualUntil = 0;
+  let tour: { center: T.Vector3; start: T.Vector3; angle: number } | undefined;
   let fx = true;
   let nearShowroom = false;
   let atlasFocus: Body | null = null;
@@ -120,7 +132,121 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
   let started = false, disposed = false, lost = false, dragging = false, ready = false, flying = false;
   let flight: { tween: gsap.core.Tween; start: number; duration: number; progress: number; maxStep: number; finish: () => void } | undefined;
   let action: (() => void) | undefined;
+  let previousPrompt: ActionPrompt | null = null;
+  function reportAction(prompt: ActionPrompt | null) {
+    if (previousPrompt === prompt) return;
+    previousPrompt = prompt;
+    callbacks.actionPrompt(prompt);
+  }
   let press: { x: number; y: number; id: number } | undefined;
+  const pointers = new Set<number>();
+  let grabbed: { toy: Toy; pointer: number; plane: T.Plane; start: T.Vector3; initial: T.Vector3; x: number; y: number; moved: boolean } | undefined;
+  const toyPoint = new T.Vector3(), toyNormal = new T.Vector3(), toyHit = new T.Vector3();
+  const toyPlane = new T.Plane();
+  function playground() { return body === "home" ? play.playground : body && !isSecretBody(body) ? detail?.playground : undefined; }
+  function visibleTree(object: T.Object3D) {
+    for (let node: T.Object3D | null = object; node; node = node.parent) if (!node.visible) return false;
+    return true;
+  }
+  function toyAt(event: PointerEvent) {
+    if (!body || flying || flight || mode === "photo") return undefined;
+    setRay(event);
+    const pad = playground();
+    if (!pad || !visibleTree(pad.root)) return undefined;
+    let nearest = Infinity, chosen: Toy | undefined;
+    for (const toy of pad.toys) {
+      toy.root.getWorldPosition(toyPoint);
+      play.bodyFocus(body, center);
+      if (toyNormal.copy(toyPoint).sub(center).dot(offset.copy(camera.position).sub(toyPoint)) <= 0) continue;
+      const hit = cast.intersectObject(toy.root,true)[0];
+      if (hit && hit.distance < nearest) { nearest = hit.distance; chosen = toy; }
+    }
+    return chosen;
+  }
+  function tapToy(id: ToyId) {
+    const toy = playground()?.toys.find(item => item.id === id);
+    if (!toy || flying || flight || mode === "photo") return;
+    toy.kick = motion.matches ? 0 : .95;
+    toy.root.rotation.y += .65;
+    play.sound.play("find");
+    callbacks.toyPlayed(id);
+    redraw();
+  }
+  function finishGrab(cancel = false) {
+    if (!grabbed) return;
+    const {toy,pointer,moved} = grabbed;
+    grabbed = undefined;
+    toy.held = false;
+    toy.lift = cancel ? 0 : .22;
+    if (cancel) toy.root.position.y = toy.home.y;
+    controls.enabled = !flying && !flight;
+    if (canvas.hasPointerCapture(pointer)) canvas.releasePointerCapture(pointer);
+    canvas.style.cursor = "grab";
+    callbacks.grabbing(false);
+    if (!cancel) { if (moved) { callbacks.toyPlayed(toy.id); play.sound.play("find"); } else tapToy(toy.id); }
+    redraw();
+  }
+  function grabDown(event: PointerEvent) {
+    if (grabbed) { finishGrab(true); return; }
+    if (!event.isPrimary || event.button !== 0) return;
+    const toy = toyAt(event);
+    if (!toy || !toy.root.parent) return;
+    const parent = toy.root.parent;
+    parent.updateWorldMatrix(true,false);
+    toy.root.getWorldPosition(toyPoint);
+    toyNormal.set(0,1,0).transformDirection(parent.matrixWorld);
+    toyPlane.setFromNormalAndCoplanarPoint(toyNormal,toyPoint);
+    if (!cast.ray.intersectPlane(toyPlane,toyHit)) return;
+    stopOrbitTour();
+    press = undefined;
+    manualUntil = performance.now() + 3500;
+    controls.enabled = false;
+    grabbed = { toy, pointer:event.pointerId, plane:toyPlane.clone(), start:parent.worldToLocal(toyHit.clone()), initial:toy.root.position.clone(), x:event.clientX,y:event.clientY,moved:false };
+    toy.held = true; toy.lift = .34; toy.root.position.y = toy.home.y + .34;
+    canvas.setPointerCapture(event.pointerId);
+    canvas.style.cursor = "grabbing";
+    callbacks.grabbing(true);
+    event.preventDefault(); event.stopImmediatePropagation();
+    redraw();
+  }
+  function grabMove(event: PointerEvent) {
+    const hold = grabbed;
+    if (!hold || hold.pointer !== event.pointerId || !hold.toy.root.parent) return;
+    if (Math.hypot(event.clientX-hold.x,event.clientY-hold.y)>5) hold.moved = true;
+    setRay(event);
+    if (cast.ray.intersectPlane(hold.plane,toyHit)) {
+      const local = hold.toy.root.parent.worldToLocal(toyHit.clone()).sub(hold.start).add(hold.initial);
+      const next = constrainToy(local.x,local.z);
+      hold.toy.root.position.set(next.x,hold.toy.home.y+.34,next.z);
+    }
+    event.preventDefault(); event.stopImmediatePropagation(); redraw();
+  }
+  function grabUp(event: PointerEvent) {
+    if (!grabbed || grabbed.pointer !== event.pointerId) return;
+    event.preventDefault(); event.stopImmediatePropagation();
+    finishGrab(event.type !== "pointerup");
+  }
+  function focusPlayground() {
+    const pad = playground();
+    if (!pad || !body || flying) return;
+    finishGrab(true); stopOrbitTour(); cancelTransition();
+    mode = "explore";
+    poseView = { zone: null, project: null };
+    pad.root.getWorldPosition(toyPoint);
+    const aim = toyPoint.clone();
+    const normal = new T.Vector3(0,1,0).transformDirection(pad.root.matrixWorld);
+    const tangent = new T.Vector3(0,0,1).transformDirection(pad.root.matrixWorld);
+    const eye = aim.clone().addScaledVector(normal,5.5).addScaledVector(tangent,5);
+    setControls(true);
+    const startEye = camera.position.clone(), startAim = controls.target.clone();
+    controls.enabled = false;
+    const end = () => { setPose({target:aim,eye}); setControls(true); keepOutside(); redraw(); };
+    transition(760, phase => {
+      const pos = startEye.clone().lerp(eye,phase);
+      keepOutside(pos);
+      setPose({target:startAim.clone().lerp(aim,phase),eye:pos});
+    },end);
+  }
   let previewPrepared: ProjectScene | undefined;
   let resetArrival: (() => void) | undefined;
 
@@ -180,7 +306,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     controls.enableDamping = !motion.matches;
     if (body) {
       controls.minAzimuthAngle = -Infinity; controls.maxAzimuthAngle = Infinity;
-      controls.minPolarAngle = .045; controls.maxPolarAngle = Math.PI - .045;
+      controls.minPolarAngle = .012; controls.maxPolarAngle = Math.PI - .012;
       controls.minDistance = focus ? 2.3 : planets[body].radius + 1.15;
       controls.maxDistance = Math.max(planets[body].radius * 8, focusOf(body).target.distanceTo(focusOf(body).eye) * 1.24);
     } else {
@@ -231,6 +357,19 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
       Math.abs(projected.x) <= .935 && Math.abs(projected.y) <= .91 && Math.abs(projected.z) <= 1);
   }
   function projectMarkers() {
+    const pad = playground();
+    for (const id of toyIds) {
+      const toy = pad?.toys.find(item => item.id === id);
+      let anchor: T.Vector3 | null = null;
+      if (toy && body && !grabbed && visibleTree(toy.root)) {
+        toy.root.getWorldPosition(toyPoint);
+        play.bodyFocus(body,center);
+        if (toyPoint.distanceTo(camera.position)<19 && toyNormal.copy(toyPoint).sub(center).dot(offset.copy(camera.position).sub(toyPoint))>0) {
+          anchor = toyPoint.clone().addScaledVector(toyNormal.normalize(),.86);
+        }
+      }
+      coords(anchor,(x,y,on)=>callbacks.toyMarker(id,x,y,on));
+    }
     for (const { key } of spheres) {
       const point = !body && universe.marker(key);
       coords(point || null, (x, y, on) => {
@@ -244,14 +383,20 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     play.bodyFocus(body, center);
     const front = marker && radial.copy(marker).sub(center).dot(offset.copy(camera.position).sub(marker)) > 0;
     coords(front && !poseView.zone ? marker! : null, (x, y, on) => callbacks.beacon("landmark", x, y, on));
-    play.projectBeacons(camera, (id, point) => coords(point, (x, y, on) => callbacks.beacon(id, x, y, on)));
+    let nearbyVisible = false;
+    let prompt = play.projectBeacons(camera, (id, point) => coords(point, (x, y, on) => {
+      if (id === "nearby") nearbyVisible = on;
+      callbacks.beacon(id, x, y, on);
+    }));
     if (!body) coords(universe.visitor, (x, y, on) => callbacks.beacon("ufo", x, y, on));
     coords(body === "home" && moonKnown ? universe.marker("moon") : null, (x, y, on) => callbacks.beacon("moon", x, y, on));
     // Keep a keyboard equivalent near each project artifact, alongside direct raycast interaction.
     action = undefined;
-    if (detail && !poseView.zone && !flying) {
+    if (detail && !flying) {
       let nearest = Infinity, anchor: T.Vector3 | null = null;
+      prompt = null;
       for (const item of detail.interactive) {
+        if (!visibleTree(item.root)) continue;
         item.root.getWorldPosition(v);
         if (radial.copy(v).sub(center).dot(offset.copy(camera.position).sub(v)) <= 0) continue;
         const distance = v.distanceToSquared(camera.position);
@@ -261,20 +406,36 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
         nearest = distance;
         anchor = v.clone();
         action = item.action;
+        prompt = item.prompt ?? "investigate";
       }
-      coords(anchor, (x, y, on) => callbacks.beacon("nearby", x, y, on));
+      coords(anchor, (x, y, on) => { nearbyVisible = on; callbacks.beacon("nearby", x, y, on); });
     }
+    reportAction(nearbyVisible && !grabbed && !flight ? prompt : null);
   }
   function resize() {
     measured.set(host.clientWidth || 1, host.clientHeight || 1);
     if (bounds.equals(measured)) return;
+    const oldAspect = camera.aspect;
     bounds.copy(measured);
     camera.aspect = bounds.x / bounds.y;
     camera.updateProjectionMatrix();
-    if (!flight && !flying && (!ready || !body || !!poseView.zone || camera.position.distanceTo(controls.target) > planets[body].radius * 2.7)) {
-      setUp(body);
-      setPose(body ? focusOf(body, poseView) : mapPose());
-      if (ready) setControls(!!poseView.zone);
+    if (!flight && !flying) {
+      if (!ready || !body) {
+        setUp(body);
+        setPose(body ? focusOf(body, poseView) : mapPose());
+      } else {
+        // Preserve the user's azimuth, elevation and target when the UI changes size.
+        offset.copy(camera.position).sub(controls.target);
+        const length = resizeOrbitDistance(offset.length(), oldAspect, camera.aspect, controls.minDistance, controls.maxDistance);
+        if (offset.lengthSq() > .0001) camera.position.copy(controls.target).add(offset.setLength(length));
+        if (tour) {
+          const startOffset = tour.start.clone().sub(tour.center);
+          startOffset.setLength(resizeOrbitDistance(startOffset.length(), oldAspect, camera.aspect, controls.minDistance, controls.maxDistance));
+          tour.start.copy(tour.center).add(startOffset);
+        }
+        keepOutside();
+        camera.lookAt(controls.target);
+      }
     }
     redraw();
   }
@@ -312,10 +473,16 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
         done();
       }
     }
-    controls.autoRotate = auto && animate && !flying && !!body;
-    const orbiting = !flight && controls.update(seconds);
+    if (tour && !flight && animate) {
+      tour.angle = orbitTourStep(tour.angle, seconds);
+      setPose({ target: tour.center, eye: orbitTourEye(tour.center, tour.start, tour.angle) });
+      if (tour.angle >= Math.PI * 2) stopOrbitTour();
+    }
+    controls.autoRotate = auto && animate && !grabbed && !tour && now >= manualUntil && !flying && !flight && !dragging && !!body && (!poseView.zone || mode === "explore");
+    const orbiting = !flight && !tour && !grabbed && controls.update(seconds);
     if (!flight) { keepOutside(); camera.lookAt(controls.target); }
     if (animate && !flying) detail?.update(worldTime, decorated);
+    playground()?.update(seconds,animate);
     universe.update(worldTime, animate);
     play.tick(seconds, animate && !flying, decorated);
     if (body === "home" && animate) {
@@ -326,10 +493,10 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
       home.legs.forEach((leg, i) => { leg.rotation.x = Math.sin(worldTime * 6 + i * Math.PI) * .42; });
     }
     const night = body === "beatmarket" || day === "night" ? .72 : day === "day" || !animate ? 0 : T.MathUtils.smoothstep(Math.sin(worldTime * .019 - .9), .34, .98) * .58;
-    sun.intensity = 2.18 - night * 1.35;
-    sun.color.setRGB(1 - night * .28, .91 - night * .21, .81 + night * .15);
-    ambient.intensity = 1.28 - night * .56;
-    const moving = !!flight || dragging || !!orbiting;
+    sun.intensity = 2.65 - night * 1.68;
+    sun.color.setRGB(1 - night * .25, .94 - night * .23, .86 + night * .12);
+    ambient.intensity = 1.02 - night * .38;
+    const moving = !!flight || !!tour || dragging || !!orbiting;
     if (moving && seconds > .064) slow = Math.min(12, slow + 1);
     else slow = Math.max(0, slow - 1);
     if (slow > 5) fastBudget = false;
@@ -351,7 +518,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
       ready = true;
       callbacks.rendered();
     }
-    if (flight || orbiting || dragging || controls.autoRotate) redraw();
+    if (flight || tour || orbiting || dragging || controls.autoRotate) redraw();
     else if (animate && !timer) {
       if (!low && quality !== "economy") redraw();
       else timer = window.setTimeout(() => { timer = 0; redraw(); }, software ? 80 : 19);
@@ -383,6 +550,8 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
       if (requested) focus(requested, instant);
       return;
     }
+    finishGrab(true);
+    stopOrbitTour();
     const token = ++flightToken;
     highlightPlanet(null);
     cancelTransition();
@@ -517,6 +686,8 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     redraw();
   }
   function focus(view: View, instant: boolean) {
+    finishGrab(true);
+    stopOrbitTour();
     poseView = view;
     if (!body || view.zone === "contact" || view.zone === "gallery" && view.project === null) { redraw(); return; }
     const next = focusOf(body, view);
@@ -534,6 +705,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     }, finish);
   }
   function moveView(view: View, instant = false) {
+    stopOrbitTour();
     mode = "planet";
     if (view.zone === "contact" || view.zone === "gallery" && view.project === null) { poseView = view; redraw(); return; }
     const next = view.project !== null ? projects[view.project].id : view.zone === "lab" ? "ai" : view.zone ? "home" : body;
@@ -588,11 +760,15 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     return play.pick(cast, distance) ?? resolved;
   }
   function down(event: PointerEvent) {
-    press = event.isPrimary && event.button === 0 ? { x: event.clientX, y: event.clientY, id: event.pointerId } : undefined;
+    stopOrbitTour();
+    manualUntil = performance.now() + 2500;
+    pointers.add(event.pointerId);
+    press = pointers.size === 1 && event.isPrimary && event.button === 0 ? { x: event.clientX, y: event.clientY, id: event.pointerId } : undefined;
   }
   function up(event: PointerEvent) {
+    pointers.delete(event.pointerId);
     const start = press; press = undefined;
-    if (!start || start.id !== event.pointerId || Math.hypot(start.x - event.clientX, start.y - event.clientY) > 7 || flying) return;
+    if (!start || pointers.size || start.id !== event.pointerId || Math.hypot(start.x - event.clientX, start.y - event.clientY) > 7 || flying || flight || mode === "photo") return;
     pick(event)?.(); redraw();
   }
   function encounter() {
@@ -601,6 +777,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     redraw();
   }
   function hover(event: PointerEvent) {
+    if (press && press.id === event.pointerId && Math.hypot(press.x - event.clientX, press.y - event.clientY) > 7) press = undefined;
     if (event.pointerType !== "mouse" || event.buttons || flying) return;
     if (!body && mode !== "photo") {
       setRay(event);
@@ -609,16 +786,18 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
       canvas.style.cursor = id || universe.hitVisitor(cast) ? "pointer" : "grab";
       return;
     }
-    canvas.style.cursor = pick(event) ? "pointer" : "grab";
+    canvas.style.cursor = toyAt(event) ? "grab" : pick(event) ? "pointer" : "grab";
   }
-  function startDrag() { dragging = true; redraw(); }
+  function startDrag() { stopOrbitTour(); manualUntil = performance.now() + 2500; dragging = true; redraw(); }
   function stopDrag() {
     dragging = false;
-    if (!flying && body && !poseView.zone && camera.position.distanceTo(controls.target) >= controls.maxDistance * .965) void fly("system");
+    manualUntil = performance.now() + 2500;
+    // Releasing a drag or pinch must never launch a different destination.
     redraw();
   }
   function visibility() {
     if (document.hidden) {
+      finishGrab(true);
       cancelAnimationFrame(pending); pending = 0; window.clearTimeout(timer); timer = 0;
     } else { previous = 0; redraw(); }
   }
@@ -628,29 +807,74 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
   }
   function reduced() {
     controls.enableDamping = !motion.matches;
+    if (motion.matches) stopOrbitTour();
     if (motion.matches && flight) { const complete = flight.finish; cancelTransition(); complete(); }
     redraw();
   }
   function zoom(amount: number) {
-    if (flying) return;
+    if (flying || flight) return;
+    stopOrbitTour();
+    manualUntil = performance.now() + 2500;
     offset.copy(camera.position).sub(controls.target);
     const distance = offset.length() * amount;
-    if (body && amount > 1 && !poseView.zone && distance >= controls.maxDistance * .97) { void fly("system"); return; }
     camera.position.copy(controls.target).add(offset.setLength(T.MathUtils.clamp(distance, controls.minDistance, controls.maxDistance)));
     redraw();
   }
   function nudge(x: number, y: number) {
-    if (flying) return;
+    if (flying || flight) return;
+    stopOrbitTour();
+    manualUntil = performance.now() + 2500;
     offset.copy(camera.position).sub(controls.target);
     const spherical = new T.Spherical().setFromVector3(offset);
     spherical.theta += x;
-    spherical.phi += y;
+    spherical.phi = T.MathUtils.clamp(spherical.phi + y, controls.minPolarAngle, controls.maxPolarAngle);
+    spherical.theta = T.MathUtils.clamp(spherical.theta, controls.minAzimuthAngle, controls.maxAzimuthAngle);
     spherical.makeSafe();
     camera.position.copy(controls.target).add(offset.setFromSpherical(spherical));
     redraw();
   }
+  function stopOrbitTour() {
+    if (!tour) return;
+    tour = undefined;
+    manualUntil = performance.now() + 2500;
+    callbacks.orbitTour(false);
+    redraw();
+  }
+  function startOrbitTour() {
+    if (!body || flying || motion.matches) return;
+    if (tour) { stopOrbitTour(); return; }
+    orbitPlanet();
+    const center = controls.target.clone();
+    const start = camera.position.clone();
+    tour = { center, start, angle: 0 };
+    callbacks.orbitTour(true);
+    redraw();
+  }
+  function orbitPlanet() {
+    if (!body || flying) return;
+    stopOrbitTour();
+    cancelTransition();
+    mode = "explore";
+    const target = new T.Vector3(...planets[body].center);
+    const distance = focusOf(body).eye.distanceTo(target);
+    const eye = fullOrbitEye(camera.position, target, distance, normalOf(body));
+    setUp(body);
+    setControls(false);
+    setPose({ target, eye });
+    keepOutside();
+    redraw();
+  }
   function resetCamera() {
     if (flying) return;
+    stopOrbitTour();
+    if (body && mode === "explore") {
+      cancelTransition();
+      setUp(body);
+      setControls(false);
+      setPose(focusOf(body));
+      redraw();
+      return;
+    }
     if (body) { focus(poseView, false); return; }
     cancelTransition();
     setUp(null);
@@ -661,11 +885,19 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
 
   const observer = new ResizeObserver(resize);
   const controller = {
-    moveView, fly, zoom, nudge, inspect, revealMoon, stopFlight, highlightPlanet, resetCamera,
+    moveView, fly, zoom, nudge, inspect, revealMoon, stopFlight, highlightPlanet, resetCamera, orbitPlanet, startOrbitTour, stopOrbitTour, focusPlayground, tapToy,
     refresh() { resize(); redraw(); },
-    setMode(next: CameraMode) { mode = next; if (next === "photo") highlightPlanet(null); if (next === "planet") resetCamera(); redraw(); },
+    setMode(next: CameraMode) {
+      const previousMode = mode;
+      mode = next;
+      if (next !== "explore") stopOrbitTour();
+      if (next === "photo") highlightPlanet(null);
+      if (next === "explore" && previousMode !== "photo" && previousMode !== "explore") orbitPlanet();
+      redraw();
+    },
     scan() {
       if (body !== "home" || flying) return;
+      stopOrbitTour();
       cancelTransition();
       const start = camera.position.clone();
       const target = origin.clone();
@@ -696,7 +928,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     interact() { if (action) action(); else play.interact(); redraw(); },
     ufo: encounter,
     dispose() {
-      disposed = true; stopFlight();
+      disposed = true; finishGrab(true); stopOrbitTour(); stopFlight();
       cancelAnimationFrame(pending); window.clearTimeout(timer);
       observer.disconnect(); controls.dispose(); play.dispose(); detail?.dispose(); universe.dispose(); home.dispose(); planet.dispose();
       document.removeEventListener("visibilitychange", visibility);
@@ -721,11 +953,18 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
   controls.addEventListener("change", redraw);
   controls.addEventListener("start", startDrag);
   controls.addEventListener("end", stopDrag);
+  canvas.addEventListener("pointerdown", grabDown, true);
+  canvas.addEventListener("pointermove", grabMove, true);
+  canvas.addEventListener("pointerup", grabUp, true);
+  canvas.addEventListener("pointercancel", grabUp, true);
+  canvas.addEventListener("lostpointercapture", grabUp, true);
   canvas.addEventListener("pointerdown", down);
   canvas.addEventListener("pointerup", up);
   canvas.addEventListener("pointermove", hover);
   canvas.addEventListener("pointerleave", () => { if (!document.activeElement?.matches("[data-map-body]")) highlightPlanet(null); });
-  canvas.addEventListener("pointercancel", () => { press = undefined; });
+  canvas.addEventListener("pointercancel", event => { pointers.delete(event.pointerId); press = undefined; });
+  canvas.addEventListener("lostpointercapture", event => { pointers.delete(event.pointerId); });
+  canvas.addEventListener("wheel", () => { stopOrbitTour(); manualUntil = performance.now() + 2500; }, { passive: true });
   canvas.addEventListener("webglcontextlost", contextLost);
   document.addEventListener("visibilitychange", visibility);
   motion.addEventListener("change", reduced);

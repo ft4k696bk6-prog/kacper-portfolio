@@ -207,7 +207,11 @@ export function buildModel(low: boolean, bakeLighting = false, included?: Readon
 
   function box(x: number, y: number, z: number, w: number, h: number, d: number, m: T.Material, cast = true, ry = 0) {
     if (included && !included.has(active)) return;
-    add(new T.BoxGeometry(w, h, d), m, x, y, z, cast, 0, ry);
+    // Bevel prominent architecture only; preserve tiny detail and atlas geometry budgets.
+    const minSide = Math.min(w, h, d);
+    const bevel = !atlas && !low && cast && minSide >= .48;
+    const geometry = bevel ? new RoundedBoxGeometry(w, h, d, 1, Math.min(.09, minSide * .12)) : new T.BoxGeometry(w, h, d);
+    add(geometry, m, x, y, z, cast, 0, ry);
   }
 
   function rounded(x: number, y: number, z: number, w: number, h: number, d: number, m: T.Material, radius = 0.08, ry = 0) {
