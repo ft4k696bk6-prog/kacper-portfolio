@@ -1,13 +1,16 @@
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { box, solid, disposeObjects } from "./gameObjects";
+import { box, solid, disposeObjects, gamePalette } from "./gameObjects";
+import { makeCar } from "./vehicle";
+import { placeOnLane, type Lane } from "./routes";
 import type { Body } from "./discoveries";
 import { planets } from "./planets";
 import { worldSurface } from "./planetSurface";
 import { surfaceRadius } from "./terrain";
 
 export const signalCount = 5;
-export type ExplorerStatus = { found: number; total: number; bearing: number; distance: number };
+export type ExplorerStatus = { found: number; total: number; bearing: number; distance: number; vehicle?: "test-drive"; speed?: number };
+export type TestDrive = { lane: Lane; distance: number; onLap: () => void };
 export function tangentForward(normal:T.Vector3, preferred:T.Vector3) {
   const result=preferred.clone().addScaledVector(normal,-preferred.dot(normal));
   if(result.lengthSq()<1e-8) result.set(Math.abs(normal.x)<.8?1:0,0,Math.abs(normal.x)<.8?0:1).addScaledVector(normal,-(Math.abs(normal.x)<.8?normal.x:normal.z));
@@ -43,6 +46,12 @@ export function makeExplorer(scene:T.Scene) {
   const fallbackShip = new T.Group();
   for (const child of [...ship.children]) fallbackShip.add(child);
   ship.add(fallbackShip);
+  const testCar = new T.Group();
+  const carFallback = makeCar(gamePalette(), true);
+  carFallback.root.scale.setScalar(.93);
+  testCar.add(carFallback.root);
+  testCar.visible = false;
+  scene.add(testCar);
   const outpost = new T.Group(); outpost.visible=false; scene.add(outpost);
   const loader = new GLTFLoader();
   let disposed=false;
@@ -66,6 +75,30 @@ export function makeExplorer(scene:T.Scene) {
   void asset("satellitedish.glb",outpost,1.55,new T.Vector3(2.5,0,-1.9),-.4);
   void asset("astronauta.glb",outpost,.85,new T.Vector3(-1.8,0,.7),.5);
   void asset("rock-crystals.glb",outpost,1.1,new T.Vector3(2.9,0,1.8));
+  let requestedTestCar = false;
+  async function loadTestCar() {
+    if (requestedTestCar) return;
+    requestedTestCar = true;
+    try {
+      const { MeshoptDecoder } = await import("three/addons/libs/meshopt_decoder.module.js");
+      const { scene: model } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync("/images/world/starcars-supercar.glb");
+      if (disposed) { disposeObjects(model); return; }
+      const bounds = new T.Box3().setFromObject(model);
+      const center = bounds.getCenter(new T.Vector3());
+      const size = 1.64 / (bounds.max.z - bounds.min.z);
+      model.scale.setScalar(size);
+      model.position.set(center.x * size, -bounds.min.y * size, center.z * size);
+      model.rotation.y = Math.PI;
+      model.traverse(node => {
+        if (node instanceof T.Mesh) node.material = [node.material].flat().map(material => {
+          if (material instanceof T.MeshStandardMaterial && material.name === "paint") material.color.setHex(0xbd312e);
+          return material;
+        });
+      });
+      testCar.add(model);
+      carFallback.root.visible = false;
+    } catch { requestedTestCar = false; }
+  }
   const signals=new T.Group(); scene.add(signals);
   const gemGeometry=new T.OctahedronGeometry(.31,0),ringGeometry=new T.TorusGeometry(.48,.045,8,24);
   const gemMat=new T.MeshStandardMaterial({color:0x9df6cf,emissive:0x49b98e,emissiveIntensity:1.2,roughness:.24,metalness:.16});
@@ -75,8 +108,36 @@ export function makeExplorer(scene:T.Scene) {
   const center=new T.Vector3();
   let body:Body="home", active=false, normal=new T.Vector3(0,1,0),forward=new T.Vector3(0,0,-1),vx=0,vy=0,altitude=1.4,clock=0,found=0;
   let inputX=0,inputY=0,boost=false;
+  let testDrive: TestDrive | undefined;
+  let carSpeed = 0, carDistance = 0, steering = 0, wheelTravel = 0, lapCompleted = false;
   const basis=new T.Matrix4(),right=new T.Vector3(),targetEye=new T.Vector3(),targetAim=new T.Vector3(),ground=new T.Vector3();
+  const ahead = new T.Vector3(), pose = new T.Object3D(), viewUp = new T.Vector3();
   const groundRadius=(n:T.Vector3)=>body==="home"?surfaceRadius(n):worldSurface(body).radius(n);
+  function drive(dt: number, camera: T.PerspectiveCamera, animate: boolean, snap: boolean) {
+    if (!testDrive) return;
+    const maxSpeed = boost ? 10 : 6.7;
+    const goal = inputY < 0 ? inputY * 2.45 : inputY * maxSpeed;
+    carSpeed = T.MathUtils.damp(carSpeed, goal, inputY * carSpeed < 0 ? 6.2 : inputY ? 2.2 : 3.4, dt);
+    steering = T.MathUtils.damp(steering, inputX * .30, 5.1, dt);
+    wheelTravel += carSpeed * dt / .22;
+    carDistance += carSpeed * dt;
+    placeOnLane(pose, testDrive.lane, testDrive.distance + carDistance, basis, normal, ahead, right, steering);
+    testCar.position.copy(pose.position).add(center);
+    testCar.quaternion.copy(pose.quaternion);
+    testCar.rotateY(inputX * .095 * Math.min(1, Math.abs(carSpeed)));
+    carFallback.wheels.forEach(wheel => { wheel.rotation.x = wheelTravel; });
+    targetEye.copy(testCar.position).addScaledVector(normal, 5.25).addScaledVector(ahead, -6.45);
+    targetAim.copy(testCar.position).addScaledVector(ahead, 1.88).addScaledVector(normal, .52);
+    const blend = snap || !animate ? 1 : 1 - Math.exp(-dt * 7);
+    camera.position.lerp(targetEye, blend);
+    viewUp.copy(normal).addScaledVector(ahead, -.15).normalize();
+    camera.up.lerp(viewUp, blend).normalize();
+    camera.lookAt(targetAim);
+    if (!lapCompleted && carDistance >= testDrive.lane.length) {
+      lapCompleted = true;
+      testDrive.onLap();
+    }
+  }
   function positionSignals(spawn:T.Vector3) {
     const tangent=tangentForward(spawn,new T.Vector3(0,0,-1));
     const cross=new T.Vector3().crossVectors(tangent,spawn).normalize();
@@ -90,6 +151,7 @@ export function makeExplorer(scene:T.Scene) {
     }
   }
   function status():ExplorerStatus {
+    if (testDrive) return { vehicle: "test-drive", speed: Math.round(Math.abs(carSpeed) * 3.6), found: 0, total: 0, bearing: 0, distance: Math.round(Math.max(0, testDrive.lane.length - carDistance)) };
     let closest=Infinity,bearing=0;
     right.crossVectors(forward,normal).normalize();
     for(const item of signalNodes) if(!item.taken){
@@ -98,15 +160,27 @@ export function makeExplorer(scene:T.Scene) {
     }
     return {found,total:signalCount,bearing,distance:Number.isFinite(closest)?Math.round(closest*planets[body].radius):0};
   }
-  function start(next:Body,spawn:T.Vector3,viewForward:T.Vector3){
+  function start(next:Body,spawn:T.Vector3,viewForward:T.Vector3, driveMode?: TestDrive){
     body=next;center.fromArray(planets[body].center);normal=spawn.clone().normalize();forward=tangentForward(normal,viewForward);
-    vx=vy=inputX=inputY=0;boost=false;altitude=1.4;root.visible=signals.visible=outpost.visible=active=true;positionSignals(normal);
+    vx=vy=inputX=inputY=0;boost=false;altitude=1.4;
+    active = true;
+    testDrive = driveMode;
+    testCar.visible = !!testDrive;
+    root.visible = signals.visible = outpost.visible = !testDrive;
+    if (testDrive) {
+      carSpeed = carDistance = steering = wheelTravel = 0;
+      lapCompleted = false;
+      void loadTestCar();
+      return;
+    }
+    positionSignals(normal);
     outpost.position.copy(center).addScaledVector(normal,groundRadius(normal)+.15);
     outpost.quaternion.setFromUnitVectors(T.Object3D.DEFAULT_UP,normal);
   }
-  function stop(){active=false;root.visible=signals.visible=outpost.visible=false;vx=vy=inputX=inputY=0;boost=false;}
+  function stop(){active=false;testDrive=undefined;testCar.visible=root.visible=signals.visible=outpost.visible=false;vx=vy=inputX=inputY=0;boost=false;}
   function tick(dt:number,camera:T.PerspectiveCamera,obstacles:{normal:T.Vector3;radius:number;height:number}[],animate:boolean,onCollect:()=>void,snap=false){
     if(!active)return;
+    if (testDrive) { drive(dt, camera, animate, snap); return; }
     const decay=1-Math.exp(-dt*8),max=boost?10:5.8;
     vx=T.MathUtils.lerp(vx,inputX,decay);vy=T.MathUtils.lerp(vy,inputY,decay);
     const step=stepSurface(normal,forward,vx,vy,dt*max/planets[body].radius);normal=step.normal;forward=step.forward;
@@ -133,5 +207,5 @@ export function makeExplorer(scene:T.Scene) {
     camera.position.lerp(targetEye,blend);camera.up.lerp(normal,blend).normalize();camera.lookAt(targetAim);
   }
   signals.visible=false;
-  return {get active(){return active;},start,stop,tick,status,input(x:number,y:number,fast=false){inputX=T.MathUtils.clamp(x,-1,1);inputY=T.MathUtils.clamp(y,-1,1);boost=fast;},dispose(){disposed=true;root.removeFromParent();signals.removeFromParent();outpost.removeFromParent();disposeObjects(root);disposeObjects(signals);disposeObjects(outpost);}};
+  return {get active(){return active;},start,stop,tick,status,input(x:number,y:number,fast=false){inputX=T.MathUtils.clamp(x,-1,1);inputY=T.MathUtils.clamp(y,-1,1);boost=fast;},dispose(){disposed=true;root.removeFromParent();signals.removeFromParent();outpost.removeFromParent();testCar.removeFromParent();disposeObjects(testCar);disposeObjects(root);disposeObjects(signals);disposeObjects(outpost);}};
 }

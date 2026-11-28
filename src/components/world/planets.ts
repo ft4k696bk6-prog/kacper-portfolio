@@ -31,13 +31,15 @@ export const planets = {
     landmark: ["Baza księżycowa", "Lunar base", "Місячна база"] },
   jalapeno: { label: "Jalapeno Kebab", center: [-50, -23, -17], radius: 12, colors: [0x75495f, 0xb78282, 0xc87e5b, 0xe9c280],
     landmark: ["Plac Jalapeno", "Jalapeno terrace", "Тераса Jalapeno"] },
+  cardevo: { label: "Cardevo", center: [46, -9, -38], radius: 13.5, colors: [0x302b62, 0x776aa7, 0x4eaeae, 0xf1cb8f],
+    landmark: ["Dzielnica kart", "Wallet district", "Квартал цифрових карток"] },
   garage: { label: "G-02", center: [-135, 36, -6], radius: 5.6, colors: [0x443d57, 0x8f7d82, 0xb98e76, 0xf3c486],
     landmark: ["Hangar G-02", "G-02 hangar", "Ангар G-02"] },
   signal: { label: "The Unknown", center: [124, -65, -3], radius: 12.6, colors: [0x3c365a, 0x5a6695, 0x86648d, 0x95e5cb],
     landmark: ["Opuszczona stacja", "Abandoned station", "Покинута станція"] },
 } as const satisfies Record<Body, Planet>;
 
-export const projectBodies = ["starcars", "reenergy", "motomizer", "beatmarket", "b-crm", "isto-kebab", "jalapeno"] as const satisfies readonly ProjectBody[];
+export const projectBodies = ["starcars", "reenergy", "motomizer", "beatmarket", "b-crm", "isto-kebab", "jalapeno", "cardevo"] as const satisfies readonly ProjectBody[];
 export const publicBodies: Body[] = ["home", ...projectBodies, "ai"];
 export const systemDistance = 475;
 export const detailDirection = [0.54, 0.32, 0.78] as const;

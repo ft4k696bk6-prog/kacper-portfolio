@@ -14,7 +14,7 @@ import { isSecretBody, planets, systemDistance, visibleBodies } from "./planets"
 import { fullOrbitEye, resizeOrbitDistance, orbitTourEye, orbitTourStep } from "./cameraOrbit";
 import { toyIds, type Playground, type Toy, type ToyId } from "./playground";
 import type { ActionPrompt, SurfaceNotice } from "./actionPrompt";
-import { makeExplorer, type ExplorerStatus } from "./explorer";
+import { makeExplorer, type ExplorerStatus, type TestDrive } from "./explorer";
 import { frontNormal } from "./planetSurface";
 import { rotateGlobe, coastGlobe, localOrbitClearance, globeDistance } from "./planetOrbit";
 import { makeSpaceFlight, launchPosition, pilotPose, type SpaceStatus } from "./spaceFlight";
@@ -67,8 +67,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
   const info = gl.getExtension("WEBGL_debug_renderer_info");
   const software = !!info && /swiftshader|llvmpipe|softpipe|software/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL));
   const low = compact || software;
-  const environment = low ? null : await loadLighting(signal).catch(() => null);
-  if (signal.aborted) { environment?.dispose(); signal.throwIfAborted(); }
+  signal.throwIfAborted();
   const renderer = new T.WebGLRenderer({ ...options, canvas, context: gl });
   renderer.setClearColor(0x181b28, 0);
   renderer.outputColorSpace = T.SRGBColorSpace;
@@ -78,7 +77,6 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
   canvas.dataset.renderer = software ? "software" : "hardware";
   host.appendChild(canvas);
   const scene = new T.Scene();
-  scene.environment = environment;
   scene.environmentIntensity = .72;
   const camera = new T.PerspectiveCamera(36, 1, .20, 2300);
   const stageLayout = host.closest("[data-opening]");
@@ -149,7 +147,6 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
   function launchSpace(origin: Body | null) {
     stopExplorer(false);
     stopOrbitTour(); cancelTransition();
-    pausedExplorer = false;
     space.start(origin);
     controls.enabled = false;
     space.tick(0, camera, visibleWorlds(), true);
@@ -246,17 +243,17 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     }
     redraw();
   }
-  function startExplorer() {
+  function startExplorer(testDrive?: TestDrive) {
     if(!body || flying || isSecretBody(body))return;
     rememberOrbit();
     stopSpaceFlight();
     finishGrab(true);stopOrbitTour();cancelTransition();
-    mode="explore";poseView={zone:null,project:null};pausedExplorer=false;
+    mode="explore";poseView={zone:null,project:null};
     const pad=playground();
     const spawn=pad?pad.root.getWorldPosition(new T.Vector3()).sub(new T.Vector3(...planets[body].center)).normalize():body==="home"?homeOrbit.clone():frontNormal.clone();
     const heading=pad?new T.Vector3(0,0,-1).transformDirection(pad.root.matrixWorld):new T.Vector3(0,0,-1);
     const start = capturePose();
-    explorer.start(body,spawn,heading);controls.enabled=false;
+    explorer.start(body,spawn,heading,testDrive);controls.enabled=false;
     explorer.tick(0,camera,body==="home"?play.bounds:detail?.bounds??[],!motion.matches,()=>{},true);
     const end = capturePose();
     camera.up.copy(start.up);
@@ -285,7 +282,9 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
   let atlasFocus: Body | null = null;
   let moonKnown = false, unknown = false, garage = false;
   let previous = 0, worldTime = 0, pending = 0, timer = 0, flightToken = 0;
-  let engineDpr = 1, fastBudget = !software, slow = 0;
+  let engineDpr = 1;
+  let adaptiveScale = 1;
+  let performanceWindow = { elapsed: 0, frames: 0 };
   let started = false, disposed = false, lost = false, dragging = false, ready = false, flying = false;
   let flight: { tween: gsap.core.Tween; start: number; duration: number; progress: number; maxStep: number; finish: () => void } | undefined;
   let transitOrigin: (CameraPose & { focus: boolean; piloting: boolean }) | undefined;
@@ -694,7 +693,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     pending = 0;
     const seconds = previous ? Math.min((now - previous) / 1000, .12) : .016;
     previous = now;
-    const animate = !motion.matches;
+    const animate = !motion.matches && !pausedExplorer;
     const shifting = openingComposition(seconds);
     const decorated = fx && quality !== "economy";
     if (animate) worldTime += seconds;
@@ -723,7 +722,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     const autoGlobe = auto && animate && manualOrbit() && !tour && !dragging && !coasting && now >= manualUntil;
     if (autoGlobe) rotateGlobe(camera.position, controls.target, camera.up, seconds * .045, 0);
     controls.autoRotate = false;
-    const orbiting = coasting || autoGlobe || (!wholePlanet && !space.active && !explorer.active && !flight && !tour && !grabbed && controls.update(seconds));
+    const orbiting = coasting || autoGlobe || (!pausedExplorer && !wholePlanet && !space.active && !explorer.active && !flight && !tour && !grabbed && controls.update(seconds));
     if (space.active && !flying && !flight) {
       if (!pausedExplorer) { space.tick(seconds, camera, visibleWorlds()); controls.target.copy(space.aim); }
       if (now - lastExplorerReport > 120) { lastExplorerReport = now; callbacks.spaceStatus(space.status(visibleWorlds())); }
@@ -735,7 +734,9 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     } else if (!flight) { keepOutside(); camera.lookAt(controls.target); }
     if (animate && !flying) detail?.update(worldTime, decorated);
     const props = playground();
-    props?.update(seconds, animate);
+    if (!pausedExplorer) props?.update(seconds, animate, (strength, toy) => {
+      play.sound.impact(strength / 9, toy.root.getWorldPosition(toyPoint));
+    });
     universe.update(worldTime, animate);
     play.tick(seconds, animate && !flying, decorated);
     play.sound.spatial(camera, space.active ? space.position : undefined, space.boosting ? 1 : Math.min(1, space.speed / 55));
@@ -752,23 +753,43 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     sun.color.setRGB(1 - night * .25, .94 - night * .23, .86 + night * .12);
     ambient.intensity = 1.02 - night * .38;
     const moving = space.active || explorer.active || !!flight || !!tour || dragging || !!orbiting;
-    if (moving && seconds > .064) slow = Math.min(12, slow + 1);
-    else slow = Math.max(0, slow - 1);
-    if (slow > 5) fastBudget = false;
+    if (moving && !pausedExplorer && !software && quality === "auto") {
+      performanceWindow.elapsed += seconds;
+      performanceWindow.frames++;
+      if (performanceWindow.elapsed >= .8) {
+        const average = performanceWindow.elapsed / performanceWindow.frames;
+        if (average > .024) adaptiveScale = Math.max(.53, adaptiveScale * .88);
+        else if (average < .0178) adaptiveScale = Math.min(1, adaptiveScale + .07);
+        performanceWindow = { elapsed: 0, frames: 0 };
+      }
+    } else if (!moving) {
+      performanceWindow = { elapsed: 0, frames: 0 };
+    }
     const chart = body === null && !flying;
     const softwareBudget = chart ? 580_000 : moving ? 135_000 : 475_000;
-    const budget = software ? softwareBudget : fastBudget && quality !== "economy" ? 1_440_000 : 390_000;
+    const budget = software ? softwareBudget : quality === "economy" ? 390_000 : quality === "high" ? 2_050_000 : 1_440_000 * adaptiveScale ** 2;
     const ratio = Math.min(devicePixelRatio || 1, quality === "high" ? 1.55 : 1.25, Math.sqrt(budget / (bounds.x * bounds.y)));
     if (Math.abs(ratio - engineDpr) > .018 || canvas.width !== Math.floor(bounds.x * engineDpr) || canvas.height !== Math.floor(bounds.y * engineDpr)) {
       engineDpr = ratio;
       renderer.setDrawingBufferSize(bounds.x, bounds.y, ratio);
     }
-    if (body === "home") cullHome(camera.position);
+    if (body === "home") {
+      cullHome(camera.position);
+      if (explorer.active || camera.position.length() < planets.home.radius * 1.8) home.loadSurfaces(redraw);
+    }
     universe.highlight(atlasFocus, camera.position);
     detail?.cull(camera.position);
     updateShowroom();
     renderer.render(scene, camera);
-    if (canvas.dataset.telemetry === "camera") {
+    if (canvas.dataset.telemetry === "camera" || canvas.dataset.telemetry === "interaction") {
+      const inspectInteractions = canvas.dataset.telemetry === "interaction";
+      const area = inspectInteractions ? canvas.getBoundingClientRect() : null;
+      const screenPoint = (root: T.Object3D) => {
+        const aim = new T.Box3().setFromObject(root).getCenter(new T.Vector3()).project(camera);
+        return area && Math.abs(aim.x) < 1 && Math.abs(aim.y) < 1 && Math.abs(aim.z) < 1
+          ? [area.x + (aim.x * .5 + .5) * area.width, area.y + (.5 - aim.y * .5) * area.height]
+          : null;
+      };
       canvas.dispatchEvent(new CustomEvent("world-camera-frame", { detail: {
         view: [...camera.matrixWorldInverse.elements],
         eye: camera.position.toArray(),
@@ -777,6 +798,12 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
         body: body ?? "system",
         ship: space.active ? { position: space.position.toArray(), speed: space.speed } : undefined,
         memory: { ...renderer.info.memory },
+        interactions: inspectInteractions ? {
+          actions: (detail?.interactive ?? []).filter(item => visibleTree(item.root))
+            .map(item => ({ action: item.prompt, point: screenPoint(item.root) })),
+          props: (playground()?.toys ?? []).filter(toy => visibleTree(toy.root))
+            .map(toy => ({ id: toy.id, point: screenPoint(toy.root) })),
+        } : undefined,
       } }));
     }
     projectMarkers();
@@ -855,7 +882,13 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
             find(id) {
               play.find(id);
               if (id === "gold") garage = true;
-            }, has: play.has, notice: callbacks.surfaceNotice, alert: play.sound.play, beat: play.sound.beat, portal: play.portal,
+            }, has: play.has, notice: callbacks.surfaceNotice,
+            drive: (lane, distance) => {
+              if (explorer.status().vehicle === "test-drive") return;
+              startExplorer({ lane, distance, onLap: () => play.find("trackLap") });
+              callbacks.surfaceNotice("trackStarted");
+            },
+            reducedMotion: () => motion.matches, alert: play.sound.play, beat: play.sound.beat, portal: play.portal,
           }, weather);
           previewPrepared = prepared;
           prepared.root.visible = false;
@@ -1276,7 +1309,12 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     setAuto(value: boolean) { auto = value; redraw(); },
     setDay(value: typeof day) { day = value; redraw(); },
     setEffects(value: boolean) { fx = value; if (motion.matches) detail?.update(0, false); redraw(); },
-    setQuality(value: typeof quality) { quality = value; fastBudget = !software; redraw(); },
+    setQuality(value: typeof quality) {
+      quality = value;
+      adaptiveScale = 1;
+      performanceWindow = { elapsed: 0, frames: 0 };
+      redraw();
+    },
     setSound(value: boolean) { play.sound.setEnabled(value); },
     setFinds(ids: FindId[], moon: boolean, secret: boolean) { play.setFinds(ids); moonKnown = moon; unknown = secret; garage = ids.includes("gold"); show(); redraw(); },
     portal() { play.portal(); redraw(); },
@@ -1289,7 +1327,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
       document.removeEventListener("visibilitychange", visibility);
       motion.removeEventListener("change", reduced);
       canvas.removeEventListener("webglcontextlost", contextLost);
-      sun.shadow.dispose(); environment?.dispose(); weather.dispose(); renderer.dispose();
+      sun.shadow.dispose(); scene.environment?.dispose(); weather.dispose(); renderer.dispose();
       if (!lost) renderer.forceContextLoss();
       canvas.remove();
     },
@@ -1330,6 +1368,10 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
   document.addEventListener("visibilitychange", visibility);
   motion.addEventListener("change", reduced);
   observer.observe(host);
+  if (!low) void loadLighting(signal).then(environment => {
+    if (disposed || signal.aborted) environment.dispose();
+    else { scene.environment = environment; redraw(); }
+  }).catch(() => {});
   redraw();
   return controller;
 }
