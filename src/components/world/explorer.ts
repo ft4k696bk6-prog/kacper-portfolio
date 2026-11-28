@@ -70,11 +70,16 @@ export function makeExplorer(scene:T.Scene) {
       if(target===ship)fallbackShip.visible=false;
     } catch { /* Local procedural vehicle remains available when the optional model cannot load. */ }
   }
-  void asset("craft-speederc.glb",ship,1.8,new T.Vector3(0,.1,0),Math.PI);
-  void asset("hangar-roundglass.glb",outpost,2.4,new T.Vector3(-3.2,0,-1.7),.4);
-  void asset("satellitedish.glb",outpost,1.55,new T.Vector3(2.5,0,-1.9),-.4);
-  void asset("astronauta.glb",outpost,.85,new T.Vector3(-1.8,0,.7),.5);
-  void asset("rock-crystals.glb",outpost,1.1,new T.Vector3(2.9,0,1.8));
+  let requestedSurfaceModels = false;
+  function loadSurfaceModels() {
+    if (requestedSurfaceModels) return;
+    requestedSurfaceModels = true;
+    void asset("craft-speederc.glb", ship, 1.8, new T.Vector3(0, .1, 0), Math.PI);
+    void asset("hangar-roundglass.glb", outpost, 2.4, new T.Vector3(-3.2, 0, -1.7), .4);
+    void asset("satellitedish.glb", outpost, 1.55, new T.Vector3(2.5, 0, -1.9), -.4);
+    void asset("astronauta.glb", outpost, .85, new T.Vector3(-1.8, 0, .7), .5);
+    void asset("rock-crystals.glb", outpost, 1.1, new T.Vector3(2.9, 0, 1.8));
+  }
   let requestedTestCar = false;
   async function loadTestCar() {
     if (requestedTestCar) return;
@@ -173,6 +178,7 @@ export function makeExplorer(scene:T.Scene) {
       void loadTestCar();
       return;
     }
+    loadSurfaceModels();
     positionSignals(normal);
     outpost.position.copy(center).addScaledVector(normal,groundRadius(normal)+.15);
     outpost.quaternion.setFromUnitVectors(T.Object3D.DEFAULT_UP,normal);

@@ -29,8 +29,8 @@ export function makeUniverse(low: boolean, onSkyLoad?: () => void) {
   objects.set("home", home.group);
   group.add(home.group);
   selectable.push(homeTarget);
-  for (const id of visibleBodies(true, true, true)) {
-    if (id === "home") continue;
+  function ensurePlanet(id: Body) {
+    if (objects.has(id)) return;
     const skin = makePlanetSkin(id, true, true);
     const system = new T.Group().add(skin);
     system.position.fromArray(planets[id].center);
@@ -48,9 +48,13 @@ export function makeUniverse(low: boolean, onSkyLoad?: () => void) {
       const ash = new T.Color(hue).lerp(new T.Color("#ba9c7e"), .44);
       system.add(orbitalDebris(planets[id].radius, ash, low, id === "cardevo" ? "rail" : "dust"));
     }
+    system.add(orbitLandmarks(id));
+    levels.set(id, planetLod([system], true));
   }
 
+  let atlasPopulated = false;
   function populateAtlas() {
+    atlasPopulated = true;
     const sites = new Set<SurfaceStop>([
       "hq", "lab", ...projectBodies.filter(id => id !== "jalapeno" && id !== "cardevo"),
     ]);
@@ -63,10 +67,7 @@ export function makeUniverse(low: boolean, onSkyLoad?: () => void) {
       }
     }
     homeLandmarks.add(orbitLandmarks("home"));
-    for (const [id, planet] of objects) {
-      if (id !== "home") planet.add(orbitLandmarks(id));
-      levels.set(id, planetLod([planet], true));
-    }
+    for (const [id, planet] of objects) levels.set(id, planetLod([planet], true));
   }
 
   const orbitGroup = new T.Group();
@@ -225,9 +226,14 @@ export function makeUniverse(low: boolean, onSkyLoad?: () => void) {
   const transitProbe = new T.Vector3();
   group.add(orbitGroup);
   function show(system: boolean, active: Body | null, revealedMoon: boolean, unknown: boolean, garage: boolean) {
-    if ((system || revealedMoon) && !levels.size) populateAtlas();
-    orbitGroup.visible = system;
     const revealed = visibleBodies(revealedMoon, unknown, garage);
+    if (system) {
+      revealed.forEach(ensurePlanet);
+      if (!atlasPopulated) populateAtlas();
+    } else if (active === "home" && revealedMoon) {
+      ensurePlanet("moon");
+    }
+    orbitGroup.visible = system;
     objects.forEach((object, id) => {
       levels.get(id)?.(0);
       object.quaternion.copy(portraits.get(id)!);

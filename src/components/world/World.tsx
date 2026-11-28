@@ -66,7 +66,6 @@ export function World({ locale }: { locale: WorldLocale }) {
   const [sceneAttempt, setSceneAttempt] = useState(0);
   const stage = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
-  const poster = useRef<HTMLImageElement>(null);
   const scene = useRef<WorldController | null>(null);
   const copyArea = useRef<HTMLElement>(null);
   const markers = useRef<Partial<Record<StopId, HTMLButtonElement | null>>>({});
@@ -142,8 +141,7 @@ export function World({ locale }: { locale: WorldLocale }) {
       gameRef.current.arrive("home");
       setStatus("static");
     };
-    let paint = 0;
-    // Decode and paint the overview artwork before starting GPU and shader setup.
+    // Let the shell paint while its media and the game bundle load independently.
     const loadScene = () => {
       import("./scene").then(async ({ createWorld }) => {
         if (stopped) return;
@@ -216,11 +214,7 @@ export function World({ locale }: { locale: WorldLocale }) {
         }
       }, fallback);
     };
-    const decoded = poster.current?.decode() ?? Promise.resolve();
-    decoded.catch(() => {}).then(() => {
-      if (stopped) return;
-      paint = requestAnimationFrame(() => { paint = requestAnimationFrame(loadScene); });
-    });
+    let paint = requestAnimationFrame(() => { paint = requestAnimationFrame(loadScene); });
     return () => {
       stopped = true;
       abort.abort();
@@ -432,7 +426,7 @@ export function World({ locale }: { locale: WorldLocale }) {
           if (event.pointerType === "mouse" && event.target instanceof HTMLCanvasElement) stage.current?.focus({ preventScroll: true });
         }}>
         <div className={styles.fallback} aria-hidden="true">
-          <Image ref={poster} src="/images/world/model.webp" alt="" fill unoptimized priority fetchPriority="high" />
+          <Image src="/images/world/model.webp" alt="" fill unoptimized priority fetchPriority="high" />
         </div>
         <div className={styles.canvas} ref={host} />
         {status === "ready" && <GameBeacons game={game} copy={gt} scene={scene} locale={locale} opening={showOpening} />}
