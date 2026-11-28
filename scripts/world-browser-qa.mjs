@@ -202,7 +202,7 @@ async function verifyPoles(page, body) {
   // Reset only through the player's explicit camera control before measuring geographic latitude.
   await page.locator(pause).click();
   const menu = page.locator("#world-menu[open]");
-  const reset = menu.getByRole("button", { name: "Reset camera", exact: true });
+  const reset = menu.getByRole("button", { name: "Reset camera", exact: true, includeHidden: true });
   const summary = reset.locator("xpath=ancestor::details/summary");
   if (!await reset.isVisible()) await summary.click();
   await reset.click();
@@ -516,16 +516,16 @@ async function manualFlight(page) {
 async function discoveryPersists(page) {
   if (await page.locator("dialog[open]").count()) await closeDialog(page);
   await page.locator(pause).click();
-  const scan = page.getByRole("button", { name: /scan/i });
-  const observatory = page.getByRole("button", { name: "Observatory", exact: true });
+  const scan = page.getByRole("button", { name: /scan/i, includeHidden: true });
+  const observatory = page.getByRole("button", { name: "Observatory", exact: true, includeHidden: true });
   if (await observatory.count()) {
-    await observatory.locator("xpath=ancestor::details/summary").click();
+    if (!await observatory.isVisible()) await observatory.locator("xpath=ancestor::details/summary").click();
     await observatory.click();
     await page.locator(worldSelector("system")).waitFor({ timeout: 30000 });
     await page.locator('[data-map-body="moon"][data-visible="true"]').click();
     await page.locator(worldSelector("moon")).waitFor({ timeout: 30000 });
   } else {
-    await scan.locator("xpath=ancestor::details/summary").click();
+    if (!await scan.isVisible()) await scan.locator("xpath=ancestor::details/summary").click();
     await scan.click();
     await page.locator('[data-beacon="ufo"][data-visible="true"]').click({ timeout: 20000 });
   }
@@ -608,7 +608,7 @@ try {
     if (await page.locator(`${game}[data-render="ready"]`).count()) {
       results.memory.initialHome = await memorySample(page);
       await attempt("home mouse pitch through both poles and yaw", () => verifyPoles(page, "home"));
-      await attempt("keyboard orbit and wheel zoom", async () => {
+      await attempt("keyboard orbit, roll and wheel zoom", async () => {
         const before = await latestView(page);
         await page.locator(stage).focus();
         await page.keyboard.press("ArrowRight");
@@ -618,6 +618,13 @@ try {
         }, before, { timeout: 9000 });
         const turned = await latestView(page);
         assert.ok(angle(backwards(before), backwards(turned)) > .05, "ArrowRight did not turn camera");
+        await page.keyboard.press("z");
+        await page.waitForFunction(before => {
+          const view = window.__worldQA.latest?.view;
+          return view && Math.hypot(view[1] - before[1], view[5] - before[5], view[9] - before[9]) > .08;
+        }, turned);
+        const rolled = await latestView(page);
+        assert.ok(angle(backwards(turned), backwards(rolled)) < .01, "Camera roll changed its target axis");
         const area = await region(page);
         await page.mouse.move(area.x, area.y);
         const beforeWheel = await page.evaluate(() => window.__worldQA.latest.at);
@@ -660,6 +667,15 @@ try {
         await attempt("Cardevo project card", () => showProject(page, "cardevo"));
         await attempt("return to home after world switching", () => travel(page, "home"));
         results.memory.returnHome = await memorySample(page);
+        await attempt("repeated travel reuses the warmed GPU resources", async () => {
+          for (const body of ["starcars", "home", "starcars", "home"]) await travel(page, body);
+          const warmed = results.memory.returnHome.gpu.three;
+          const after = results.memory.repeatedReturn = await memorySample(page);
+          assert.equal(after.documents, results.memory.returnHome.documents);
+          assert.ok(after.gpu.three.geometries <= warmed.geometries + 24, "Geometries increased across repeated round trips");
+          assert.ok(after.gpu.three.textures <= warmed.textures + 2, "Textures increased across repeated round trips");
+          return { before: warmed, after: after.gpu.three };
+        });
         await attempt("secret discovery persists after reload", () => discoveryPersists(page));
         await attempt("PL, EN and UK project hash and classic links", () => routeRegression(page));
       }
@@ -704,7 +720,7 @@ try {
         await staticPage.goto(origin + "/en/world#project-starcars", { waitUntil: "domcontentloaded" });
         await staticPage.locator(`${game}[data-render="static"]`).waitFor({ timeout: 20000 });
         const title = await staticPage.getByTestId("world-place").locator("h2").innerText();
-        assert.equal(title, "StarCars");
+        assert.equal(title, "StarCars Import");
         await shot(staticPage, `${mode}-static`);
       });
       await staticContext.close();

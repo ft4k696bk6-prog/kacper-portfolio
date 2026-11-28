@@ -6,9 +6,11 @@ Portfel projektów działa pod adresami `/world`, `/en/world` i `/uk/world`. Wej
 
 | Cel | Sterowanie |
 | --- | --- |
-| Obejrzyj planetę | Przeciągnij palcem lub myszą. Użyj gestu dwoma palcami, kółka albo klawiszy + i −, by zmienić zoom. Strzałki na scenie obracają kamerę. |
-| Przejdź między światami | Użyj Mapy układu lub menu. Wskazanie planety myszą lub klawiaturą pokazuje jej opis. Wybierz planetę, aby polecieć. Klawisz G otwiera mapę, a Escape przerywa lot. |
-| Odzyskaj kadr | Użyj przycisku z okrągłą strzałką obok opisu planety lub mapy. |
+| Obejrzyj planetę | Przeciągnij palcem lub myszą. Rozsuń palce, użyj kółka albo klawiszy + i −, by zmienić zoom. Strzałki na scenie swobodnie obracają widok, a Z i C oraz skręt dwóch palców przechylają kamerę. |
+| Podróżuj | Otwórz Mapę układu przyciskiem albo klawiszem G. Wybierz świat i potwierdź szybką podróż lub ustaw cel podczas ręcznego lotu. Escape przerywa automatyczną podróż. |
+| Leć samodzielnie | WASD lub strzałki sterują w płaszczyźnie. Q i R zmieniają głębokość, B hamuje, a Spacja daje turbo. E wprowadza na orbitę w zasięgu celu. Na telefonie służy do tego drążek i przyciski manewrów. |
+| Zejdź na powierzchnię | Użyj opcji „Powierzchnia”. Oglądaj urządzenia, wciskaj fizyczne przyciski lub złap rekwizyt, przeciągnij go i puść. |
+| Odzyskaj kadr | Wybierz Pauza → Kamera → Ustaw kamerę od nowa. |
 | Zobacz projekt | Wybierz „Zobacz realizacje” na wejściu albo „O projekcie” podczas wizyty na planecie. Możesz też wybrać obiekt na powierzchni lub otworzyć kartę z menu. |
 | Odkrywaj | Klikaj miejsca w scenie. E aktywuje najbliższą widoczną wskazówkę. Dziennik zachowuje stan w przeglądarce. |
 | Fotografuj | Klawisz F lub menu kamery włącza tryb zdjęć. Escape przywraca interfejs. |
@@ -28,10 +30,22 @@ Grafika, oświetlenie i intensywność efektów są regulowane w menu. Dźwięk 
 | BeatMarket | Sceny, ruchomy tłum, pokaz świetlny i syntetyczne warianty muzyki. |
 | Isto Kebab | Bistro z menu i zamówieniami, stragany i gotująca postać. |
 | Jalapeno | Plac z przyczepą gastronomiczną odsyła do istniejącej realizacji marketingowej. |
+| Cardevo | Terminal przepustek, kawiarnia, stacja i nagrody. Stan pieczątek pojawia się na ekranie obu symulowanych portfeli i zapisuje się w dzienniku. |
 
 Dodatkowe ciała niebieskie pojawiają się na mapie po odkryciu.
 
-## Kadry z buildu produkcyjnego
+## Testy aktualnego wydania
+
+Przebieg Chromium, pomiary i materiały są opisane w [QUALITY_GATE.md](../../QUALITY_GATE.md). Narzędzie rejestruje faktyczny rendering WebGL2, w tym pozycję kamery i ponowne wykorzystanie geometrii po podróżach. Działa także z Chromium skonfigurowanym na SwiftShader.
+
+```sh
+npm install --prefix /tmp/bernecki-qa playwright
+/tmp/bernecki-qa/node_modules/.bin/playwright install ffmpeg
+PLAYWRIGHT_MODULE=/tmp/bernecki-qa/node_modules/playwright/index.mjs \
+  WORLD_URL=http://localhost:3000 node scripts/world-browser-qa.mjs
+```
+
+## Kadry z wydania atlasu
 
 - [Wejście](screenshots/atlas-home.webp) · [Atlas](screenshots/atlas-map.webp) · [Menu](screenshots/atlas-menu.webp)
 - [Podświetlenie planety](screenshots/atlas-highlight.webp) · [Postęp lotu](screenshots/atlas-travel.webp)
