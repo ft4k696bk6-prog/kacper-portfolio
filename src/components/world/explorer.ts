@@ -92,8 +92,7 @@ export function makeExplorer(scene:T.Scene) {
       const center = bounds.getCenter(new T.Vector3());
       const size = 1.64 / (bounds.max.z - bounds.min.z);
       model.scale.setScalar(size);
-      model.position.set(center.x * size, -bounds.min.y * size, center.z * size);
-      model.rotation.y = Math.PI;
+      model.position.set(-center.x * size, -bounds.min.y * size, -center.z * size);
       model.traverse(node => {
         if (!(node instanceof T.Mesh)) return;
         const materials = Array.isArray(node.material) ? node.material : [node.material];
