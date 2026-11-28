@@ -456,3 +456,11 @@ main[data-driving="true"] .beacon[data-beacon="landmark"]{display:none}
 main[data-driving="true"] .toyTag{opacity:.75}
 main[data-driving="true"] .notice:not(:empty){top:14px;left:auto;right:0;transform:none;max-width:42%;border-radius:14px}
 @media(max-width:830px){main[data-driving="true"] .notice:not(:empty){top:100px;left:50%;right:auto;transform:translateX(-50%);max-width:90%}}
+
+.legacyDirection{display:none}
+main[data-opening="true"] .playControls{display:none}
+main[data-opening="true"] .hud{right:0}
+main[data-opening="true"] .hud [data-traverse="true"],main[data-opening="true"] .hud .count{display:none}
+main[data-opening="true"] .beacon[data-beacon="nearby"]{display:none}
+main[data-opening="true"] .hud .travelAction{background:#d9e8f4;color:#142d44}
+@media(max-width:830px){main[data-opening="true"] .hud{left:50%;right:auto} .playControls .playActions{display:flex;align-items:center;flex-wrap:wrap;gap:6px}.toyCount{display:none}}

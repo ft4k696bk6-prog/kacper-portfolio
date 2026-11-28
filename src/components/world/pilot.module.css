@@ -15,3 +15,6 @@
 @media(min-width:1000px) and (pointer:fine){.joystick{bottom:62px;opacity:.72}.actions{bottom:62px}}
 @media(max-width:830px){.mission{top:7px;padding:10px 11px}.radar{left:auto;right:0;transform:none;top:7px}.keyboard{display:none}.joystick{bottom:76px;width:106px;height:106px}.actions{bottom:76px}.nav button{font-size:.72rem;padding:0 8px;gap:5px}.nav{width:max-content}.nav button svg{width:17px}.nav button:last-child{padding:0 9px}}
 @media(max-width:380px){.nav button span{display:none}.nav button{min-width:56px}.mission{width:62%}}
+
+@media(min-width:1000px){.keyboard{bottom:155px;left:4px;max-width:170px;line-height:1.5}.joystick{opacity:.55}}
+@media(max-height:500px) and (orientation:landscape){.mission{width:205px;top:3px}.radar{top:3px}.joystick{width:94px;height:94px;bottom:20px}.actions{bottom:20px}.nav{bottom:6px}.keyboard{display:none}}

@@ -103,7 +103,7 @@ export function GameHud({ game, copy, scene, change, openLog, openTravel, beginP
       </div>
     </div>}
     {!transit && !system && <div className={styles.playControls}>
-      <DirectionPad scene={scene} copy={copy} />
+      <div className={styles.legacyDirection}><DirectionPad scene={scene} copy={copy} /></div>
       {!(["moon","garage","signal"] as string[]).includes(body) && <div className={styles.playActions}>
         <button type="button" className={styles.playPrimary} onClick={beginDrive}><Compass size={20} aria-hidden="true"/><span>{copy.pilot}</span></button>
         <button type="button" className={styles.interactAction} onClick={beginPlay}><Hand size={17}/><span>{copy.playZone}</span></button>

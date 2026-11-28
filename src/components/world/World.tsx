@@ -445,11 +445,11 @@ export function World({ locale }: { locale: WorldLocale }) {
             <span className={styles.titleLine}><em data-world-line="">Universe.</em></span>
           </h1>
           {showOpening && <>
-            <p className={styles.introLead} data-world-reveal="">{editorial.lead}</p>
+            <p className={styles.introLead} data-world-reveal="">{gt.gameIntro}</p>
             <div className={styles.introActions} data-world-reveal="">
               {status !== "static" && <button type="button" className={styles.primary} aria-busy={status === "loading"}
                 disabled={status === "loading"} onClick={beginDrive}>
-                <span>{gt.exploreNow}</span><span className={styles.actionIcon}><ArrowUpRight size={17} strokeWidth={1.35} aria-hidden="true" /></span>
+                <span>{gt.exploreNow}</span><span className={styles.actionIcon}><ArrowUpRight size={17} strokeWidth={1.8} aria-hidden="true" /></span>
               </button>}
               <button type="button" className={styles.introSecondary} onClick={() => selectZone("gallery")}>
                 {editorial.projects}<ArrowDown size={16} strokeWidth={1.35} aria-hidden="true" />
@@ -547,7 +547,7 @@ export function World({ locale }: { locale: WorldLocale }) {
           {projectBodies.map(id =>
             <button type="button" key={id} aria-current={activeStop === id || game.body === id ? "location" : undefined}
               onClick={() => { closeMenu(); if (status === "ready") { if (game.body === id) changeMode("explore"); else void scene.current?.fly(id); } else selectStop(id); }} data-testid={`nav-${id}`}>
-                <span className={styles.navBody}><span className={styles.navPlanet} style={{ "--planet-color": `#${planets[id].colors[2].toString(16).padStart(6, "0")}` } as CSSProperties} aria-hidden="true" /><span><strong>{stopLabel(id)}</strong><small>{gt.worldNotes[id]}</small></span></span>
+                <span className={styles.navBody}><span className={styles.destinationArt}><Image src={`/images/world/${id}.webp`} alt="" fill sizes="160px" unoptimized /></span><span><strong>{stopLabel(id)}</strong><small>{gt.worldNotes[id]}</small></span></span>
                 <ChevronRight size={16} strokeWidth={1.35} aria-hidden="true" />
               </button>
           )}

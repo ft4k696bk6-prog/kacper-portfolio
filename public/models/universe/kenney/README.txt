@@ -1,0 +1,1 @@
+Kenney Space Kit, CC0 1.0 Universal. Original: https://kenney.nl/assets/space-kit. GLB redistribution: https://github.com/Hidencod/tge-assets/tree/main/packs/space-kit. Files are stored locally, not fetched at runtime from third parties.

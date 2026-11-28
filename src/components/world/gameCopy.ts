@@ -37,6 +37,7 @@ export function gameCopy(locale: WorldLocale) {
     controls: l("Sterowanie", "Controls", "Керування"),
     playZone: l("Strefa zabawy", "Play zone", "Ігрова зона"),
     pilot: l("Pilotuj", "Pilot", "Пілотувати"),
+    gameIntro: l("Wsiądź do pojazdu, odwiedzaj planety i odkrywaj projekty. To Ty decydujesz, dokąd lecisz.", "Take the controls, travel between planets and discover projects. You choose where to go.", "Керуйте транспортом, відвідуйте планети й відкривайте проєкти. Ви обираєте маршрут."),
     orbitView: l("Widok planety", "Planet view", "Вид планети"),
     mission: l("Odnajdź kryształy", "Find the crystals", "Знайдіть кристали"),
     missionComplete: l("Planeta zbadana! Wszystkie kryształy odnalezione.", "Planet explored! All crystals found.", "Планету досліджено! Усі кристали знайдено."),

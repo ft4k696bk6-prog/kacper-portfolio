@@ -1,4 +1,5 @@
 import * as T from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { box, solid, disposeObjects } from "./gameObjects";
 import type { Body } from "./discoveries";
 import { planets } from "./planets";
@@ -39,6 +40,32 @@ export function makeExplorer(scene:T.Scene) {
       box(.10,.07,.63,glow,x,.13,0,.025),box(.13,.11,.08,gold,x,.30,-.56,.025));
   }
   ship.add(box(.30,.08,.08,glow,0,.34,-.73,.025));
+  const fallbackShip = new T.Group();
+  for (const child of [...ship.children]) fallbackShip.add(child);
+  ship.add(fallbackShip);
+  const outpost = new T.Group(); outpost.visible=false; scene.add(outpost);
+  const loader = new GLTFLoader();
+  let disposed=false;
+  async function asset(name:string, target:T.Group, size:number, at:T.Vector3, angle=0) {
+    try {
+      const loaded=(await loader.loadAsync("/models/universe/kenney/"+name)).scene;
+      if(disposed){disposeObjects(loaded);return;}
+      const bounds=new T.Box3().setFromObject(loaded);
+      const dimensions=bounds.getSize(new T.Vector3()), middle=bounds.getCenter(new T.Vector3());
+      const scale=size/Math.max(dimensions.x,dimensions.y,dimensions.z, .001);
+      loaded.scale.multiplyScalar(scale);
+      loaded.position.set(-middle.x*scale,-bounds.min.y*scale,-middle.z*scale);
+      const model=new T.Group();model.add(loaded);model.position.copy(at);model.rotation.y=angle;
+      loaded.traverse(object=>{if(object instanceof T.Mesh){object.castShadow=true;object.receiveShadow=true;}});
+      target.add(model);
+      if(target===ship)fallbackShip.visible=false;
+    } catch { /* Local procedural vehicle remains available when the optional model cannot load. */ }
+  }
+  void asset("craft-speederc.glb",ship,1.8,new T.Vector3(0,.1,0),Math.PI);
+  void asset("hangar-roundglass.glb",outpost,2.4,new T.Vector3(-3.2,0,-1.7),.4);
+  void asset("satellitedish.glb",outpost,1.55,new T.Vector3(2.5,0,-1.9),-.4);
+  void asset("astronauta.glb",outpost,.85,new T.Vector3(-1.8,0,.7),.5);
+  void asset("rock-crystals.glb",outpost,1.1,new T.Vector3(2.9,0,1.8));
   const signals=new T.Group(); scene.add(signals);
   const gemGeometry=new T.OctahedronGeometry(.31,0),ringGeometry=new T.TorusGeometry(.48,.045,8,24);
   const gemMat=new T.MeshStandardMaterial({color:0x9df6cf,emissive:0x49b98e,emissiveIntensity:1.2,roughness:.24,metalness:.16});
@@ -72,9 +99,11 @@ export function makeExplorer(scene:T.Scene) {
   }
   function start(next:Body,spawn:T.Vector3,viewForward:T.Vector3){
     body=next;center.fromArray(planets[body].center);normal=spawn.clone().normalize();forward=tangentForward(normal,viewForward);
-    vx=vy=inputX=inputY=0;boost=false;altitude=1.4;root.visible=signals.visible=active=true;positionSignals(normal);
+    vx=vy=inputX=inputY=0;boost=false;altitude=1.4;root.visible=signals.visible=outpost.visible=active=true;positionSignals(normal);
+    outpost.position.copy(center).addScaledVector(normal,groundRadius(normal)+.15);
+    outpost.quaternion.setFromUnitVectors(T.Object3D.DEFAULT_UP,normal);
   }
-  function stop(){active=false;root.visible=signals.visible=false;vx=vy=inputX=inputY=0;boost=false;}
+  function stop(){active=false;root.visible=signals.visible=outpost.visible=false;vx=vy=inputX=inputY=0;boost=false;}
   function tick(dt:number,camera:T.PerspectiveCamera,obstacles:{normal:T.Vector3;radius:number;height:number}[],animate:boolean,onCollect:()=>void,snap=false){
     if(!active)return;
     const decay=1-Math.exp(-dt*8),max=boost?10:5.8;
@@ -103,5 +132,5 @@ export function makeExplorer(scene:T.Scene) {
     camera.position.lerp(targetEye,blend);camera.up.lerp(normal,blend).normalize();camera.lookAt(targetAim);
   }
   signals.visible=false;
-  return {get active(){return active;},start,stop,tick,status,input(x:number,y:number,fast=false){inputX=T.MathUtils.clamp(x,-1,1);inputY=T.MathUtils.clamp(y,-1,1);boost=fast;},dispose(){root.removeFromParent();signals.removeFromParent();disposeObjects(root);disposeObjects(signals);}};
+  return {get active(){return active;},start,stop,tick,status,input(x:number,y:number,fast=false){inputX=T.MathUtils.clamp(x,-1,1);inputY=T.MathUtils.clamp(y,-1,1);boost=fast;},dispose(){disposed=true;root.removeFromParent();signals.removeFromParent();outpost.removeFromParent();disposeObjects(root);disposeObjects(signals);disposeObjects(outpost);}};
 }
