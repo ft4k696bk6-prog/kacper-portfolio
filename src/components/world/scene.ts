@@ -10,7 +10,7 @@ import { createPlay, type Beacon } from "./play";
 import { makeUniverse } from "./universe";
 import { clearancePose, flightPath, safeDirection, spheres, systemAxis } from "./cameraFlight";
 import { isSecretBody, planets, systemDistance } from "./planets";
-import { fullOrbitEye, resizeOrbitDistance } from "./cameraOrbit";
+import { fullOrbitEye, resizeOrbitDistance, orbitTourEye, orbitTourStep } from "./cameraOrbit";
 import type { Body, CameraMode, Destination, FindId } from "./discoveries";
 import type { ProjectScene } from "./planetScene";
 import { observatoryDirection } from "./worldLife";
@@ -27,6 +27,7 @@ type Callbacks = {
   planet: (id: Body, x: number, y: number, visible: boolean) => void;
   atlasFocus: (id: Body | null) => void;
   flightProgress: (progress: number) => void;
+  orbitTour: (active: boolean) => void;
   arrived: (body: Destination) => void;
   traveling: (body: Destination | null, keepPanel?: boolean) => void;
   moonRevealed: () => void;
@@ -114,6 +115,8 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
   let quality: "auto" | "economy" | "high" = "auto";
   let day: "cycle" | "day" | "night" = "cycle";
   let auto = false;
+  let manualUntil = 0;
+  let tour: { center: T.Vector3; start: T.Vector3; angle: number } | undefined;
   let fx = true;
   let nearShowroom = false;
   let atlasFocus: Body | null = null;
@@ -124,6 +127,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
   let flight: { tween: gsap.core.Tween; start: number; duration: number; progress: number; maxStep: number; finish: () => void } | undefined;
   let action: (() => void) | undefined;
   let press: { x: number; y: number; id: number } | undefined;
+  const pointers = new Set<number>();
   let previewPrepared: ProjectScene | undefined;
   let resetArrival: (() => void) | undefined;
 
@@ -324,8 +328,13 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
         done();
       }
     }
-    controls.autoRotate = auto && animate && !flying && !flight && !dragging && !!body && (!poseView.zone || mode === "explore");
-    const orbiting = !flight && controls.update(seconds);
+    if (tour && !flight && animate) {
+      tour.angle = orbitTourStep(tour.angle, seconds);
+      setPose({ target: tour.center, eye: orbitTourEye(tour.center, tour.start, tour.angle) });
+      if (tour.angle >= Math.PI * 2) stopOrbitTour();
+    }
+    controls.autoRotate = auto && animate && !tour && now >= manualUntil && !flying && !flight && !dragging && !!body && (!poseView.zone || mode === "explore");
+    const orbiting = !flight && !tour && controls.update(seconds);
     if (!flight) { keepOutside(); camera.lookAt(controls.target); }
     if (animate && !flying) detail?.update(worldTime, decorated);
     universe.update(worldTime, animate);
@@ -341,7 +350,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     sun.intensity = 2.65 - night * 1.68;
     sun.color.setRGB(1 - night * .25, .94 - night * .23, .86 + night * .12);
     ambient.intensity = 1.02 - night * .38;
-    const moving = !!flight || dragging || !!orbiting;
+    const moving = !!flight || !!tour || dragging || !!orbiting;
     if (moving && seconds > .064) slow = Math.min(12, slow + 1);
     else slow = Math.max(0, slow - 1);
     if (slow > 5) fastBudget = false;
@@ -363,7 +372,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
       ready = true;
       callbacks.rendered();
     }
-    if (flight || orbiting || dragging || controls.autoRotate) redraw();
+    if (flight || tour || orbiting || dragging || controls.autoRotate) redraw();
     else if (animate && !timer) {
       if (!low && quality !== "economy") redraw();
       else timer = window.setTimeout(() => { timer = 0; redraw(); }, software ? 80 : 19);
@@ -395,6 +404,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
       if (requested) focus(requested, instant);
       return;
     }
+    stopOrbitTour();
     const token = ++flightToken;
     highlightPlanet(null);
     cancelTransition();
@@ -529,6 +539,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     redraw();
   }
   function focus(view: View, instant: boolean) {
+    stopOrbitTour();
     poseView = view;
     if (!body || view.zone === "contact" || view.zone === "gallery" && view.project === null) { redraw(); return; }
     const next = focusOf(body, view);
@@ -600,11 +611,15 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     return play.pick(cast, distance) ?? resolved;
   }
   function down(event: PointerEvent) {
-    press = event.isPrimary && event.button === 0 ? { x: event.clientX, y: event.clientY, id: event.pointerId } : undefined;
+    stopOrbitTour();
+    manualUntil = performance.now() + 2500;
+    pointers.add(event.pointerId);
+    press = pointers.size === 1 && event.isPrimary && event.button === 0 ? { x: event.clientX, y: event.clientY, id: event.pointerId } : undefined;
   }
   function up(event: PointerEvent) {
+    pointers.delete(event.pointerId);
     const start = press; press = undefined;
-    if (!start || start.id !== event.pointerId || Math.hypot(start.x - event.clientX, start.y - event.clientY) > 7 || flying) return;
+    if (!start || pointers.size || start.id !== event.pointerId || Math.hypot(start.x - event.clientX, start.y - event.clientY) > 7 || flying || flight || mode === "photo") return;
     pick(event)?.(); redraw();
   }
   function encounter() {
@@ -613,6 +628,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     redraw();
   }
   function hover(event: PointerEvent) {
+    if (press && press.id === event.pointerId && Math.hypot(press.x - event.clientX, press.y - event.clientY) > 7) press = undefined;
     if (event.pointerType !== "mouse" || event.buttons || flying) return;
     if (!body && mode !== "photo") {
       setRay(event);
@@ -623,9 +639,10 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     }
     canvas.style.cursor = pick(event) ? "pointer" : "grab";
   }
-  function startDrag() { dragging = true; redraw(); }
+  function startDrag() { stopOrbitTour(); manualUntil = performance.now() + 2500; dragging = true; redraw(); }
   function stopDrag() {
     dragging = false;
+    manualUntil = performance.now() + 2500;
     // Releasing a drag or pinch must never launch a different destination.
     redraw();
   }
@@ -640,11 +657,14 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
   }
   function reduced() {
     controls.enableDamping = !motion.matches;
+    if (motion.matches) stopOrbitTour();
     if (motion.matches && flight) { const complete = flight.finish; cancelTransition(); complete(); }
     redraw();
   }
   function zoom(amount: number) {
     if (flying || flight) return;
+    stopOrbitTour();
+    manualUntil = performance.now() + 2500;
     offset.copy(camera.position).sub(controls.target);
     const distance = offset.length() * amount;
     camera.position.copy(controls.target).add(offset.setLength(T.MathUtils.clamp(distance, controls.minDistance, controls.maxDistance)));
@@ -652,6 +672,8 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
   }
   function nudge(x: number, y: number) {
     if (flying || flight) return;
+    stopOrbitTour();
+    manualUntil = performance.now() + 2500;
     offset.copy(camera.position).sub(controls.target);
     const spherical = new T.Spherical().setFromVector3(offset);
     spherical.theta += x;
@@ -661,8 +683,26 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     camera.position.copy(controls.target).add(offset.setFromSpherical(spherical));
     redraw();
   }
+  function stopOrbitTour() {
+    if (!tour) return;
+    tour = undefined;
+    manualUntil = performance.now() + 2500;
+    callbacks.orbitTour(false);
+    redraw();
+  }
+  function startOrbitTour() {
+    if (!body || flying || motion.matches) return;
+    if (tour) { stopOrbitTour(); return; }
+    orbitPlanet();
+    const center = controls.target.clone();
+    const start = camera.position.clone();
+    tour = { center, start, angle: 0 };
+    callbacks.orbitTour(true);
+    redraw();
+  }
   function orbitPlanet() {
     if (!body || flying) return;
+    stopOrbitTour();
     cancelTransition();
     mode = "explore";
     const target = new T.Vector3(...planets[body].center);
@@ -676,6 +716,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
   }
   function resetCamera() {
     if (flying) return;
+    stopOrbitTour();
     if (body && mode === "explore") {
       cancelTransition();
       setUp(body);
@@ -694,17 +735,18 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
 
   const observer = new ResizeObserver(resize);
   const controller = {
-    moveView, fly, zoom, nudge, inspect, revealMoon, stopFlight, highlightPlanet, resetCamera, orbitPlanet,
+    moveView, fly, zoom, nudge, inspect, revealMoon, stopFlight, highlightPlanet, resetCamera, orbitPlanet, startOrbitTour, stopOrbitTour,
     refresh() { resize(); redraw(); },
     setMode(next: CameraMode) {
       const previousMode = mode;
       mode = next;
-      if (next === "photo") highlightPlanet(null);
+      if (next === "photo") { stopOrbitTour(); highlightPlanet(null); }
       if (next === "explore" && previousMode !== "photo" && previousMode !== "explore") orbitPlanet();
       redraw();
     },
     scan() {
       if (body !== "home" || flying) return;
+      stopOrbitTour();
       cancelTransition();
       const start = camera.position.clone();
       const target = origin.clone();
@@ -735,7 +777,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     interact() { if (action) action(); else play.interact(); redraw(); },
     ufo: encounter,
     dispose() {
-      disposed = true; stopFlight();
+      disposed = true; stopOrbitTour(); stopFlight();
       cancelAnimationFrame(pending); window.clearTimeout(timer);
       observer.disconnect(); controls.dispose(); play.dispose(); detail?.dispose(); universe.dispose(); home.dispose(); planet.dispose();
       document.removeEventListener("visibilitychange", visibility);
@@ -764,7 +806,9 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
   canvas.addEventListener("pointerup", up);
   canvas.addEventListener("pointermove", hover);
   canvas.addEventListener("pointerleave", () => { if (!document.activeElement?.matches("[data-map-body]")) highlightPlanet(null); });
-  canvas.addEventListener("pointercancel", () => { press = undefined; });
+  canvas.addEventListener("pointercancel", event => { pointers.delete(event.pointerId); press = undefined; });
+  canvas.addEventListener("lostpointercapture", event => { pointers.delete(event.pointerId); });
+  canvas.addEventListener("wheel", () => { stopOrbitTour(); manualUntil = performance.now() + 2500; }, { passive: true });
   canvas.addEventListener("webglcontextlost", contextLost);
   document.addEventListener("visibilitychange", visibility);
   motion.addEventListener("change", reduced);

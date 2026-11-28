@@ -7,6 +7,7 @@ export function useWorldGame() {
   const [body, setBody] = useState<Destination>("home");
   const [transit, setTransit] = useState<Destination | null>(null);
   const [mode, setMode] = useState<CameraMode>("planet");
+  const [tourActive, setTourActive] = useState(false);
   const [chartedMoon, revealMoon] = useState(false);
   const [expedition, setExpedition] = useState<Expedition>(emptyExpedition);
   const [equipment, setEquipment] = useState({ auto: false, sound: false, fx: true, day: "cycle" as "cycle" | "day" | "night", quality: "auto" as "auto" | "economy" | "high" });
@@ -74,6 +75,6 @@ export function useWorldGame() {
     scene.setEffects(equipment.fx);
   }
 
-  return { body, transit, mode, expedition, equipment, notice, markers, notify, found, arrive, project, init, chartedMoon, revealMoon, setTransit, setMode, setEquipment,
+  return { body, transit, mode, tourActive, setTourActive, expedition, equipment, notice, markers, notify, found, arrive, project, init, chartedMoon, revealMoon, setTransit, setMode, setEquipment,
     atlasFocus, setAtlasFocus, flightTrack };
 }

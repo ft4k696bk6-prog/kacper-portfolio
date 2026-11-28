@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import Image from "next/image";
 import {
-  ArrowDown, ArrowUpRight, ChevronLeft, ChevronRight, Maximize2, Move, RotateCw, X,
+  ArrowDown, ArrowUpRight, ChevronLeft, ChevronRight, Maximize2, Move, RotateCw, Pause, X,
 } from "lucide-react";
 import { gsap } from "gsap";
 import { classicPaths, contactPaths, copy, mapStops, projectIndex, projects, projectStops, sceneStops, worldEditorial, worldPaths, zones, type ProjectId, type StopId, type WorldLocale, type Zone } from "./content";
@@ -80,7 +80,7 @@ export function World({ locale }: { locale: WorldLocale }) {
   const gallery = selection.project !== null ? projects[selection.project] : null;
   const [previewOpen, setPreviewOpen] = useState(false);
   const isOverview = selection.zone === null;
-  const showOpening = isOverview && game.body === "home" && game.mode !== "photo" && !game.transit;
+  const showOpening = isOverview && game.body === "home" && game.mode === "planet" && !game.transit;
   const focusOnChange = useRef(false);
 
   const go = useCallback((next: Selection, focus = true) => {
@@ -162,6 +162,7 @@ export function World({ locale }: { locale: WorldLocale }) {
             planet(id, x, y, visible) { gameRef.current.project(id, x, y, visible, true); },
             atlasFocus(id) { gameRef.current.setAtlasFocus(id); },
             flightProgress(progress) { gameRef.current.flightTrack.current?.style.setProperty("--flight-progress", String(progress)); },
+            orbitTour(active) { if (!stopped) gameRef.current.setTourActive(active); },
             moonRevealed() { gameRef.current.revealMoon(true); },
             found(id) {
               if (gameRef.current.found(id)) gameRef.current.notify(finds[id][localeIndex[locale]]);
@@ -257,6 +258,7 @@ export function World({ locale }: { locale: WorldLocale }) {
     if (event.key === "Escape") {
       if (modeDialog || menuOpen || photoPanel.current?.open) return;
       if (game.mode === "photo") { changeMode("explore"); return; }
+      if (game.tourActive) { scene.current?.stopOrbitTour(); return; }
       if (game.transit) { scene.current?.stopFlight(); return; }
       if (selection.zone) { go(overview); return; }
       if (game.body !== "home") void scene.current?.fly(game.body === "system" ? "home" : "system");
@@ -343,6 +345,7 @@ export function World({ locale }: { locale: WorldLocale }) {
     } else {
       game.setMode(mode);
       scene.current?.setMode(mode);
+      if (mode === "planet") scene.current?.resetCamera();
     }
     stage.current?.focus({ preventScroll: true });
   }
@@ -384,12 +387,13 @@ export function World({ locale }: { locale: WorldLocale }) {
         </div>
         <div className={styles.canvas} ref={host} />
         {status === "ready" && game.body !== "system" && !game.transit && game.mode !== "photo" &&
-          <button type="button" className={styles.orbitAction} aria-label={gt.orbitFull} title={gt.orbitFull}
-            aria-pressed={game.mode === "explore"} onClick={() => {
+          <button type="button" className={styles.orbitAction} aria-label={game.tourActive ? gt.orbitStop : gt.orbitFull} title={game.tourActive ? gt.orbitStop : gt.orbitFull}
+            aria-pressed={game.tourActive} onClick={() => {
+              if (game.tourActive) { scene.current?.stopOrbitTour(); return; }
               game.setMode("explore");
-              scene.current?.orbitPlanet();
-              stage.current?.focus({ preventScroll: true });
-            }}><RotateCw size={17} strokeWidth={1.8} aria-hidden="true" /><span>360°</span></button>}
+              if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) scene.current?.orbitPlanet();
+              else scene.current?.startOrbitTour();
+            }}>{game.tourActive ? <Pause size={17} strokeWidth={1.8} aria-hidden="true" /> : <RotateCw size={17} strokeWidth={1.8} aria-hidden="true" />}<span>360°</span></button>}
         {status === "ready" && <GameBeacons game={game} copy={gt} scene={scene} locale={locale} />}
         <div className={styles.hotspots} role="group" aria-label={t.places}>
           {sceneStops.map(place => (

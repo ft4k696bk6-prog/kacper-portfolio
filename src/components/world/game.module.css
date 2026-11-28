@@ -397,3 +397,6 @@ main:not([data-view="overview"]) .location { display: none; }
   .setting input { appearance: auto; }
   .setting input::before { content: none; }
 }
+
+.locationCopy { text-shadow: 0 2px 18px #080f1c; }
+.location strong { text-wrap: balance; }

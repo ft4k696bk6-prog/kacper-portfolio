@@ -68,7 +68,7 @@ export function GameHud({ game, copy, scene, change, openLog }: Shared & { chang
       <button type="button" onClick={() => scene.current?.stopFlight()} aria-label={copy.cancel} title={copy.cancel}><X size={17} strokeWidth={1.55} aria-hidden="true" /></button>
     </div>}
     <div className={styles.notice} role="status" aria-live="polite">{notice && <><Gem size={16} strokeWidth={1.55} aria-hidden="true" /><span>{notice}</span></>}</div>
-    {!transit && body !== "home" && <div className={styles.location} data-location={system ? "atlas" : "world"}>
+    {!transit && (body !== "home" || mode === "explore") && <div className={styles.location} data-location={system ? "atlas" : "world"}>
       <div className={styles.locationCopy}>
         <strong>{caption ? bodyLabel(caption, copy) : copy.map}</strong>
         <p>{system ? caption ? copy.worldNotes[caption] : copy.mapHint : body === "moon" ? copy.moonNote : body === "signal" ? copy.signalNote : copy.worldNotes[body]}</p>

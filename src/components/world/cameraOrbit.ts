@@ -13,3 +13,11 @@ export function resizeOrbitDistance(distance: number, oldAspect: number, newAspe
   const newWidth = T.MathUtils.clamp(newAspect, .15, 1);
   return T.MathUtils.clamp(distance * oldWidth / newWidth, min, max);
 }
+
+/** A single deliberate revolution, based on elapsed time rather than frame count. */
+export function orbitTourStep(angle: number, seconds: number) {
+  return Math.min(Math.PI * 2, angle + Math.max(0, seconds) * Math.PI * 2 / 18);
+}
+export function orbitTourEye(center: T.Vector3, start: T.Vector3, angle: number) {
+  return start.clone().sub(center).applyAxisAngle(T.Object3D.DEFAULT_UP, angle).add(center);
+}
