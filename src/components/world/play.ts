@@ -243,7 +243,7 @@ export function createPlay(scene: T.Scene, low: boolean, hooks: Hooks) {
       { normal: observatoryDirection, radius: .09, height: 2.68 },
       { normal: lighthouseDirection, radius: .10, height: 2.65 },
       { normal: portDirection, radius: .092, height: 1.7 }],
-    homeSurface: home,
+    homeSurface: home, playground: campus.playground,
     get storm() { return stormActive && currentBody === "home"; },
     cullHome: life.cull,
     setFinds(ids: FindId[]) { for (const id of ids) unlocked.add(id); },

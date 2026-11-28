@@ -8,6 +8,7 @@ import { planets } from "./planets";
 import { globeDirection } from "./globe";
 import { surfaceRadius, terrainField } from "./terrain";
 import type { FindId, ProjectBody } from "./discoveries";
+import { makePlayground } from "./playground";
 
 type Action = { root: T.Object3D; action: () => void };
 type Effects = { find: (id: FindId) => void; alert: (mode: "horn" | "find" | "warp" | "launch") => void; portal: () => void; beat: (style: number) => void };
@@ -143,6 +144,7 @@ export function makeDistrict(id: ProjectBody | "home", low: boolean, effects: Ef
   // The campus is a clear area around the reused project landmark. Loops run outside its footprint.
   bounds.push({ normal: north, radius: id === "home" ? .19 : .29, height: id === "ai" ? 6.3 : 4.8 });
   const town = district(id === "jalapeno" ? 0 : -.38, id === "jalapeno" ? 0 : .045, .089, 3.4);
+  const playground = makePlayground(town, p);
   let mainPoint: T.Vector3 | undefined;
   if (id === "starcars") {
     booth(town, -.62, 0, 1.31);
@@ -698,7 +700,7 @@ export function makeDistrict(id: ProjectBody | "home", low: boolean, effects: Ef
   root.add(leaves, trunks, rocks, traffic.group, laneMesh(lanes));
   for (const activity of animate) activity(0, true);
   return {
-    root, bounds, interactive, lanes, mainPoint,
+    root, bounds, interactive, lanes, mainPoint, playground,
     disposeTextures() { (town.userData.labelTexture as T.Texture | undefined)?.dispose(); },
     update(t: number, effects: boolean) {
       traffic.tick(t);

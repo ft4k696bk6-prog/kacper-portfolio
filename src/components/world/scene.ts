@@ -11,6 +11,7 @@ import { makeUniverse } from "./universe";
 import { clearancePose, flightPath, safeDirection, spheres, systemAxis } from "./cameraFlight";
 import { isSecretBody, planets, systemDistance } from "./planets";
 import { fullOrbitEye, resizeOrbitDistance, orbitTourEye, orbitTourStep } from "./cameraOrbit";
+import { constrainToy, toyIds, type Toy, type ToyId } from "./playground";
 import type { Body, CameraMode, Destination, FindId } from "./discoveries";
 import type { ProjectScene } from "./planetScene";
 import { observatoryDirection } from "./worldLife";
@@ -28,6 +29,9 @@ type Callbacks = {
   atlasFocus: (id: Body | null) => void;
   flightProgress: (progress: number) => void;
   orbitTour: (active: boolean) => void;
+  toyMarker: (id: ToyId, x: number, y: number, visible: boolean) => void;
+  toyPlayed: (id: ToyId) => void;
+  grabbing: (active: boolean) => void;
   arrived: (body: Destination) => void;
   traveling: (body: Destination | null, keepPanel?: boolean) => void;
   moonRevealed: () => void;
@@ -128,6 +132,111 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
   let action: (() => void) | undefined;
   let press: { x: number; y: number; id: number } | undefined;
   const pointers = new Set<number>();
+  let grabbed: { toy: Toy; pointer: number; plane: T.Plane; start: T.Vector3; initial: T.Vector3; x: number; y: number; moved: boolean } | undefined;
+  const toyPoint = new T.Vector3(), toyNormal = new T.Vector3(), toyHit = new T.Vector3();
+  const toyPlane = new T.Plane();
+  function playground() { return body === "home" ? play.playground : body && !isSecretBody(body) ? detail?.playground : undefined; }
+  function visibleTree(object: T.Object3D) {
+    for (let node: T.Object3D | null = object; node; node = node.parent) if (!node.visible) return false;
+    return true;
+  }
+  function toyAt(event: PointerEvent) {
+    if (!body || flying || flight || mode === "photo") return undefined;
+    setRay(event);
+    const pad = playground();
+    if (!pad || !visibleTree(pad.root)) return undefined;
+    let nearest = Infinity, chosen: Toy | undefined;
+    for (const toy of pad.toys) {
+      toy.root.getWorldPosition(toyPoint);
+      play.bodyFocus(body, center);
+      if (toyNormal.copy(toyPoint).sub(center).dot(offset.copy(camera.position).sub(toyPoint)) <= 0) continue;
+      const hit = cast.intersectObject(toy.root,true)[0];
+      if (hit && hit.distance < nearest) { nearest = hit.distance; chosen = toy; }
+    }
+    return chosen;
+  }
+  function tapToy(id: ToyId) {
+    const toy = playground()?.toys.find(item => item.id === id);
+    if (!toy || flying || flight || mode === "photo") return;
+    toy.kick = motion.matches ? 0 : .95;
+    toy.root.rotation.y += .65;
+    play.sound.play("find");
+    callbacks.toyPlayed(id);
+    redraw();
+  }
+  function finishGrab(cancel = false) {
+    if (!grabbed) return;
+    const {toy,pointer,moved} = grabbed;
+    grabbed = undefined;
+    toy.held = false;
+    toy.lift = cancel ? 0 : .22;
+    if (cancel) toy.root.position.y = toy.home.y;
+    controls.enabled = !flying && !flight;
+    if (canvas.hasPointerCapture(pointer)) canvas.releasePointerCapture(pointer);
+    canvas.style.cursor = "grab";
+    callbacks.grabbing(false);
+    if (!cancel) { if (moved) { callbacks.toyPlayed(toy.id); play.sound.play("find"); } else tapToy(toy.id); }
+    redraw();
+  }
+  function grabDown(event: PointerEvent) {
+    if (grabbed) { finishGrab(true); return; }
+    if (!event.isPrimary || event.button !== 0) return;
+    const toy = toyAt(event);
+    if (!toy || !toy.root.parent) return;
+    const parent = toy.root.parent;
+    parent.updateWorldMatrix(true,false);
+    toy.root.getWorldPosition(toyPoint);
+    toyNormal.set(0,1,0).transformDirection(parent.matrixWorld);
+    toyPlane.setFromNormalAndCoplanarPoint(toyNormal,toyPoint);
+    if (!cast.ray.intersectPlane(toyPlane,toyHit)) return;
+    stopOrbitTour();
+    press = undefined;
+    manualUntil = performance.now() + 3500;
+    controls.enabled = false;
+    grabbed = { toy, pointer:event.pointerId, plane:toyPlane.clone(), start:parent.worldToLocal(toyHit.clone()), initial:toy.root.position.clone(), x:event.clientX,y:event.clientY,moved:false };
+    toy.held = true; toy.lift = .34; toy.root.position.y = toy.home.y + .34;
+    canvas.setPointerCapture(event.pointerId);
+    canvas.style.cursor = "grabbing";
+    callbacks.grabbing(true);
+    event.preventDefault(); event.stopImmediatePropagation();
+    redraw();
+  }
+  function grabMove(event: PointerEvent) {
+    const hold = grabbed;
+    if (!hold || hold.pointer !== event.pointerId || !hold.toy.root.parent) return;
+    if (Math.hypot(event.clientX-hold.x,event.clientY-hold.y)>5) hold.moved = true;
+    setRay(event);
+    if (cast.ray.intersectPlane(hold.plane,toyHit)) {
+      const local = hold.toy.root.parent.worldToLocal(toyHit.clone()).sub(hold.start).add(hold.initial);
+      const next = constrainToy(local.x,local.z);
+      hold.toy.root.position.set(next.x,hold.toy.home.y+.34,next.z);
+    }
+    event.preventDefault(); event.stopImmediatePropagation(); redraw();
+  }
+  function grabUp(event: PointerEvent) {
+    if (!grabbed || grabbed.pointer !== event.pointerId) return;
+    event.preventDefault(); event.stopImmediatePropagation();
+    finishGrab(event.type !== "pointerup");
+  }
+  function focusPlayground() {
+    const pad = playground();
+    if (!pad || !body || flying) return;
+    finishGrab(true); stopOrbitTour(); cancelTransition();
+    pad.root.getWorldPosition(toyPoint);
+    const aim = toyPoint.clone();
+    const normal = new T.Vector3(0,1,0).transformDirection(pad.root.matrixWorld);
+    const tangent = new T.Vector3(0,0,1).transformDirection(pad.root.matrixWorld);
+    const eye = aim.clone().addScaledVector(normal,5.5).addScaledVector(tangent,5);
+    setControls(true);
+    const startEye = camera.position.clone(), startAim = controls.target.clone();
+    controls.enabled = false;
+    const end = () => { setPose({target:aim,eye}); setControls(true); keepOutside(); redraw(); };
+    transition(760, phase => {
+      const pos = startEye.clone().lerp(eye,phase);
+      keepOutside(pos);
+      setPose({target:startAim.clone().lerp(aim,phase),eye:pos});
+    },end);
+  }
   let previewPrepared: ProjectScene | undefined;
   let resetArrival: (() => void) | undefined;
 
@@ -238,6 +347,19 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
       Math.abs(projected.x) <= .935 && Math.abs(projected.y) <= .91 && Math.abs(projected.z) <= 1);
   }
   function projectMarkers() {
+    const pad = playground();
+    for (const id of toyIds) {
+      const toy = pad?.toys.find(item => item.id === id);
+      let anchor: T.Vector3 | null = null;
+      if (toy && body && !grabbed && visibleTree(toy.root)) {
+        toy.root.getWorldPosition(toyPoint);
+        play.bodyFocus(body,center);
+        if (toyPoint.distanceTo(camera.position)<19 && toyNormal.copy(toyPoint).sub(center).dot(offset.copy(camera.position).sub(toyPoint))>0) {
+          anchor = toyPoint.clone().addScaledVector(toyNormal.normalize(),.86);
+        }
+      }
+      coords(anchor,(x,y,on)=>callbacks.toyMarker(id,x,y,on));
+    }
     for (const { key } of spheres) {
       const point = !body && universe.marker(key);
       coords(point || null, (x, y, on) => {
@@ -338,10 +460,11 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
       setPose({ target: tour.center, eye: orbitTourEye(tour.center, tour.start, tour.angle) });
       if (tour.angle >= Math.PI * 2) stopOrbitTour();
     }
-    controls.autoRotate = auto && animate && !tour && now >= manualUntil && !flying && !flight && !dragging && !!body && (!poseView.zone || mode === "explore");
-    const orbiting = !flight && !tour && controls.update(seconds);
+    controls.autoRotate = auto && animate && !grabbed && !tour && now >= manualUntil && !flying && !flight && !dragging && !!body && (!poseView.zone || mode === "explore");
+    const orbiting = !flight && !tour && !grabbed && controls.update(seconds);
     if (!flight) { keepOutside(); camera.lookAt(controls.target); }
     if (animate && !flying) detail?.update(worldTime, decorated);
+    playground()?.update(seconds,animate);
     universe.update(worldTime, animate);
     play.tick(seconds, animate && !flying, decorated);
     if (body === "home" && animate) {
@@ -409,6 +532,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
       if (requested) focus(requested, instant);
       return;
     }
+    finishGrab(true);
     stopOrbitTour();
     const token = ++flightToken;
     highlightPlanet(null);
@@ -544,6 +668,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     redraw();
   }
   function focus(view: View, instant: boolean) {
+    finishGrab(true);
     stopOrbitTour();
     poseView = view;
     if (!body || view.zone === "contact" || view.zone === "gallery" && view.project === null) { redraw(); return; }
@@ -643,7 +768,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
       canvas.style.cursor = id || universe.hitVisitor(cast) ? "pointer" : "grab";
       return;
     }
-    canvas.style.cursor = pick(event) ? "pointer" : "grab";
+    canvas.style.cursor = toyAt(event) ? "grab" : pick(event) ? "pointer" : "grab";
   }
   function startDrag() { stopOrbitTour(); manualUntil = performance.now() + 2500; dragging = true; redraw(); }
   function stopDrag() {
@@ -654,6 +779,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
   }
   function visibility() {
     if (document.hidden) {
+      finishGrab(true);
       cancelAnimationFrame(pending); pending = 0; window.clearTimeout(timer); timer = 0;
     } else { previous = 0; redraw(); }
   }
@@ -741,7 +867,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
 
   const observer = new ResizeObserver(resize);
   const controller = {
-    moveView, fly, zoom, nudge, inspect, revealMoon, stopFlight, highlightPlanet, resetCamera, orbitPlanet, startOrbitTour, stopOrbitTour,
+    moveView, fly, zoom, nudge, inspect, revealMoon, stopFlight, highlightPlanet, resetCamera, orbitPlanet, startOrbitTour, stopOrbitTour, focusPlayground, tapToy,
     refresh() { resize(); redraw(); },
     setMode(next: CameraMode) {
       const previousMode = mode;
@@ -784,7 +910,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     interact() { if (action) action(); else play.interact(); redraw(); },
     ufo: encounter,
     dispose() {
-      disposed = true; stopOrbitTour(); stopFlight();
+      disposed = true; finishGrab(true); stopOrbitTour(); stopFlight();
       cancelAnimationFrame(pending); window.clearTimeout(timer);
       observer.disconnect(); controls.dispose(); play.dispose(); detail?.dispose(); universe.dispose(); home.dispose(); planet.dispose();
       document.removeEventListener("visibilitychange", visibility);
@@ -809,6 +935,11 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
   controls.addEventListener("change", redraw);
   controls.addEventListener("start", startDrag);
   controls.addEventListener("end", stopDrag);
+  canvas.addEventListener("pointerdown", grabDown, true);
+  canvas.addEventListener("pointermove", grabMove, true);
+  canvas.addEventListener("pointerup", grabUp, true);
+  canvas.addEventListener("pointercancel", grabUp, true);
+  canvas.addEventListener("lostpointercapture", grabUp, true);
   canvas.addEventListener("pointerdown", down);
   canvas.addEventListener("pointerup", up);
   canvas.addEventListener("pointermove", hover);

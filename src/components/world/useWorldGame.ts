@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { emptyExpedition, gameStorage, readExpedition, type Body, type CameraMode, type Destination, type Expedition, type FindId } from "./discoveries";
 import type { Beacon } from "./play";
+import type { ToyId } from "./playground";
 import type { WorldController } from "./scene";
 
 export function useWorldGame() {
@@ -8,13 +9,15 @@ export function useWorldGame() {
   const [transit, setTransit] = useState<Destination | null>(null);
   const [mode, setMode] = useState<CameraMode>("planet");
   const [tourActive, setTourActive] = useState(false);
+  const [grabActive, setGrabActive] = useState(false);
+  const [played, setPlayed] = useState<string[]>([]);
   const [chartedMoon, revealMoon] = useState(false);
   const [expedition, setExpedition] = useState<Expedition>(emptyExpedition);
   const [equipment, setEquipment] = useState({ auto: false, sound: false, fx: true, day: "cycle" as "cycle" | "day" | "night", quality: "auto" as "auto" | "economy" | "high" });
   const [notice, setNotice] = useState("");
   const [atlasFocus, setAtlasFocus] = useState<Body | null>(null);
   const live = useRef(emptyExpedition);
-  const markers = useRef<Partial<Record<Beacon | `map-${Body}`, HTMLButtonElement | null>>>({});
+  const markers = useRef<Partial<Record<Beacon | `map-${Body}` | `toy-${ToyId}`, HTMLButtonElement | null>>>({});
   const timer = useRef<number>(0);
   const flightTrack = useRef<HTMLSpanElement>(null);
 
@@ -50,8 +53,8 @@ export function useWorldGame() {
     if ((destination === "moon" || destination === "signal") && !live.current[destination]) save({ ...live.current, [destination]: true });
   }
 
-  function project(id: Beacon | Body, x: number, y: number, visible: boolean, system = false) {
-    const key = system ? `map-${id as Body}` as const : id as Beacon;
+  function project(id: Beacon | Body | `toy-${ToyId}`, x: number, y: number, visible: boolean, system = false) {
+    const key = system ? `map-${id as Body}` as const : id as Beacon | `toy-${ToyId}`;
     const button = markers.current[key];
     if (!button) return;
     const next = visible ? "true" : "false";
@@ -75,6 +78,7 @@ export function useWorldGame() {
     scene.setEffects(equipment.fx);
   }
 
-  return { body, transit, mode, tourActive, setTourActive, expedition, equipment, notice, markers, notify, found, arrive, project, init, chartedMoon, revealMoon, setTransit, setMode, setEquipment,
+  function recordToy(id: ToyId) { setPlayed(previous => { const key = body + ":" + id; return previous.includes(key) ? previous : [...previous,key]; }); }
+  return { body, transit, mode, tourActive, setTourActive, grabActive, setGrabActive, played, recordToy, expedition, equipment, notice, markers, notify, found, arrive, project, init, chartedMoon, revealMoon, setTransit, setMode, setEquipment,
     atlasFocus, setAtlasFocus, flightTrack };
 }

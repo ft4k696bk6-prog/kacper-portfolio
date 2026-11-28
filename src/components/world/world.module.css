@@ -530,3 +530,16 @@
 .world[data-view="overview"][data-camera="explore"] .story { pointer-events: none; }
 .world[data-view="overview"][data-camera="explore"] .canvas { mask-image: none; }
 .orbitAction[aria-pressed="true"] { color: #f5faff; box-shadow: inset 0 0 0 1px #bad7ee55, 0 4px 18px #050b1577; }
+
+/* The travel menu is a destination picker, not an index of tiny text links. */
+.menuPanel { width:min(660px,calc(100% - 32px));border-radius:24px; }
+.menuHeading h2 { font:650 clamp(1.5rem,3.8vw,2.1rem)/1.12 var(--world-font),sans-serif;letter-spacing:-.04em; }
+.menuPlaces { gap:8px; }
+.menuPlaces button { min-height:64px;border:1px solid #a8c5dc30;border-radius:12px;background:#18283b;color:#edf4fc;padding:8px 11px; }
+.menuPlaces button[aria-current] { background:#243c54;border-color:#accbe09c; }
+.menuSection { text-transform:none;letter-spacing:0;font-size:.88rem;padding:13px 2px 3px; }
+.navPlanet { width:32px;height:32px;box-shadow:inset -4px -3px 8px #07111b8c; }
+.navBody strong,.navBody small { display:block; }
+.navBody strong { font-size:.91rem;font-weight:650; }.navBody small { font-size:.72rem;line-height:1.35;color:#aabed2;margin-top:3px; }
+.world[data-camera="explore"] .stage { touch-action:none; }
+@media(max-width:520px) { .world .menuPanel { width:calc(100% - 14px); }.navPlanet { width:25px;height:25px; }.navBody { gap:7px; }.menuPlaces button { min-height:66px;padding:7px; }.navBody small { font-size:.68rem; } }

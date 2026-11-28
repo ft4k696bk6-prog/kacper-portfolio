@@ -64,7 +64,7 @@ export function buildProjectScene(body: ProjectBody, low: boolean, software: boo
     return { object, direction: direction.normalize(), angle };
   });
   return {
-    root, marker, focus, viewDirection, viewDistance, inspect, interactive: district.interactive, hits, bounds: district.bounds,
+    root, marker, focus, viewDirection, viewDistance, inspect, interactive: district.interactive, hits, bounds: district.bounds, playground: district.playground,
     update: district.update,
     cull(eye: T.Vector3) {
       view.copy(eye).sub(root.position);
