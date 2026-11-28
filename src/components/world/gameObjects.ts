@@ -37,6 +37,8 @@ export function disposeObjects(object: T.Object3D, disposeMaterials = true) {
   const geometries = new Set<T.BufferGeometry>();
   const materials = new Set<T.Material>();
   object.traverse(child => {
+    // Three releases instance attributes when the mesh itself is disposed.
+    if (child instanceof T.InstancedMesh) child.dispose();
     if (child instanceof T.Mesh || child instanceof T.Line || child instanceof T.Points) {
       geometries.add(child.geometry);
       for (const material of Array.isArray(child.material) ? child.material : [child.material]) materials.add(material);
