@@ -1,5 +1,6 @@
 import { localeIndex, type Award, type Body } from "./discoveries";
 import type { WorldLocale } from "./content";
+import type { ActionPrompt } from "./actionPrompt";
 
 export function gameCopy(locale: WorldLocale) {
   const l = (pl: string, en: string, uk: string) => [pl, en, uk][localeIndex[locale]];
@@ -47,6 +48,30 @@ export function gameCopy(locale: WorldLocale) {
     left: l("Obróć w lewo", "Orbit left", "Обертання ліворуч"),
     right: l("Obróć w prawo", "Orbit right", "Обертання праворуч"),
     toyNames: { cube: l("Kostka", "Cube", "Кубик"), orb: l("Kula", "Orb", "Куля"), rocket: l("Rakieta", "Rocket", "Ракета") },
+    actions: {
+      investigate: l("Zbadaj obiekt", "Inspect object", "Дослідити об’єкт"),
+      chest: l("Uruchom dźwig / zbadaj ładunek", "Operate crane / inspect cargo", "Керувати краном / оглянути вантаж"),
+      gold: l("Sprawdź pojazd", "Inspect vehicle", "Оглянути авто"),
+      horn: l("Włącz sygnał", "Sound horn", "Увімкнути сигнал"),
+      ramp: l("Uruchom pokaz", "Start demonstration", "Запустити показ"),
+      wind: l("Aktywuj turbiny", "Activate turbines", "Активувати турбіни"),
+      battery: l("Podłącz magazyn", "Connect storage", "Під’єднати накопичувач"),
+      solar: l("Podłącz panele", "Connect panels", "Під’єднати панелі"),
+      portal: l("Otwórz portal", "Open portal", "Відкрити портал"),
+      terminal: l("Uruchom terminal", "Activate terminal", "Активувати термінал"),
+      observatory: l("Uruchom obserwatorium", "Activate observatory", "Активувати обсерваторію"),
+      leads: l("Przełącz przepływ leadów", "Switch lead routing", "Перемкнути потік лідів"),
+      robot: l("Przywitaj robota", "Greet robot", "Привітати робота"),
+      cones: l("Uruchom linię montażową", "Operate assembly line", "Запустити монтажну лінію"),
+      concert: l("Zmień utwór", "Change track", "Змінити трек"),
+      billboard: l("Uruchom muzykę", "Play music", "Увімкнути музику"),
+      recipe: l("Porozmawiaj z kucharzem", "Talk to cook", "Поговорити з кухарем"),
+      launch: l("Wystrzel rakietę", "Launch rocket", "Запустити ракету"),
+      impact: l("Zbadaj meteoryt", "Inspect meteorite", "Дослідити метеорит"),
+      cave: l("Zbadaj jaskinię", "Inspect cave", "Дослідити печеру"),
+      lake: l("Zbadaj lagunę", "Inspect lagoon", "Дослідити лагуну"),
+      ufo: l("Nawiąż kontakt", "Make contact", "Встановити контакт"),
+    } as Partial<Record<ActionPrompt,string>>,
     controlsOrbit: l("Przeciągnij, aby obrócić. Użyj kółka, gestu dwoma palcami lub klawiszy + i −, żeby zmienić zoom.", "Drag to orbit. Scroll, pinch or use + and − to zoom.", "Перетягуйте, щоб обертати. Коліщатко, жест двома пальцями або клавіші + і − змінюють масштаб."),
     zoomIn: l("Przybliż", "Zoom in", "Наблизити"),
     zoomOut: l("Oddal", "Zoom out", "Віддалити"),

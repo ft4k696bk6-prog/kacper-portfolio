@@ -166,6 +166,7 @@ export function World({ locale }: { locale: WorldLocale }) {
             toyMarker(id,x,y,visible) { gameRef.current.project(`toy-${id}`,x,y,visible); },
             toyPlayed(id) { if (!stopped) gameRef.current.recordToy(id); },
             grabbing(active) { if (!stopped) gameRef.current.setGrabActive(active); },
+            actionPrompt(prompt) { if (!stopped) gameRef.current.setActionPrompt(prompt); },
             moonRevealed() { gameRef.current.revealMoon(true); },
             found(id) {
               if (gameRef.current.found(id)) gameRef.current.notify(finds[id][localeIndex[locale]]);
@@ -354,6 +355,18 @@ export function World({ locale }: { locale: WorldLocale }) {
     stage.current?.focus({ preventScroll: true });
   }
 
+  function beginPlay() {
+    current.current = overview;
+    setSelection(overview);
+    setPhoto(0);
+    focusOnChange.current = false;
+    window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+    game.setMode("explore");
+    scene.current?.focusPlayground();
+    stage.current?.focus({ preventScroll: true });
+    game.notify(gt.playHint);
+  }
+
   function showLog() {
     openMenu();
     if (gameLog.current) gameLog.current.open = true;
@@ -502,7 +515,7 @@ export function World({ locale }: { locale: WorldLocale }) {
           </> : <span role="status">{status === "loading" ? t.loading : t.fallback}</span>}
         </div>
       </div>}
-      {status === "ready" && <div className={gameStyles.layer}><GameHud game={game} copy={gt} scene={scene} change={changeMode} openLog={showLog} openTravel={openMenu} /></div>}
+      {status === "ready" && <div className={gameStyles.layer}><GameHud game={game} copy={gt} scene={scene} change={changeMode} openLog={showLog} openTravel={openMenu} beginPlay={beginPlay} /></div>}
     </div>
 
     <dialog ref={menuPanel} id="world-menu" className={styles.menuPanel} aria-labelledby="world-menu-title"

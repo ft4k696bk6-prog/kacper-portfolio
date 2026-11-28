@@ -21,7 +21,7 @@ export function GameBeacons({ game, copy, scene, locale }: Shared & { locale: Wo
   const markers = [
     ["moon", copy.moon, Moon, () => scene.current?.fly("moon")],
     ["ufo", copy.ufo, Radio, () => scene.current?.ufo()],
-    ["nearby", copy.nearby, Crosshair, () => scene.current?.interact()],
+    ["nearby", game.actionPrompt ? copy.actions[game.actionPrompt] ?? copy.nearby : copy.nearby, Crosshair, () => scene.current?.interact()],
     ["landmark", body === "system" ? copy.inspect : landmarkLabel(body, locale), Compass, () => scene.current?.inspect()],
   ] as const;
   const map = visibleBodies(game.chartedMoon, game.expedition.signal, game.expedition.finds.includes("gold"));
@@ -62,7 +62,7 @@ function DirectionPad({scene,copy}: Pick<Shared,"scene"|"copy">) {
     <span className={styles.padCenter}><Gamepad2 size={17} aria-hidden="true" /></span>
   </div>;
 }
-export function GameHud({ game, copy, scene, change, openLog, openTravel }: Shared & { change: (mode: CameraMode) => void; openLog: () => void; openTravel: () => void; }) {
+export function GameHud({ game, copy, scene, change, openLog, openTravel, beginPlay }: Shared & { change: (mode: CameraMode) => void; openLog: () => void; openTravel: () => void; beginPlay: () => void; }) {
   const { body, mode, transit, notice, expedition, atlasFocus } = game;
   const destination = transit === "system" ? copy.map : transit === "signal" && !expedition.signal ? copy.faint : transit ? planets[transit].label : "";
   const system = body === "system";
@@ -103,10 +103,10 @@ export function GameHud({ game, copy, scene, change, openLog, openTravel }: Shar
     {!transit && !system && <div className={styles.playControls}>
       <DirectionPad scene={scene} copy={copy} />
       {!(["moon","garage","signal"] as string[]).includes(body) && <div className={styles.playActions}>
-        <button type="button" className={styles.playPrimary} onClick={() => { game.setMode("explore"); scene.current?.focusPlayground(); }}><Hand size={20} aria-hidden="true"/><span>{copy.playZone}</span></button>
+        <button type="button" className={styles.playPrimary} onClick={beginPlay}><Hand size={20} aria-hidden="true"/><span>{copy.playZone}</span></button>
         <span className={styles.toyCount}>{copy.played} {game.played.filter(key=>key.startsWith(body+":")).length}/3</span>
       </div>}
-      <button type="button" className={styles.interactAction} onClick={() => scene.current?.interact()}><Crosshair size={18} aria-hidden="true"/><span>{copy.interactNow}</span></button>
+      {game.actionPrompt && <button type="button" className={styles.interactAction} aria-label={copy.actions[game.actionPrompt] ?? copy.nearby} onClick={() => scene.current?.interact()}><Crosshair size={18} aria-hidden="true"/><span>{copy.actions[game.actionPrompt] ?? copy.interactNow}</span><kbd>E</kbd></button>}
     </div>}
     {!transit && game.grabActive && <div className={styles.grabHint} role="status"><Hand size={18} aria-hidden="true"/>{copy.grabHint}</div>}
     {!transit && <div className={styles.hud} role="group" aria-label={copy.controls} data-hud-body={body}>

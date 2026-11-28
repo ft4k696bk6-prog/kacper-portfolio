@@ -12,6 +12,7 @@ import { clearancePose, flightPath, safeDirection, spheres, systemAxis } from ".
 import { isSecretBody, planets, systemDistance } from "./planets";
 import { fullOrbitEye, resizeOrbitDistance, orbitTourEye, orbitTourStep } from "./cameraOrbit";
 import { constrainToy, toyIds, type Toy, type ToyId } from "./playground";
+import type { ActionPrompt } from "./actionPrompt";
 import type { Body, CameraMode, Destination, FindId } from "./discoveries";
 import type { ProjectScene } from "./planetScene";
 import { observatoryDirection } from "./worldLife";
@@ -32,6 +33,7 @@ type Callbacks = {
   toyMarker: (id: ToyId, x: number, y: number, visible: boolean) => void;
   toyPlayed: (id: ToyId) => void;
   grabbing: (active: boolean) => void;
+  actionPrompt: (prompt: ActionPrompt | null) => void;
   arrived: (body: Destination) => void;
   traveling: (body: Destination | null, keepPanel?: boolean) => void;
   moonRevealed: () => void;
@@ -130,6 +132,12 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
   let started = false, disposed = false, lost = false, dragging = false, ready = false, flying = false;
   let flight: { tween: gsap.core.Tween; start: number; duration: number; progress: number; maxStep: number; finish: () => void } | undefined;
   let action: (() => void) | undefined;
+  let previousPrompt: ActionPrompt | null = null;
+  function reportAction(prompt: ActionPrompt | null) {
+    if (previousPrompt === prompt) return;
+    previousPrompt = prompt;
+    callbacks.actionPrompt(prompt);
+  }
   let press: { x: number; y: number; id: number } | undefined;
   const pointers = new Set<number>();
   let grabbed: { toy: Toy; pointer: number; plane: T.Plane; start: T.Vector3; initial: T.Vector3; x: number; y: number; moved: boolean } | undefined;
@@ -222,6 +230,8 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     const pad = playground();
     if (!pad || !body || flying) return;
     finishGrab(true); stopOrbitTour(); cancelTransition();
+    mode = "explore";
+    poseView = { zone: null, project: null };
     pad.root.getWorldPosition(toyPoint);
     const aim = toyPoint.clone();
     const normal = new T.Vector3(0,1,0).transformDirection(pad.root.matrixWorld);
@@ -373,14 +383,20 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     play.bodyFocus(body, center);
     const front = marker && radial.copy(marker).sub(center).dot(offset.copy(camera.position).sub(marker)) > 0;
     coords(front && !poseView.zone ? marker! : null, (x, y, on) => callbacks.beacon("landmark", x, y, on));
-    play.projectBeacons(camera, (id, point) => coords(point, (x, y, on) => callbacks.beacon(id, x, y, on)));
+    let nearbyVisible = false;
+    let prompt = play.projectBeacons(camera, (id, point) => coords(point, (x, y, on) => {
+      if (id === "nearby") nearbyVisible = on;
+      callbacks.beacon(id, x, y, on);
+    }));
     if (!body) coords(universe.visitor, (x, y, on) => callbacks.beacon("ufo", x, y, on));
     coords(body === "home" && moonKnown ? universe.marker("moon") : null, (x, y, on) => callbacks.beacon("moon", x, y, on));
     // Keep a keyboard equivalent near each project artifact, alongside direct raycast interaction.
     action = undefined;
-    if (detail && !poseView.zone && !flying) {
+    if (detail && !flying) {
       let nearest = Infinity, anchor: T.Vector3 | null = null;
+      prompt = null;
       for (const item of detail.interactive) {
+        if (!visibleTree(item.root)) continue;
         item.root.getWorldPosition(v);
         if (radial.copy(v).sub(center).dot(offset.copy(camera.position).sub(v)) <= 0) continue;
         const distance = v.distanceToSquared(camera.position);
@@ -390,9 +406,11 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
         nearest = distance;
         anchor = v.clone();
         action = item.action;
+        prompt = item.prompt ?? "investigate";
       }
-      coords(anchor, (x, y, on) => callbacks.beacon("nearby", x, y, on));
+      coords(anchor, (x, y, on) => { nearbyVisible = on; callbacks.beacon("nearby", x, y, on); });
     }
+    reportAction(nearbyVisible && !grabbed && !flight ? prompt : null);
   }
   function resize() {
     measured.set(host.clientWidth || 1, host.clientHeight || 1);

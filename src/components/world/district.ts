@@ -9,8 +9,9 @@ import { globeDirection } from "./globe";
 import { surfaceRadius, terrainField } from "./terrain";
 import type { FindId, ProjectBody } from "./discoveries";
 import { makePlayground } from "./playground";
+import type { ActionPrompt } from "./actionPrompt";
 
-type Action = { root: T.Object3D; action: () => void };
+type Action = { root: T.Object3D; action: () => void; prompt?: ActionPrompt };
 type Effects = { find: (id: FindId) => void; alert: (mode: "horn" | "find" | "warp" | "launch") => void; portal: () => void; beat: (style: number) => void };
 
 const ring = Math.PI * 2;
@@ -49,7 +50,7 @@ export function makeDistrict(id: ProjectBody | "home", low: boolean, effects: Ef
     return group;
   }
   function secret(object: T.Object3D, name: FindId, action?: () => void) {
-    interactive.push({ root: object, action: () => { effects.find(name); action?.(); } });
+    interactive.push({ root: object, prompt: name, action: () => { effects.find(name); action?.(); } });
   }
   function lane(kind: TrafficKind, size: number, center = north, squash = 1) {
     const created = loopLane(kind, size, center, squash, surface, bounds);
@@ -237,7 +238,7 @@ export function makeDistrict(id: ProjectBody | "home", low: boolean, effects: Ef
       box(.20, .61, .08, accent, x, .55, .22));
     const touched = new Set<T.Object3D>();
     let surge = -20, time = 0;
-    for (const object of [wind, battery, sunPanels]) interactive.push({ root: object, action: () => {
+    for (const object of [wind, battery, sunPanels]) interactive.push({ root: object, prompt: object === wind ? "wind" : object === battery ? "battery" : "solar", action: () => {
       touched.add(object);
       if (touched.size === 3) { effects.find("grid"); surge = time; touched.clear(); }
       effects.alert("find");
@@ -310,7 +311,7 @@ export function makeDistrict(id: ProjectBody | "home", low: boolean, effects: Ef
     curtain.visible = false;
     portal.add(curtain);
     let started = -20, time = 0;
-    interactive.push({ root: portal, action: () => { started = time; curtain.visible = true; effects.portal(); } });
+    interactive.push({ root: portal, prompt: "portal", action: () => { started = time; curtain.visible = true; effects.portal(); } });
     animate.push(t => {
       time = t;
       const active = t - started < 2.25;
