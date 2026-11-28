@@ -104,7 +104,7 @@ export function GameHud(props: HudProps) {
       ? <PilotHud game={game} copy={copy} scene={scene} exit={endDrive} travel={openTravel} play={beginPlay} paused={paused} />
       : <>
         {!opening && <div className={styles.location} data-location={system ? "atlas" : "world"}>
-          <div className={styles.locationLabel}><Orbit size={14} strokeWidth={1.5} aria-hidden="true" />{system ? copy.map : copy.world}</div>
+          {caption && <div className={styles.locationLabel}><Orbit size={14} strokeWidth={1.5} aria-hidden="true" />{system ? copy.map : copy.world}</div>}
           <strong>{caption ? bodyLabel(caption, copy) : copy.map}</strong>
           {caption && <p>{copy.worldNotes[caption]}</p>}
           {hasProject && <button type="button" className={styles.caseAction} onClick={() => scene.current?.inspect()} data-testid="world-project">

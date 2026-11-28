@@ -56,7 +56,7 @@ export function gameCopy(locale: WorldLocale) {
     dragGlobe:l("Przeciągnij w dowolnym kierunku · przybliż dwoma palcami", "Drag in any direction · pinch to zoom", "Обертайте в будь-якому напрямку · масштабування двома пальцями"),
     orbitMouse:l("Przeciągnij, aby obrócić · kółko przybliża", "Drag to orbit · scroll to zoom", "Перетягуйте, щоб обертати · коліщатко змінює масштаб"),
     orbitTouch:l("Przeciągnij · zbliż lub rozsuń palce", "Drag to orbit · pinch to zoom", "Перетягуйте · змінюйте масштаб двома пальцями"),
-    orbitKeys:l("Strzałki obracają widok · + / − sterują przybliżeniem", "Arrow keys orbit · + / − zoom", "Стрілки обертають камеру · + / − змінюють масштаб"),
+    orbitKeys:l("Strzałki obracają widok · Z / C przechylają kamerę · + / − zmieniają przybliżenie", "Arrow keys orbit · Z / C roll · + / − zoom", "Стрілки обертають камеру · Z / C нахиляють камеру · + / − змінюють масштаб"),
     gameIntro: l("Obracaj planety w dowolnym kierunku, odkrywaj ich powierzchnię lub leć statkiem przez cały układ.", "Rotate planets freely, explore their surfaces, or pilot a ship across the system.", "Вільно обертайте планети, досліджуйте поверхню або летіть кораблем через систему."),
     orbitView: l("Widok planety", "Planet view", "Вид планети"),
     mission: l("Odnajdź kryształy", "Find the crystals", "Знайдіть кристали"),
