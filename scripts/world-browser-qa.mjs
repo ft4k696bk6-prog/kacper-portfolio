@@ -548,8 +548,8 @@ async function routeRegression(page) {
     ["/en/world", "/en", "Polski"],
     ["/uk/world", "/uk", "English"],
   ]) {
-    const response = await page.goto(origin + path + "#project-starcars", { waitUntil: "domcontentloaded" });
-    assert.ok(response?.ok(), `${path} inaccessible`);
+    await ready(page, path + "#project-starcars");
+    await page.getByTestId("world-place").getByRole("heading", { name: "StarCars Import", exact: true }).waitFor();
     await page.locator(pause).click();
     const menu = page.locator("#world-menu[open]");
     await menu.waitFor();
