@@ -288,6 +288,11 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
         offset.copy(camera.position).sub(controls.target);
         const length = resizeOrbitDistance(offset.length(), oldAspect, camera.aspect, controls.minDistance, controls.maxDistance);
         if (offset.lengthSq() > .0001) camera.position.copy(controls.target).add(offset.setLength(length));
+        if (tour) {
+          const startOffset = tour.start.clone().sub(tour.center);
+          startOffset.setLength(resizeOrbitDistance(startOffset.length(), oldAspect, camera.aspect, controls.minDistance, controls.maxDistance));
+          tour.start.copy(tour.center).add(startOffset);
+        }
         keepOutside();
         camera.lookAt(controls.target);
       }
@@ -557,6 +562,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     }, finish);
   }
   function moveView(view: View, instant = false) {
+    stopOrbitTour();
     mode = "planet";
     if (view.zone === "contact" || view.zone === "gallery" && view.project === null) { poseView = view; redraw(); return; }
     const next = view.project !== null ? projects[view.project].id : view.zone === "lab" ? "ai" : view.zone ? "home" : body;
@@ -740,7 +746,8 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     setMode(next: CameraMode) {
       const previousMode = mode;
       mode = next;
-      if (next === "photo") { stopOrbitTour(); highlightPlanet(null); }
+      if (next !== "explore") stopOrbitTour();
+      if (next === "photo") highlightPlanet(null);
       if (next === "explore" && previousMode !== "photo" && previousMode !== "explore") orbitPlanet();
       redraw();
     },

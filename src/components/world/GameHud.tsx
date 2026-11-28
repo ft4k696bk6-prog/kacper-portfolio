@@ -77,7 +77,7 @@ export function GameHud({ game, copy, scene, change, openLog }: Shared & { chang
         {hasProject && <button type="button" className={styles.caseAction} onClick={() => scene.current?.inspect()}>
           {copy.projectDetails}<ArrowUpRight size={17} strokeWidth={1.55} aria-hidden="true" />
         </button>}
-        <button type="button" className={styles.resetView} onClick={() => scene.current?.resetCamera()} aria-label={copy.reset} title={copy.reset}>
+        <button type="button" className={styles.resetView} onClick={() => body === "home" && mode === "explore" ? change("planet") : scene.current?.resetCamera()} aria-label={copy.reset} title={copy.reset}>
           <RotateCcw size={16} strokeWidth={1.55} aria-hidden="true" />
         </button>
       </div>
