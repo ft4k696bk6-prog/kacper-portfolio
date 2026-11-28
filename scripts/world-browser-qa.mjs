@@ -594,9 +594,51 @@ async function captureFlight() {
   }
 }
 
+async function testDrive(page) {
+  await travel(page, "starcars");
+  await (await playToggle(page)).click();
+  await waitForFrame(page, "cameraMode", "local");
+  await delay(700);
+  await setInteractionTelemetry(page, true);
+  try {
+    const terminal = (await interactions(page)).actions.find(item => item.action === "driveTrack" && item.point);
+    assert.ok(terminal, "The test-drive terminal is not in the local view");
+    await page.mouse.click(...terminal.point);
+    const speed = page.locator("[data-test-drive]");
+    await speed.waitFor();
+    await page.keyboard.down("w");
+    try {
+      await page.waitForFunction(() => Number(document.querySelector("[data-test-drive]")?.getAttribute("data-drive-speed")) > 5);
+    } finally {
+      await page.keyboard.up("w");
+    }
+    await shot(page, "extended-test-drive");
+    await page.keyboard.press("Escape");
+    await page.locator(`${game}[data-driving="false"]`).waitFor();
+  } finally {
+    await setInteractionTelemetry(page, false);
+  }
+}
+
 try {
   if (mode === "record") {
     await attempt("gameplay recording", captureFlight);
+  } else if (mode === "extended") {
+    const context = await contextFor({ viewport: { width: 1180, height: 740 }, deviceScaleFactor: 1 });
+    await context.addInitScript(() => {
+      localStorage.setItem("bernecki-world-expedition-v1", JSON.stringify({ finds: ["gold"], moon: true, signal: true }));
+    });
+    const page = await context.newPage();
+    await ready(page);
+    for (const body of ["moon", "garage", "signal"]) {
+      await attempt(`${body}: unlocked destination and both poles`, async () => {
+        await travel(page, body);
+        await shot(page, `extended-${body}`);
+        return verifyPoles(page, body);
+      });
+    }
+    await attempt("StarCars interactive test drive", () => testDrive(page));
+    await context.close();
   } else {
     const desktop = await contextFor({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
     const page = await desktop.newPage();

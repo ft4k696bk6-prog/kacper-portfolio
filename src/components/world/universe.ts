@@ -49,7 +49,6 @@ export function makeUniverse(low: boolean, onSkyLoad?: () => void) {
       system.add(orbitalDebris(planets[id].radius, ash, low, id === "cardevo" ? "rail" : "dust"));
     }
     system.add(orbitLandmarks(id));
-    levels.set(id, planetLod([system], true));
   }
 
   let atlasPopulated = false;
@@ -67,7 +66,6 @@ export function makeUniverse(low: boolean, onSkyLoad?: () => void) {
       }
     }
     homeLandmarks.add(orbitLandmarks("home"));
-    for (const [id, planet] of objects) levels.set(id, planetLod([planet], true));
   }
 
   const orbitGroup = new T.Group();
@@ -235,6 +233,7 @@ export function makeUniverse(low: boolean, onSkyLoad?: () => void) {
     }
     orbitGroup.visible = system;
     objects.forEach((object, id) => {
+      if (!levels.has(id) && (atlasPopulated || id !== "home")) levels.set(id, planetLod([object], true));
       levels.get(id)?.(0);
       object.quaternion.copy(portraits.get(id)!);
       object.visible = active !== id && ((system && revealed.includes(id)) || (id === "moon" && active === "home" && revealedMoon));
