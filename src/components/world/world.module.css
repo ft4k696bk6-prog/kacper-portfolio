@@ -514,3 +514,13 @@
   .world[data-opening="true"] .orbitAction { bottom: 18px; }
   .world:not([data-view="overview"]) .orbitAction { bottom: 8px; }
 }
+
+/* The overview canvas begins above the header, so the control must sit below it. */
+@media (min-width: 831px) {
+  .world[data-view="overview"] .orbitAction { top: calc(var(--bar) + 16px); }
+}
+@media (max-width: 830px) {
+  .world[data-view="overview"]:not([data-opening="true"]) .orbitAction {
+    top: calc(var(--bar) + 12px); bottom: auto;
+  }
+}
