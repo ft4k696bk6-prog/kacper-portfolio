@@ -63,7 +63,7 @@ function DirectionPad({scene,copy}: Pick<Shared,"scene"|"copy">) {
     <span className={styles.padCenter}><Gamepad2 size={17} aria-hidden="true" /></span>
   </div>;
 }
-export function GameHud({ game, copy, scene, change, openLog, openTravel, beginPlay,beginDrive,endDrive,paused }: Shared & { change: (mode: CameraMode) => void; openLog: () => void; openTravel: () => void; beginPlay: () => void; beginDrive:()=>void;endDrive:()=>void;paused:boolean; }) {
+export function GameHud({ game, copy, scene, change, openLog, openTravel, beginPlay,beginDrive,endDrive,beginOrbit,beginSurface,paused }: Shared & { change: (mode: CameraMode) => void; openLog: () => void; openTravel: () => void; beginPlay: () => void; beginDrive:()=>void;endDrive:()=>void;beginOrbit:()=>void;beginSurface:()=>void;paused:boolean; }) {
   const { body, mode, transit, notice, expedition, atlasFocus } = game;
   const destination = transit === "system" ? copy.map : transit === "signal" && !expedition.signal ? copy.faint : transit ? planets[transit].label : "";
   const system = body === "system";
@@ -105,15 +105,17 @@ export function GameHud({ game, copy, scene, change, openLog, openTravel, beginP
     {!transit && !system && <div className={styles.playControls}>
       <div className={styles.legacyDirection}><DirectionPad scene={scene} copy={copy} /></div>
       {!(["moon","garage","signal"] as string[]).includes(body) && <div className={styles.playActions}>
-        <button type="button" className={styles.playPrimary} onClick={beginDrive}><Compass size={20} aria-hidden="true"/><span>{copy.pilot}</span></button>
+        <button type="button" className={styles.playPrimary} onClick={beginOrbit}><Orbit size={20} aria-hidden="true"/><span>{copy.wholeOrbit}</span></button>
         <button type="button" className={styles.interactAction} onClick={beginPlay}><Hand size={17}/><span>{copy.playZone}</span></button>
+        <button type="button" className={styles.interactAction} onClick={beginSurface}><Compass size={17}/><span>{copy.surfacePilot}</span></button>
         <span className={styles.toyCount}>{copy.played} {game.played.filter(key=>key.startsWith(body+":")).length}/3</span>
       </div>}
       {game.actionPrompt && <button type="button" className={styles.interactAction} aria-label={copy.actions[game.actionPrompt] ?? copy.nearby} onClick={() => scene.current?.interact()}><Crosshair size={18} aria-hidden="true"/><span>{copy.actions[game.actionPrompt] ?? copy.interactNow}</span><kbd>E</kbd></button>}
     </div>}
     {!transit && game.grabActive && <div className={styles.grabHint} role="status"><Hand size={18} aria-hidden="true"/>{copy.grabHint}</div>}
     {!transit && <div className={styles.hud} role="group" aria-label={copy.controls} data-hud-body={body}>
-      <button type="button" className={styles.travelAction} onClick={openTravel} aria-label={copy.travel} title={copy.travel}><Map size={19} aria-hidden="true"/><span>{copy.travel}</span></button>
+      <button type="button" className={styles.travelAction} onClick={beginDrive} aria-label={copy.spacePilot} title={copy.spacePilot}><Compass size={19} aria-hidden="true"/><span>{copy.spacePilot}</span></button>
+      <button type="button" onClick={openTravel} aria-label={copy.travel} title={copy.travel}><Map size={19} aria-hidden="true"/></button>
       <div className={styles.dockPair} data-traverse="true">
         <button type="button" onClick={() => traverse(-1)} aria-label={copy.previous} title={copy.previous}><ArrowLeft size={17} strokeWidth={1.55} aria-hidden="true" /></button>
         <button type="button" onClick={() => traverse(1)} aria-label={copy.next} title={copy.next}><ArrowRight size={17} strokeWidth={1.55} aria-hidden="true" /></button>

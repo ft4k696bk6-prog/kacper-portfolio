@@ -169,6 +169,7 @@ export function World({ locale }: { locale: WorldLocale }) {
             actionPrompt(prompt) { if (!stopped) gameRef.current.setActionPrompt(prompt); },
             explorerMode(active) { if (!stopped) gameRef.current.setDriving(active); },
             explorerStatus(status) { if (!stopped) gameRef.current.setExplorerStatus(status); },
+            spaceStatus(status) { if (!stopped) gameRef.current.setSpaceStatus(status); },
             signalCollected(complete) { if (!stopped) gameRef.current.notify(complete?gameCopy(locale).missionComplete:gameCopy(locale).signalFound); },
             moonRevealed() { gameRef.current.revealMoon(true); },
             found(id) {
@@ -277,7 +278,7 @@ export function World({ locale }: { locale: WorldLocale }) {
     if (game.transit) return;
     if (game.driving && ["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"," "].includes(lower)) return;
     if (lower === "f") { event.preventDefault(); changeMode(game.mode === "photo" ? "explore" : "photo"); return; }
-    if (lower === "e") { event.preventDefault(); scene.current?.interact(); return; }
+    if (lower === "e") { event.preventDefault(); if(game.driving&&game.body==="system")scene.current?.dockSpace();else scene.current?.interact(); return; }
     if (lower === "g") { event.preventDefault(); void scene.current?.fly(game.body === "system" ? "home" : "system"); return; }
     if (event.key === "+" || event.key === "=" || event.key === "-") {
       event.preventDefault(); scene.current?.zoom(event.key === "-" ? 1.22 : .82); return;
@@ -363,9 +364,15 @@ export function World({ locale }: { locale: WorldLocale }) {
   function beginDrive() {
     current.current=overview;setSelection(overview);setPhoto(0);focusOnChange.current=false;
     window.history.replaceState(window.history.state,"",window.location.pathname+window.location.search);
-    game.setMode("explore");scene.current?.startExplorer();stage.current?.focus({preventScroll:true});
+    game.setMode("explore");scene.current?.startSpaceFlight();stage.current?.focus({preventScroll:true});
   }
-  function endDrive(){scene.current?.stopExplorer();scene.current?.orbitPlanet();stage.current?.focus({preventScroll:true});}
+  function beginOrbit() {
+    current.current=overview;setSelection(overview);setPhoto(0);focusOnChange.current=false;
+    window.history.replaceState(window.history.state,"",window.location.pathname+window.location.search);
+    game.setMode("explore");scene.current?.orbitPlanet();stage.current?.focus({preventScroll:true});
+  }
+  function endDrive(){scene.current?.stopSpaceFlight();scene.current?.stopExplorer();if(game.body==="system")scene.current?.resetCamera();else scene.current?.orbitPlanet();stage.current?.focus({preventScroll:true});}
+  function beginSurface(){game.setMode("explore");scene.current?.startExplorer();stage.current?.focus({preventScroll:true});}
   useEffect(()=>{scene.current?.pauseExplorer(menuOpen||modeDialog||previewOpen);},[menuOpen,modeDialog,previewOpen]);
   function beginPlay() {
     current.current = overview;
@@ -419,9 +426,8 @@ export function World({ locale }: { locale: WorldLocale }) {
           <button type="button" className={styles.orbitAction} aria-label={game.tourActive ? gt.orbitStop : gt.orbitFull} title={game.tourActive ? gt.orbitStop : gt.orbitFull}
             aria-pressed={game.tourActive} onClick={() => {
               if (game.tourActive) { scene.current?.stopOrbitTour(); return; }
-              game.setMode("explore");
-              if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) scene.current?.orbitPlanet();
-              else scene.current?.startOrbitTour();
+              beginOrbit();
+              if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) scene.current?.startOrbitTour();
             }}>{game.tourActive ? <Pause size={17} strokeWidth={1.8} aria-hidden="true" /> : <RotateCw size={17} strokeWidth={1.8} aria-hidden="true" />}<span>360°</span></button>}
         {status === "ready" && <GameBeacons game={game} copy={gt} scene={scene} locale={locale} />}
         <div className={styles.hotspots} role="group" aria-label={t.places}>
@@ -448,9 +454,10 @@ export function World({ locale }: { locale: WorldLocale }) {
             <p className={styles.introLead} data-world-reveal="">{gt.gameIntro}</p>
             <div className={styles.introActions} data-world-reveal="">
               {status !== "static" && <button type="button" className={styles.primary} aria-busy={status === "loading"}
-                disabled={status === "loading"} onClick={beginDrive}>
+                disabled={status === "loading"} onClick={beginOrbit}>
                 <span>{gt.exploreNow}</span><span className={styles.actionIcon}><ArrowUpRight size={17} strokeWidth={1.8} aria-hidden="true" /></span>
               </button>}
+              {status==="ready"&&<button type="button" className={styles.introSecondary} onClick={beginDrive}>{gt.spacePilot}<ArrowUpRight size={16} aria-hidden="true"/></button>}
               <button type="button" className={styles.introSecondary} onClick={() => selectZone("gallery")}>
                 {editorial.projects}<ArrowDown size={16} strokeWidth={1.35} aria-hidden="true" />
               </button>
@@ -527,7 +534,7 @@ export function World({ locale }: { locale: WorldLocale }) {
           </> : <span role="status">{status === "loading" ? t.loading : t.fallback}</span>}
         </div>
       </div>}
-      {status === "ready" && <div className={gameStyles.layer}><GameHud game={game} copy={gt} scene={scene} change={changeMode} openLog={showLog} openTravel={openMenu} beginPlay={beginPlay} beginDrive={beginDrive} endDrive={endDrive} paused={menuOpen||modeDialog||previewOpen} /></div>}
+      {status === "ready" && <div className={gameStyles.layer}><GameHud game={game} copy={gt} scene={scene} change={changeMode} openLog={showLog} openTravel={openMenu} beginPlay={beginPlay} beginDrive={beginDrive} endDrive={endDrive} beginOrbit={beginOrbit} beginSurface={beginSurface} paused={menuOpen||modeDialog||previewOpen} /></div>}
     </div>
 
     <dialog ref={menuPanel} id="world-menu" className={styles.menuPanel} aria-labelledby="world-menu-title"

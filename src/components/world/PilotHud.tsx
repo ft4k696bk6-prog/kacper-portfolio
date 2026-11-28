@@ -38,24 +38,29 @@ export function PilotHud({game,copy,scene,exit,travel,play,paused}:Props){
   }
   function release(){pad.current=null;stick.current={x:0,y:0};setKnob({x:0,y:0});}
   const {found,total,bearing,distance}=game.explorerStatus;
+  const inSpace=game.body==="system";
+  const {target,distance:spaceDistance,canDock}=game.spaceStatus;
   return <div className={styles.overlay}>
     <div className={styles.mission}>
-      <div className={styles.planet}><span className={styles.planetOrb}/>{game.body==="system"?copy.map:planets[game.body].label}</div>
+      <div className={styles.planet}><span className={styles.planetOrb}/>{inSpace?copy.spacePilot:planets[game.body==="system"?"home":game.body].label}</div>
+      {inSpace?<><div className={styles.objective}><Compass size={17}/><span>{target?planets[target].label:copy.travel}</span></div><p className={styles.spaceDistance}>{canDock?copy.dockReady:copy.approachPlanet+" · "+spaceDistance}</p></>:<>
       <div className={styles.objective}><Diamond size={17} aria-hidden="true"/><span>{copy.mission}</span><strong>{found}/{total}</strong></div>
-      <div className={styles.progress}>{Array.from({length:total},(_,i)=><span key={i} data-collected={i<found}/>)}</div>
+      <div className={styles.progress}>{Array.from({length:total},(_,i)=><span key={i} data-collected={i<found}/>)}</div></>}
     </div>
-    {found<total&&<div className={styles.radar}><div className={styles.compass}><Compass size={48} strokeWidth={.85}/><ArrowUp className={styles.needle} style={{transform:`rotate(${bearing}rad)`}} size={32}/></div><strong>{distance} m</strong></div>}
+    {!inSpace&&found<total&&<div className={styles.radar}><div className={styles.compass}><Compass size={48} strokeWidth={.85}/><ArrowUp className={styles.needle} style={{transform:`rotate(${bearing}rad)`}} size={32}/></div><strong>{distance} m</strong></div>}
     <div className={styles.joystick} aria-label={copy.moveShip} onPointerDown={e=>{if(pad.current!==null)return;pad.current=e.pointerId;e.currentTarget.setPointerCapture(e.pointerId);move(e);}} onPointerMove={move} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release}>
       <span className={styles.stick} style={{transform:`translate(${knob.x*33}px,${knob.y*33}px)`}}/>
     </div>
     <div className={styles.actions}>
       <button type="button" className={styles.boost} aria-label={copy.boost} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);boost.current=true;}} onPointerUp={()=>{boost.current=false;}} onPointerCancel={()=>{boost.current=false;}} onLostPointerCapture={()=>{boost.current=false;}}><Zap size={24}/></button>
-      {game.actionPrompt&&<button type="button" onClick={()=>scene.current?.interact()}><Hand size={21}/><span>{copy.actions[game.actionPrompt]??copy.interactNow}</span></button>}
+      {inSpace&&canDock&&<button type="button" className={styles.dock} onClick={()=>scene.current?.dockSpace()}><Orbit size={21}/><span>{copy.enterOrbit}</span></button>}
+      {!inSpace&&game.actionPrompt&&<button type="button" onClick={()=>scene.current?.interact()}><Hand size={21}/><span>{copy.actions[game.actionPrompt]??copy.interactNow}</span></button>}
     </div>
     <div className={styles.nav}>
-      <button type="button" onClick={()=>scene.current?.fly("system")}><Map size={19}/><span>{copy.map}</span></button>
+      {inSpace?<button type="button" onClick={exit}><Map size={19}/><span>{copy.map}</span></button>:<>
+      <button type="button" onClick={()=>scene.current?.startSpaceFlight()}><Map size={19}/><span>{copy.spacePilot}</span></button>
       <button type="button" onClick={exit}><Orbit size={19}/><span>{copy.orbitView}</span></button>
-      <button type="button" onClick={play}><Hand size={19}/><span>{copy.playZone}</span></button>
+      <button type="button" onClick={play}><Hand size={19}/><span>{copy.playZone}</span></button></>}
       <button type="button" onClick={travel} aria-label={copy.settings}><Settings size={19}/></button>
     </div>
     <p className={styles.keyboard}>{copy.pilotHelp}</p>

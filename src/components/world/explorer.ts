@@ -127,8 +127,8 @@ export function makeExplorer(scene:T.Scene) {
       }
     }
     const position=root.position.clone().addScaledVector(normal,altitude);
-    targetEye.copy(position).addScaledVector(normal,8.5).addScaledVector(forward,-8.8);
-    targetAim.copy(position).addScaledVector(forward,2.5);
+    targetEye.copy(position).addScaledVector(normal,20).addScaledVector(forward,-19);
+    targetAim.copy(position).addScaledVector(forward,3.8);
     const blend=snap||!animate?1:1-Math.exp(-dt*7);
     camera.position.lerp(targetEye,blend);camera.up.lerp(normal,blend).normalize();camera.lookAt(targetAim);
   }

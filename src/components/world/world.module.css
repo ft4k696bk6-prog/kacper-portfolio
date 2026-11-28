@@ -582,3 +582,13 @@
 .world[data-opening="true"] .introActions{margin-top:12px;gap:8px}
 .world[data-opening="true"] .primary{min-height:44px}
 }
+
+/* All empty UI areas let pointer input reach the scene. The globe is never hidden under the project card. */
+.world[data-view="overview"] .stage{inset:calc(-1 * var(--bar)) calc(-1 * var(--pad)) auto!important;width:auto!important;height:100svh!important}
+.world[data-view="overview"] .canvas{mask-image:none!important}
+.canvas canvas{touch-action:none;user-select:none;-webkit-user-select:none}
+.world[data-view="overview"] .intro{pointer-events:none}.world[data-view="overview"] .introActions{pointer-events:none}
+.world[data-view="overview"] .introActions button{pointer-events:auto}
+.world[data-view="overview"] .orbitAction{top:calc(var(--bar) + 12px);bottom:auto;right:var(--pad)}
+.world[data-opening="true"] .introActions .introSecondary{min-height:44px}
+@media(max-width:830px){.world[data-opening="true"] .story{bottom:76px}.world[data-opening="true"] .intro{max-width:390px}.world[data-view="overview"] .orbitAction{top:calc(var(--bar) + 8px);bottom:auto;right:12px}}
