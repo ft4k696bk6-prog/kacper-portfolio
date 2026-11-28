@@ -247,22 +247,17 @@ async function closeDialog(page) {
 }
 
 async function travel(page, body) {
+  if (await page.locator(worldSelector(body)).count() && await page.getByTestId("world-open-atlas").isVisible()) return;
+  if (await page.locator("dialog[open]").count()) await closeDialog(page);
   const atlas = page.getByTestId("world-open-atlas");
-  if (await atlas.count()) {
+  if (await atlas.isVisible()) {
     await atlas.click();
-    await page.getByTestId(`atlas-${body}`).click();
-    await page.getByTestId("world-fast-travel").click();
   } else {
     await page.locator(pause).click();
-    if (body === "home") await page.getByTestId("nav-overview").click();
-    else if (body === "ai") {
-      await page.keyboard.press("Escape");
-      await page.locator(stage).focus();
-      await page.keyboard.press("g");
-      await page.locator(worldSelector("system")).waitFor({ timeout: 20000 });
-      await page.locator('[data-map-body="ai"]').click();
-    } else await page.getByTestId(`nav-${body}`).click();
+    await page.getByTestId("menu-open-atlas").click();
   }
+  await page.getByTestId(`atlas-${body}`).click();
+  await page.getByTestId("world-fast-travel").click();
   await page.locator(worldSelector(body)).waitFor({ timeout: 30000 });
 }
 
@@ -451,8 +446,11 @@ async function cardevoWallet(page) {
     await found("cardevoReward");
   } finally {
     await setInteractionTelemetry(page, false);
-    await page.getByRole("button", { name: "Whole planet", exact: true }).click();
-    await waitForFrame(page, "cameraMode", "orbit");
+    const wholePlanet = page.getByRole("button", { name: "Whole planet", exact: true });
+    if (await wholePlanet.isVisible()) {
+      await wholePlanet.click();
+      await waitForFrame(page, "cameraMode", "orbit");
+    }
   }
 }
 
@@ -516,6 +514,7 @@ async function manualFlight(page) {
 }
 
 async function discoveryPersists(page) {
+  if (await page.locator("dialog[open]").count()) await closeDialog(page);
   await page.locator(pause).click();
   const scan = page.getByRole("button", { name: /scan/i });
   const observatory = page.getByRole("button", { name: "Observatory", exact: true });
@@ -538,7 +537,7 @@ async function discoveryPersists(page) {
   const loaded = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), key);
   assert.deepEqual(loaded, saved);
   await page.locator(pause).click();
-  assert.ok(await page.locator("#world-menu").getByText(/discovered worlds|discovery journal/i).count(), "Discovery log missing after reload");
+  assert.ok(await page.locator("#world-menu").getByText("Discovery journal", { exact: true }).count(), "Discovery log missing after reload");
   await closeDialog(page);
   return saved;
 }
@@ -553,13 +552,14 @@ async function routeRegression(page) {
     assert.ok(response?.ok(), `${path} inaccessible`);
     await page.locator(pause).click();
     const menu = page.locator("#world-menu[open]");
+    await menu.waitFor();
     const link = menu.getByRole("link", { name: other });
     assert.match(await link.getAttribute("href"), /#project-starcars$/);
     const classicLink = menu.locator(`a[href="${classic}"]`).first();
     assert.ok(await classicLink.isVisible(), `Missing classic link on ${path}`);
     const classicResponse = await page.request.get(origin + classic);
     assert.ok(classicResponse.ok(), `Classic route ${classic} inaccessible`);
-    await closeDialog(page);
+    await menu.getByRole("button", { name: /^(Close|Zamknij|Закрити)$/i }).click();
   }
 }
 

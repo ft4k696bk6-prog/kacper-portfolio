@@ -598,9 +598,10 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     const marker = detail?.marker;
     play.bodyFocus(body, center);
     const front = marker && radial.copy(marker).sub(center).dot(offset.copy(camera.position).sub(marker)) > 0;
-    coords(front && !poseView.zone ? marker! : null, (x, y, on) => callbacks.beacon("landmark", x, y, on));
+    coords(front && wholePlanet && !poseView.zone ? marker! : null, (x, y, on) => callbacks.beacon("landmark", x, y, on));
     let nearbyVisible = false;
-    let prompt = play.projectBeacons(camera, (id, point) => coords(point, (x, y, on) => {
+    const localActions = !wholePlanet || isSecretBody(body);
+    let prompt = play.projectBeacons(camera, (id, point) => coords(id === "nearby" && !localActions ? null : point, (x, y, on) => {
       if (id === "nearby") nearbyVisible = on;
       callbacks.beacon(id, x, y, on);
     }));
@@ -608,7 +609,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     coords(body === "home" && moonKnown ? universe.marker("moon") : null, (x, y, on) => callbacks.beacon("moon", x, y, on));
     // Keep a keyboard equivalent near each project artifact, alongside direct raycast interaction.
     action = undefined;
-    if (detail && !flying) {
+    if (detail && !flying && localActions) {
       let nearest = Infinity, anchor: T.Vector3 | null = null;
       prompt = null;
       for (const item of detail.interactive) {
@@ -616,7 +617,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
         item.root.getWorldPosition(v);
         if (radial.copy(v).sub(center).dot(offset.copy(camera.position).sub(v)) <= 0) continue;
         const distance = v.distanceToSquared(camera.position);
-        if (distance > nearest || distance > (wholePlanet ? controls.maxDistance : 23) ** 2) continue;
+        if (distance > nearest || distance > 23 ** 2) continue;
         projected.copy(v).project(camera);
         if (Math.abs(projected.x) > .80 || Math.abs(projected.y) > .78 || Math.abs(projected.z) > 1) continue;
         nearest = distance;
@@ -734,11 +735,13 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     } else if (!flight) { keepOutside(); camera.lookAt(controls.target); }
     if (animate && !flying) detail?.update(worldTime, decorated);
     const props = playground();
-    if (!pausedExplorer) props?.update(seconds, animate, (strength, toy) => {
-      play.sound.impact(strength / 9, toy.root.getWorldPosition(toyPoint));
-    });
-    universe.update(worldTime, animate);
-    play.tick(seconds, animate && !flying, decorated);
+    if (!pausedExplorer) {
+      props?.update(seconds, animate, (strength, toy) => {
+        play.sound.impact(strength / 9, toy.root.getWorldPosition(toyPoint));
+      });
+      universe.update(worldTime, animate);
+      play.tick(seconds, animate && !flying, decorated);
+    }
     play.sound.spatial(camera, space.active ? space.position : undefined, space.boosting ? 1 : Math.min(1, space.speed / 55));
     if (body === "home" && animate) {
       const a = worldTime * .39;
@@ -1086,15 +1089,17 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     sphere.set(center, planets[body].radius - .22);
     const surface = cast.ray.intersectSphere(sphere, rayPoint);
     let distance = surface ? cast.ray.origin.distanceTo(surface) + .20 : Infinity;
-    const building = cast.intersectObjects(body === "home" ? home.hits : detail?.hits ?? [], false)[0];
+    const building = cast.intersectObjects(body === "home" ? home.hits : detail?.hits ?? [], false)
+      .find(hit => wholePlanet || !hit.object.userData.portfolioProxy);
     let resolved: (() => void) | undefined;
     if (building && building.distance <= distance) {
-      distance = building.distance + .05;
       resolved = () => callbacks.select(building.object.userData.hit);
+      if (!building.object.userData.portfolioProxy) distance = building.distance + .05;
     }
     if (detail) {
       for (const item of detail.interactive) {
-        const mesh = cast.intersectObject(item.root, true).find(hit => hit.object.visible);
+        if (!visibleTree(item.root)) continue;
+        const mesh = cast.intersectObject(item.root, true).find(hit => visibleTree(hit.object));
         if (mesh && mesh.distance < distance) { resolved = item.action; distance = mesh.distance; }
       }
     }
@@ -1318,7 +1323,11 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     setSound(value: boolean) { play.sound.setEnabled(value); },
     setFinds(ids: FindId[], moon: boolean, secret: boolean) { play.setFinds(ids); moonKnown = moon; unknown = secret; garage = ids.includes("gold"); show(); redraw(); },
     portal() { play.portal(); redraw(); },
-    interact() { if (action) action(); else play.interact(); redraw(); },
+    interact() {
+      if (action) action();
+      else if (!wholePlanet || isSecretBody(body)) play.interact();
+      redraw();
+    },
     ufo: encounter,
     dispose() {
       disposed = true; stopSpaceFlight();space.dispose();stopExplorer(); explorer.dispose(); finishGrab(true); stopOrbitTour(); stopFlight();

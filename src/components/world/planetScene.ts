@@ -33,6 +33,7 @@ export function buildProjectScene(body: ProjectBody, low: boolean, software: boo
     proxy = new T.Mesh(new T.SphereGeometry(1.78,12,8), new T.MeshBasicMaterial({ visible: false }));
     proxy.position.copy(marker).addScaledVector(frontNormal,-.43).sub(root.position);
     proxy.userData.hit = inspect;
+    proxy.userData.portfolioProxy = true;
     root.add(proxy);
     hits = [proxy];
     if (body === "cardevo") {
