@@ -398,10 +398,14 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     finishGrab(event.type !== "pointerup");
   }
   function focusPlayground() {
-    stopExplorer();
     const pad = playground();
     if (!pad || !body || flying) return;
-    finishGrab(true); stopOrbitTour(); cancelTransition();
+    rememberOrbit();
+    const start = capturePose();
+    stopExplorer(false);
+    finishGrab(true);
+    stopOrbitTour();
+    cancelTransition();
     mode = "explore";
     poseView = { zone: null, project: null };
     pad.root.getWorldPosition(toyPoint);
@@ -410,14 +414,8 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     const aim = toyPoint.clone().addScaledVector(tangent, .65).addScaledVector(normal, .58);
     const eye = aim.clone().addScaledVector(normal, 6.3).addScaledVector(tangent, 6.6);
     setControls(true);
-    const startEye = camera.position.clone(), startAim = controls.target.clone();
     controls.enabled = false;
-    const end = () => { setPose({target:aim,eye}); setControls(true); keepOutside(); redraw(); };
-    transition(760, phase => {
-      const pos = startEye.clone().lerp(eye,phase);
-      keepOutside(pos);
-      setPose({target:startAim.clone().lerp(aim,phase),eye:pos});
-    },end);
+    interpolatePose(start, { target: aim, eye, up: normal }, 760, () => setControls(true), true);
   }
   let previewPrepared: ProjectScene | undefined;
   let resetArrival: (() => void) | undefined;
