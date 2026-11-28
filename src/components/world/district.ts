@@ -274,7 +274,7 @@ export function makeDistrict(id: ProjectBody | "home", low: boolean, effects: Ef
       for (let i = 1; i < road.directions.length; i++) {
         if (roadSpawn.dot(road.directions[i]) > roadSpawn.dot(road.directions[index])) index = i;
       }
-      switchPanel(container, .28, 1.5, "driveTrack", () => effects.drive?.(road, road.distances[index]));
+      switchPanel(town, 1.48, 1.63, "driveTrack", () => effects.drive?.(road, road.distances[index]));
       for (let i = 0; i < (low ? 3 : 5); i++) {
         const car = makeCar(p, true).root;
         car.scale.setScalar(i === 0 ? .73 : .53);
