@@ -170,7 +170,11 @@ export function World({ locale }: { locale: WorldLocale }) {
             grabbing(active) { if (!stopped) gameRef.current.setGrabActive(active); },
             actionPrompt(prompt) { if (!stopped) gameRef.current.setActionPrompt(prompt); },
             surfaceNotice(prompt) { if (!stopped) gameRef.current.notify(surfaceNoticeCopy(prompt, locale)); },
-            explorerMode(active) { if (!stopped) gameRef.current.setDriving(active); },
+            explorerMode(active) {
+              if (stopped) return;
+              gameRef.current.setDriving(active);
+              if (active) stage.current?.focus({ preventScroll: true });
+            },
             explorerStatus(status) { if (!stopped) gameRef.current.setExplorerStatus(status); },
             spaceStatus(status) { if (!stopped) gameRef.current.setSpaceStatus(status); },
             signalCollected(complete) { if (!stopped) gameRef.current.notify(complete?gameCopy(locale).missionComplete:gameCopy(locale).signalFound); },

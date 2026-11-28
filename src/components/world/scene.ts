@@ -309,7 +309,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     return true;
   }
   function toyAt(event: PointerEvent, pad = playground()) {
-    if (!pad || !body || flying || flight || mode === "photo" || wholePlanet && !explorer.active || space.active) return undefined;
+    if (!pad || !body || flying || flight || mode === "photo" || wholePlanet && !explorer.active || space.active || explorer.testDriving) return undefined;
     setRay(event);
     play.bodyFocus(body, center);
     let nearest = Infinity, chosen: Toy | undefined;
@@ -598,7 +598,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     const front = marker && radial.copy(marker).sub(center).dot(offset.copy(camera.position).sub(marker)) > 0;
     coords(front && wholePlanet && !poseView.zone ? marker! : null, (x, y, on) => callbacks.beacon("landmark", x, y, on));
     let nearbyVisible = false;
-    const localActions = !wholePlanet || isSecretBody(body);
+    const localActions = !explorer.testDriving && (!wholePlanet || isSecretBody(body));
     let prompt = play.projectBeacons(camera, (id, point) => coords(id === "nearby" && !localActions ? null : point, (x, y, on) => {
       if (id === "nearby") nearbyVisible = on;
       callbacks.beacon(id, x, y, on);
@@ -885,7 +885,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
               if (id === "gold") garage = true;
             }, has: play.has, notice: callbacks.surfaceNotice,
             drive: (lane, distance) => {
-              if (explorer.status().vehicle === "test-drive") return;
+              if (explorer.testDriving) return;
               startExplorer({ lane, distance, onLap: () => play.find("trackLap") });
               callbacks.surfaceNotice("trackStarted");
             },
@@ -1072,6 +1072,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     redraw();
   }
   function pick(event: PointerEvent) {
+    if (explorer.testDriving) return undefined;
     setRay(event);
     if (!body) {
       if (universe.hitVisitor(cast)) return encounter;
@@ -1323,7 +1324,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     portal() { play.portal(); redraw(); },
     interact() {
       if (action) action();
-      else if (!wholePlanet || isSecretBody(body)) play.interact();
+      else if (!explorer.testDriving && (!wholePlanet || isSecretBody(body))) play.interact();
       redraw();
     },
     ufo: encounter,

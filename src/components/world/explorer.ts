@@ -95,10 +95,11 @@ export function makeExplorer(scene:T.Scene) {
       model.position.set(center.x * size, -bounds.min.y * size, center.z * size);
       model.rotation.y = Math.PI;
       model.traverse(node => {
-        if (node instanceof T.Mesh) node.material = [node.material].flat().map(material => {
+        if (!(node instanceof T.Mesh)) return;
+        const materials = Array.isArray(node.material) ? node.material : [node.material];
+        for (const material of materials) {
           if (material instanceof T.MeshStandardMaterial && material.name === "paint") material.color.setHex(0xbd312e);
-          return material;
-        });
+        }
       });
       testCar.add(model);
       carFallback.root.visible = false;
@@ -213,5 +214,5 @@ export function makeExplorer(scene:T.Scene) {
     camera.position.lerp(targetEye,blend);camera.up.lerp(normal,blend).normalize();camera.lookAt(targetAim);
   }
   signals.visible=false;
-  return {get active(){return active;},start,stop,tick,status,input(x:number,y:number,fast=false){inputX=T.MathUtils.clamp(x,-1,1);inputY=T.MathUtils.clamp(y,-1,1);boost=fast;},dispose(){disposed=true;root.removeFromParent();signals.removeFromParent();outpost.removeFromParent();testCar.removeFromParent();disposeObjects(testCar);disposeObjects(root);disposeObjects(signals);disposeObjects(outpost);}};
+  return {get active(){return active;},get testDriving(){return testDrive !== undefined;},start,stop,tick,status,input(x:number,y:number,fast=false){inputX=T.MathUtils.clamp(x,-1,1);inputY=T.MathUtils.clamp(y,-1,1);boost=fast;},dispose(){disposed=true;root.removeFromParent();signals.removeFromParent();outpost.removeFromParent();testCar.removeFromParent();disposeObjects(testCar);disposeObjects(root);disposeObjects(signals);disposeObjects(outpost);}};
 }
