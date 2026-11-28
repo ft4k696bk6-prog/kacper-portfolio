@@ -29,6 +29,7 @@ export function gameCopy(locale: WorldLocale) {
     camera: l("Kamera", "Camera", "Камера"),
     planet: l("Cała planeta", "Whole planet", "Уся планета"),
     free: l("Swobodna eksploracja", "Free orbit", "Вільна камера"),
+    orbitFull: l("Obrót 360° wokół całej planety", "360° orbit around the whole planet", "Обертання на 360° навколо всієї планети"),
     photo: l("Tryb zdjęć", "Photo mode", "Фоторежим"),
     photoExit: l("Zakończ tryb zdjęć", "Exit photo mode", "Вийти з фоторежиму"),
     controls: l("Sterowanie", "Controls", "Керування"),

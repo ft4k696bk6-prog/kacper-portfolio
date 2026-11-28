@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import Image from "next/image";
 import {
-  ArrowDown, ArrowUpRight, ChevronLeft, ChevronRight, Maximize2, Move, X,
+  ArrowDown, ArrowUpRight, ChevronLeft, ChevronRight, Maximize2, Move, RotateCw, X,
 } from "lucide-react";
 import { gsap } from "gsap";
 import { classicPaths, contactPaths, copy, mapStops, projectIndex, projects, projectStops, sceneStops, worldEditorial, worldPaths, zones, type ProjectId, type StopId, type WorldLocale, type Zone } from "./content";
@@ -338,9 +338,8 @@ export function World({ locale }: { locale: WorldLocale }) {
   }
   function changeMode(mode: CameraMode) {
     if (menuOpen) closeMenu();
-    if (mode === "planet") {
+    if (mode === "planet" && selection.zone) {
       go(overview, false);
-      scene.current?.setMode("planet");
     } else {
       game.setMode(mode);
       scene.current?.setMode(mode);
@@ -384,6 +383,13 @@ export function World({ locale }: { locale: WorldLocale }) {
           <Image ref={poster} src="/images/world/model.webp" alt="" fill unoptimized priority fetchPriority="high" />
         </div>
         <div className={styles.canvas} ref={host} />
+        {status === "ready" && game.body !== "system" && !game.transit && game.mode !== "photo" &&
+          <button type="button" className={styles.orbitAction} aria-label={gt.orbitFull} title={gt.orbitFull}
+            aria-pressed={game.mode === "explore"} onClick={() => {
+              game.setMode("explore");
+              scene.current?.orbitPlanet();
+              stage.current?.focus({ preventScroll: true });
+            }}><RotateCw size={17} strokeWidth={1.8} aria-hidden="true" /><span>360°</span></button>}
         {status === "ready" && <GameBeacons game={game} copy={gt} scene={scene} locale={locale} />}
         <div className={styles.hotspots} role="group" aria-label={t.places}>
           {sceneStops.map(place => (
