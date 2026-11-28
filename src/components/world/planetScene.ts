@@ -6,17 +6,21 @@ import { disposeObjects } from "./gameObjects";
 import { buildModel, type Hit } from "./model";
 import { planets } from "./planets";
 import { frontNormal, makePlanetSkin, placeArchitecture } from "./planetSurface";
-import { planetAtmosphere } from "./planetFinish";
+import { orbitalDebris, planetAtmosphere, type PlanetWeather } from "./planetFinish";
 
 export type ProjectScene = ReturnType<typeof buildProjectScene>;
-export function buildProjectScene(body: ProjectBody, low: boolean, software: boolean, effects: Parameters<typeof makeDistrict>[2]) {
+export function buildProjectScene(body: ProjectBody, low: boolean, software: boolean, effects: Parameters<typeof makeDistrict>[2], weather?: PlanetWeather) {
   const root = new T.Group();
   const info = planets[body];
   root.position.fromArray(info.center);
-  const skin = makePlanetSkin(body, low);
+  const skin = makePlanetSkin(body, low, false, weather);
   const district = makeDistrict(body, low, effects);
   const atmosphere = planetAtmosphere(info.radius, new T.Color(info.colors[1]), low, .56);
   root.add(skin, atmosphere, district.root);
+  if (body === "beatmarket" || body === "reenergy" || body === "cardevo") {
+    const mineral = new T.Color(info.colors[1]).lerp(new T.Color("#ba9c7e"), .44);
+    root.add(orbitalDebris(info.radius, mineral, low, body === "cardevo" ? "rail" : "dust"));
+  }
   const inspect: Hit = body === "ai" ? { zone: "lab" } : { zone: "gallery", project: projectIndex(body) };
   let architecture: ReturnType<typeof buildModel> | undefined;
   let hits: T.Mesh[] = [];
@@ -25,12 +29,16 @@ export function buildProjectScene(body: ProjectBody, low: boolean, software: boo
   let viewDirection = frontNormal.clone().add(new T.Vector3(-.8, -.14, .3)).normalize();
   let viewDistance = 11.4;
   let proxy: T.Mesh<T.SphereGeometry, T.MeshBasicMaterial> | undefined;
-  if (body === "jalapeno") {
+  if (body === "jalapeno" || body === "cardevo") {
     proxy = new T.Mesh(new T.SphereGeometry(1.78,12,8), new T.MeshBasicMaterial({ visible: false }));
     proxy.position.copy(marker).addScaledVector(frontNormal,-.43).sub(root.position);
     proxy.userData.hit = inspect;
     root.add(proxy);
     hits = [proxy];
+    if (body === "cardevo") {
+      viewDirection = frontNormal.clone().add(new T.Vector3(-1.05, .2, .30)).normalize();
+      viewDistance = 15.6;
+    }
   } else {
     const siteId = body === "ai" ? "lab" : body;
     architecture = buildModel(low, software, new Set([siteId]), info.colors[2]);
@@ -50,7 +58,7 @@ export function buildProjectScene(body: ProjectBody, low: boolean, software: boo
     hits = architecture.hits;
   }
   root.updateMatrixWorld(true);
-  const radialGroups = district.root.children.filter(child => child.position.length() > info.radius * .8);
+  const radialGroups = district.root.children.filter(child => !child.userData.dynamicSurface && child.position.length() > info.radius * .8);
   if (architecture) radialGroups.push(architecture.group);
   const view = new T.Vector3();
   const ground = info.radius - .07;

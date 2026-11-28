@@ -4,13 +4,13 @@ import { box, disposeObjects, gamePalette, solid } from "./gameObjects";
 import { colorTerrain } from "./terrain";
 import { planets, projectBodies, visibleBodies } from "./planets";
 import { frontNormal, makePlanetSkin, placeArchitecture } from "./planetSurface";
-import { planetAtmosphere } from "./planetFinish";
+import { orbitalDebris, planetAtmosphere } from "./planetFinish";
 import { planetLod } from "./planetLod";
 import { buildModel } from "./model";
 import { orbitLandmarks } from "./orbitLandmarks";
 import type { Body } from "./discoveries";
 
-export function makeUniverse(low: boolean) {
+export function makeUniverse(low: boolean, onSkyLoad?: () => void) {
   const group = new T.Group();
   const objects = new Map<Body, T.Group>();
   const levels = new Map<Body, ReturnType<typeof planetLod>>();
@@ -44,23 +44,16 @@ export function makeUniverse(low: boolean) {
     const hue = planets[id].colors[1];
     const shell = planetAtmosphere(planets[id].radius, new T.Color(hue), true, .58);
     system.add(shell);
-    if (id === "beatmarket" || id === "reenergy" || id === "signal") {
-      const radius = planets[id].radius;
-      const ash = new T.Color(hue).lerp(new T.Color("#ba9c7e"), .58);
-      const rings = new T.Group();
-      rings.add(new T.Mesh(new T.RingGeometry(radius * 1.36, radius * 1.59, 66),
-        new T.MeshBasicMaterial({ color: ash, opacity: .15, transparent: true, depthWrite: false, side: T.DoubleSide })));
-      for (const [start, end, opacity] of [[1.38, 1.405, .41], [1.48, 1.494, .31], [1.58, 1.60, .43]]) {
-        rings.add(new T.Mesh(new T.RingGeometry(radius * start, radius * end, 66),
-          new T.MeshBasicMaterial({ color: ash, opacity, transparent: true, depthWrite: false, side: T.DoubleSide })));
-      }
-      rings.rotation.set(1.10, -.32, .12);
-      system.add(rings);
+    if (id === "beatmarket" || id === "reenergy" || id === "signal" || id === "cardevo") {
+      const ash = new T.Color(hue).lerp(new T.Color("#ba9c7e"), .44);
+      system.add(orbitalDebris(planets[id].radius, ash, low, id === "cardevo" ? "rail" : "dust"));
     }
   }
 
   function populateAtlas() {
-    const sites = new Set<SurfaceStop>(["hq", "lab", ...projectBodies.filter(id => id !== "jalapeno")]);
+    const sites = new Set<SurfaceStop>([
+      "hq", "lab", ...projectBodies.filter(id => id !== "jalapeno" && id !== "cardevo"),
+    ]);
     const architecture = buildModel(true, true, sites, undefined, true);
     for (const [siteId, site] of architecture.atlasSites) {
       if (siteId === "hq") homeLandmarks.add(site);
@@ -148,7 +141,7 @@ export function makeUniverse(low: boolean) {
   orbitGroup.add(halo);
   const positions: T.Vector3[] = [];
   const shine: number[] = [];
-  const count = low ? 400 : 760;
+  const count = low ? 2180 : 3820;
   for (let i = 0; i < count; i++) {
     const offset = Math.sin((i + 1) * 538.23);
     const lat = Math.asin(1 - 2 * (i + .5) / count) * 180 / Math.PI;
@@ -165,7 +158,7 @@ export function makeUniverse(low: boolean) {
       void main() {
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
         intensity = shine;
-        gl_PointSize = 1.2 + pow(shine, 8.) * 2.7;
+        gl_PointSize = .95 + pow(shine, 5.) * 2.35;
       }`,
     fragmentShader: /* glsl */ `
       varying float intensity;
@@ -173,11 +166,31 @@ export function makeUniverse(low: boolean) {
         vec2 p = abs(2. * gl_PointCoord - 1.);
         float center = 1. - smoothstep(.08, 1., length(p));
         float flare = (1. - smoothstep(.025, .23, min(p.x, p.y))) * (1. - smoothstep(.16, 1., max(p.x, p.y)));
-        float light = center * (.20 + intensity * .38) + step(.94, intensity) * flare * .19;
-        gl_FragColor = vec4(mix(vec3(.32, .49, .72), vec3(.78, .63, .43), intensity * intensity), light);
+        float light = center * (.13 + intensity * .69) + step(.94, intensity) * flare * .29;
+        gl_FragColor = vec4(mix(vec3(.30, .47, .73), vec3(.94, .84, .69), intensity * intensity), light);
         #include <colorspace_fragment>
       }`,
   }));
+
+  const skyMaterial = new T.MeshBasicMaterial({
+    color: "#080d17", side: T.BackSide, depthWrite: false, depthTest: false, toneMapped: false,
+  });
+  const skyShell = new T.Mesh(new T.SphereGeometry(1650, 40, 24), skyMaterial);
+  skyShell.renderOrder = -3;
+  skyShell.frustumCulled = false;
+  const sky = new T.Group().add(skyShell, stars);
+  let disposed = false;
+  if (typeof document !== "undefined") {
+    new T.TextureLoader().load("/images/world/star-atlas.webp", texture => {
+      if (disposed) { texture.dispose(); return; }
+      texture.colorSpace = T.SRGBColorSpace;
+      texture.wrapS = T.RepeatWrapping;
+      skyMaterial.color.setHex(0xffffff);
+      skyMaterial.map = texture;
+      skyMaterial.needsUpdate = true;
+      onSkyLoad?.();
+    });
+  }
 
   const belt = new T.InstancedMesh(new T.IcosahedronGeometry(1, 0), new T.MeshLambertMaterial({ color: 0x737384 }), low ? 30 : 64);
   const dummy = new T.Object3D();
@@ -222,7 +235,7 @@ export function makeUniverse(low: boolean) {
     });
   }
   return {
-    group, stars, show,
+    group, stars: sky, show,
     setDetail(id: Body, fraction: number, turn = 0) {
       levels.get(id)?.(fraction);
       const object = objects.get(id)!;
@@ -266,8 +279,9 @@ export function makeUniverse(low: boolean) {
       homeTarget.material.dispose();
       disposeObjects(group);
       Object.values(accents).forEach(material => material.dispose());
-      stars.geometry.dispose();
-      stars.material.dispose();
+      disposed = true;
+      skyMaterial.map?.dispose();
+      disposeObjects(sky);
     },
   };
 }

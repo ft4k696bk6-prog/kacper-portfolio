@@ -18,6 +18,6 @@ export function resizeOrbitDistance(distance: number, oldAspect: number, newAspe
 export function orbitTourStep(angle: number, seconds: number) {
   return Math.min(Math.PI * 2, angle + Math.max(0, seconds) * Math.PI * 2 / 18);
 }
-export function orbitTourEye(center: T.Vector3, start: T.Vector3, angle: number) {
-  return start.clone().sub(center).applyAxisAngle(T.Object3D.DEFAULT_UP, angle).add(center);
+export function orbitTourEye(center: T.Vector3, start: T.Vector3, angle: number, axis = T.Object3D.DEFAULT_UP) {
+  return start.clone().sub(center).applyAxisAngle(axis, angle).add(center);
 }

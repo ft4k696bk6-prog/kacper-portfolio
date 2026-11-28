@@ -111,6 +111,17 @@ export function orbitLandmarks(id: Body) {
       box(.96, .12, 1.02, red, x, .83, .28);
       box(.5, .4, .071, petrol, x, .53, .47);
     }
+  } else if (id === "cardevo") {
+    town();
+    mast(2.22, 2.34, .28, steel, 0, .17, 0);
+    for (const [x, height, z] of [[-1.15, 1.65, .45], [-.30, 2.5, -.34], [.65, 1.91, .19], [1.26, 1.17, .48]]) {
+      mast(.21, .31, height, petrol, x, height * .5, z);
+      mast(.23, .23, .09, cream, x, height, z);
+      for (let y = .25; y < height - .2; y += .39) {
+        mast(.30, .30, .045, cyan, x, y, z);
+      }
+    }
+    add(new T.TorusGeometry(.72, .065, 6, 20).rotateX(Math.PI / 2), gold, -.30, 2.63, -.34);
   } else if (id === "jalapeno") {
     town();
     box(4.03, .19, 2.61, petrol, 0, .10, 0);
