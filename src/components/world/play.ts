@@ -210,7 +210,7 @@ export function createPlay(scene: T.Scene, low: boolean, hooks: Hooks) {
     for (const item of possible()) {
       if (item.root === life.ufo || !clearLine(item.root, camera.position)) continue;
       const distance = point.distanceToSquared(camera.position);
-      if (distance >= previous || distance > (currentBody === "home" ? 20 : 46) ** 2) continue;
+      if (distance >= previous || distance > (currentBody === "home" ? 160 : 100) ** 2) continue;
       const projected = rayPoint.copy(point).project(camera);
       if (Math.abs(projected.x) > .84 || Math.abs(projected.y) > .82 || Math.abs(projected.z) > 1) continue;
       previous = distance;

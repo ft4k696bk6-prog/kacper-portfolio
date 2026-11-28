@@ -167,6 +167,10 @@ export function World({ locale }: { locale: WorldLocale }) {
             toyPlayed(id) { if (!stopped) gameRef.current.recordToy(id); },
             grabbing(active) { if (!stopped) gameRef.current.setGrabActive(active); },
             actionPrompt(prompt) { if (!stopped) gameRef.current.setActionPrompt(prompt); },
+            explorerMode(active) { if (!stopped) gameRef.current.setDriving(active); },
+            explorerStatus(status) { if (!stopped) gameRef.current.setExplorerStatus(status); },
+            spaceStatus(status) { if (!stopped) gameRef.current.setSpaceStatus(status); },
+            signalCollected(complete) { if (!stopped) gameRef.current.notify(complete?gameCopy(locale).missionComplete:gameCopy(locale).signalFound); },
             moonRevealed() { gameRef.current.revealMoon(true); },
             found(id) {
               if (gameRef.current.found(id)) gameRef.current.notify(finds[id][localeIndex[locale]]);
@@ -261,6 +265,7 @@ export function World({ locale }: { locale: WorldLocale }) {
   function keydown(event: KeyboardEvent<HTMLElement>) {
     if (event.key === "Escape") {
       if (modeDialog || menuOpen || photoPanel.current?.open) return;
+      if (game.driving) { endDrive(); return; }
       if (game.mode === "photo") { changeMode("explore"); return; }
       if (game.tourActive) { scene.current?.stopOrbitTour(); return; }
       if (game.transit) { scene.current?.stopFlight(); return; }
@@ -271,8 +276,9 @@ export function World({ locale }: { locale: WorldLocale }) {
     if (modeDialog || menuOpen || event.ctrlKey || event.metaKey || event.altKey || (event.shiftKey && event.key !== "+") || event.target !== stage.current) return;
     const lower = event.key.toLowerCase();
     if (game.transit) return;
+    if (game.driving && ["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"," "].includes(lower)) return;
     if (lower === "f") { event.preventDefault(); changeMode(game.mode === "photo" ? "explore" : "photo"); return; }
-    if (lower === "e") { event.preventDefault(); scene.current?.interact(); return; }
+    if (lower === "e") { event.preventDefault(); if(game.driving&&game.body==="system")scene.current?.dockSpace();else scene.current?.interact(); return; }
     if (lower === "g") { event.preventDefault(); void scene.current?.fly(game.body === "system" ? "home" : "system"); return; }
     if (event.key === "+" || event.key === "=" || event.key === "-") {
       event.preventDefault(); scene.current?.zoom(event.key === "-" ? 1.22 : .82); return;
@@ -355,6 +361,19 @@ export function World({ locale }: { locale: WorldLocale }) {
     stage.current?.focus({ preventScroll: true });
   }
 
+  function beginDrive() {
+    current.current=overview;setSelection(overview);setPhoto(0);focusOnChange.current=false;
+    window.history.replaceState(window.history.state,"",window.location.pathname+window.location.search);
+    game.setMode("explore");scene.current?.startSpaceFlight();stage.current?.focus({preventScroll:true});
+  }
+  function beginOrbit() {
+    current.current=overview;setSelection(overview);setPhoto(0);focusOnChange.current=false;
+    window.history.replaceState(window.history.state,"",window.location.pathname+window.location.search);
+    game.setMode("explore");scene.current?.orbitPlanet();stage.current?.focus({preventScroll:true});
+  }
+  function endDrive(){scene.current?.stopSpaceFlight();scene.current?.stopExplorer();if(game.body==="system")scene.current?.resetCamera();else scene.current?.orbitPlanet();stage.current?.focus({preventScroll:true});}
+  function beginSurface(){current.current=overview;setSelection(overview);setPhoto(0);focusOnChange.current=false;window.history.replaceState(window.history.state,"",window.location.pathname+window.location.search);game.setMode("explore");scene.current?.startExplorer();stage.current?.focus({preventScroll:true});}
+  useEffect(()=>{scene.current?.pauseExplorer(menuOpen||modeDialog||previewOpen);},[menuOpen,modeDialog,previewOpen]);
   function beginPlay() {
     current.current = overview;
     setSelection(overview);
@@ -378,7 +397,7 @@ export function World({ locale }: { locale: WorldLocale }) {
   const stopLabel = (id: StopId) => isProject(id) ? projectLabels[id] : t.zones[id].short;
 
   return <main ref={main} className={styles.world} data-render={status} data-view={selection.zone === "gallery" && !gallery ? "gallery-list" : selection.zone ?? "overview"} data-testid="world"
-    data-opening={showOpening} data-camera={game.mode} data-light={game.equipment.day} data-body={game.body} data-transit={game.transit ?? undefined}
+    data-opening={showOpening} data-driving={game.driving} data-camera={game.mode} data-light={game.equipment.day} data-body={game.body} data-transit={game.transit ?? undefined}
     onKeyDown={keydown}>
     <header className={styles.header}>
       <a href={classicPaths[locale]} className={styles.brand} onClick={() => rememberExperience("classic")} data-world-logo="">
@@ -407,11 +426,11 @@ export function World({ locale }: { locale: WorldLocale }) {
           <button type="button" className={styles.orbitAction} aria-label={game.tourActive ? gt.orbitStop : gt.orbitFull} title={game.tourActive ? gt.orbitStop : gt.orbitFull}
             aria-pressed={game.tourActive} onClick={() => {
               if (game.tourActive) { scene.current?.stopOrbitTour(); return; }
-              game.setMode("explore");
-              if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) scene.current?.orbitPlanet();
-              else scene.current?.startOrbitTour();
+              beginOrbit();
+              if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) scene.current?.startOrbitTour();
             }}>{game.tourActive ? <Pause size={17} strokeWidth={1.8} aria-hidden="true" /> : <RotateCw size={17} strokeWidth={1.8} aria-hidden="true" />}<span>360°</span></button>}
         {status === "ready" && <GameBeacons game={game} copy={gt} scene={scene} locale={locale} />}
+        {status==="ready"&&game.body!=="system"&&!game.driving&&!game.transit&&game.mode!=="photo"&&<div className={styles.orbitHint}><Move size={14} aria-hidden="true"/><span>{gt.dragGlobe}</span></div>}
         <div className={styles.hotspots} role="group" aria-label={t.places}>
           {sceneStops.map(place => (
             <button type="button" key={place.id} className={styles.hotspot}
@@ -433,12 +452,13 @@ export function World({ locale }: { locale: WorldLocale }) {
             <span className={styles.titleLine}><em data-world-line="">Universe.</em></span>
           </h1>
           {showOpening && <>
-            <p className={styles.introLead} data-world-reveal="">{editorial.lead}</p>
+            <p className={styles.introLead} data-world-reveal="">{gt.gameIntro}</p>
             <div className={styles.introActions} data-world-reveal="">
               {status !== "static" && <button type="button" className={styles.primary} aria-busy={status === "loading"}
-                disabled={status === "loading"} onClick={() => changeMode("explore")}>
-                <span>{gt.exploreNow}</span><span className={styles.actionIcon}><ArrowUpRight size={17} strokeWidth={1.35} aria-hidden="true" /></span>
+                disabled={status === "loading"} onClick={beginOrbit}>
+                <span>{gt.exploreNow}</span><span className={styles.actionIcon}><ArrowUpRight size={17} strokeWidth={1.8} aria-hidden="true" /></span>
               </button>}
+              {status==="ready"&&<button type="button" className={styles.introSecondary} onClick={beginDrive}>{gt.spacePilot}<ArrowUpRight size={16} aria-hidden="true"/></button>}
               <button type="button" className={styles.introSecondary} onClick={() => selectZone("gallery")}>
                 {editorial.projects}<ArrowDown size={16} strokeWidth={1.35} aria-hidden="true" />
               </button>
@@ -515,7 +535,7 @@ export function World({ locale }: { locale: WorldLocale }) {
           </> : <span role="status">{status === "loading" ? t.loading : t.fallback}</span>}
         </div>
       </div>}
-      {status === "ready" && <div className={gameStyles.layer}><GameHud game={game} copy={gt} scene={scene} change={changeMode} openLog={showLog} openTravel={openMenu} beginPlay={beginPlay} /></div>}
+      {status === "ready" && <div className={gameStyles.layer}><GameHud game={game} copy={gt} scene={scene} change={changeMode} openLog={showLog} openTravel={openMenu} beginPlay={beginPlay} beginDrive={beginDrive} endDrive={endDrive} beginOrbit={beginOrbit} beginSurface={beginSurface} paused={menuOpen||modeDialog||previewOpen} /></div>}
     </div>
 
     <dialog ref={menuPanel} id="world-menu" className={styles.menuPanel} aria-labelledby="world-menu-title"
@@ -535,7 +555,7 @@ export function World({ locale }: { locale: WorldLocale }) {
           {projectBodies.map(id =>
             <button type="button" key={id} aria-current={activeStop === id || game.body === id ? "location" : undefined}
               onClick={() => { closeMenu(); if (status === "ready") { if (game.body === id) changeMode("explore"); else void scene.current?.fly(id); } else selectStop(id); }} data-testid={`nav-${id}`}>
-                <span className={styles.navBody}><span className={styles.navPlanet} style={{ "--planet-color": `#${planets[id].colors[2].toString(16).padStart(6, "0")}` } as CSSProperties} aria-hidden="true" /><span><strong>{stopLabel(id)}</strong><small>{gt.worldNotes[id]}</small></span></span>
+                <span className={styles.navBody}><span className={styles.destinationArt}><Image src={`/images/world/${id}.webp`} alt="" fill sizes="160px" unoptimized /></span><span><strong>{stopLabel(id)}</strong><small>{gt.worldNotes[id]}</small></span></span>
                 <ChevronRight size={16} strokeWidth={1.35} aria-hidden="true" />
               </button>
           )}

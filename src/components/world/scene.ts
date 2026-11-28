@@ -9,10 +9,14 @@ import { shapeTerrain, surfaceRadius, terrainFinish } from "./terrain";
 import { createPlay, type Beacon } from "./play";
 import { makeUniverse } from "./universe";
 import { clearancePose, flightPath, safeDirection, spheres, systemAxis } from "./cameraFlight";
-import { isSecretBody, planets, systemDistance } from "./planets";
+import { isSecretBody, planets, systemDistance, visibleBodies } from "./planets";
 import { fullOrbitEye, resizeOrbitDistance, orbitTourEye, orbitTourStep } from "./cameraOrbit";
 import { constrainToy, toyIds, type Toy, type ToyId } from "./playground";
 import type { ActionPrompt } from "./actionPrompt";
+import { makeExplorer, type ExplorerStatus } from "./explorer";
+import { frontNormal } from "./planetSurface";
+import { rotateGlobe, localOrbitClearance, globeDistance } from "./planetOrbit";
+import { makeSpaceFlight, type SpaceStatus } from "./spaceFlight";
 import type { Body, CameraMode, Destination, FindId } from "./discoveries";
 import type { ProjectScene } from "./planetScene";
 import { observatoryDirection } from "./worldLife";
@@ -34,6 +38,10 @@ type Callbacks = {
   toyPlayed: (id: ToyId) => void;
   grabbing: (active: boolean) => void;
   actionPrompt: (prompt: ActionPrompt | null) => void;
+  explorerMode: (active:boolean)=>void;
+  explorerStatus: (status:ExplorerStatus)=>void;
+  spaceStatus: (status:SpaceStatus)=>void;
+  signalCollected: (complete:boolean)=>void;
   arrived: (body: Destination) => void;
   traveling: (body: Destination | null, keepPanel?: boolean) => void;
   moonRevealed: () => void;
@@ -107,6 +115,83 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     voyage(destination) { void fly(destination); },
     observatory() { revealMoon(); void fly("system"); },
   });
+  const explorer = makeExplorer(scene);
+  const space = makeSpaceFlight(scene,redraw);
+  let wholePlanet = true;
+  const orbitPointers = new Map<number,{x:number;y:number}>();
+  function stopSpaceFlight(){
+    if(!space.active)return;
+    space.stop();setUp(body);setControls(false);callbacks.explorerMode(false);redraw();
+  }
+  function launchSpace(origin:Body|null){
+    stopExplorer();stopOrbitTour();cancelTransition();pausedExplorer=false;
+    space.start(origin);controls.enabled=false;space.tick(0,camera,true);controls.target.copy(space.aim);
+    callbacks.explorerMode(true);callbacks.spaceStatus(space.status(visibleBodies(moonKnown,unknown,garage)));redraw();
+  }
+  function startSpaceFlight(){
+    if(flying)return;
+    if(body)void fly("system",undefined,false,true);
+    else if(!space.active)launchSpace(null);
+  }
+  function dockSpace(){
+    if(!space.active)return;
+    const status=space.status(visibleBodies(moonKnown,unknown,garage));
+    if(status.target&&status.canDock)void fly(status.target);
+  }
+  function manualOrbit(){return !!body&&wholePlanet&&!explorer.active&&!space.active&&!flying&&!flight&&!grabbed;}
+  function orbitDown(event:PointerEvent){
+    if(!manualOrbit()||event.button!==0)return;
+    orbitPointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+    canvas.setPointerCapture(event.pointerId);
+    stopOrbitTour();dragging=true;manualUntil=performance.now()+2500;
+  }
+  function orbitMove(event:PointerEvent){
+    const before=orbitPointers.get(event.pointerId);
+    if(!before||!manualOrbit())return;
+    const other=[...orbitPointers.entries()].find(([id])=>id!==event.pointerId)?.[1];
+    const dx=event.clientX-before.x,dy=event.clientY-before.y;
+    orbitPointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+    if(other){
+      const old=Math.hypot(before.x-other.x,before.y-other.y);
+      const next=Math.hypot(event.clientX-other.x,event.clientY-other.y);
+      if(old>4&&next>4)zoom(old/next);
+      press=undefined;
+    }else{
+      const scale=2*Math.PI/Math.max(260,Math.min(bounds.x,bounds.y));
+      rotateGlobe(camera.position,controls.target,camera.up,-dx*scale,-dy*scale);
+      keepOutside();camera.lookAt(controls.target);
+      redraw();
+    }
+  }
+  function orbitUp(event:PointerEvent){
+    if(!orbitPointers.delete(event.pointerId))return;
+    if(!orbitPointers.size)dragging=false;
+    manualUntil=performance.now()+2500;
+    redraw();
+  }
+  function orbitWheel(event:WheelEvent){
+    if(!manualOrbit())return;
+    event.preventDefault();
+    zoom(Math.exp(T.MathUtils.clamp(event.deltaY,-180,180)*.0018));
+  }
+  let lastExplorerReport = 0;
+  let pausedExplorer = false;
+  function stopExplorer() {
+    if(!explorer.active)return;
+    explorer.stop(); setUp(body); if(body)setPose(focusOf(body));setControls(false); callbacks.explorerMode(false); redraw();
+  }
+  function startExplorer() {
+    if(!body || flying || isSecretBody(body))return;
+    stopSpaceFlight();
+    finishGrab(true);stopOrbitTour();cancelTransition();
+    mode="explore";poseView={zone:null,project:null};pausedExplorer=false;
+    const pad=playground();
+    const spawn=pad?pad.root.getWorldPosition(new T.Vector3()).sub(new T.Vector3(...planets[body].center)).normalize():body==="home"?homeOrbit.clone():frontNormal.clone();
+    const heading=pad?new T.Vector3(0,0,-1).transformDirection(pad.root.matrixWorld):new T.Vector3(0,0,-1);
+    explorer.start(body,spawn,heading);controls.enabled=false;
+    explorer.tick(0,camera,body==="home"?play.bounds:detail?.bounds??[],!motion.matches,()=>{},true);
+    callbacks.explorerMode(true);callbacks.explorerStatus(explorer.status());redraw();
+  }
   const surfaces = new WeakMap<T.Object3D, ReturnType<typeof planetLod>>();
   const homeSurface = [planet.group, home.group, play.homeSurface];
   const bounds = new T.Vector2();
@@ -149,7 +234,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     return true;
   }
   function toyAt(event: PointerEvent) {
-    if (!body || flying || flight || mode === "photo") return undefined;
+    if (!body || flying || flight || mode === "photo" || explorer.active || space.active) return undefined;
     setRay(event);
     const pad = playground();
     if (!pad || !visibleTree(pad.root)) return undefined;
@@ -179,7 +264,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     toy.held = false;
     toy.lift = cancel ? 0 : .22;
     if (cancel) toy.root.position.y = toy.home.y;
-    controls.enabled = !flying && !flight;
+    controls.enabled = !wholePlanet && !space.active && !explorer.active && !flying && !flight;
     if (canvas.hasPointerCapture(pointer)) canvas.releasePointerCapture(pointer);
     canvas.style.cursor = "grab";
     callbacks.grabbing(false);
@@ -227,6 +312,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     finishGrab(event.type !== "pointerup");
   }
   function focusPlayground() {
+    stopExplorer();
     const pad = playground();
     if (!pad || !body || flying) return;
     finishGrab(true); stopOrbitTour(); cancelTransition();
@@ -282,8 +368,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
       target.applyMatrix4(s.matrix);
       return { target, eye: target.clone().addScaledVector(direction, (headquarters ? 13.4 : 10.8) / Math.max(.62, factor)) };
     }
-    const framing = compact ? .84 : id === "home" ? .87 : .80;
-    const distance = (radius * 1.08) / Math.sin(Math.atan(Math.tan(fov) * factor * framing));
+    const distance = globeDistance(radius,camera.aspect,camera.fov*Math.PI/180);
     const direction = safeDirection(id, normalOf(id), distance);
     return { target: point, eye: point.clone().addScaledVector(direction, distance) };
   }
@@ -302,12 +387,15 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     else camera.up.set(0, 1, 0);
   }
   function setControls(focus: boolean) {
-    controls.enabled = !flying;
+    wholePlanet=!!body&&!focus;
+    orbitPointers.clear();
+    dragging=false;
+    controls.enabled = !flying && !wholePlanet && !explorer.active && !space.active;
     controls.enableDamping = !motion.matches;
     if (body) {
       controls.minAzimuthAngle = -Infinity; controls.maxAzimuthAngle = Infinity;
       controls.minPolarAngle = .012; controls.maxPolarAngle = Math.PI - .012;
-      controls.minDistance = focus ? 2.3 : planets[body].radius + 1.15;
+      controls.minDistance = focus ? 2.3 : planets[body].radius + 3.5;
       controls.maxDistance = Math.max(planets[body].radius * 8, focusOf(body).target.distanceTo(focusOf(body).eye) * 1.24);
     } else {
       controls.minAzimuthAngle = -.36; controls.maxAzimuthAngle = .36;
@@ -334,7 +422,9 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
       minHeight += Math.max(0, surfaceRadius(radial) - planets.home.radius);
     }
     if (isSecretBody(body)) minHeight = 1.85;
-    clearancePose(eye, body, minHeight);
+    // Other planets are hidden here; they must never push a manual orbit off course.
+    if(!flying)localOrbitClearance(eye,center,planets[body].radius+minHeight);
+    else clearancePose(eye, body, minHeight);
   }
   function placeLight() {
     play.bodyFocus(body, center);
@@ -400,7 +490,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
         item.root.getWorldPosition(v);
         if (radial.copy(v).sub(center).dot(offset.copy(camera.position).sub(v)) <= 0) continue;
         const distance = v.distanceToSquared(camera.position);
-        if (distance > nearest || distance > 23 ** 2) continue;
+        if (distance > nearest || distance > (wholePlanet ? controls.maxDistance : 23) ** 2) continue;
         projected.copy(v).project(camera);
         if (Math.abs(projected.x) > .80 || Math.abs(projected.y) > .78 || Math.abs(projected.z) > 1) continue;
         nearest = distance;
@@ -419,10 +509,10 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     bounds.copy(measured);
     camera.aspect = bounds.x / bounds.y;
     camera.updateProjectionMatrix();
-    if (!flight && !flying) {
+    if (!flight && !flying && !explorer.active && !space.active) {
       if (!ready || !body) {
         setUp(body);
-        setPose(body ? focusOf(body, poseView) : mapPose());
+        setPose(body ? focusOf(body) : mapPose());
       } else {
         // Preserve the user's azimuth, elevation and target when the UI changes size.
         offset.copy(camera.position).sub(controls.target);
@@ -478,9 +568,19 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
       setPose({ target: tour.center, eye: orbitTourEye(tour.center, tour.start, tour.angle) });
       if (tour.angle >= Math.PI * 2) stopOrbitTour();
     }
-    controls.autoRotate = auto && animate && !grabbed && !tour && now >= manualUntil && !flying && !flight && !dragging && !!body && (!poseView.zone || mode === "explore");
-    const orbiting = !flight && !tour && !grabbed && controls.update(seconds);
-    if (!flight) { keepOutside(); camera.lookAt(controls.target); }
+    const autoGlobe=auto&&animate&&manualOrbit()&&!tour&&!dragging&&now>=manualUntil;
+    if(autoGlobe)rotateGlobe(camera.position,controls.target,camera.up,seconds*.045,0);
+    controls.autoRotate = false;
+    const orbiting = autoGlobe || (!wholePlanet && !space.active && !explorer.active && !flight && !tour && !grabbed && controls.update(seconds));
+    if(space.active&&!flying){
+      if(!pausedExplorer){space.tick(seconds,camera);controls.target.copy(space.aim);}
+      if(now-lastExplorerReport>120){lastExplorerReport=now;callbacks.spaceStatus(space.status(visibleBodies(moonKnown,unknown,garage)));}
+    } else if(explorer.active && !flying) {
+      if(!pausedExplorer) explorer.tick(seconds,camera,body==="home"?play.bounds:detail?.bounds??[],animate,()=>{
+        play.sound.play("find");callbacks.signalCollected(explorer.status().found===explorer.status().total);
+      });
+      if(now-lastExplorerReport>120){lastExplorerReport=now;callbacks.explorerStatus(explorer.status());}
+    } else if (!flight) { keepOutside(); camera.lookAt(controls.target); }
     if (animate && !flying) detail?.update(worldTime, decorated);
     playground()?.update(seconds,animate);
     universe.update(worldTime, animate);
@@ -496,7 +596,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     sun.intensity = 2.65 - night * 1.68;
     sun.color.setRGB(1 - night * .25, .94 - night * .23, .86 + night * .12);
     ambient.intensity = 1.02 - night * .38;
-    const moving = !!flight || !!tour || dragging || !!orbiting;
+    const moving = space.active || explorer.active || !!flight || !!tour || dragging || !!orbiting;
     if (moving && seconds > .064) slow = Math.min(12, slow + 1);
     else slow = Math.max(0, slow - 1);
     if (slow > 5) fastBudget = false;
@@ -518,7 +618,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
       ready = true;
       callbacks.rendered();
     }
-    if (flight || tour || orbiting || dragging || controls.autoRotate) redraw();
+    if (space.active || explorer.active || flight || tour || orbiting || dragging || controls.autoRotate) redraw();
     else if (animate && !timer) {
       if (!low && quality !== "economy") redraw();
       else timer = window.setTimeout(() => { timer = 0; redraw(); }, software ? 80 : 19);
@@ -544,12 +644,14 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     callbacks.moonRevealed();
     show(); redraw();
   }
-  async function fly(destination: Destination, requested?: View, instant = false) {
+  async function fly(destination: Destination, requested?: View, instant = false, pilot = false) {
     const next = destination === "system" ? null : destination;
     if (next === body && !flying) {
       if (requested) focus(requested, instant);
       return;
     }
+    stopExplorer();
+    stopSpaceFlight();
     finishGrab(true);
     stopOrbitTour();
     const token = ++flightToken;
@@ -591,7 +693,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
       // Travel to the full-screen map even when the launch view has a shorter, inset canvas.
       const mapWidth = document.documentElement.clientWidth;
       const mapHeight = window.innerHeight;
-      const destinationPose = next ? focusOf(next, requested, prepared) : mapPose(mapWidth, mapHeight);
+      const destinationPose = next ? focusOf(next) : mapPose(mapWidth, mapHeight);
       const follow = flightPath(camera.position, destinationPose.eye, previousBody, next);
       const startingAim = controls.target.clone(), startingUp = camera.up.clone();
       const endingUp = next === null && mapWidth / mapHeight < .77 ? new T.Vector3(1, 0, 0) : new T.Vector3(0, 1, 0);
@@ -617,11 +719,12 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
         show();
         setUp(body);
         setPose(next ? destinationPose : mapPose());
-        setControls(!!requested?.zone && requested.zone !== "contact");
+        setControls(false);
         placeLight();
         detail?.loadSurfaces(redraw);
         callbacks.traveling(null);
         callbacks.arrived(destination);
+        if(pilot&&!next)launchSpace(previousBody);
         redraw();
       }
       if (instant || motion.matches) { finish(); return; }
@@ -666,7 +769,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     } catch {
       if (disposed || flightToken !== token) return;
       clearArrival(); previewPrepared?.dispose(); previewPrepared = undefined;
-      flying = false; show(); setControls(!!poseView.zone); callbacks.traveling(null); callbacks.interrupted(poseView, true); redraw();
+      flying = false; show(); setUp(body);setPose(body?focusOf(body):mapPose());setControls(false); callbacks.traveling(null); callbacks.interrupted(poseView, true); redraw();
     }
   }
   function stopFlight() {
@@ -679,23 +782,29 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     if (disposed) return;
     show();
     setUp(body);
-    setPose(body ? focusOf(body, poseView) : mapPose());
-    setControls(!!poseView.zone);
+    setPose(body ? focusOf(body) : mapPose());
+    setControls(false);
     callbacks.traveling(null);
     if (interrupted) callbacks.interrupted(poseView, false);
     redraw();
   }
   function focus(view: View, instant: boolean) {
+    stopExplorer();
+    stopSpaceFlight();
     finishGrab(true);
     stopOrbitTour();
     poseView = view;
     if (!body || view.zone === "contact" || view.zone === "gallery" && view.project === null) { redraw(); return; }
-    const next = focusOf(body, view);
+    const next = focusOf(body);
+    if(wholePlanet){
+      // Opening the portfolio card is not a request to change the user's orbit.
+      setControls(false);redraw();return;
+    }
     const startEye = camera.position.clone(), startTarget = controls.target.clone();
     const eye = new T.Vector3(), aim = new T.Vector3();
     cancelTransition();
     controls.enabled = false;
-    const finish = () => { setPose(next); setControls(!!view.zone); keepOutside(); redraw(); };
+    const finish = () => { setUp(body);setPose(next); setControls(false); keepOutside(); redraw(); };
     if (instant || motion.matches) { finish(); return; }
     transition(730, amount => {
       eye.copy(startEye).lerp(next.eye, amount);
@@ -797,6 +906,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
   }
   function visibility() {
     if (document.hidden) {
+      orbitPointers.clear();dragging=false;space.input(0,0);
       finishGrab(true);
       cancelAnimationFrame(pending); pending = 0; window.clearTimeout(timer); timer = 0;
     } else { previous = 0; redraw(); }
@@ -812,7 +922,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     redraw();
   }
   function zoom(amount: number) {
-    if (flying || flight) return;
+    if (flying || flight || space.active || explorer.active) return;
     stopOrbitTour();
     manualUntil = performance.now() + 2500;
     offset.copy(camera.position).sub(controls.target);
@@ -821,9 +931,10 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     redraw();
   }
   function nudge(x: number, y: number) {
-    if (flying || flight) return;
+    if (flying || flight || space.active || explorer.active) return;
     stopOrbitTour();
     manualUntil = performance.now() + 2500;
+    if(manualOrbit()){rotateGlobe(camera.position,controls.target,camera.up,x,y);keepOutside();camera.lookAt(controls.target);redraw();return;}
     offset.copy(camera.position).sub(controls.target);
     const spherical = new T.Spherical().setFromVector3(offset);
     spherical.theta += x;
@@ -852,8 +963,11 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
   }
   function orbitPlanet() {
     if (!body || flying) return;
+    stopExplorer();
+    stopSpaceFlight();
     stopOrbitTour();
     cancelTransition();
+    poseView={zone:null,project:null};
     mode = "explore";
     const target = new T.Vector3(...planets[body].center);
     const distance = focusOf(body).eye.distanceTo(target);
@@ -866,8 +980,9 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
   }
   function resetCamera() {
     if (flying) return;
+    stopExplorer();stopSpaceFlight();
     stopOrbitTour();
-    if (body && mode === "explore") {
+    if (body) {
       cancelTransition();
       setUp(body);
       setControls(false);
@@ -875,7 +990,6 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
       redraw();
       return;
     }
-    if (body) { focus(poseView, false); return; }
     cancelTransition();
     setUp(null);
     setPose(mapPose());
@@ -886,9 +1000,13 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
   const observer = new ResizeObserver(resize);
   const controller = {
     moveView, fly, zoom, nudge, inspect, revealMoon, stopFlight, highlightPlanet, resetCamera, orbitPlanet, startOrbitTour, stopOrbitTour, focusPlayground, tapToy,
+    startExplorer, stopExplorer, startSpaceFlight, stopSpaceFlight,dockSpace,
+    setExplorerInput(x:number,y:number,fast=false){if(space.active)space.input(x,y,fast);else explorer.input(x,y,fast);redraw();},
+    pauseExplorer(value:boolean){pausedExplorer=value;if(value){explorer.input(0,0);space.input(0,0);}redraw();},
     refresh() { resize(); redraw(); },
     setMode(next: CameraMode) {
       const previousMode = mode;
+      if(next!=="explore"){stopExplorer();stopSpaceFlight();}
       mode = next;
       if (next !== "explore") stopOrbitTour();
       if (next === "photo") highlightPlanet(null);
@@ -928,7 +1046,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     interact() { if (action) action(); else play.interact(); redraw(); },
     ufo: encounter,
     dispose() {
-      disposed = true; finishGrab(true); stopOrbitTour(); stopFlight();
+      disposed = true; stopSpaceFlight();space.dispose();stopExplorer(); explorer.dispose(); finishGrab(true); stopOrbitTour(); stopFlight();
       cancelAnimationFrame(pending); window.clearTimeout(timer);
       observer.disconnect(); controls.dispose(); play.dispose(); detail?.dispose(); universe.dispose(); home.dispose(); planet.dispose();
       document.removeEventListener("visibilitychange", visibility);
@@ -958,6 +1076,12 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
   canvas.addEventListener("pointerup", grabUp, true);
   canvas.addEventListener("pointercancel", grabUp, true);
   canvas.addEventListener("lostpointercapture", grabUp, true);
+  canvas.addEventListener("pointerdown", orbitDown, true);
+  canvas.addEventListener("pointermove", orbitMove, true);
+  canvas.addEventListener("pointerup", orbitUp, true);
+  canvas.addEventListener("pointercancel", orbitUp, true);
+  canvas.addEventListener("lostpointercapture", orbitUp, true);
+  canvas.addEventListener("wheel",orbitWheel,{passive:false});
   canvas.addEventListener("pointerdown", down);
   canvas.addEventListener("pointerup", up);
   canvas.addEventListener("pointermove", hover);

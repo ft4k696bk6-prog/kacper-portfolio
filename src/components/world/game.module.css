@@ -451,3 +451,22 @@ main[data-view]:not([data-view="overview"]) .playControls { left:auto;right:0;bo
 .interactAction kbd { border:1px solid #aac2d36e;border-radius:4px;padding:3px 5px;font:inherit; }
 @media(max-width:830px) { .interactAction { max-width:160px; }.interactAction kbd { display:none; } }
 @media(max-width:430px) { .interactAction span { display:inline; }.interactAction { max-width:130px;font-size:.68rem; } }
+
+main[data-driving="true"] .beacon[data-beacon="landmark"]{display:none}
+main[data-driving="true"] .toyTag{opacity:.75}
+main[data-driving="true"] .notice:not(:empty){top:14px;left:auto;right:0;transform:none;max-width:42%;border-radius:14px}
+@media(max-width:830px){main[data-driving="true"] .notice:not(:empty){top:100px;left:50%;right:auto;transform:translateX(-50%);max-width:90%}}
+
+.legacyDirection{display:none}
+main[data-opening="true"] .playControls{display:none}
+main[data-opening="true"] .hud{right:0}
+main[data-opening="true"] .hud [data-traverse="true"],main[data-opening="true"] .hud .count{display:none}
+main[data-opening="true"] .beacon[data-beacon="nearby"]{display:none}
+main[data-opening="true"] .hud .travelAction{background:#d9e8f4;color:#142d44}
+@media(max-width:830px){main[data-opening="true"] .hud{left:50%;right:auto} .playControls .playActions{display:flex;align-items:center;flex-wrap:wrap;gap:6px}.toyCount{display:none}}
+
+main:not([data-driving="true"]) .playControls .playActions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+main:not([data-driving="true"]) .playControls .toyCount{display:none}
+main[data-opening="true"] .hud{left:auto;right:0}
+main[data-opening="true"] .hud .travelAction span{display:inline}
+@media(max-width:830px){main[data-opening="true"] .hud{left:50%;right:auto;transform:translateX(-50%)}.playControls .playActions{max-width:100%}.playControls .interactAction span{display:inline}.playControls .interactAction{max-width:none}}
