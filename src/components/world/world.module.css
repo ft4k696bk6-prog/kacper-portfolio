@@ -592,3 +592,8 @@
 .world[data-view="overview"] .orbitAction{top:calc(var(--bar) + 12px);bottom:auto;right:var(--pad)}
 .world[data-opening="true"] .introActions .introSecondary{min-height:44px}
 @media(max-width:830px){.world[data-opening="true"] .story{bottom:76px}.world[data-opening="true"] .intro{max-width:390px}.world[data-view="overview"] .orbitAction{top:calc(var(--bar) + 8px);bottom:auto;right:12px}}
+
+.orbitHint{position:absolute;z-index:3;top:calc(var(--bar) + 18px);left:50%;transform:translateX(-50%);pointer-events:none;display:flex;align-items:center;gap:7px;max-width:62%;width:max-content;padding:6px 11px;border-radius:20px;background:#0a1728ae;color:#e3edf6;font-size:.73rem;text-align:center}
+.orbitHint svg{flex:none}
+.world:not([data-view="overview"]) .orbitHint{top:12px}
+@media(max-width:830px){.orbitHint{top:calc(var(--bar) + 10px);left:12px;transform:none;max-width:calc(100% - 100px);font-size:.68rem}.world:not([data-view="overview"]) .orbitHint{top:8px}}

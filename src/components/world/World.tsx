@@ -372,7 +372,7 @@ export function World({ locale }: { locale: WorldLocale }) {
     game.setMode("explore");scene.current?.orbitPlanet();stage.current?.focus({preventScroll:true});
   }
   function endDrive(){scene.current?.stopSpaceFlight();scene.current?.stopExplorer();if(game.body==="system")scene.current?.resetCamera();else scene.current?.orbitPlanet();stage.current?.focus({preventScroll:true});}
-  function beginSurface(){game.setMode("explore");scene.current?.startExplorer();stage.current?.focus({preventScroll:true});}
+  function beginSurface(){current.current=overview;setSelection(overview);setPhoto(0);focusOnChange.current=false;window.history.replaceState(window.history.state,"",window.location.pathname+window.location.search);game.setMode("explore");scene.current?.startExplorer();stage.current?.focus({preventScroll:true});}
   useEffect(()=>{scene.current?.pauseExplorer(menuOpen||modeDialog||previewOpen);},[menuOpen,modeDialog,previewOpen]);
   function beginPlay() {
     current.current = overview;
@@ -430,6 +430,7 @@ export function World({ locale }: { locale: WorldLocale }) {
               if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) scene.current?.startOrbitTour();
             }}>{game.tourActive ? <Pause size={17} strokeWidth={1.8} aria-hidden="true" /> : <RotateCw size={17} strokeWidth={1.8} aria-hidden="true" />}<span>360°</span></button>}
         {status === "ready" && <GameBeacons game={game} copy={gt} scene={scene} locale={locale} />}
+        {status==="ready"&&game.body!=="system"&&!game.driving&&!game.transit&&game.mode!=="photo"&&<div className={styles.orbitHint}><Move size={14} aria-hidden="true"/><span>{gt.dragGlobe}</span></div>}
         <div className={styles.hotspots} role="group" aria-label={t.places}>
           {sceneStops.map(place => (
             <button type="button" key={place.id} className={styles.hotspot}

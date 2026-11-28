@@ -178,7 +178,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
   let pausedExplorer = false;
   function stopExplorer() {
     if(!explorer.active)return;
-    explorer.stop(); setUp(body); setControls(false); callbacks.explorerMode(false); redraw();
+    explorer.stop(); setUp(body); if(body)setPose(focusOf(body));setControls(false); callbacks.explorerMode(false); redraw();
   }
   function startExplorer() {
     if(!body || flying || isSecretBody(body))return;
@@ -234,7 +234,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     return true;
   }
   function toyAt(event: PointerEvent) {
-    if (!body || flying || flight || mode === "photo") return undefined;
+    if (!body || flying || flight || mode === "photo" || explorer.active || space.active) return undefined;
     setRay(event);
     const pad = playground();
     if (!pad || !visibleTree(pad.root)) return undefined;
@@ -389,6 +389,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
   function setControls(focus: boolean) {
     wholePlanet=!!body&&!focus;
     orbitPointers.clear();
+    dragging=false;
     controls.enabled = !flying && !wholePlanet && !explorer.active && !space.active;
     controls.enableDamping = !motion.matches;
     if (body) {
@@ -511,7 +512,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     if (!flight && !flying && !explorer.active && !space.active) {
       if (!ready || !body) {
         setUp(body);
-        setPose(body ? focusOf(body, poseView) : mapPose());
+        setPose(body ? focusOf(body) : mapPose());
       } else {
         // Preserve the user's azimuth, elevation and target when the UI changes size.
         offset.copy(camera.position).sub(controls.target);
@@ -768,7 +769,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     } catch {
       if (disposed || flightToken !== token) return;
       clearArrival(); previewPrepared?.dispose(); previewPrepared = undefined;
-      flying = false; show(); setControls(!!poseView.zone); callbacks.traveling(null); callbacks.interrupted(poseView, true); redraw();
+      flying = false; show(); setUp(body);setPose(body?focusOf(body):mapPose());setControls(false); callbacks.traveling(null); callbacks.interrupted(poseView, true); redraw();
     }
   }
   function stopFlight() {
@@ -781,7 +782,7 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
     if (disposed) return;
     show();
     setUp(body);
-    setPose(body ? focusOf(body, poseView) : mapPose());
+    setPose(body ? focusOf(body) : mapPose());
     setControls(false);
     callbacks.traveling(null);
     if (interrupted) callbacks.interrupted(poseView, false);
