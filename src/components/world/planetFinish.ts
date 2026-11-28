@@ -7,7 +7,7 @@ const pixelChannel = (value: number) => Math.round(T.MathUtils.clamp(value, 0, 1
 
 /** Bake fine shore and ground detail once, then shade the planet in one pass. */
 export function surfaceFinish(low: boolean, paint: Paint, waterColor: T.Color) {
-  const width = low ? 448 : 768;
+  const width = low ? 512 : 1024;
   const height = width / 2;
   const texels = new Uint8Array(width * height * 4);
   const direction = new T.Vector3();
@@ -22,6 +22,12 @@ export function surfaceFinish(low: boolean, paint: Paint, waterColor: T.Color) {
     for (let x = 0; x < width; x++) {
       direction.set(-cosines[x] * spread, up, sines[x] * spread);
       const water = paint(direction, color);
+      // Direction-based variation stays continuous across the longitude seam and poles.
+      const { x: nx, y: ny, z: nz } = direction;
+      const weave = Math.sin(nx * 117 + ny * 63 + nz * 91) * Math.cos(nz * 109 - ny * 87);
+      const flecks = Math.sin(nx * 241 - nz * 178) * Math.cos(ny * 192 + nz * 137);
+      const wash = Math.sin(nx * 32 + nz * 27) * Math.sin(ny * 37 - nz * 17);
+      color.multiplyScalar(1 + (1 - water) * (weave * .042 + flecks * .024 + wash * .047));
       color.convertLinearToSRGB();
       const index = (y * width + x) * 4;
       texels[index] = pixelChannel(color.r);
@@ -46,7 +52,7 @@ export function surfaceFinish(low: boolean, paint: Paint, waterColor: T.Color) {
       varying vec3 radialNormal, toEye;
       void main() {
         surfaceUv = uv;
-        radialNormal = normalize(position);
+        radialNormal = normalize(mat3(modelMatrix) * position);
         toEye = cameraPosition - (modelMatrix * vec4(position, 1.0)).xyz;
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
       }`,
@@ -60,13 +66,18 @@ export function surfaceFinish(low: boolean, paint: Paint, waterColor: T.Color) {
         vec3 normal = normalize(radialNormal);
         vec3 eye = normalize(toEye);
         float sunlight = dot(normal, lightDirection);
-        float day = smoothstep(-.28, .69, sunlight);
-        vec3 diffuse = mix(vec3(.15, .21, .31), vec3(1.13, 1.01, .88), day);
+        float day = smoothstep(-.35, .76, sunlight);
+        vec3 diffuse = mix(vec3(.22, .29, .41), vec3(1.17, 1.10, 1.01), day);
         float rim = 1.0 - max(0.0, dot(normal, eye));
-        float sheen = pow(max(0.0, dot(normal, normalize(lightDirection + eye))), 26.0);
         float water = surface.a;
-        vec3 reflection = water * (sheen * .17 * vec3(.94, .85, .69) + rim * rim * waterColor * (.007 + day * .074));
-        vec3 light = surface.rgb * diffuse + reflection + rim * rim * rim * waterColor * day * .043;
+        // A broad satin reflection and a narrow highlight give the oceans a glazed finish.
+        float halfLight = max(0.0, dot(normal, normalize(lightDirection + eye)));
+        float satin = pow(halfLight, 13.0) * .065;
+        float gloss = pow(halfLight, 58.0) * .19;
+        vec3 reflection = water * ((satin + gloss) * vec3(.82, .91, 1.0) * day
+          + pow(rim, 2.0) * mix(waterColor, vec3(.16, .29, .45), .28) * (.13 + day * .16));
+        float softRim = pow(rim, 3.0) * (.035 + day * .065);
+        vec3 light = surface.rgb * diffuse + reflection + vec3(.31, .48, .64) * softRim;
         gl_FragColor = vec4(light, 1.0);
         #include <colorspace_fragment>
       }`,
@@ -86,7 +97,7 @@ export function planetAtmosphere(radius: number, hue: T.Color, low: boolean, str
     vertexShader: /* glsl */ `
       varying vec3 normalOnShell, toEye;
       void main() {
-        normalOnShell = normalize(position);
+        normalOnShell = normalize(mat3(modelMatrix) * position);
         toEye = cameraPosition - (modelMatrix * vec4(position, 1.0)).xyz;
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
       }`,
@@ -99,7 +110,7 @@ export function planetAtmosphere(radius: number, hue: T.Color, low: boolean, str
         float angle = abs(dot(normal, normalize(toEye)));
         float sun = smoothstep(-.65, .82, dot(normal, lightDirection));
         float glow = smoothstep(.018, .12, angle) * exp(-8.8 * angle) * (.14 + sun * 1.05);
-        gl_FragColor = vec4(mix(hue, vec3(.78, .60, .46), sun * .3), glow * strength);
+        gl_FragColor = vec4(mix(hue, vec3(.66, .79, .96), sun * .26), glow * strength);
         #include <colorspace_fragment>
       }`,
   }));

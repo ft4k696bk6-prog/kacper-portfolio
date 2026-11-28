@@ -53,13 +53,13 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
   renderer.setClearColor(0x181b28, 0);
   renderer.outputColorSpace = T.SRGBColorSpace;
   renderer.toneMapping = T.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.15;
+  renderer.toneMappingExposure = 1.06;
   canvas.setAttribute("aria-hidden", "true");
   canvas.dataset.renderer = software ? "software" : "hardware";
   host.appendChild(canvas);
   const scene = new T.Scene();
   scene.environment = environment;
-  scene.environmentIntensity = .55;
+  scene.environmentIntensity = .72;
   const camera = new T.PerspectiveCamera(36, 1, .20, 2300);
   const controls = new OrbitControls(camera, canvas);
   controls.enablePan = false;
@@ -70,9 +70,9 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
   controls.dampingFactor = software ? .18 : .095;
   controls.mouseButtons = { LEFT: T.MOUSE.ROTATE, MIDDLE: T.MOUSE.DOLLY, RIGHT: T.MOUSE.ROTATE };
   controls.touches = { ONE: T.TOUCH.ROTATE, TWO: T.TOUCH.DOLLY_ROTATE };
-  const ambient = new T.HemisphereLight(0xf2f5ff, 0x586581, 1.32);
-  const sun = new T.DirectionalLight(0xffe6c8, 2.18);
-  const fill = new T.DirectionalLight(0xb5d6ff, .56);
+  const ambient = new T.HemisphereLight(0xe4f0ff, 0x48576c, 1.02);
+  const sun = new T.DirectionalLight(0xfff0de, 2.65);
+  const fill = new T.DirectionalLight(0xa6c8ff, .74);
   sun.position.set(38, 49, 44);
   fill.position.set(-15, 17, -31);
   scene.add(ambient, sun, sun.target, fill, fill.target);
@@ -80,11 +80,11 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
   renderer.shadowMap.type = T.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
   sun.castShadow = !low;
-  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.mapSize.set(low ? 1024 : 2048, low ? 1024 : 2048);
   Object.assign(sun.shadow.camera, { left: -32, right: 32, top: 32, bottom: -32, near: .5, far: 128 });
   sun.shadow.normalBias = .08;
   sun.shadow.bias = -.00015;
-  sun.shadow.intensity = .62;
+  sun.shadow.intensity = .76;
 
   const planet = loadPlanet(software, low, terrainFinish(low));
   shapeTerrain(planet.sphere);
@@ -326,9 +326,9 @@ export async function createWorld(host: HTMLElement, callbacks: Callbacks, signa
       home.legs.forEach((leg, i) => { leg.rotation.x = Math.sin(worldTime * 6 + i * Math.PI) * .42; });
     }
     const night = body === "beatmarket" || day === "night" ? .72 : day === "day" || !animate ? 0 : T.MathUtils.smoothstep(Math.sin(worldTime * .019 - .9), .34, .98) * .58;
-    sun.intensity = 2.18 - night * 1.35;
-    sun.color.setRGB(1 - night * .28, .91 - night * .21, .81 + night * .15);
-    ambient.intensity = 1.28 - night * .56;
+    sun.intensity = 2.65 - night * 1.68;
+    sun.color.setRGB(1 - night * .25, .94 - night * .23, .86 + night * .12);
+    ambient.intensity = 1.02 - night * .38;
     const moving = !!flight || dragging || !!orbiting;
     if (moving && seconds > .064) slow = Math.min(12, slow + 1);
     else slow = Math.max(0, slow - 1);

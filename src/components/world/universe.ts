@@ -78,7 +78,7 @@ export function makeUniverse(low: boolean) {
 
   const orbitGroup = new T.Group();
   const ticks: T.Vector3[] = [];
-  const orbitalColor = new T.Color("#9a8c82");
+  const orbitalColor = new T.Color("#92a9c1");
   for (const [index, [rx, ry]] of [[40, 32], [75, 59], [121, 86]].entries()) {
     const points = Array.from({ length: 120 }, (_, i) => {
       const theta = i * Math.PI / 60;
@@ -118,10 +118,10 @@ export function makeUniverse(low: boolean) {
     }
   }
   orbitGroup.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(ticks), new T.LineBasicMaterial({
-    color: "#a89581", transparent: true, opacity: .41, depthWrite: false,
+    color: "#a5bdd6", transparent: true, opacity: .41, depthWrite: false,
   })));
   const focusTint = new T.Color();
-  const focusLight = new T.Color(0xffe6c0);
+  const focusLight = new T.Color(0xdcecff);
   const halo = new T.Mesh(new T.RingGeometry(1.035, 1.34, 72), new T.ShaderMaterial({
     transparent: true, depthWrite: false, toneMapped: false,
     uniforms: { tint: { value: focusTint } },

@@ -1,6 +1,6 @@
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { alignRadially, box, gamePalette, solid } from "./gameObjects";
+import { alignRadially, box, gamePalette, solid, canopyGeometry } from "./gameObjects";
 import { makeCar } from "./vehicle";
 import { frontNormal, worldSurface } from "./planetSurface";
 import { createTraffic, laneMesh, loopLane, regionFrame, type Lane, type TrafficKind } from "./routes";
@@ -662,7 +662,7 @@ export function makeDistrict(id: ProjectBody | "home", low: boolean, effects: Ef
   }
   for (const i of [-1, 1]) { lamp(town, i * 1.13, 1.22); planter(town, i * 1.14, -.95); }
   const groveCount = id === "home" ? 36 : low ? 87 : 156;
-  const leaves = new T.InstancedMesh(new T.SphereGeometry(.42, low ? 7 : 10, low ? 6 : 8), garden, groveCount);
+  const leaves = new T.InstancedMesh(canopyGeometry(.42, low), garden, groveCount);
   const trunks = new T.InstancedMesh(new T.CylinderGeometry(.053, .089, .47, 7), p.ink, groveCount);
   const rocks = new T.InstancedMesh(new T.IcosahedronGeometry(.39, 1), roof, groveCount);
   const dummy = new T.Object3D();
@@ -683,7 +683,8 @@ export function makeDistrict(id: ProjectBody | "home", low: boolean, effects: Ef
       const axis = id === "ai" ? .44 : id === "starcars" ? 1.63 : id === "beatmarket" ? .71 : 1.32;
       dummy.scale.set(s * (id === "ai" ? 1.22 : 1), s * axis, s);
       dummy.updateMatrix();
-      leaves.setMatrixAt(tree++, dummy.matrix);
+      leaves.setMatrixAt(tree, dummy.matrix);
+      leaves.setColorAt(tree++, new T.Color().setRGB(.83 + .17 * Math.abs(Math.sin(i * 2.7)), .87 + .13 * Math.abs(Math.cos(i * 1.9)), .82 + .18 * Math.abs(Math.sin(i * .83))));
     } else if (rock < groveCount && surface.contour(output) > -.07) {
       alignRadially(dummy, output, surface.radius(output) + .032);
       dummy.scale.set(.77 + .30 * Math.cos(i * .71), .44 + .32 * Math.abs(Math.sin(i)), .77);

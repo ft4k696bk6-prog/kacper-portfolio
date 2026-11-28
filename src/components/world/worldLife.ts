@@ -4,7 +4,7 @@ import { globeDirection, globeRadius, makeSurfaceSites } from "./globe";
 import { lighthouseDirection, surfaceRadius, terrainField } from "./terrain";
 import { createTraffic, laneMesh, makeLane, regionFrame, ringWaypoints, type Lane } from "./routes";
 import { makeCar } from "./vehicle";
-import { alignRadially, box, solid, type GamePalette } from "./gameObjects";
+import { alignRadially, box, canopyGeometry, solid, type GamePalette } from "./gameObjects";
 
 export const volcanoDirection = globeDirection(-31, 110);
 export const observatoryDirection = globeDirection(36, 112);
@@ -80,7 +80,7 @@ export function makeWorldLife(p: GamePalette, low: boolean) {
   traffic.add(tortoise,wildlife,.21,.36,0,t => legs.forEach((leg,i) => {leg.position.z = Math.sign(i%2-.5)*.13 + Math.sin(t*4.7+i)*.055;}));
   group.add(traffic.group, laneMesh(lanes, "#6e6b62"));
   const groveCount = low ? 175 : 320;
-  const trees = new T.InstancedMesh(new T.SphereGeometry(0.49, low ? 7 : 10, low ? 6 : 8), new T.MeshLambertMaterial({ color: 0xffffff }), groveCount);
+  const trees = new T.InstancedMesh(canopyGeometry(.49, low), new T.MeshLambertMaterial({ color: 0xffffff }), groveCount);
   const trunks = new T.InstancedMesh(new T.CylinderGeometry(0.054, .095, .61, 6), p.ink, groveCount);
   const shade = new T.InstancedMesh(new T.CircleGeometry(.42, 9).rotateX(-Math.PI / 2),
     new T.MeshBasicMaterial({ color: 0x26453c, transparent: true, opacity: .25, depthWrite: false }), groveCount);

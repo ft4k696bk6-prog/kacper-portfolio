@@ -1,8 +1,8 @@
 .beacons, .layer, .options {
   --atlas-panel: #121b2a;
-  --atlas-ivory: #f2ebe0;
+  --atlas-ivory: #eef3f8;
   --atlas-muted: #abb2be;
-  --atlas-brass: #d6b68b;
+  --atlas-brass: #b7cadf;
   --atlas-line: #bcc7da36;
 }
 
@@ -50,7 +50,7 @@
 }
 .tagDot {
   width: 5px; height: 5px; flex: none; border-radius: 50%;
-  background: color-mix(in srgb, var(--atlas-planet-accent), #fff1d5 42%);
+  background: color-mix(in srgb, var(--atlas-planet-accent), #e6f2ff 42%);
   box-shadow: 0 0 7px color-mix(in srgb, var(--atlas-planet-accent), transparent 31%);
 }
 .accessibleNote { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
@@ -58,12 +58,12 @@
 .beacon:is(:hover, :focus-visible), .mapTag:is(:hover, :focus-visible) {
   background: #212a3a;
   border-color: var(--atlas-brass);
-  color: #fff5e8;
+  color: #eff7ff;
 }
 .mapTag[data-atlas-focus="true"] {
-  border-color: color-mix(in srgb, var(--atlas-planet-accent), #eacaaa 55%);
+  border-color: color-mix(in srgb, var(--atlas-planet-accent), #c0d5e8 55%);
   background: #253041;
-  color: #fff5e8;
+  color: #eff7ff;
 }
 
 .hud {
@@ -115,16 +115,16 @@
 
 .hud .mapAction, .caseAction {
   gap: 8px;
-  border-color: #cea77d7a;
-  background: #2b211de6;
-  color: #f0d3ae;
+  border-color: #adc5db7a;
+  background: #263749e6;
+  color: #dbeafa;
   font-weight: 590;
 }
 
 .hud .mapAction:is(:hover, :focus-visible), .caseAction:is(:hover, :focus-visible) {
-  color: #211912;
-  background: #dfbd93;
-  border-color: #dfbd93;
+  color: #111d2a;
+  background: #d4e3ef;
+  border-color: #d4e3ef;
 }
 .hud[data-hud-body="home"] .mapAction span { display: none; }
 .mapLabelShort { display: none; }
@@ -162,7 +162,7 @@ main:not([data-view="overview"]) .location { display: none; }
 .locationActions { display: flex; gap: 5px; align-items: flex-end; flex: none; }
 .resetView {
   padding: 0; pointer-events: auto; border: 1px solid var(--atlas-line);
-  background: #101927ed; color: #d4bf9c;
+  background: #101927ed; color: #bfd2e5;
 }
 .location p {
   max-width: 38ch;
@@ -222,11 +222,11 @@ main:not([data-view="overview"]) .location { display: none; }
 .transit { max-width: min(100%, 360px); padding: 0 0 0 14px; pointer-events: auto; }
 .flightTrack {
   position: absolute; inset: auto 0 0; height: 2px; border-radius: 2px;
-  overflow: hidden; background: #b9a4842a; pointer-events: none;
+  overflow: hidden; background: #a2bdd72a; pointer-events: none;
 }
 .flightTrack > span {
   display: block; height: 100%; transform: scaleX(var(--flight-progress, 0));
-  transform-origin: left; background: linear-gradient(90deg, #ab855a, #f7d5a3);
+  transform-origin: left; background: linear-gradient(90deg, #7999b9, #e5f2ff);
 }
 .transitStatus { display: flex; align-items: center; gap: 11px; padding-block: 8px; }
 .transitStatus > svg { flex: none; color: var(--atlas-brass); }
@@ -344,8 +344,8 @@ main:not([data-view="overview"]) .location { display: none; }
   transition: background .18s, border-color .18s;
 }
 .setting input::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: #afbacb; transition: transform .18s; }
-.setting input:checked { background: #d7b78d; border-color: #d7b78d; }
-.setting input:checked::before { background: #241910; transform: translateX(14px); }
+.setting input:checked { background: #c1d6e8; border-color: #c1d6e8; }
+.setting input:checked::before { background: #1c2b3c; transform: translateX(14px); }
 
 @media (max-width: 830px) {
   main:not([data-view="overview"]) .hud { top: 10px; bottom: auto; }
