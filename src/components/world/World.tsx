@@ -169,7 +169,7 @@ export function World({ locale }: { locale: WorldLocale }) {
             actionPrompt(prompt) { if (!stopped) gameRef.current.setActionPrompt(prompt); },
             explorerMode(active) { if (!stopped) gameRef.current.setDriving(active); },
             explorerStatus(status) { if (!stopped) gameRef.current.setExplorerStatus(status); },
-            signalCollected(complete) { if (!stopped) gameRef.current.notify(complete?gt.missionComplete:gt.signalFound); },
+            signalCollected(complete) { if (!stopped) gameRef.current.notify(complete?gameCopy(locale).missionComplete:gameCopy(locale).signalFound); },
             moonRevealed() { gameRef.current.revealMoon(true); },
             found(id) {
               if (gameRef.current.found(id)) gameRef.current.notify(finds[id][localeIndex[locale]]);

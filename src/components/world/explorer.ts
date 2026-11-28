@@ -72,7 +72,8 @@ export function makeExplorer(scene:T.Scene) {
   const ringMat=new T.MeshBasicMaterial({color:0xc2ffe8,transparent:true,opacity:.75});
   const signalNodes=Array.from({length:signalCount},()=>{const group=new T.Group(),gem=solid(gemGeometry,gemMat,0,.38),ring=solid(ringGeometry,ringMat,0,.07);ring.rotation.x=-Math.PI/2;group.add(gem,ring);signals.add(group);return {group,gem,normal:new T.Vector3(),taken:false};});
   const saved=new Map<Body,Set<number>>();
-  let body:Body="home", active=false, normal=new T.Vector3(0,1,0),forward=new T.Vector3(0,0,-1),center=new T.Vector3(),vx=0,vy=0,altitude=1.4,clock=0,found=0;
+  const center=new T.Vector3();
+  let body:Body="home", active=false, normal=new T.Vector3(0,1,0),forward=new T.Vector3(0,0,-1),vx=0,vy=0,altitude=1.4,clock=0,found=0;
   let inputX=0,inputY=0,boost=false;
   const basis=new T.Matrix4(),right=new T.Vector3(),targetEye=new T.Vector3(),targetAim=new T.Vector3(),ground=new T.Vector3();
   const groundRadius=(n:T.Vector3)=>body==="home"?surfaceRadius(n):worldSurface(body).radius(n);

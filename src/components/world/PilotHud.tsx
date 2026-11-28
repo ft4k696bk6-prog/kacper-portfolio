@@ -13,11 +13,15 @@ export function PilotHud({game,copy,scene,exit,travel,play,paused}:Props){
   const keys=useRef(new Set<string>()),stick=useRef({x:0,y:0}),boost=useRef(false),pad=useRef<number|null>(null);
   const [knob,setKnob]=useState({x:0,y:0});
   useEffect(()=>{
+    const controller=scene.current;
+    const k=keys.current;
     const send=()=>{
-      const k=keys.current;
       const x=Number(k.has("d")||k.has("arrowright"))-Number(k.has("a")||k.has("arrowleft"));
       const y=Number(k.has("w")||k.has("arrowup"))-Number(k.has("s")||k.has("arrowdown"));
-      scene.current?.setExplorerInput(paused?0:Math.max(-1,Math.min(1,x+stick.current.x)),paused?0:Math.max(-1,Math.min(1,y+stick.current.y)),!paused&&(boost.current||k.has(" ")));
+      const gamepad=Array.from(navigator.getGamepads?.()??[]).find(p=>p?.connected);
+      const dead=(n:number)=>Math.abs(n)>.16?n:0;
+      const gx=dead(gamepad?.axes[0]??0),gy=-dead(gamepad?.axes[1]??0);
+      controller?.setExplorerInput(paused?0:Math.max(-1,Math.min(1,x+stick.current.x+gx)),paused?0:Math.max(-1,Math.min(1,y+stick.current.y+gy)),!paused&&(boost.current||k.has(" ")||!!gamepad?.buttons[0]?.pressed));
     };
     const reset=()=>{keys.current.clear();stick.current={x:0,y:0};boost.current=false;setKnob({x:0,y:0});send();};
     const down=(e:KeyboardEvent)=>{if(paused||!keysToMove.has(e.key.toLowerCase())||e.ctrlKey||e.metaKey||e.altKey||e.target instanceof HTMLInputElement||e.target instanceof HTMLSelectElement||e.target instanceof HTMLTextAreaElement||e.key===" "&&e.target instanceof HTMLButtonElement)return;e.preventDefault();keys.current.add(e.key.toLowerCase());send();};
@@ -25,7 +29,7 @@ export function PilotHud({game,copy,scene,exit,travel,play,paused}:Props){
     window.addEventListener("keydown",down);window.addEventListener("keyup",up);window.addEventListener("blur",reset);
     const interval=window.setInterval(send,40);
     if(paused)reset();
-    return()=>{clearInterval(interval);window.removeEventListener("keydown",down);window.removeEventListener("keyup",up);window.removeEventListener("blur",reset);keys.current.clear();stick.current={x:0,y:0};boost.current=false;scene.current?.setExplorerInput(0,0);};
+    return()=>{clearInterval(interval);window.removeEventListener("keydown",down);window.removeEventListener("keyup",up);window.removeEventListener("blur",reset);k.clear();stick.current={x:0,y:0};boost.current=false;controller?.setExplorerInput(0,0);};
   },[paused,scene]);
   function move(e:PointerEvent<HTMLDivElement>){
     if(pad.current!==e.pointerId)return;const rect=e.currentTarget.getBoundingClientRect();
