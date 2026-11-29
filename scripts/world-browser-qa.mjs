@@ -601,23 +601,66 @@ async function testDrive(page) {
   await delay(700);
   await setInteractionTelemetry(page, true);
   try {
-    const terminal = (await interactions(page)).actions.find(item => item.action === "driveTrack" && item.point);
-    assert.ok(terminal, "The test-drive terminal is not in the local view");
-    await page.mouse.click(...terminal.point);
+    const findTerminal = async () => (await interactions(page)).actions.find(item => item.action === "driveTrack" && item.point)?.point;
+    let terminal = await findTerminal();
+    for (let step = 0; !terminal && step < 5; step++) {
+      const frame = await page.evaluate(() => window.__worldQA.latest.at);
+      await page.getByRole("button", { name: "Zoom out", exact: true }).click();
+      await page.waitForFunction(at => window.__worldQA.latest?.at > at, frame);
+      terminal = await findTerminal();
+    }
+    assert.ok(terminal, "The test-drive terminal was not visible from the wider inspection view");
+    await page.mouse.click(...terminal);
     const speed = page.locator("[data-test-drive]");
     await speed.waitFor();
     await page.keyboard.down("w");
     try {
       await page.waitForFunction(() => Number(document.querySelector("[data-test-drive]")?.getAttribute("data-drive-speed")) > 5);
+      await shot(page, "extended-test-drive");
     } finally {
       await page.keyboard.up("w");
     }
-    await shot(page, "extended-test-drive");
     await page.keyboard.press("Escape");
     await page.locator(`${game}[data-driving="false"]`).waitFor();
   } finally {
     await setInteractionTelemetry(page, false);
   }
+}
+
+async function touchFlight(page) {
+  await ready(page);
+  await page.getByTestId("world-space-flight").tap();
+  await page.locator(`${worldSelector("system")}[data-driving="true"]`).waitFor({ timeout: 30000 });
+  const farther = await page.getByTestId("world-flight-farther").boundingBox();
+  assert.ok(farther, "Mobile depth control is hidden");
+  const initialZ = await page.evaluate(() => window.__worldQA.latest.ship.position[2]);
+  const cdp = await page.context().newCDPSession(page);
+  try {
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [{ x: farther.x + farther.width / 2, y: farther.y + farther.height / 2 }],
+    });
+    await page.waitForFunction(value => window.__worldQA.latest?.ship?.position[2] < value - 2, initialZ);
+  } finally {
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await cdp.detach();
+  }
+  await shot(page, "extended-mobile-flight");
+}
+
+async function optInAudio(page) {
+  assert.equal(await page.evaluate(() => window.__qaAudio), undefined, "Sound context created on first paint");
+  await page.locator(pause).click();
+  const menu = page.locator("#world-menu[open]");
+  await menu.getByText("Graphics & Sound", { exact: true }).click();
+  const sound = menu.getByRole("checkbox", { name: "Sound", exact: true });
+  await sound.check();
+  await page.waitForFunction(() => window.__qaAudio?.state === "running");
+  const panners = await page.evaluate(() => window.__qaPanners);
+  assert.ok(panners > 0, "Sound has no spatial emitter");
+  await sound.uncheck();
+  await closeDialog(page);
+  return { panners };
 }
 
 try {
@@ -627,9 +670,23 @@ try {
     const context = await contextFor({ viewport: { width: 1180, height: 740 }, deviceScaleFactor: 1 });
     await context.addInitScript(() => {
       localStorage.setItem("bernecki-world-expedition-v1", JSON.stringify({ finds: ["gold"], moon: true, signal: true }));
+      if (!window.AudioContext) return;
+      const Audio = window.AudioContext;
+      window.__qaPanners = 0;
+      window.AudioContext = class extends Audio {
+        constructor(...options) {
+          super(...options);
+          window.__qaAudio = this;
+        }
+        createPanner() {
+          window.__qaPanners++;
+          return super.createPanner();
+        }
+      };
     });
     const page = await context.newPage();
     await ready(page);
+    await attempt("spatial sound is opt-in and starts after a gesture", () => optInAudio(page));
     for (const body of ["moon", "garage", "signal"]) {
       await attempt(`${body}: unlocked destination and both poles`, async () => {
         await travel(page, body);
@@ -639,6 +696,9 @@ try {
     }
     await attempt("StarCars interactive test drive", () => testDrive(page));
     await context.close();
+    const mobile = await contextFor(devices["iPhone 13"]);
+    await attempt("iPhone emulation: touch flight depth control", async () => touchFlight(await mobile.newPage()));
+    await mobile.close();
   } else {
     const desktop = await contextFor({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
     const page = await desktop.newPage();

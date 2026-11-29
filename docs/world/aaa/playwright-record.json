@@ -1,0 +1,14 @@
+{
+  "mode": "record",
+  "browser": "156.0.8078.79",
+  "origin": "http://127.0.0.1:3003",
+  "checks": [
+    {
+      "name": "gameplay recording",
+      "pass": true
+    }
+  ],
+  "performance": {},
+  "memory": {},
+  "errors": []
+}

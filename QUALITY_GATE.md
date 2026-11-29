@@ -1,40 +1,38 @@
 # Bernecki Universe — kontrola jakości
 
-## Oprawa i sterowanie eksploracją
+Główny przebieg dotyczy kodu gry z `e6acd28`. Jazdę próbną ponownie sprawdzono w końcowym buildzie z kodem `49f44cb`. Oba buildy powstały na `feat/bernecki-universe-aaa` poleceniem `npm run build`. Podgląd udostępniono w istniejącym projekcie Vercel. Uwierzytelnione żądania do `/world`, `/en/world` i `/uk/world` zwróciły HTTP 200. [Vercel Preview](https://kacper-portfolio-git-feat-bernecki-universe-aaa-berni.vercel.app/world) · [PR #119](https://github.com/ft4k696bk6-prog/kacper-portfolio/pull/119)
 
-- Na mapie sprawdzono podświetlenie planety myszą i klawiaturą, opis celu, powrót kamery do domyślnego kadru oraz wskaźnik w trakcie lotu.
-- Chromium potwierdził czytelność dziewięciu etykiet na ekranach 1440 × 900, 390 × 844 i 320 × 568. Na 320 px Chromium i WebKit otwierają kartę od tytułu. Sprawdzono rozdzielenie przycisków projektu i kamery oraz położenie elementów paska sterowania.
-- Build produkcyjny, TypeScript, 364 testy, audyt Axe oraz kontrola 41 tras przeszły. Sprawdzono też tryb bez WebGL i przełączanie języków. [Kadry](docs/world/README.md#kadry-z-buildu-produkcyjnego)
+## Bramki kodu
 
-## Widoczność zabudowy z orbity
+- Walidacja dwujęzyczności, lint, TypeScript i build Next.js przeszły. GitHub Actions uruchomił pełny zestaw 389 testów. W izolowanym buildzie Codex Cloud ustawiono `NODE_USE_ENV_PROXY=1`, aby istniejący generator OpenGraph pobrał brakujące glify przez proxy.
+- Przeglądarkowe przejścia obejmują jawne uruchomienie gry, oba bieguny i obrót w poziomie na każdej publicznej planecie, przechył klawiaturą, zoom kółkiem, anulowanie menu i tryb zdjęć. Zmiana celu w atlasie oczekuje na potwierdzenie.
+- Test sterowania sprawdza ruch po powierzchni, rzeczywiste złapanie i przemieszczenie rekwizytu, ruch statku w głębi, turbo, hamowanie, wybór celu i wejście na orbitę.
+- Test Cardevo obsługuje prawdziwe kliknięcia w płótnie WebGL. Obejmuje wydanie przepustki, dwie pieczątki, dwie wizualizacje portfeli, nagrodę i otwarcie realizacji. Po przeładowaniu odtworzono zapisaną ekspedycję, w tym odkrycie księżyca.
+- Sprawdzono hashe realizacji, przełączenia językowe dostępne z menu i karty w trybie bez WebGL. Istniejące strony Classic w PL, EN i UK zwróciły 200.
+- W profilach iPhone, Android i tablet sprawdzono rzeczywisty obrót dotykowy w Chromium i zoom dwiema pozycjami dotykowymi. Oceniono również kadry otwarcia i atlas na wąskim ekranie. [Kadry i nagranie](docs/world/aaa/README.md)
 
-- Sprawdzono kadry atlasu przed wyborem planety. Widać dziewięć światów z zabudową, w tym salon i tor StarCars. Ukryte światy nadal pojawiają się po odkryciu.
-- Na buildzie produkcyjnym Chromium wyrenderował warstwy przejściowe podczas dolotu na desktopie i w profilu telefonu. Sprawdzono przerwanie lotu, powrót na planetę startową i nawigację przy szerokości 320 px. Build, TypeScript i 364 testy przeszły. [Kadry atlasu](docs/world/README.md#kadry-z-buildu-produkcyjnego)
+Przebieg główny Playwright przeszedł 29 z 29 prób. Zebrano zero błędów konsoli, wyjątków strony i błędnych odpowiedzi zasobów w okresie testu. [Dane z przebiegu](docs/world/aaa/playwright.json)
 
-## Audyt wydania atlasu
+W próbach dodatkowych wystartował opt-in Web Audio, dotyk poruszył statek w osi głębokości, a wszystkie trzy sekretne światy przeszły pełen obrót po załadowaniu zapisu testowego. Obserwatorium i zapis odkrycia księżyca zostały sprawdzone osobno w przebiegu głównym. Pierwsza próba StarCars ujawniła, że terminal jazdy był poza domyślnym widokiem zbliżenia przy salonie. [Dane prób dodatkowych](docs/world/aaa/playwright-extended.json)
 
-- Porównano rzeczywiste kadry z `fdcf47c` z przebudowanym ekranem wejścia, mapą, kartą realizacji i menu. Na wejściu jest jeden główny tytuł, a widok planety otrzymał własną przestrzeń. Sprawdzono czytelność menu, etykiet planet i przycisków na ekranach 1440 × 900, 390 × 844, 390 × 664 i 320 × 568.
-- Kosmiczna mapa i znaczniki korzystają z tych samych wymiarów płótna. Na telefonie atlas ma identyczny kadr po locie animowanym i po przejściu z ograniczeniem ruchu. Karty mają stały dostęp z planety, rzeczywiste materiały projektowe i powiększony podgląd zdjęć.
-- Zweryfikowano obsługę dotyku i klawiatury, powrót fokusu z menu i podglądu zdjęć, przejście PL → EN → UK z zachowaniem projektu oraz dostęp bez WebGL. Build, TypeScript, 363 testy i kontrola 41 tras przeszły. [Kadry atlasu](docs/world/README.md#kadry-z-buildu-produkcyjnego)
-- W profilu dotykowym StarCars pobiera szczegółowe modele dopiero po zbliżeniu do salonu. Test przejścia z orbity potwierdził pobranie modelu i render samochodów z bliska. Próbka obrotu w WebKit WPE z profilem iPhone 13 osiągnęła 50,7 FPS. Przed zmianą poziomu detalu uzyskano 31,8 FPS w tym profilu. Test wykonano w środowisku emulowanym.
+W końcowym buildzie Playwright włączył terminal przed salonem, przyspieszył na torze i wrócił do orbity klawiszem Escape. Kadr potwierdza widoczne auto skierowane zgodnie z torem. Próba zakończyła się bez błędów konsoli. [Wynik jazdy](docs/world/aaa/playwright-drive.json) · [Kadr z toru](docs/world/aaa/test-drive.webp)
 
-## Scena i portfolio
+## Wydajność WebGL
 
-- Produkcyjny build Next.js, weryfikacja TypeScript i 363 testy przeszły. Zmiany zachowują istniejące ścieżki oraz hashe projektów.
-- Testy jednostkowe sprawdzają separację planet, obwiednie wzdłuż 66 punktów próbkowania każdej pary lotów, maski drogi i wody, odrzucanie przeszkód, orientację pojazdu i przejście przez szew zamkniętej trasy.
-- Na buildzie produkcyjnym sprawdzono osobne światy dla siedmiu realizacji i AI, karty projektów, lądowanie na księżycu, terminal, odkrycie The Unknown i ukrycie sekretów przed odblokowaniem. Kliknięcie modelu złotego auta odblokowało G-02. Zapis z wcześniejszej wersji zachował dostęp. Osobny scenariusz potwierdził też przerwanie lotu i wybór planety bezpośrednio na płótnie. Zweryfikowano skan UFO, aktywację widocznego obiektu, animowany przelot, zapis odkrycia i wyjście z trybu zdjęć.
-- Chromium potwierdził dotyk z dwoma punktami, wybór planety, obrót ekranu oraz brak błędów konsoli w scenariuszu. Axe sprawdził menu w polskiej wersji bez naruszeń. W WebKit na ekranie 390 × 664 sprawdzono wybór planety i brak nakładania tytułu startowego na podpis mapy.
-- Sprawdzono 41 tras, adresy kanoniczne, hreflang, sitemap, tryb bez WebGL z przełączaniem PL → EN → UK, zachowanie hasha i Classic. Nowe odsyłacze do Jalapeno i B-Code zwracają 200 w PL i EN. [Kadry](docs/world/README.md#kadry-z-buildu-produkcyjnego)
+Chromium 156.0.8078.79 i ANGLE SwiftShader działały w dwurdzeniowym środowisku Codex Cloud. Próby mierzą rzeczywiste przebiegi WebGL w Chromium. Profil iPhone ma emulowany ekran i dotyk. Sekwencje obrotu trwają około pięciu sekund. P95 oznacza 95. percentyl odstępu między klatkami.
 
-## Ograniczenia
+| Scena | Rozmiar ekranu CSS | Bufor podczas obrotu | Zmierzone FPS | P95 klatki | Średnie wywołania rysowania w głównym przebiegu |
+| --- | --- | --- | ---: | ---: | ---: |
+| Bernecki World, desktop | 1440 × 900 | 464 × 290 | 2,33 | 548,3 ms | 205,82 |
+| StarCars, desktop | 1440 × 900 | 464 × 290 | 8,02 | 157,1 ms | 512,58 |
+| Bernecki World, profil iPhone | 390 × 664 | 281 × 479 | 5,67 | 211,8 ms | 88,32 |
 
-Planety łączą modele autorskie, istniejącą zabudowę i uproszczone detale. Rozbudowane tunele, policyjny pościg, przestrzenne nagrania i dodatkowe mikrohistorie pozostają do rozwoju. Dźwięk oraz muzyka BeatMarket są syntetyczne. Pomiary wydajności pochodzą z przeglądarek emulowanych i nie potwierdzają celów na fizycznych urządzeniach.
+Pierwsza klatka WebGL pojawiła się po 3,29 s na desktopie, 1,66 s w profilu iPhone, 1,83 s w profilu Android i 2,12 s w profilu tabletu. Statyczna oprawa renderuje się przed uruchomieniem gry. Cel 60 FPS na sprzętowym GPU pozostaje niezweryfikowany.
 
-## Pomiary poprzedniego wydania
+## Pamięć
 
-Próbka automatycznego obrotu wokół StarCars przez około 3,5 sekundy. Liczono faktyczne odświeżenia WebGL. Linuksowe środowisko testowe nie miało sprzętowego GPU ani fizycznego telefonu.
+Po rozgrzaniu układu i odwiedzeniu publicznych planet wykonano dwie kolejne podróże Bernecki World → StarCars → Bernecki World. Oba pomiary po wymuszeniu GC miały 347 geometrii, 8 tekstur, 708 węzłów DOM i 406 listenerów. Sterta JS wyniosła 16,20 MB przed serią i 16,37 MB po niej. To sprawdzenie obejmuje konkretną sekwencję podróży i zwalnianie zasobów. Dłuższa sesja na urządzeniach fizycznych pozostaje poza zakresem tego pomiaru.
 
-| Profil | Pierwsza klatka 3D | FPS |
-| --- | ---: | ---: |
-| Chromium SwiftShader, 1440 × 900 | 2,55 s | 6,8 (24 klatki) |
-| WebKit WPE, profil iPhone 13 | 1,25 s | 45,6 (160 klatek) |
+## Zakres wersji
+
+Jazda testowa StarCars korzysta z zamkniętego toru. Fizykę radialną mają wybrane rekwizyty. Portfele Cardevo są symulowane w scenie. Kolejny zakres gry obejmuje rozległe wnętrza, pełny system rozmów, aukcje i swobodne prowadzenie aut poza wyznaczonym torem. [Plan i decyzje techniczne](MASTER_PLAN.md)

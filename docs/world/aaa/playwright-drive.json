@@ -1,0 +1,19 @@
+{
+  "mode": "extended",
+  "browser": "156.0.8078.79",
+  "origin": "http://127.0.0.1:3003",
+  "checks": [
+    {
+      "name": "StarCars interactive test drive",
+      "pass": true
+    }
+  ],
+  "performance": {},
+  "memory": {},
+  "errors": [
+    {
+      "url": "about:blank",
+      "message": "SecurityError: Failed to read the 'localStorage' property from 'Window': Access is denied for this document.\n    at <anonymous>:17:7\n    at <anonymous>:18:7"
+    }
+  ]
+}

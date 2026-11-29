@@ -22,7 +22,7 @@ Rejestr dotyczy zasobów sceny, wyglądu 3D i kart portfolio na trasach Universe
 | --- | --- | --- |
 | `public/images/world/planet-clouds.webp` | Autorska maska chmur 768 × 384. Ciągły szum przestrzenny z turbulencją pozwala przesuwać chmury po sferze bez widocznego łączenia tekstury. | [Cieniowanie planet](src/components/world/planetFinish.ts) |
 | `public/images/world/star-atlas.webp` | Autorska mapa pyłu gwiazdowego 2048 × 1024, wygenerowana deterministycznie z szumu przestrzennego. | [Tło układu](src/components/world/universe.ts) |
-| `public/images/projects/cardevo-wallet-world.webp`, `public/images/projects/cardevo-wallet-world-en.webp` | Kadry rzeczywistej witryny Cardevo w językach polskim i angielskim. Powstały w Chromium w rozdzielczości 1260 × 906 i zostały zapisane w WebP 1080 × 776. Pokazują realizację na karcie portfolio. Podgląd portfeli w samej grze jest symulacją. | [Cardevo PL](https://cardevo.pl/) · [Cardevo EN](https://cardevo.pl/en/) |
+| `public/images/projects/cardevo-wallet-world.webp`, `public/images/projects/cardevo-wallet-world-en.webp`, `public/images/world/cardevo.webp` | Kadry rzeczywistej witryny Cardevo w językach polskim i angielskim. Powstały w Chromium w rozdzielczości 1260 × 906 i zostały zapisane w WebP 1080 × 776. Galeria używa przyciętej miniatury ujęcia PL. Podgląd portfeli w samej grze jest symulacją. | [Cardevo PL](https://cardevo.pl/) · [Cardevo EN](https://cardevo.pl/en/) |
 
 ## Źródła sprawdzone na potrzeby przebudowy
 
