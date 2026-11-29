@@ -1,24 +1,24 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import Image from "next/image";
 import {
-  ArrowDown, ArrowUpRight, ChevronLeft, ChevronRight, Maximize2, Move, RotateCw, Pause, X,
+  ArrowDown, ArrowUpRight, ChevronLeft, ChevronRight, Maximize2, X,
 } from "lucide-react";
 import { gsap } from "gsap";
 import { classicPaths, contactPaths, copy, mapStops, projectIndex, projects, projectStops, sceneStops, worldEditorial, worldPaths, zones, type ProjectId, type StopId, type WorldLocale, type Zone } from "./content";
 import { ExperienceDialog, rememberExperience } from "./Experience";
 import type { WorldController } from "./scene";
-import { GameBeacons, GameHud, GameMenu } from "./GameHud";
+import { GameBeacons, GameHud, GameMenu, TravelAtlas } from "./GameHud";
 import { useWorldGame } from "./useWorldGame";
+import { surfaceNoticeCopy } from "./surfaceCopy";
 import { gameCopy } from "./gameCopy";
-import { finds, localeIndex, type CameraMode } from "./discoveries";
+import { finds, localeIndex, type Body, type CameraMode } from "./discoveries";
 import styles from "./world.module.css";
 import gameStyles from "./game.module.css";
-import { planets, projectBodies } from "./planets";
 
 const projectLabels: Record<ProjectId, string> = {
-  reenergy: "ReEnergy", starcars: "StarCars", "isto-kebab": "Isto Kebab", "b-crm": "B-CRM", motomizer: "Motomizer", beatmarket: "BeatMarket", jalapeno: "Jalapeno",
+  reenergy: "ReEnergy", starcars: "StarCars", "isto-kebab": "Isto Kebab", "b-crm": "B-CRM", motomizer: "Motomizer", beatmarket: "BeatMarket", jalapeno: "Jalapeno", cardevo: "Cardevo",
 };
 function isProject(id: StopId): id is ProjectId {
   return Object.hasOwn(projectStops, id);
@@ -26,6 +26,7 @@ function isProject(id: StopId): id is ProjectId {
 const localeLabels = { pl: "Polski", en: "English", uk: "Українська" } as const;
 type Selection = { zone: Zone | null; project: number | null };
 const overview: Selection = { zone: null, project: null };
+const noImages: readonly string[] = [];
 
 function readSelection(): Selection {
   const hash = window.location.hash.slice(1);
@@ -60,24 +61,26 @@ export function World({ locale }: { locale: WorldLocale }) {
   const [status, setStatus] = useState<"loading" | "ready" | "static">("loading");
   const [modeDialog, setModeDialog] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [atlasOpen, setAtlasOpen] = useState(false);
   const [staticOnly, setStaticOnly] = useState(false);
   const [sceneAttempt, setSceneAttempt] = useState(0);
   const stage = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
-  const poster = useRef<HTMLImageElement>(null);
   const scene = useRef<WorldController | null>(null);
-  const main = useRef<HTMLElement>(null);
   const copyArea = useRef<HTMLElement>(null);
   const markers = useRef<Partial<Record<StopId, HTMLButtonElement | null>>>({});
   const menuButton = useRef<HTMLButtonElement>(null);
   const menuPanel = useRef<HTMLDialogElement>(null);
+  const atlasPanel = useRef<HTMLDialogElement>(null);
   const photoPanel = useRef<HTMLDialogElement>(null);
   const photoTrigger = useRef<HTMLButtonElement>(null);
   const menuReturn = useRef<HTMLElement | null>(null);
+  const atlasReturn = useRef<HTMLElement | null>(null);
   const lastTrigger = useRef<HTMLElement | null>(null);
   const current = useRef<Selection>(overview);
   const title = useRef<HTMLHeadingElement>(null);
   const gallery = selection.project !== null ? projects[selection.project] : null;
+  const galleryImages = gallery?.translatedImages?.[locale] ?? gallery?.images ?? noImages;
   const [previewOpen, setPreviewOpen] = useState(false);
   const isOverview = selection.zone === null;
   const showOpening = isOverview && game.body === "home" && game.mode === "planet" && !game.transit;
@@ -138,8 +141,7 @@ export function World({ locale }: { locale: WorldLocale }) {
       gameRef.current.arrive("home");
       setStatus("static");
     };
-    let paint = 0;
-    // Decode and paint the overview artwork before starting GPU and shader setup.
+    // Let the shell paint while its media and the game bundle load independently.
     const loadScene = () => {
       import("./scene").then(async ({ createWorld }) => {
         if (stopped) return;
@@ -167,11 +169,16 @@ export function World({ locale }: { locale: WorldLocale }) {
             toyPlayed(id) { if (!stopped) gameRef.current.recordToy(id); },
             grabbing(active) { if (!stopped) gameRef.current.setGrabActive(active); },
             actionPrompt(prompt) { if (!stopped) gameRef.current.setActionPrompt(prompt); },
-            explorerMode(active) { if (!stopped) gameRef.current.setDriving(active); },
+            surfaceNotice(prompt) { if (!stopped) gameRef.current.notify(surfaceNoticeCopy(prompt, locale)); },
+            explorerMode(active) {
+              if (stopped) return;
+              gameRef.current.setDriving(active);
+              if (active) stage.current?.focus({ preventScroll: true });
+            },
             explorerStatus(status) { if (!stopped) gameRef.current.setExplorerStatus(status); },
             spaceStatus(status) { if (!stopped) gameRef.current.setSpaceStatus(status); },
             signalCollected(complete) { if (!stopped) gameRef.current.notify(complete?gameCopy(locale).missionComplete:gameCopy(locale).signalFound); },
-            moonRevealed() { gameRef.current.revealMoon(true); },
+            moonRevealed() { if (!stopped) gameRef.current.discoverMoon(); },
             found(id) {
               if (gameRef.current.found(id)) gameRef.current.notify(finds[id][localeIndex[locale]]);
             },
@@ -211,11 +218,7 @@ export function World({ locale }: { locale: WorldLocale }) {
         }
       }, fallback);
     };
-    const decoded = poster.current?.decode() ?? Promise.resolve();
-    decoded.catch(() => {}).then(() => {
-      if (stopped) return;
-      paint = requestAnimationFrame(() => { paint = requestAnimationFrame(loadScene); });
-    });
+    let paint = requestAnimationFrame(() => { paint = requestAnimationFrame(loadScene); });
     return () => {
       stopped = true;
       abort.abort();
@@ -226,17 +229,6 @@ export function World({ locale }: { locale: WorldLocale }) {
   }, [locale, selectProject, selectZone, staticOnly, sceneAttempt]);
 
   useLayoutEffect(() => { scene.current?.refresh(); }, [status, game.body, game.transit, game.mode, game.chartedMoon, selection]);
-
-  useEffect(() => {
-    if (!main.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const root = main.current;
-    const context = gsap.context(() => {
-      gsap.from("[data-world-logo]", { clipPath: "inset(0 100% 0 0)", duration: 0.75, ease: "power3.out", clearProps: "clipPath" });
-      gsap.from("[data-world-line]", { yPercent: 106, duration: 0.88, stagger: 0.08, ease: "power4.out", clearProps: "transform" });
-      gsap.from("[data-world-reveal]", { y: 9, opacity: 0, delay: 0.14, duration: 0.55, stagger: 0.06, ease: "power2.out", clearProps: "transform,opacity" });
-    }, root);
-    return () => context.revert();
-  }, []);
 
   useLayoutEffect(() => {
     if (!focusOnChange.current || game.transit) return;
@@ -264,22 +256,23 @@ export function World({ locale }: { locale: WorldLocale }) {
 
   function keydown(event: KeyboardEvent<HTMLElement>) {
     if (event.key === "Escape") {
-      if (modeDialog || menuOpen || photoPanel.current?.open) return;
+      if (modeDialog || menuOpen || atlasOpen || photoPanel.current?.open) return;
       if (game.driving) { endDrive(); return; }
       if (game.mode === "photo") { changeMode("explore"); return; }
       if (game.tourActive) { scene.current?.stopOrbitTour(); return; }
       if (game.transit) { scene.current?.stopFlight(); return; }
       if (selection.zone) { go(overview); return; }
-      if (game.body !== "home") void scene.current?.fly(game.body === "system" ? "home" : "system");
+      openMenu();
       return;
     }
-    if (modeDialog || menuOpen || event.ctrlKey || event.metaKey || event.altKey || (event.shiftKey && event.key !== "+") || event.target !== stage.current) return;
+    if (modeDialog || menuOpen || atlasOpen || event.ctrlKey || event.metaKey || event.altKey || (event.shiftKey && event.key !== "+") || event.target !== stage.current) return;
     const lower = event.key.toLowerCase();
     if (game.transit) return;
     if (game.driving && ["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"," "].includes(lower)) return;
     if (lower === "f") { event.preventDefault(); changeMode(game.mode === "photo" ? "explore" : "photo"); return; }
     if (lower === "e") { event.preventDefault(); if(game.driving&&game.body==="system")scene.current?.dockSpace();else scene.current?.interact(); return; }
-    if (lower === "g") { event.preventDefault(); void scene.current?.fly(game.body === "system" ? "home" : "system"); return; }
+    if (lower === "g") { event.preventDefault(); openAtlas(); return; }
+    if (lower === "z" || lower === "c") { event.preventDefault(); if (!game.driving) scene.current?.rollOrbit(lower === "z" ? -.16 : .16); return; }
     if (event.key === "+" || event.key === "=" || event.key === "-") {
       event.preventDefault(); scene.current?.zoom(event.key === "-" ? 1.22 : .82); return;
     }
@@ -317,8 +310,8 @@ export function World({ locale }: { locale: WorldLocale }) {
   }
 
   function cyclePhoto(direction: number) {
-    if (!gallery) return;
-    setPhoto(value => (value + direction + gallery.images.length) % gallery.images.length);
+    if (!galleryImages.length) return;
+    setPhoto(value => (value + direction + galleryImages.length) % galleryImages.length);
   }
 
   function closePhoto() {
@@ -328,10 +321,10 @@ export function World({ locale }: { locale: WorldLocale }) {
   }
 
   function photoControls(className: string) {
-    if (!gallery || gallery.images.length < 2) return null;
+    if (galleryImages.length < 2) return null;
     return <div className={className}>
       <button type="button" aria-label={t.prevPhoto} onClick={() => cyclePhoto(-1)}><ChevronLeft size={16} aria-hidden="true" /></button>
-      <span aria-live="polite">{photo + 1} / {gallery.images.length}</span>
+      <span aria-live="polite">{photo + 1} / {galleryImages.length}</span>
       <button type="button" aria-label={t.nextPhoto} onClick={() => cyclePhoto(1)}><ChevronRight size={16} aria-hidden="true" /></button>
     </div>;
   }
@@ -349,6 +342,26 @@ export function World({ locale }: { locale: WorldLocale }) {
     if (trigger && trigger !== document.body && trigger.isConnected) trigger.focus({ preventScroll: true });
     else menuButton.current?.focus({ preventScroll: true });
   }
+  function openAtlas() {
+    atlasReturn.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    atlasPanel.current?.showModal();
+    setAtlasOpen(true);
+  }
+
+  function closeAtlas() {
+    atlasPanel.current?.close();
+    setAtlasOpen(false);
+    const trigger = atlasReturn.current;
+    if (trigger?.isConnected && !trigger.closest("dialog")) trigger.focus({ preventScroll: true });
+    else stage.current?.focus({ preventScroll: true });
+  }
+
+  function staticDestination(id: Body) {
+    if (id === "home") go(overview);
+    else if (id === "ai") selectZone("lab");
+    else if (Object.hasOwn(projectStops, id)) selectProject(projectIndex(id as ProjectId));
+  }
+
   function changeMode(mode: CameraMode) {
     if (menuOpen) closeMenu();
     if (mode === "planet" && selection.zone) {
@@ -356,7 +369,6 @@ export function World({ locale }: { locale: WorldLocale }) {
     } else {
       game.setMode(mode);
       scene.current?.setMode(mode);
-      if (mode === "planet") scene.current?.resetCamera();
     }
     stage.current?.focus({ preventScroll: true });
   }
@@ -371,9 +383,10 @@ export function World({ locale }: { locale: WorldLocale }) {
     window.history.replaceState(window.history.state,"",window.location.pathname+window.location.search);
     game.setMode("explore");scene.current?.orbitPlanet();stage.current?.focus({preventScroll:true});
   }
-  function endDrive(){scene.current?.stopSpaceFlight();scene.current?.stopExplorer();if(game.body==="system")scene.current?.resetCamera();else scene.current?.orbitPlanet();stage.current?.focus({preventScroll:true});}
+  function endDrive(){scene.current?.stopSpaceFlight();scene.current?.stopExplorer();stage.current?.focus({preventScroll:true});}
   function beginSurface(){current.current=overview;setSelection(overview);setPhoto(0);focusOnChange.current=false;window.history.replaceState(window.history.state,"",window.location.pathname+window.location.search);game.setMode("explore");scene.current?.startExplorer();stage.current?.focus({preventScroll:true});}
-  useEffect(()=>{scene.current?.pauseExplorer(menuOpen||modeDialog||previewOpen);},[menuOpen,modeDialog,previewOpen]);
+  const paused = menuOpen || atlasOpen || modeDialog || previewOpen;
+  useEffect(() => { scene.current?.pauseExplorer(paused); }, [paused, status]);
   function beginPlay() {
     current.current = overview;
     setSelection(overview);
@@ -393,14 +406,13 @@ export function World({ locale }: { locale: WorldLocale }) {
   }
 
   const activePlace = selection.zone ? t.zones[selection.zone] : null;
-  const activeStop = gallery?.id ?? selection.zone;
   const stopLabel = (id: StopId) => isProject(id) ? projectLabels[id] : t.zones[id].short;
 
-  return <main ref={main} className={styles.world} data-render={status} data-view={selection.zone === "gallery" && !gallery ? "gallery-list" : selection.zone ?? "overview"} data-testid="world"
+  return <main className={styles.world} data-render={status} data-view={selection.zone === "gallery" && !gallery ? "gallery-list" : selection.zone ?? "overview"} data-testid="world"
     data-opening={showOpening} data-driving={game.driving} data-camera={game.mode} data-light={game.equipment.day} data-body={game.body} data-transit={game.transit ?? undefined}
     onKeyDown={keydown}>
     <header className={styles.header}>
-      <a href={classicPaths[locale]} className={styles.brand} onClick={() => rememberExperience("classic")} data-world-logo="">
+      <a href={classicPaths[locale]} className={styles.brand} onClick={() => rememberExperience("classic")}>
         <Image src="/favicon.svg" alt="" width={34} height={34} unoptimized />
         <span>bernecki<span className={styles.brandExtension}>.dev</span></span>
       </a>
@@ -417,20 +429,11 @@ export function World({ locale }: { locale: WorldLocale }) {
         onPointerDown={event => {
           if (event.pointerType === "mouse" && event.target instanceof HTMLCanvasElement) stage.current?.focus({ preventScroll: true });
         }}>
-        {showOpening && <div className={styles.observation} aria-hidden="true" />}
         <div className={styles.fallback} aria-hidden="true">
-          <Image ref={poster} src="/images/world/model.webp" alt="" fill unoptimized priority fetchPriority="high" />
+          <Image src="/images/world/model.webp" alt="" fill unoptimized priority fetchPriority="high" />
         </div>
         <div className={styles.canvas} ref={host} />
-        {status === "ready" && game.body !== "system" && !game.transit && game.mode !== "photo" &&
-          <button type="button" className={styles.orbitAction} aria-label={game.tourActive ? gt.orbitStop : gt.orbitFull} title={game.tourActive ? gt.orbitStop : gt.orbitFull}
-            aria-pressed={game.tourActive} onClick={() => {
-              if (game.tourActive) { scene.current?.stopOrbitTour(); return; }
-              beginOrbit();
-              if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) scene.current?.startOrbitTour();
-            }}>{game.tourActive ? <Pause size={17} strokeWidth={1.8} aria-hidden="true" /> : <RotateCw size={17} strokeWidth={1.8} aria-hidden="true" />}<span>360°</span></button>}
-        {status === "ready" && <GameBeacons game={game} copy={gt} scene={scene} locale={locale} />}
-        {status==="ready"&&game.body!=="system"&&!game.driving&&!game.transit&&game.mode!=="photo"&&<div className={styles.orbitHint}><Move size={14} aria-hidden="true"/><span>{gt.dragGlobe}</span></div>}
+        {status === "ready" && <GameBeacons game={game} copy={gt} scene={scene} locale={locale} opening={showOpening} />}
         <div className={styles.hotspots} role="group" aria-label={t.places}>
           {sceneStops.map(place => (
             <button type="button" key={place.id} className={styles.hotspot}
@@ -446,19 +449,18 @@ export function World({ locale }: { locale: WorldLocale }) {
 
       <section ref={copyArea} className={styles.story} aria-label={activePlace?.title ?? "Bernecki World"}>
         <div className={showOpening ? styles.intro : styles.visuallyHidden}>
-          {showOpening && <p className={styles.edition} data-world-reveal="">{t.explore}</p>}
           <h1 className={styles.title} aria-label="Bernecki Universe">
-            <span className={styles.titleLine}><span data-world-line="">Bernecki</span></span>
-            <span className={styles.titleLine}><em data-world-line="">Universe.</em></span>
+            <span className={styles.titleLine}>Bernecki</span>
+            <span className={styles.titleLine}><em>Universe.</em></span>
           </h1>
           {showOpening && <>
-            <p className={styles.introLead} data-world-reveal="">{gt.gameIntro}</p>
-            <div className={styles.introActions} data-world-reveal="">
+            <p className={styles.introLead}>{gt.gameIntro}</p>
+            <div className={styles.introActions}>
               {status !== "static" && <button type="button" className={styles.primary} aria-busy={status === "loading"}
                 disabled={status === "loading"} onClick={beginOrbit}>
                 <span>{gt.exploreNow}</span><span className={styles.actionIcon}><ArrowUpRight size={17} strokeWidth={1.8} aria-hidden="true" /></span>
               </button>}
-              {status==="ready"&&<button type="button" className={styles.introSecondary} onClick={beginDrive}>{gt.spacePilot}<ArrowUpRight size={16} aria-hidden="true"/></button>}
+              {status==="ready"&&<button type="button" className={styles.introSecondary} onClick={beginDrive} data-testid="world-space-flight">{gt.spacePilot}<ArrowUpRight size={16} aria-hidden="true"/></button>}
               <button type="button" className={styles.introSecondary} onClick={() => selectZone("gallery")}>
                 {editorial.projects}<ArrowDown size={16} strokeWidth={1.35} aria-hidden="true" />
               </button>
@@ -480,7 +482,7 @@ export function World({ locale }: { locale: WorldLocale }) {
                 photoPanel.current?.showModal();
                 setPreviewOpen(true);
               }}>
-                <Image key={gallery.images[photo]} src={`/images/projects/${gallery.images[photo]}`} alt={`${t.projectImage} — ${gallery.name}`} fill loading="eager" sizes="(max-width: 830px) 87vw, 360px" />
+                <Image key={galleryImages[photo]} src={`/images/projects/${galleryImages[photo]}`} alt={`${t.projectImage} — ${gallery.name}`} fill loading="eager" sizes="(max-width: 830px) 87vw, 360px" />
                 <span className={styles.expandPhoto}><Maximize2 size={16} strokeWidth={1.6} aria-hidden="true" /></span>
               </button>
               {photoControls(styles.photoNav)}
@@ -527,16 +529,30 @@ export function World({ locale }: { locale: WorldLocale }) {
       </section>
 
       <span id="world-control-instructions" className={styles.visuallyHidden}>{gt.controlsOrbit}</span>
-      {showOpening && <div className={styles.controls}>
-        <div className={styles.guide} data-world-reveal="">
-          {status === "ready" ? <>
-            <span className={styles.mouseHint}><Move size={14} strokeWidth={1.4} />{t.rotate}</span>
-            <span className={styles.touchHint}><Move size={14} strokeWidth={1.4} />{t.touch}</span>
-          </> : <span role="status">{status === "loading" ? t.loading : t.fallback}</span>}
-        </div>
+      {showOpening && status !== "ready" && <p className={styles.visuallyHidden} role="status">{status === "loading" ? t.loading : t.fallback}</p>}
+      {status === "ready" && <div className={gameStyles.layer}>
+        <GameHud game={game} copy={gt} scene={scene} change={changeMode} openLog={showLog} openTravel={openAtlas}
+          beginPlay={beginPlay} beginDrive={beginDrive} endDrive={endDrive} beginOrbit={beginOrbit} beginSurface={beginSurface}
+          paused={paused} opening={showOpening} inDetail={!isOverview} />
       </div>}
-      {status === "ready" && <div className={gameStyles.layer}><GameHud game={game} copy={gt} scene={scene} change={changeMode} openLog={showLog} openTravel={openMenu} beginPlay={beginPlay} beginDrive={beginDrive} endDrive={endDrive} beginOrbit={beginOrbit} beginSurface={beginSurface} paused={menuOpen||modeDialog||previewOpen} /></div>}
     </div>
+
+    <dialog ref={atlasPanel} id="world-travel" className={styles.atlasPanel} aria-labelledby="world-travel-title"
+      onCancel={event => { event.preventDefault(); closeAtlas(); }}
+      onClick={event => { if (event.target === event.currentTarget) closeAtlas(); }}>
+      <div className={styles.atlasInner}>
+        <div className={styles.menuHeading}>
+          <h2 id="world-travel-title">{gt.map}</h2>
+          <button type="button" onClick={closeAtlas} aria-label={t.close} className={styles.square}><X size={19} strokeWidth={1.5} /></button>
+        </div>
+        {atlasOpen && <TravelAtlas game={game} copy={gt} scene={scene} leave={closeAtlas} ready={status === "ready"}
+          onStaticDestination={staticDestination}
+          onChooseTarget={game.driving && game.body === "system" ? id => {
+            scene.current?.setSpaceTarget(id);
+            stage.current?.focus({ preventScroll: true });
+          } : undefined} />}
+      </div>
+    </dialog>
 
     <dialog ref={menuPanel} id="world-menu" className={styles.menuPanel} aria-labelledby="world-menu-title"
       onCancel={event => { event.preventDefault(); closeMenu(); }}
@@ -547,26 +563,14 @@ export function World({ locale }: { locale: WorldLocale }) {
           <button type="button" onClick={closeMenu} aria-label={t.close} className={styles.square}><X size={19} strokeWidth={1.5} /></button>
         </div>
         <nav className={styles.menuPlaces} aria-label={gt.fast}>
-          <button type="button" aria-current={game.body === "home" ? "location" : undefined}
-            onClick={() => { closeMenu(); if (game.body !== "home" && scene.current) void scene.current.fly("home"); else go(overview); }}
-            data-testid="nav-overview">{planets.home.label}<ChevronRight size={16} strokeWidth={1.5} /></button>
-          {status === "ready" && <button type="button" onClick={() => { closeMenu(); void scene.current?.fly("system"); }}>{gt.map}<ChevronRight size={16} strokeWidth={1.5} /></button>}
-          <h3 className={styles.menuSection}>{gt.projects}</h3>
-          {projectBodies.map(id =>
-            <button type="button" key={id} aria-current={activeStop === id || game.body === id ? "location" : undefined}
-              onClick={() => { closeMenu(); if (status === "ready") { if (game.body === id) changeMode("explore"); else void scene.current?.fly(id); } else selectStop(id); }} data-testid={`nav-${id}`}>
-                <span className={styles.navBody}><span className={styles.destinationArt}><Image src={`/images/world/${id}.webp`} alt="" fill sizes="160px" unoptimized /></span><span><strong>{stopLabel(id)}</strong><small>{gt.worldNotes[id]}</small></span></span>
-                <ChevronRight size={16} strokeWidth={1.35} aria-hidden="true" />
-              </button>
-          )}
-          <h3 className={styles.menuSection}>{gt.technology}</h3>
-          <button type="button" onClick={() => { closeMenu(); selectStop("lab"); }} data-testid="nav-lab">{planets.ai.label}<ChevronRight size={16} strokeWidth={1.5} /></button>
+          <button type="button" onClick={() => { closeMenu(); openAtlas(); }} aria-haspopup="dialog" data-testid="menu-open-atlas">{gt.map}<ChevronRight size={16} strokeWidth={1.5} /></button>
+          <button type="button" onClick={() => { closeMenu(); selectStop("gallery"); }} data-testid="nav-gallery">{editorial.projects}<ChevronRight size={16} strokeWidth={1.5} /></button>
           <button type="button" onClick={() => { closeMenu(); selectStop("studio"); }} data-testid="nav-studio">{stopLabel("studio")}<ChevronRight size={16} strokeWidth={1.5} /></button>
           <button type="button" onClick={() => { closeMenu(); selectStop("hq"); }} data-testid="nav-hq">{stopLabel("hq")}<ChevronRight size={16} strokeWidth={1.5} /></button>
           <button type="button" onClick={() => { closeMenu(); selectStop("contact"); }} data-testid="nav-contact">{t.contact}<ChevronRight size={16} strokeWidth={1.5} /></button>
         </nav>
         <div className={styles.menuOptions}>
-          {status === "ready" && <GameMenu game={game} copy={gt} scene={scene} change={changeMode} leave={closeMenu} log={gameLog} />}
+          {status === "ready" && <GameMenu game={game} copy={gt} scene={scene} change={changeMode} leave={closeMenu} log={gameLog} locale={locale} />}
           <button type="button" onClick={() => { closeMenu(); setModeDialog(true); }}>{t.switch}</button>
           <a href={classicPaths[locale]} onClick={() => rememberExperience("classic")}>{t.classic}<ArrowUpRight size={14} strokeWidth={1.5} /></a>
           <nav aria-label={t.language} className={styles.menuLanguages}>
@@ -609,7 +613,7 @@ export function World({ locale }: { locale: WorldLocale }) {
           <button type="button" className={styles.square} onClick={closePhoto} aria-label={t.close}><X size={19} strokeWidth={1.5} aria-hidden="true" /></button>
         </div>
         {previewOpen && <div className={styles.photoFrame}>
-          <Image key={gallery.images[photo]} src={`/images/projects/${gallery.images[photo]}`} alt={`${t.projectImage} — ${gallery.name}`} fill loading="eager" sizes="(max-width: 830px) 94vw, 1100px" />
+          <Image key={galleryImages[photo]} src={`/images/projects/${galleryImages[photo]}`} alt={`${t.projectImage} — ${gallery.name}`} fill loading="eager" sizes="(max-width: 830px) 94vw, 1100px" />
         </div>}
         {photoControls(styles.photoPager)}
       </div>

@@ -32,6 +32,47 @@ function seeded(seed: number) {
   };
 }
 
+function batchLandmark(root: T.Object3D, moving: readonly T.Object3D[] = []) {
+  const meshes = new Map<T.Material, T.Mesh[]>();
+  function collect(object: T.Object3D) {
+    if (moving.includes(object)) return;
+    if (object instanceof T.Mesh && !(object instanceof T.InstancedMesh) && !Array.isArray(object.material)) {
+      if (!object.material.transparent) {
+        const batch = meshes.get(object.material) ?? [];
+        batch.push(object);
+        meshes.set(object.material, batch);
+      }
+    }
+    object.children.forEach(collect);
+  }
+  collect(root);
+  root.updateWorldMatrix(true, true);
+  const local = root.matrixWorld.clone().invert();
+  const relative = new T.Matrix4();
+  const replaced = new Set<T.BufferGeometry>();
+  for (const [material, batch] of meshes) {
+    if (batch.length < 2) continue;
+    const pieces = batch.map(mesh => {
+      relative.multiplyMatrices(local, mesh.matrixWorld);
+      const piece = mesh.geometry.clone().applyMatrix4(relative);
+      if (!piece.index) piece.setIndex(Array.from({ length: piece.attributes.position.count }, (_, i) => i));
+      return piece;
+    });
+    const geometry = mergeGeometries(pieces);
+    pieces.forEach(piece => piece.dispose());
+    if (!geometry) continue;
+    for (const mesh of batch) {
+      mesh.removeFromParent();
+      replaced.add(mesh.geometry);
+    }
+    root.add(new T.Mesh(geometry, material));
+  }
+  root.traverse(object => {
+    if (object instanceof T.Mesh) replaced.delete(object.geometry);
+  });
+  replaced.forEach(geometry => geometry.dispose());
+}
+
 export function makeWorldLife(p: GamePalette, low: boolean) {
   const group = new T.Group();
   const random = seeded(314824);
@@ -60,6 +101,7 @@ export function makeWorldLife(p: GamePalette, low: boolean) {
     lanes.push(lane);
     for (let i = 0; i < (kind === "rail" ? 3 : 2); i++) {
       const object = kind === "rail" ? new T.Group().add(box(.51,.32,.65,i ? p.chalk : p.coral,0,.22),box(.38,.19,.40,p.glass,0,.43)) : makeCar(p, true).root;
+      batchLandmark(object);
       object.scale.setScalar(.58);
       traffic.add(object, lane, kind === "rail" ? 1.67 : 1.35, kind === "rail" ? i * .065 : i * .5, kind === "rail" ? 0 : .16);
     }
@@ -358,6 +400,18 @@ export function makeWorldLife(p: GamePalette, low: boolean) {
     box(.38, .49, .28, p.chalk, 0, .12), box(.18, .37, .22, p.coral, .21, .13));
   station.add(astronaut);
   group.add(station);
+
+  // Cull each district independently while rendering its fixed shapes in material batches.
+  batchLandmark(lighthouse);
+  batchLandmark(ridge);
+  batchLandmark(volcano);
+  batchLandmark(observatory, [dish]);
+  batchLandmark(ocean, [...ripples, fish, waterfall]);
+  batchLandmark(port, [crane, gate, ...gulls.map(({ gull }) => gull), trafficSignal]);
+  batchLandmark(turbines, blades);
+  blades.forEach(blade => batchLandmark(blade));
+  batchLandmark(ufo, [beam, abducted]);
+  batchLandmark(station, [astronaut]);
 
   const weatherFog = new T.Color(0x384d59);
   const weatherClear = new T.Color(0x1e344a);

@@ -8,13 +8,14 @@ import { makeDistrict } from "./district";
 import { impactDirection, lakeDirection, makeWorldLife, observatoryDirection, portDirection, ridgeDirection, volcanoDirection } from "./worldLife";
 import { createWorldSound } from "./worldSound";
 import type { Satellite } from "./satellites";
-import type { ActionPrompt } from "./actionPrompt";
+import type { ActionPrompt, SurfaceNotice } from "./actionPrompt";
 
 export type Beacon = "moon" | "ufo" | "nearby" | "landmark";
 type Hooks = {
   found: (id: FindId) => void;
   voyage: (body: Body) => void;
   observatory: () => void;
+  notice: (notice: SurfaceNotice) => void;
 };
 
 export function createPlay(scene: T.Scene, low: boolean, hooks: Hooks) {
@@ -88,7 +89,7 @@ export function createPlay(scene: T.Scene, low: boolean, hooks: Hooks) {
       find("impact");
     }
   });
-  const campus = makeDistrict("home", low, { find, alert: (mode) => sound.play(mode), portal: () => portal(), beat: () => {} });
+  const campus = makeDistrict("home", low, { find, has: id => unlocked.has(id), notice: hooks.notice, reducedMotion: () => !motion, alert: (mode, position) => sound.play(mode, position), portal: () => portal(), beat: () => {} });
   home.add(life.group, campus.root);
   for (const entry of campus.interactive) nearHits.push(entry);
 
@@ -241,7 +242,7 @@ export function createPlay(scene: T.Scene, low: boolean, hooks: Hooks) {
     return action;
   }
   return {
-    sound, load, release, tick, setBody, bodyFocus, projectBeacons, pick, portal, find, bounds: [...campus.bounds,
+    sound, load, release, tick, setBody, bodyFocus, projectBeacons, pick, portal, find, has: (id: FindId) => unlocked.has(id), bounds: [...campus.bounds,
       { normal: volcanoDirection, radius: .18, height: 2.75 },
       { normal: ridgeDirection, radius: .13, height: 3.73 },
       { normal: observatoryDirection, radius: .09, height: 2.68 },

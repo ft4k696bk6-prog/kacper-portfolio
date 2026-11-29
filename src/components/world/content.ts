@@ -18,6 +18,7 @@ export const zones = [
 ] as const satisfies ReadonlyArray<CameraStop & { id: Zone }>;
 
 export const projectStops = {
+  cardevo: { marker: [0, 3.2, 0], target: [0, 1.4, 0], labelSide: "right" },
   "jalapeno": { marker: [0, 3, 0], target: [0, 1, 0], labelSide: "right" },
   "starcars": { marker: [7.15, 1.52, 6.5], target: [6.35, 0.8, 5.95], labelSide: "right" },
   "b-crm": { marker: [-9.9, 4.05, 0.85], target: [-9.6, 1.9, 0.0], labelSide: "left" },
@@ -35,6 +36,7 @@ type Project = {
   name: string;
   id: ProjectId;
   images: readonly string[];
+  translatedImages?: Partial<Record<WorldLocale, readonly string[]>>;
   site?: string;
   caseStudy: Partial<Record<WorldLocale, string>>;
   stack?: readonly string[];
@@ -129,6 +131,18 @@ export const projects: readonly Project[] = [
       uk: ["Комунікація в соцмережах і рекламі Meta для ресторану в Нємце з акцентом на місцеву громаду.", ["Комунікація в соцмережах", "Кампанії впізнаваності та залучення", "Охоплення гостей у Нємце та сусідніх містах"]],
     },
   },
+  {
+    id: "cardevo", name: "Cardevo",
+    images: ["cardevo-wallet-world.webp"],
+    translatedImages: { en: ["cardevo-wallet-world-en.webp"], uk: ["cardevo-wallet-world-en.webp"] },
+    site: "https://cardevo.pl/",
+    caseStudy: {},
+    copy: {
+      pl: ["Cardevo tworzy cyfrowe karty lojalnościowe do Apple Wallet i Google Wallet. Na tej planecie odwiedzisz wystawców kart i zobaczysz na symulacji, jak wygląda zdobywanie pieczątek.", ["Wydawanie cyfrowej karty", "Zbieranie pieczątek", "Podgląd karty w Apple Wallet i Google Wallet"]],
+      en: ["Cardevo issues digital loyalty cards for Apple Wallet and Google Wallet. Visit card issuers on this planet and try a simulation of how customers earn stamps.", ["Issuing a digital card", "Collecting loyalty stamps", "Previewing a pass in Apple Wallet and Google Wallet"]],
+      uk: ["Cardevo випускає цифрові картки лояльності для Apple Wallet і Google Wallet. Відвідайте пункти видачі карток і спробуйте, як клієнти збирають відмітки в симуляції.", ["Видача цифрової картки", "Збирання відміток за покупки", "Перегляд картки в Apple Wallet і Google Wallet"]],
+    },
+  },
 ];
 
 export const projectIndex = (id: ProjectId) => projects.findIndex(project => project.id === id);
@@ -137,7 +151,7 @@ export const sceneStops = [
   ...zones.filter(zone => zone.id === "hq"),
 ];
 
-export const mapStops = ["reenergy", "starcars", "isto-kebab", "b-crm", "lab", "motomizer", "beatmarket", "hq", "jalapeno", "gallery", "studio", "contact"] as const satisfies readonly StopId[];
+export const mapStops = ["reenergy", "starcars", "isto-kebab", "b-crm", "lab", "motomizer", "beatmarket", "hq", "jalapeno", "cardevo", "gallery", "studio", "contact"] as const satisfies readonly StopId[];
 
 export const worldEditorial = {
   pl: {

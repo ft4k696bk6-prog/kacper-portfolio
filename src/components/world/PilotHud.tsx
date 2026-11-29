@@ -1,68 +1,197 @@
 "use client";
-import { useEffect,useRef,useState,type PointerEvent } from "react";
-import { ArrowUp,Compass,Diamond,Map,Orbit,Settings,Zap,Hand } from "lucide-react";
-import type { RefObject } from "react";
+
+import { useEffect, useRef, useState, type PointerEvent, type RefObject } from "react";
+import { ArrowDown, ArrowLeft, ArrowUp, CircleStop, Crosshair, Diamond, Gauge, Hand, Orbit, Rocket, Zap } from "lucide-react";
 import type { WorldController } from "./scene";
 import type { useWorldGame } from "./useWorldGame";
 import type { GameCopy } from "./gameCopy";
 import { planets } from "./planets";
 import styles from "./pilot.module.css";
-type Props={game:ReturnType<typeof useWorldGame>;copy:GameCopy;scene:RefObject<WorldController|null>;exit:()=>void;travel:()=>void;play:()=>void;paused:boolean};
-const keysToMove=new Set(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"," "]);
-export function PilotHud({game,copy,scene,exit,travel,play,paused}:Props){
-  const keys=useRef(new Set<string>()),stick=useRef({x:0,y:0}),boost=useRef(false),pad=useRef<number|null>(null);
-  const [knob,setKnob]=useState({x:0,y:0});
-  useEffect(()=>{
-    const controller=scene.current;
-    const k=keys.current;
-    const send=()=>{
-      const x=Number(k.has("d")||k.has("arrowright"))-Number(k.has("a")||k.has("arrowleft"));
-      const y=Number(k.has("w")||k.has("arrowup"))-Number(k.has("s")||k.has("arrowdown"));
-      const gamepad=Array.from(navigator.getGamepads?.()??[]).find(p=>p?.connected);
-      const dead=(n:number)=>Math.abs(n)>.16?n:0;
-      const gx=dead(gamepad?.axes[0]??0),gy=-dead(gamepad?.axes[1]??0);
-      controller?.setExplorerInput(paused?0:Math.max(-1,Math.min(1,x+stick.current.x+gx)),paused?0:Math.max(-1,Math.min(1,y+stick.current.y+gy)),!paused&&(boost.current||k.has(" ")||!!gamepad?.buttons[0]?.pressed));
+
+type Props = {
+  game: ReturnType<typeof useWorldGame>;
+  copy: GameCopy;
+  scene: RefObject<WorldController | null>;
+  exit: () => void;
+  travel: () => void;
+  play: () => void;
+  paused: boolean;
+};
+type Hold = "boost" | "brake" | "closer" | "farther";
+const moveKeys = new Set(["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright", "shift", " "]);
+const spaceKeys = new Set(["q", "r", "b"]);
+const rest = { x: 0, y: 0 };
+const unit = (value: number) => Math.max(-1, Math.min(1, value));
+const dead = (value: number) => Math.abs(value) > .16 ? value : 0;
+
+export function PilotHud({ game, copy, scene, exit, travel, play, paused }: Props) {
+  const keys = useRef(new Set<string>());
+  const held = useRef(new Set<Hold>());
+  const stick = useRef(rest);
+  const pad = useRef<number | null>(null);
+  const [knob, setKnob] = useState(rest);
+  const body = game.body;
+  const inSpace = body === "system";
+  const { target, distance: spaceDistance, canDock, speed, bearing: targetBearing, depth } = game.spaceStatus;
+  const { found, total, bearing, distance, vehicle, speed: testSpeed } = game.explorerStatus;
+  const inCar = !inSpace && vehicle === "test-drive";
+
+  useEffect(() => {
+    const controller = scene.current;
+    const pressed = keys.current;
+    const holds = held.current;
+    const send = () => {
+      if (!controller || paused) return;
+      const x = Number(pressed.has("d") || pressed.has("arrowright")) - Number(pressed.has("a") || pressed.has("arrowleft"));
+      const y = Number(pressed.has("w") || pressed.has("arrowup")) - Number(pressed.has("s") || pressed.has("arrowdown"));
+      const gamepad = Array.from(navigator.getGamepads?.() ?? []).find(device => device?.connected);
+      const far = pressed.has("q") || holds.has("farther") || !!gamepad?.buttons[4]?.pressed;
+      const near = pressed.has("r") || holds.has("closer") || !!gamepad?.buttons[5]?.pressed;
+      const boost = pressed.has("shift") || pressed.has(" ") || holds.has("boost") || !!gamepad?.buttons[0]?.pressed;
+      const brake = pressed.has("b") || holds.has("brake") || !!gamepad?.buttons[1]?.pressed;
+      controller.setExplorerInput(
+        unit(x + stick.current.x + dead(gamepad?.axes[0] ?? 0)),
+        unit(y + stick.current.y - dead(gamepad?.axes[1] ?? 0)),
+        boost,
+        inSpace ? Number(near) - Number(far) : 0,
+        inSpace && brake,
+      );
     };
-    const reset=()=>{keys.current.clear();stick.current={x:0,y:0};boost.current=false;setKnob({x:0,y:0});send();};
-    const down=(e:KeyboardEvent)=>{if(paused||!keysToMove.has(e.key.toLowerCase())||e.ctrlKey||e.metaKey||e.altKey||e.target instanceof HTMLInputElement||e.target instanceof HTMLSelectElement||e.target instanceof HTMLTextAreaElement||e.key===" "&&e.target instanceof HTMLButtonElement)return;e.preventDefault();keys.current.add(e.key.toLowerCase());send();};
-    const up=(e:KeyboardEvent)=>{keys.current.delete(e.key.toLowerCase());send();};
-    window.addEventListener("keydown",down);window.addEventListener("keyup",up);window.addEventListener("blur",reset);
-    const interval=window.setInterval(send,40);
-    if(paused)reset();
-    return()=>{clearInterval(interval);window.removeEventListener("keydown",down);window.removeEventListener("keyup",up);window.removeEventListener("blur",reset);k.clear();stick.current={x:0,y:0};boost.current=false;controller?.setExplorerInput(0,0);};
-  },[paused,scene]);
-  function move(e:PointerEvent<HTMLDivElement>){
-    if(pad.current!==e.pointerId)return;const rect=e.currentTarget.getBoundingClientRect();
-    let x=(e.clientX-rect.left-rect.width/2)/(rect.width*.36),y=(e.clientY-rect.top-rect.height/2)/(rect.height*.36);
-    const length=Math.max(1,Math.hypot(x,y));x/=length;y/=length;stick.current={x,y:-y};setKnob({x,y});
+    const reset = () => {
+      pressed.clear();
+      holds.clear();
+      pad.current = null;
+      stick.current = rest;
+      setKnob(rest);
+      controller?.setExplorerInput(0, 0);
+    };
+    const down = (event: KeyboardEvent) => {
+      const key = event.key.toLowerCase();
+      if (paused || event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented
+        || (event.target instanceof HTMLElement && (event.target.isContentEditable || event.target.matches("input, select, textarea") || key === " " && event.target.matches("button, summary")))) return;
+      if (key === "e" && !event.repeat) {
+        event.preventDefault();
+        if (inSpace) controller?.dockSpace();
+        else controller?.interact();
+        return;
+      }
+      if (!moveKeys.has(key) && (!inSpace || !spaceKeys.has(key))) return;
+      event.preventDefault();
+      pressed.add(key);
+      send();
+    };
+    const up = (event: KeyboardEvent) => {
+      if (pressed.delete(event.key.toLowerCase())) send();
+    };
+
+    if (paused) reset();
+    const interval = window.setInterval(send, 30);
+    window.addEventListener("keydown", down);
+    window.addEventListener("keyup", up);
+    window.addEventListener("blur", reset);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener("keydown", down);
+      window.removeEventListener("keyup", up);
+      window.removeEventListener("blur", reset);
+      pressed.clear();
+      holds.clear();
+      pad.current = null;
+      stick.current = rest;
+      controller?.setExplorerInput(0, 0);
+    };
+  }, [inSpace, paused, scene]);
+
+  function move(event: PointerEvent<HTMLDivElement>) {
+    if (paused || pad.current !== event.pointerId) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = (event.clientX - rect.left - rect.width / 2) / (rect.width * .33);
+    const y = (event.clientY - rect.top - rect.height / 2) / (rect.height * .33);
+    const magnitude = Math.max(1, Math.hypot(x, y));
+    const position = { x: x / magnitude, y: y / magnitude };
+    stick.current = { x: position.x, y: -position.y };
+    setKnob(position);
   }
-  function release(){pad.current=null;stick.current={x:0,y:0};setKnob({x:0,y:0});}
-  const {found,total,bearing,distance}=game.explorerStatus;
-  const inSpace=game.body==="system";
-  const {target,distance:spaceDistance,canDock}=game.spaceStatus;
-  return <div className={styles.overlay}>
-    <div className={styles.mission}>
-      <div className={styles.planet}><span className={styles.planetOrb}/>{inSpace?copy.spacePilot:planets[game.body==="system"?"home":game.body].label}</div>
-      {inSpace?<><div className={styles.objective}><Compass size={17}/><span>{target?planets[target].label:copy.travel}</span></div><p className={styles.spaceDistance}>{canDock?copy.dockReady:copy.approachPlanet+" · "+spaceDistance}</p></>:<>
-      <div className={styles.objective}><Diamond size={17} aria-hidden="true"/><span>{copy.mission}</span><strong>{found}/{total}</strong></div>
-      <div className={styles.progress}>{Array.from({length:total},(_,i)=><span key={i} data-collected={i<found}/>)}</div></>}
+
+  function release(event: PointerEvent<HTMLDivElement>) {
+    if (pad.current !== event.pointerId) return;
+    pad.current = null;
+    stick.current = rest;
+    setKnob(rest);
+  }
+
+  const hold = (name: Hold) => ({
+    onPointerDown(event: PointerEvent<HTMLButtonElement>) {
+      if (paused || event.button !== 0) return;
+      event.currentTarget.setPointerCapture(event.pointerId);
+      held.current.add(name);
+    },
+    onPointerUp: () => { held.current.delete(name); },
+    onPointerCancel: () => { held.current.delete(name); },
+    onLostPointerCapture: () => { held.current.delete(name); },
+  });
+
+  return <div className={styles.overlay} data-mode={inSpace ? "flight" : "surface"}
+    data-flight-speed={inSpace ? speed : undefined} data-flight-distance={inSpace ? spaceDistance : undefined} data-flight-target={inSpace ? target : undefined}
+    data-test-drive={inCar || undefined} data-drive-speed={inCar ? testSpeed : undefined}>
+    <div className={styles.telemetry}>
+      <div className={styles.mode}>{inSpace ? <Rocket size={14} strokeWidth={1.65} aria-hidden="true" /> : <Orbit size={14} strokeWidth={1.65} aria-hidden="true" />}
+        {inSpace ? copy.spacePilot : copy.surfaceArea}
+      </div>
+      <strong>{inSpace ? target ? planets[target].label : copy.noTarget : planets[body].label}</strong>
+      {inSpace
+        ? <div className={styles.measurements}>
+          <span aria-label={copy.speed}>{speed} m/s</span>
+          {target && <span aria-label={copy.target}>{spaceDistance} m</span>}
+        </div>
+        : inCar
+          ? <div className={styles.measurements}><span><Gauge size={13} strokeWidth={1.5} aria-hidden="true" />{copy.testDrive}</span><span aria-label={copy.speed}>{testSpeed ?? 0} km/h</span></div>
+          : <div className={styles.measurements}><span><Diamond size={13} strokeWidth={1.5} aria-hidden="true" />{copy.mission}</span><span>{found}/{total}</span></div>}
     </div>
-    {!inSpace&&found<total&&<div className={styles.radar}><div className={styles.compass}><Compass size={48} strokeWidth={.85}/><ArrowUp className={styles.needle} style={{transform:`rotate(${bearing}rad)`}} size={32}/></div><strong>{distance} m</strong></div>}
-    <div className={styles.joystick} aria-label={copy.moveShip} onPointerDown={e=>{if(pad.current!==null)return;pad.current=e.pointerId;e.currentTarget.setPointerCapture(e.pointerId);move(e);}} onPointerMove={move} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release}>
-      <span className={styles.stick} style={{transform:`translate(${knob.x*33}px,${knob.y*33}px)`}}/>
+    {(inSpace ? target && !canDock : !inCar && found < total) && <div className={styles.radar} aria-hidden="true">
+      <span className={styles.compass}><ArrowUp className={styles.needle} style={{ transform: `rotate(${inSpace ? targetBearing : bearing}rad)` }} size={25} strokeWidth={1.7} /></span>
+      <span>{inSpace ? (Math.abs(depth) > 3 ? `Z ${depth > 0 ? "+" : ""}${depth}` : "") : `${distance} m`}</span>
+    </div>}
+    <div className={styles.joystick} role="group" aria-label={copy.moveShip}
+      onPointerDown={event => {
+        if (paused || event.button !== 0 || pad.current !== null) return;
+        pad.current = event.pointerId;
+        event.currentTarget.setPointerCapture(event.pointerId);
+        move(event);
+      }}
+      onPointerMove={move} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release}>
+      <span className={styles.stick} style={{ transform: `translate(${knob.x * 31}px,${knob.y * 31}px)` }} />
     </div>
     <div className={styles.actions}>
-      <button type="button" className={styles.boost} aria-label={copy.boost} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);boost.current=true;}} onPointerUp={()=>{boost.current=false;}} onPointerCancel={()=>{boost.current=false;}} onLostPointerCapture={()=>{boost.current=false;}}><Zap size={24}/></button>
-      {inSpace&&canDock&&<button type="button" className={styles.dock} onClick={()=>scene.current?.dockSpace()}><Orbit size={21}/><span>{copy.enterOrbit}</span></button>}
-      {!inSpace&&game.actionPrompt&&<button type="button" onClick={()=>scene.current?.interact()}><Hand size={21}/><span>{copy.actions[game.actionPrompt]??copy.interactNow}</span></button>}
+      {inSpace && canDock && <button type="button" className={styles.dock} onClick={() => scene.current?.dockSpace()} data-testid="world-dock">
+        <Orbit size={20} strokeWidth={1.65} aria-hidden="true" />{copy.enterOrbit}<kbd>E</kbd>
+      </button>}
+      {!inSpace && game.actionPrompt && <button type="button" className={styles.dock} onClick={() => scene.current?.interact()}>
+        <Crosshair size={18} strokeWidth={1.65} aria-hidden="true" />{copy.actions[game.actionPrompt] ?? copy.interactNow}<kbd>E</kbd>
+      </button>}
+      <div className={styles.touchActions} role="group" aria-label={copy.controls}>
+        {inSpace && <>
+          <button type="button" aria-label={copy.flightFarther} title={copy.flightFarther} {...hold("farther")} data-testid="world-flight-farther"><ArrowUp size={22} aria-hidden="true" /></button>
+          <button type="button" aria-label={copy.flightCloser} title={copy.flightCloser} {...hold("closer")} data-testid="world-flight-closer"><ArrowDown size={22} aria-hidden="true" /></button>
+          <button type="button" aria-label={copy.brake} title={copy.brake} {...hold("brake")} data-testid="world-flight-brake"><CircleStop size={20} aria-hidden="true" /></button>
+        </>}
+        <button type="button" className={styles.boost} aria-label={copy.boost} title={copy.boost} {...hold("boost")} data-testid="world-flight-boost"><Zap size={21} aria-hidden="true" /></button>
+      </div>
     </div>
-    <div className={styles.nav}>
-      {inSpace?<button type="button" onClick={exit}><Map size={19}/><span>{copy.map}</span></button>:<>
-      <button type="button" onClick={()=>scene.current?.startSpaceFlight()}><Map size={19}/><span>{copy.spacePilot}</span></button>
-      <button type="button" onClick={exit}><Orbit size={19}/><span>{copy.orbitView}</span></button>
-      <button type="button" onClick={play}><Hand size={19}/><span>{copy.playZone}</span></button></>}
-      <button type="button" onClick={travel} aria-label={copy.settings}><Settings size={19}/></button>
-    </div>
-    <p className={styles.keyboard}>{copy.pilotHelp}</p>
+    <nav className={styles.nav} aria-label={copy.controls}>
+      <button type="button" onClick={travel} aria-label={copy.map} title={copy.map} aria-haspopup="dialog" data-testid="world-open-atlas">
+        <Orbit size={18} strokeWidth={1.65} aria-hidden="true" /><span>{copy.quickMap}</span>
+      </button>
+      <button type="button" onClick={exit}>
+        <ArrowLeft size={18} strokeWidth={1.65} aria-hidden="true" /><span>{inSpace ? copy.endFlight : copy.orbitView}</span>
+      </button>
+      {!inSpace && <>
+        <button type="button" onClick={() => scene.current?.startSpaceFlight()} aria-label={copy.spacePilot} title={copy.spacePilot} data-testid="world-space-flight">
+          <Rocket size={18} strokeWidth={1.65} aria-hidden="true" /><span>{copy.spacePilot}</span>
+        </button>
+        <button type="button" onClick={play} aria-label={copy.playZone} title={copy.playZone} data-testid="world-play"><Hand size={18} strokeWidth={1.65} aria-hidden="true" /></button>
+      </>}
+    </nav>
+    <p className={styles.keyboard}>{inSpace ? copy.spaceHelp : inCar ? copy.testDriveHelp : copy.pilotHelp}</p>
   </div>;
 }

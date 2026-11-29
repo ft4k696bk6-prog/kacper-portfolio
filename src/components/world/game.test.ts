@@ -61,10 +61,62 @@ describe("routes", () => {
   it("builds the planned autonomous lanes on the shipping worlds", () => {
     const required = { starcars: ["road", "water"], reenergy: ["walk"], motomizer: ["road"], "b-crm": ["walk"], ai: ["walk"], "isto-kebab": ["walk"] } as const;
     for (const [id, kinds] of Object.entries(required)) {
-      const scene = makeDistrict(id as keyof typeof required, true, { find() {}, portal() {}, alert() {}, beat() {} });
+      const scene = makeDistrict(id as keyof typeof required, true, { find() {}, has: () => false, portal() {}, alert() {}, beat() {}, notice() {} });
       const built = scene.lanes.map(lane => lane.kind);
       for (const kind of kinds) expect(built, id).toContain(kind as TrafficKind);
     }
+  });
+});
+
+describe("district interactions", () => {
+  function effects(loaded: FindId[] = []) {
+    const found = new Set(loaded);
+    return {
+      finds: found,
+      find: (id: FindId) => { found.add(id); },
+      has: (id: FindId) => found.has(id),
+      portal() {}, alert() {}, beat() {}, notice: vi.fn(),
+    };
+  }
+
+  it("requires Cardevo's pass and both venue stamps before redeeming a reward", () => {
+    vi.stubGlobal("document", { createElement: () => ({ getContext: () => null }) });
+    const state = effects();
+    const city = makeDistrict("cardevo", true, state);
+    const actions = city.interactive;
+    actions.find(entry => entry.prompt === "cardReward")!.action();
+    expect(state.notice).toHaveBeenLastCalledWith("passNeeded");
+    actions.find(entry => entry.prompt === "cardIssue")!.action();
+    actions.find(entry => entry.prompt === "walletGoogle")!.action();
+    const stamps = actions.filter(entry => entry.prompt === "cardStamp");
+    expect(stamps).toHaveLength(2);
+    stamps[0].action();
+    actions.find(entry => entry.prompt === "cardReward")!.action();
+    expect(state.notice).toHaveBeenLastCalledWith("twoStamps");
+    expect(state.finds).not.toContain("cardevoReward");
+    stamps[1].action();
+    actions.find(entry => entry.prompt === "cardReward")!.action();
+    expect(state.notice).toHaveBeenLastCalledWith("loyaltyComplete");
+    const saved = [...state.finds];
+    vi.stubGlobal("localStorage", { getItem: () => JSON.stringify({ finds: saved }) });
+    const restored = effects(readExpedition().finds);
+    makeDistrict("cardevo", true, restored).interactive.find(entry => entry.prompt === "cardReward")!.action();
+    expect(restored.notice).toHaveBeenLastCalledWith("loyaltyComplete");
+    expect(restored.finds).toEqual(new Set(["cardevoPass", "cardevoWallet", "cardevoBrew", "cardevoRide", "cardevoReward"]));
+  });
+
+  it("requires three connected sources before powering ReEnergy", () => {
+    const state = effects();
+    const world = makeDistrict("reenergy", true, state);
+    const use = (prompt: string) => world.interactive.find(item => item.prompt === prompt)!.action();
+    use("gridSelector");
+    expect(state.notice).toHaveBeenLastCalledWith("gridWaiting");
+    use("battery"); use("wind"); use("solar");
+    use("gridSelector");
+    expect(state.finds).toContain("grid");
+    expect(state.notice).toHaveBeenLastCalledWith("gridOnline");
+    use("gridSelector");
+    expect(state.notice).toHaveBeenLastCalledWith("gridOffline");
   });
 });
 
@@ -110,10 +162,12 @@ describe("system camera", () => {
       const end = b.center.clone().addScaledVector(systemAxis, b.radius + 18);
       const flight = flightPath(start, end, a.key, b.key);
       const eye = new T.Vector3();
+      let nearestSurface = Infinity;
       for (let i = 0; i <= 65; i++) {
         flight.sample(i / 65, eye);
-        for (const { center, radius } of spheres) expect(eye.distanceTo(center)).toBeGreaterThan(radius + .9);
+        for (const { center, radius } of spheres) nearestSurface = Math.min(nearestSurface, eye.distanceTo(center) - radius);
       }
+      expect(nearestSurface, `${a.key} → ${b.key}`).toBeGreaterThan(.9);
       expect(eye.distanceTo(end)).toBeLessThan(.001);
     }
     const blocked = spheres[0].center.clone();

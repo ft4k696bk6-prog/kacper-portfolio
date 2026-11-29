@@ -9,10 +9,19 @@ import { globeDirection } from "./globe";
 import { surfaceRadius, terrainField } from "./terrain";
 import type { FindId, ProjectBody } from "./discoveries";
 import { makePlayground } from "./playground";
-import type { ActionPrompt } from "./actionPrompt";
+import type { ActionPrompt, SurfaceNotice } from "./actionPrompt";
 
 type Action = { root: T.Object3D; action: () => void; prompt?: ActionPrompt };
-type Effects = { find: (id: FindId) => void; alert: (mode: "horn" | "find" | "warp" | "launch") => void; portal: () => void; beat: (style: number) => void };
+type Effects = {
+  find: (id: FindId) => void;
+  has: (id: FindId) => boolean;
+  alert: (mode: "horn" | "find" | "warp" | "launch", position?: T.Vector3) => void;
+  portal: () => void;
+  beat: (style: number) => void;
+  notice: (notice: SurfaceNotice) => void;
+  reducedMotion?: () => boolean;
+  drive?: (lane: Lane, distance: number) => void;
+};
 
 const ring = Math.PI * 2;
 const path = (time: number, length: number) => T.MathUtils.euclideanModulo(time, length);
@@ -37,6 +46,8 @@ export function makeDistrict(id: ProjectBody | "home", low: boolean, effects: Ef
   const bounds: { normal: T.Vector3; radius: number; height: number }[] = [];
   const lanes: Lane[] = [];
   const output = new T.Vector3();
+  const audioPoint = new T.Vector3();
+  const textures: T.Texture[] = [];
 
   function position(east: number, south: number, center = north) {
     const basis = center === north ? detail : regionFrame(center);
@@ -51,6 +62,62 @@ export function makeDistrict(id: ProjectBody | "home", low: boolean, effects: Ef
   }
   function secret(object: T.Object3D, name: FindId, action?: () => void) {
     interactive.push({ root: object, prompt: name, action: () => { effects.find(name); action?.(); } });
+  }
+  function switchPanel(group: T.Group, x: number, z: number, prompt: ActionPrompt, action: () => void, height = 0) {
+    const panel = new T.Group();
+    panel.position.set(x, height, z);
+    const indicator = new T.MeshLambertMaterial({ color: 0xc2956d, emissive: 0xa7612b, emissiveIntensity: .25 });
+    const button = box(.23, .072, .15, indicator, 0, .435, .05, .035);
+    panel.add(box(.17, .40, .16, p.ink, 0, .185), box(.36, .10, .30, p.chalk, 0, .383, .05), button);
+    group.add(panel);
+    let pressed = -1, clock = 0;
+    animate.push(t => {
+      clock = t;
+      button.position.y = .435 - Math.max(0, 1 - (t - pressed) * 6) * .032;
+    });
+    interactive.push({ root: panel, prompt, action: () => {
+      pressed = clock;
+      button.position.y = .405;
+      effects.alert("horn", panel.getWorldPosition(audioPoint));
+      action();
+    } });
+    return {
+      panel,
+      display(active: boolean) {
+        indicator.color.setHex(active ? 0x66c8b4 : 0xc2956d);
+        indicator.emissive.setHex(active ? 0x2ca89b : 0xa7612b);
+        indicator.emissiveIntensity = active ? .74 : .25;
+      },
+    };
+  }
+  function kitchen(group: T.Group, height: number, ticket: "recipe" | "jalapenoOrder", grillX: number, grillZ: number) {
+    const counter = new T.Group();
+    counter.position.set(0, height, 1.43);
+    const tray = box(.47, .065, .37, p.chalk, 0, .47, .06, .05);
+    const order = new T.Group().add(solid(new T.CapsuleGeometry(.09, .20, 4, 10), p.warm),
+      box(.13, .10, .051, p.moss, 0, 0, .105, .022));
+    order.rotateZ(-Math.PI / 2);
+    order.position.set(0, .55, .06);
+    counter.add(box(.58, .45, .43, p.ink, 0, .235, .04), tray, order);
+    group.add(counter);
+    let ready = false;
+    order.visible = false;
+    const grill = switchPanel(group, grillX, grillZ, "prepGrill", () => {
+      ready = true;
+      order.visible = true;
+      grill.display(true);
+      service.display(true);
+      effects.notice("grillReady");
+    }, height);
+    const service = switchPanel(group, -.38, 1.42, "prepServe", () => {
+      if (!ready) { effects.notice("grillWaiting"); return; }
+      ready = false;
+      order.visible = false;
+      grill.display(false);
+      service.display(false);
+      effects.find(ticket);
+      effects.notice("grillServed");
+    }, height);
   }
   function lane(kind: TrafficKind, size: number, center = north, squash = 1) {
     const created = loopLane(kind, size, center, squash, surface, bounds);
@@ -124,12 +191,15 @@ export function makeDistrict(id: ProjectBody | "home", low: boolean, effects: Ef
       solid(new T.SphereGeometry(.028, 6, 5), p.ink, .065, .62, .178));
     return { figure, arm, move(t: number) { legs.forEach((leg, i) => { leg.rotation.x = Math.sin(t * 8 + i * Math.PI) * .45; }); }};
   }
-  function signalWire(group: T.Group, start: T.Vector3, end: T.Vector3, offset: number) {
+  function signalWire(group: T.Group, start: T.Vector3, end: T.Vector3, offset: number, live = () => true) {
     const line = new T.LineCurve3(start, end);
     group.add(solid(new T.TubeGeometry(line, 5, .027, 5, false), accent));
     const packet = solid(new T.SphereGeometry(.093, 8, 6), p.warm);
     group.add(packet);
-    animate.push(t => packet.position.copy(start).lerp(end, path(t * .44 + offset, 1)));
+    animate.push(t => {
+      packet.visible = live();
+      if (packet.visible) packet.position.copy(start).lerp(end, path(t * .44 + offset, 1));
+    });
     return packet;
   }
   function vessel(cargo = false) {
@@ -144,8 +214,10 @@ export function makeDistrict(id: ProjectBody | "home", low: boolean, effects: Ef
 
   // The campus is a clear area around the reused project landmark. Loops run outside its footprint.
   bounds.push({ normal: north, radius: id === "home" ? .19 : .29, height: id === "ai" ? 6.3 : 4.8 });
-  const town = district(id === "jalapeno" ? 0 : -.38, id === "jalapeno" ? 0 : .045, .089, 3.4);
-  const playground = makePlayground(town, p);
+  const centralTown = id === "jalapeno" || id === "cardevo";
+  const town = district(centralTown ? 0 : -.38, centralTown ? 0 : .045, .089, 3.4);
+  let serviceSite = town;
+
   let mainPoint: T.Vector3 | undefined;
   if (id === "starcars") {
     booth(town, -.62, 0, 1.31);
@@ -153,8 +225,9 @@ export function makeDistrict(id: ProjectBody | "home", low: boolean, effects: Ef
     town.add(box(2, .15, .97, p.ink, 0, .69, 1.15));
     for (let x = -.84; x <= .84; x += .28) town.add(box(.14, .032, .95, p.warm, x, .78, 1.15));
     const container = district(.44, .17, .10, 3.4);
+    serviceSite = container;
     container.add(box(2.21, .15, 1.72, roof, 0, .08), box(.86, .69, 1.64, p.coral, -.48, .48),
-      box(.86, .12, 1.64, p.chalk, -.48, .88), box(.89, .66, .09, p.ink, -.48, .48, .86));
+      box(.86, .12, 1.64, p.chalk, -.48, .88), box(.89, .66, .09, p.ink, -.48, .48, .855));
     const hoist = new T.Group();
     hoist.position.set(.63, .2, -.55);
     hoist.add(box(.12, 1.58, .16, p.ink, 0, .79), box(1.33, .14, .18, p.chalk, -.46, 1.59));
@@ -179,8 +252,29 @@ export function makeDistrict(id: ProjectBody | "home", low: boolean, effects: Ef
     const signal = solid(new T.SphereGeometry(.22, 11, 7), p.warm, .63, .31, 1.02);
     container.add(signal);
     secret(signal, "horn", () => effects.alert("horn"));
+    const door = new T.Group();
+    door.position.set(-.48, .25, .923);
+    for (let i = 0; i < 6; i++) door.add(box(.92, .094, .042, i === 0 ? p.chalk : p.ink, 0, i * .096, 0, .021));
+    container.add(door);
+    let garageOpen = false, doorClock = 0;
+    const garage = switchPanel(container, -.99, 1.02, "garageDoor", () => {
+      garageOpen = !garageOpen;
+      garage.display(garageOpen);
+      if (effects.reducedMotion?.()) door.position.y = garageOpen ? .85 : .25;
+      effects.notice(garageOpen ? "garageOpen" : "garageClosed");
+    });
+    animate.push(t => {
+      door.position.y = T.MathUtils.damp(door.position.y, garageOpen ? .85 : .25, 8, Math.min(.10, t - doorClock));
+      doorClock = t;
+    });
     const road = lane("road", .67, frontNormal, .86) ?? lane("road", .61);
     if (road) {
+      const roadSpawn = container.position.clone().normalize();
+      let index = 0;
+      for (let i = 1; i < road.directions.length; i++) {
+        if (roadSpawn.dot(road.directions[i]) > roadSpawn.dot(road.directions[index])) index = i;
+      }
+      switchPanel(town, 1.48, 1.63, "driveTrack", () => effects.drive?.(road, road.distances[index]));
       for (let i = 0; i < (low ? 3 : 5); i++) {
         const car = makeCar(p, true).root;
         car.scale.setScalar(i === 0 ? .73 : .53);
@@ -233,23 +327,55 @@ export function makeDistrict(id: ProjectBody | "home", low: boolean, effects: Ef
       animate.push(t => { rotor.rotation.z = t * (1.63 + i * .25); });
     }
     const storage = district(.23, -.37, .091, 2.4);
-    const battery = booth(storage, 0, 0, 1.38, p.moss);
+    serviceSite = storage;
+    booth(storage, 0, 0, 1.38, p.moss);
     for (const x of [-.73, .73]) storage.add(box(.34, .91, .37, p.ink, x, .47),
       box(.20, .61, .08, accent, x, .55, .22));
-    const touched = new Set<T.Object3D>();
-    let surge = -20, time = 0;
-    for (const object of [wind, battery, sunPanels]) interactive.push({ root: object, prompt: object === wind ? "wind" : object === battery ? "battery" : "solar", action: () => {
-      touched.add(object);
-      if (touched.size === 3) { effects.find("grid"); surge = time; touched.clear(); }
-      effects.alert("find");
-    } });
-    animate.push(t => {
-      time = t;
-      sunPanels.children.forEach(panel => { panel.rotation.x = .47 + .20 * Math.sin(t * .17); });
-      accent.emissiveIntensity = t - surge < 4 ? 1.45 : .39 + .22 * Math.sin(t * 2.2);
+    const connected = [effects.has("grid"), effects.has("grid"), effects.has("grid")];
+    let online = effects.has("grid");
+    const load = district(.08, .46, .10, 2.4);
+    const loadLight = new T.MeshLambertMaterial({ color: 0xa9e8cb, emissive: 0x4adca9, emissiveIntensity: 0 });
+    for (let i = 0; i < 3; i++) {
+      const x = (i - 1) * .71;
+      load.add(box(.57, .76, .65, p.ink, x, .39, -.15, .065),
+        box(.44, .40, .055, loadLight, x, .45, .18, .02),
+        box(.58, .09, .69, p.chalk, x, .81, -.15, .033));
+    }
+    const switchboard = switchPanel(load, 0, .65, "gridSelector", () => {
+      if (!connected.every(Boolean)) { effects.notice("gridWaiting"); return; }
+      online = !online;
+      if (online) effects.find("grid");
+      switchboard.display(online);
+      updatePower();
+      effects.notice(online ? "gridOnline" : "gridOffline");
     });
-    root.updateMatrixWorld(true);
-    signalWire(root, wind.position.clone().multiplyScalar(1.045), storage.position.clone().multiplyScalar(1.052), .25);
+    switchboard.display(online);
+    const sources = [
+      switchPanel(wind, -.13, .7, "wind", () => connect(0)),
+      switchPanel(gardenPad, .06, 1.48, "solar", () => connect(1)),
+      switchPanel(storage, .54, .75, "battery", () => connect(2)),
+    ];
+    function connect(index: number) {
+      connected[index] = !connected[index];
+      if (!connected[index]) online = false;
+      sources[index].display(connected[index]);
+      switchboard.display(online);
+      updatePower();
+    }
+    function updatePower() {
+      loadLight.emissiveIntensity = online ? .95 : 0;
+      loadLight.color.setHex(online ? 0xa9e8cb : 0x34495a);
+    }
+    sources.forEach((source, i) => source.display(connected[i]));
+    updatePower();
+    animate.push(t => {
+      sunPanels.children.forEach(panel => { panel.rotation.x = connected[1] ? .47 + .20 * Math.sin(t * .17) : .14; });
+      accent.emissiveIntensity = online ? .83 + .09 * Math.sin(t * 1.9) : .16;
+    });
+    const feedPoint = (group: T.Group) => group.position.clone().multiplyScalar(1.037);
+    signalWire(root, feedPoint(wind), feedPoint(storage), .25, () => connected[0] && connected[2]);
+    signalWire(root, feedPoint(gardenPad), feedPoint(storage), .72, () => connected[1] && connected[2]);
+    signalWire(root, feedPoint(storage), feedPoint(load), .52, () => online);
     for (const x of [-.73, .66]) booth(town, x, 0, .96, p.chalk);
     const loop = lane("walk", .58);
     for (let i = 0; i < 3; i++) {
@@ -259,6 +385,7 @@ export function makeDistrict(id: ProjectBody | "home", low: boolean, effects: Ef
   } else if (id === "b-crm") {
     for (let i = 0; i < 4; i++) booth(town, (i % 2 - .5) * 1.68, (Math.floor(i / 2) - .5) * 1.39, 1.25 + i * .50, i % 2 ? p.chalk : wall);
     const data = district(.42, .21, .13, 4.2);
+    serviceSite = data;
     const stack = booth(data, 0, .13, 2.59, p.ink);
     const bars: T.Mesh[] = [];
     for (let i = 0; i < 7; i++) {
@@ -267,12 +394,30 @@ export function makeDistrict(id: ProjectBody | "home", low: boolean, effects: Ef
       data.add(line);
     }
     const sides = [-1.25, 1.25].map(x => booth(data, x, -.21, 1.36, roof));
-    sides.forEach((tower, i) => signalWire(data, stack.position.clone().add(new T.Vector3(0, 1.31, .28)),
-      tower.position.clone().add(new T.Vector3(0, .78, .40)), i * .56));
-    let priority = false;
-    secret(stack, "leads", () => { priority = !priority; });
+    let route = 0;
+    const delivered = new Set<number>();
+    const relay = sides.map((tower, i) => {
+      const status = new T.MeshLambertMaterial({ color: 0x302b49, emissive: 0x51d5c9, emissiveIntensity: 0 });
+      data.add(box(.37, .15, .06, status, tower.position.x, .93, .29, .023));
+      signalWire(data, stack.position.clone().add(new T.Vector3(0, 1.31, .28)),
+        tower.position.clone().add(new T.Vector3(0, .78, .40)), i * .56, () => i === route - 1);
+      return status;
+    });
+    const router = switchPanel(data, .03, .98, "crmRoute", () => {
+      route = (route + 1) % 3;
+      router.display(route !== 0);
+      if (route) {
+        delivered.add(route);
+        relay[route - 1].emissiveIntensity = .79;
+        relay[route - 1].color.setHex(0x8acabd);
+      }
+      if (delivered.size === 2) {
+        effects.find("leads");
+        effects.notice("crmDelivered");
+      } else effects.notice("crmWaiting");
+    });
     animate.push(t => bars.forEach((bar, i) => {
-      bar.scale.y = .32 + Math.max(0, Math.sin(t * (priority ? 4 : 1.6) + i)) * .99;
+      bar.scale.y = .28 + Math.max(0, Math.sin(t * (route ? 3.2 : 1.1) + i)) * .99;
       bar.position.y = .29 + bar.scale.y * .31;
     }));
     const walk = lane("walk", .59, frontNormal, .87);
@@ -282,6 +427,7 @@ export function makeDistrict(id: ProjectBody | "home", low: boolean, effects: Ef
     }
   } else if (id === "ai") {
     const repair = district(.41, .15, .115, 3.8);
+    serviceSite = repair;
     for (let i = 0; i < 3; i++) {
       const console = booth(repair, (i - 1) * 1.15, -.32, 1.4 + i * .35, i % 2 ? roof : p.ink);
       console.add(box(.59, .33, .07, p.crystal, 0, .94, .49));
@@ -329,6 +475,7 @@ export function makeDistrict(id: ProjectBody | "home", low: boolean, effects: Ef
     }
   } else if (id === "motomizer") {
     const factory = district(.39, .17, .14, 4.1);
+    serviceSite = factory;
     factory.add(box(3.87, .21, 2.63, roof, 0, .12), box(3.71, 1.04, .14, wall, 0, .59, -1.16),
       box(.23, 1.12, 2.41, wall, -1.71, .63), box(.20, 1.17, 2.41, wall, 1.72, .65),
       box(3.79, .13, .89, p.coral, 0, 1.32, -.80));
@@ -349,15 +496,24 @@ export function makeDistrict(id: ProjectBody | "home", low: boolean, effects: Ef
       factory.add(spindle);
       return { spindle, pivot };
     });
-    let tiny = false;
-    secret(manufacture, "cones", () => { tiny = !tiny; });
+    let running = effects.has("cones");
+    let beltTime = 0, clock = 0;
+    const power = switchPanel(factory, 1.08, 1.1, "linePower", () => {
+      running = !running;
+      if (running) effects.find("cones");
+      power.display(running);
+      effects.notice(running ? "lineOnline" : "lineOffline");
+    }, .22);
+    power.display(running);
     animate.push(t => {
-      const x = Math.sin(t * .68) * 1.12;
-      manufacture.position.x = x;
-      manufacture.scale.setScalar(tiny ? .19 : .39 + Math.sin(t * .68) * .09);
+      if (running) beltTime += Math.min(.12, t - clock);
+      clock = t;
+      const cycle = path(beltTime * .34, 1);
+      manufacture.position.x = (cycle - .5) * 2.42;
+      manufacture.scale.setScalar(.41);
       arms.forEach(({ spindle, pivot }, i) => {
-        spindle.rotation.y = Math.sin(t * .89 + i) * .44;
-        pivot.rotation.x = .43 + Math.sin(t * 1.5 + i) * .79;
+        spindle.rotation.y = Math.sin(beltTime * 2.1 + i) * .45;
+        pivot.rotation.x = .43 + Math.sin(beltTime * 3 + i) * .61;
       });
     });
     booth(town, -.66, 0, 1.69); booth(town, .72, .07, 1.24, p.ink);
@@ -366,7 +522,8 @@ export function makeDistrict(id: ProjectBody | "home", low: boolean, effects: Ef
     const dummy = new T.Object3D();
     town.add(smoke);
     animate.push((t, effects) => {
-      smoke.visible = effects || !low;
+      smoke.visible = running && (effects || !low);
+      if (!smoke.visible) return;
       for (let i = 0; i < smoke.count; i++) {
         const phase = path(t * .64 + i * .22, 1);
         dummy.position.set((i % 2 ? 1.02 : -.96) + phase * .71, 2.48 + phase * 1.41, -.53 + Math.sin(t + i) * .18);
@@ -383,6 +540,7 @@ export function makeDistrict(id: ProjectBody | "home", low: boolean, effects: Ef
     traffic.add(tug, service, .83, .2);
   } else if (id === "beatmarket") {
     const club = district(.40, .02, .14, 3.3);
+    serviceSite = club;
     const beats = new T.Group();
     club.add(box(3.84, .21, 2.51, p.ink, 0, .11), box(3.24, .17, .54, p.coral, 0, .48, -.68), beats);
     const led = [p.crystal, p.warm, accent, p.coral];
@@ -448,6 +606,149 @@ export function makeDistrict(id: ProjectBody | "home", low: boolean, effects: Ef
     const vinyl = solid(new T.CylinderGeometry(.29, .29, .05, 22), p.rubber, .24, 1.2, .51);
     town.add(vinyl, solid(new T.CylinderGeometry(.10, .10, .055, 17), p.coral, .24, 1.2, .51));
     secret(vinyl, "billboard", () => { style = (style + 1) % 3; effects.beat(style); });
+  } else if (id === "cardevo") {
+    const titanium = new T.MeshStandardMaterial({ color: 0xb6c8d2, metalness: .52, roughness: .33 });
+    const porcelain = new T.MeshStandardMaterial({ color: 0xd1d6d7, roughness: .58 });
+    const cobalt = new T.MeshStandardMaterial({ color: 0x294860, metalness: .34, roughness: .46 });
+    const bronze = new T.MeshStandardMaterial({ color: 0xb28160, metalness: .39, roughness: .44 });
+    const midnight = new T.MeshLambertMaterial({ color: 0x19364d });
+    const plaza = [
+      box(5.16, .16, 4.78, cobalt, 0, .088, -.36, .19),
+      box(4.94, .065, 4.58, porcelain, 0, .198, -.36, .15),
+      box(4.67, .026, .057, bronze, 0, .237, 1.52, .011),
+    ];
+    for (const x of [-2.23, 2.23]) plaza.push(box(.054, .026, 3.78, bronze, x, .234, -.25, .012));
+    for (const z of [.32, .67, 1.02]) plaza.push(box(.90, .016, .029, bronze, -1.21, .235, z, .007));
+    addStatic(town, plaza);
+    const civic = new T.Group();
+    civic.position.set(.1, .24, -1.17);
+    town.add(civic);
+    for (let i = 0; i < 3; i++) {
+      const tower = new T.Group();
+      const height = [2.43, 3.77, 2.80][i];
+      tower.position.set((i - 1) * 1.18, 0, -.27 - (i % 2) * .33);
+      tower.rotation.y = (1 - i) * .16;
+      const pieces = [
+        box(1.53, height, .69, i === 1 ? titanium : cobalt, 0, height / 2, 0, .22),
+        box(1.28, height - .29, .10, i === 1 ? midnight : p.glass, 0, height / 2, .331, .17),
+        box(.79, .42, .083, p.ink, 0, .22, .4, .08),
+      ];
+      for (let y = .71; y < height - .29; y += .27) pieces.push(box(1.17, .048, .054, i === 1 ? bronze : titanium, 0, y, .403, .016));
+      if (i === 1) {
+        pieces.push(box(1.14, .078, .10, p.glass, 0, height - .32, .38, .028),
+          box(1.14, .078, .10, p.warm, 0, height - .43, .38, .028));
+      }
+      addStatic(tower, pieces);
+      civic.add(tower);
+    }
+    addStatic(civic, [box(4.02, .15, 1.37, titanium, 0, .94, .33, .078),
+      box(3.86, .095, .098, bronze, 0, .905, 1.03, .042),
+      box(3.66, .05, .84, p.glass, 0, 1.059, .34, .035)]);
+    bounds.push({ normal: north, radius: .16, height: 4.3 });
+    const wallet = new T.Group();
+    wallet.position.set(.91, .23, .52);
+    wallet.rotation.y = -.16;
+    const display = new T.MeshLambertMaterial({ color: 0x152f42, emissive: 0x315064, emissiveIntensity: .26 });
+    wallet.add(box(.92, 1.45, .22, titanium, 0, .79, 0, .15),
+      box(.79, 1.29, .047, display, 0, .79, .122, .13), box(.27, .028, .039, p.ink, 0, 1.363, .151, .014));
+    town.add(wallet);
+    const walletCards = new T.Group();
+    walletCards.position.set(0, .84, .164);
+    wallet.add(walletCards);
+    const passMat = new T.MeshLambertMaterial({ color: 0x6fa8ab, emissive: 0x4bb3aa, emissiveIntensity: .35 });
+    const receipt = box(.62, .39, .039, passMat, 0, -.08, .005, .05);
+    walletCards.add(box(.60, .35, .026, bronze, 0, .13, -.003, .05),
+      box(.61, .35, .028, cobalt, 0, .045, .016, .05), receipt);
+    const marks = [-.16, .006].map(x => solid(new T.CircleGeometry(.059, 12), p.warm, x, -.155, .028));
+    walletCards.add(...marks);
+    const logo = document.createElement("canvas");
+    logo.width = 256; logo.height = 72;
+    const label = logo.getContext("2d");
+    if (label) {
+      label.fillStyle = "#e8e6d5";
+      label.font = "600 43px system-ui";
+      label.textAlign = "center";
+      label.textBaseline = "middle";
+      label.fillText("Cardevo", 128, 36);
+      const texture = new T.CanvasTexture(logo);
+      texture.colorSpace = T.SRGBColorSpace;
+      textures.push(texture);
+      const stamp = solid(new T.PlaneGeometry(.54, .15), new T.MeshBasicMaterial({ map: texture, transparent: true }), 0, -.024, .026);
+      walletCards.add(stamp);
+      civic.add(solid(new T.PlaneGeometry(1.65, .41), stamp.material, 0, 1.20, 1.036));
+    }
+
+    let walletMode: "apple" | "google" = "apple";
+    const venueIds = ["cardevoBrew", "cardevoRide"] as const;
+    function updateWallet() {
+      walletCards.visible = effects.has("cardevoPass");
+      const walletSeen = effects.has("cardevoWallet");
+      issuer.display(walletCards.visible);
+      apple.display(walletSeen && walletMode === "apple");
+      google.display(walletSeen && walletMode === "google");
+      passMat.color.setHex(walletMode === "apple" ? 0x465a6e : 0x5baf96);
+      passMat.emissive.setHex(walletMode === "apple" ? 0x284d75 : 0x1c8061);
+      marks.forEach((mark, i) => { mark.visible = effects.has(venueIds[i]); });
+      reward.display(effects.has("cardevoReward"));
+    }
+    function showWallet(platform: typeof walletMode) {
+      if (!effects.has("cardevoPass")) { effects.notice("passNeeded"); return; }
+      walletMode = platform;
+      effects.find("cardevoWallet");
+      updateWallet();
+      effects.notice(platform === "apple" ? "appleDemo" : "googleDemo");
+    }
+    const issuer = switchPanel(town, -.62, .81, "cardIssue", () => {
+      effects.find("cardevoPass"); updateWallet();
+    }, .23);
+    const apple = switchPanel(town, .54, 1.39, "walletApple", () => showWallet("apple"), .23);
+    const google = switchPanel(town, 1.20, 1.39, "walletGoogle", () => showWallet("google"), .23);
+    const reward = switchPanel(town, 1.84, .60, "cardReward", () => {
+      if (!venueIds.every(effects.has)) { effects.notice(effects.has("cardevoPass") ? "twoStamps" : "passNeeded"); return; }
+      effects.find("cardevoReward");
+      updateWallet();
+      effects.notice("loyaltyComplete");
+    }, .23);
+    for (const [i, findId] of venueIds.entries()) {
+      const venue = district(i === 0 ? -.34 : .37, .21, .08, 2.3);
+      if (i === 1) serviceSite = venue;
+      const tile = i === 0 ? bronze : cobalt;
+      addStatic(venue, [box(2.88, .14, 2.21, tile, 0, .083, 0, .11),
+        box(2.46, .14, 1.54, titanium, 0, 1.31, -.2, .095),
+        box(2.17, 1.14, .91, porcelain, 0, .71, -.43, .12),
+        box(2.02, .53, .075, p.glass, 0, .86, .047, .086),
+        box(2.28, .10, .43, tile, 0, .65, .33, .055)]);
+      const host = citizen(i === 0 ? p.coral : p.sea);
+      host.figure.position.set(-.69, .17, .55);
+      venue.add(host.figure);
+      const stamp = switchPanel(venue, .55, .69, "cardStamp", () => {
+        if (!effects.has("cardevoPass")) { effects.notice("passNeeded"); return; }
+        effects.find(findId); stamp.display(true); updateWallet();
+      }, .15);
+      stamp.display(effects.has(findId));
+      animate.push(t => { host.arm.rotation.z = -.67 + Math.sin(t * 2.2 + i) * .27; });
+    }
+    const tracks = [
+      new T.Vector3(-2.5, .85, -2.70), new T.Vector3(-2.76, .58, -.23),
+      new T.Vector3(-.92, .48, 1.91), new T.Vector3(1.86, .48, 1.93),
+      new T.Vector3(2.68, .58, -.16), new T.Vector3(2.25, .85, -2.72),
+    ];
+    const route = new T.CatmullRomCurve3(tracks, true, "centripetal");
+    town.add(solid(new T.TubeGeometry(route, 68, .051, 6, true), titanium));
+    const tram = new T.Group();
+    tram.add(box(.25, .22, .64, titanium, 0, .143, 0, .10), box(.21, .11, .45, p.glass, 0, .215, .037, .054),
+      box(.12, .055, .03, p.warm, 0, .142, .33, .018));
+    town.add(tram);
+    const axis = new T.Vector3();
+    animate.push(t => {
+      const progress = path(t * .048 + .33, 1);
+      tram.position.copy(route.getPointAt(progress, output));
+      route.getTangentAt(progress, axis);
+      tram.rotation.y = Math.atan2(axis.x, axis.z);
+    });
+    updateWallet();
+    town.updateMatrix();
+    mainPoint = new T.Vector3(0, 1.27, -.22).applyMatrix4(town.matrix);
   } else if (id === "jalapeno") {
     town.add(box(4.03,.19,2.61,roof,0,.10),box(3.58,.14,2.23,wall,0,.25));
     const trailer = new T.Group();
@@ -482,6 +783,7 @@ export function makeDistrict(id: ProjectBody | "home", low: boolean, effects: Ef
     }
     const grill = box(.52,.45,.52,p.ink,1.25,.52,-.48);
     town.add(grill,solid(new T.SphereGeometry(.14,9,5),p.gold,1.25,.79,-.48));
+    kitchen(town, .32, "jalapenoOrder", 1.34, -.03);
     const steam = [0,1,2].map(i=>solid(new T.SphereGeometry(.11,8,6),p.chalk,1.25,.85+i*.16,-.48));
     town.add(...steam);
     animate.push((t,fx)=>steam.forEach((puff,i)=>{
@@ -494,7 +796,7 @@ export function makeDistrict(id: ProjectBody | "home", low: boolean, effects: Ef
       traffic.add(diner.figure,guests,.44,i/4,0,diner.move);
     }
     mainPoint=town.position.clone().addScaledVector(north,1.71);
-    town.userData.labelTexture=label;
+    textures.push(label);
   } else if (id === "isto-kebab") {
     for (let i = 0; i < 3; i++) {
       const x = (i - 1) * 1.06;
@@ -505,9 +807,11 @@ export function makeDistrict(id: ProjectBody | "home", low: boolean, effects: Ef
     cook.figure.position.set(.75, .01, 1.09);
     town.add(cook.figure, solid(new T.CylinderGeometry(.25, .25, .08, 16), p.ink, .32, .54, 1.22),
       solid(new T.ConeGeometry(.18, .24, 11), p.coral, .32, .72, 1.22));
-    secret(cook.figure, "recipe");
+    kitchen(town, .04, "recipe", .28, 1.53);
+    interactive.push({ root: cook.figure, prompt: "recipe", action: () => effects.notice("grillWaiting") });
     animate.push(t => { cook.arm.rotation.z = -1.03 + Math.sin(t * 4.1) * .34; });
     const plaza = district(.41, .16, .092, 2);
+    serviceSite = plaza;
     for (let i = -1; i <= 1; i++) {
       lamp(plaza, i * .67, -.36);
       planter(plaza, i * .68, .56);
@@ -534,12 +838,27 @@ export function makeDistrict(id: ProjectBody | "home", low: boolean, effects: Ef
       }
     }
     const runway = district(.40, .20, .098, 2.4);
-    runway.add(box(1.65, .14, 3.43, p.ink, 0, .08), box(1.53, .85, .75, wall, 1.33, .43, -.86),
+    serviceSite = runway;
+    runway.add(box(1.65, .14, 3.43, p.ink, 0, .08), box(1.53, .14, .75, wall, 1.33, .75, -.86),
       box(1.60, .12, .85, roof, 1.33, .872, -.86));
+    for (const x of [.84, 1.82]) runway.add(box(.18, .63, .77, wall, x, .36, -.86));
     const tarmac = [box(1.03, .025, .93, roof, 0, .166, .087, .14)];
     for (let i = -2; i <= 2; i++) tarmac.push(box(.073, .018, .278, p.chalk, 0, .16, i * .59, .01));
     for (const x of [-.60, .60]) tarmac.push(box(.043, .023, 3.15, p.chalk, x, .164, 0, .011));
-    for (let i = 0; i < 4; i++) tarmac.push(box(.83, .061, .047, p.ink, 1.32, .23 + i * .13, -.46, .015));
+    const gate = new T.Group();
+    for (let i = 0; i < 4; i++) gate.add(box(.83, .116, .047, i === 0 ? p.coral : p.ink, 1.32, .21 + i * .116, -.461, .015));
+    runway.add(gate);
+    let gateOpen = false, gateClock = 0;
+    const gatePanel = switchPanel(runway, 1.95, -.37, "gateSwitch", () => {
+      gateOpen = !gateOpen;
+      gatePanel.display(gateOpen);
+      if (effects.reducedMotion?.()) gate.position.y = gateOpen ? .61 : 0;
+      effects.notice(gateOpen ? "gateOpen" : "gateClosed");
+    });
+    animate.push(t => {
+      gate.position.y = T.MathUtils.damp(gate.position.y, gateOpen ? .61 : 0, 7, Math.min(.1, t - gateClock));
+      gateClock = t;
+    });
     addStatic(runway, tarmac);
     const shuttle = new T.Group();
     shuttle.add(solid(new T.CylinderGeometry(.261, .31, .20, 14), p.ink, 0, .23),
@@ -664,6 +983,12 @@ export function makeDistrict(id: ProjectBody | "home", low: boolean, effects: Ef
     planter(back, .61, .59);
   }
   for (const i of [-1, 1]) { lamp(town, i * 1.13, 1.22); planter(town, i * 1.14, -.95); }
+  // Supplies sit along the approach and service paths of the district.
+  const playground = makePlayground(root, town, p, surface.radius, [
+    { frame: town, x: id === "cardevo" ? -2.67 : -1.05, z: 1.63 },
+    { frame: town, x: id === "cardevo" ? 2.71 : .62, z: 1.78 },
+    { frame: serviceSite, x: 1.71, z: -.82 },
+  ]);
   const groveCount = id === "home" ? 36 : low ? 87 : 156;
   const leaves = new T.InstancedMesh(canopyGeometry(.42, low), garden, groveCount);
   const trunks = new T.InstancedMesh(new T.CylinderGeometry(.053, .089, .47, 7), p.ink, groveCount);
@@ -702,7 +1027,7 @@ export function makeDistrict(id: ProjectBody | "home", low: boolean, effects: Ef
   for (const activity of animate) activity(0, true);
   return {
     root, bounds, interactive, lanes, mainPoint, playground,
-    disposeTextures() { (town.userData.labelTexture as T.Texture | undefined)?.dispose(); },
+    disposeTextures() { textures.forEach(texture => texture.dispose()); },
     update(t: number, effects: boolean) {
       traffic.tick(t);
       for (const activity of animate) activity(t, effects);

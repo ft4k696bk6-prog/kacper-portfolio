@@ -1,0 +1,411 @@
+{
+  "mode": "full",
+  "browser": "156.0.8078.79",
+  "origin": "http://127.0.0.1:3003",
+  "checks": [
+    {
+      "name": "desktop WebGL 2 startup",
+      "pass": true,
+      "details": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "firstFrameMs": 3288,
+        "width": 871,
+        "height": 544
+      }
+    },
+    {
+      "name": "home mouse pitch through both poles and yaw",
+      "pass": true,
+      "details": {
+        "verticalMin": -0.998,
+        "verticalMax": 0.994,
+        "pitchRadians": 8.87,
+        "yawRadians": 1.45
+      }
+    },
+    {
+      "name": "keyboard orbit, roll and wheel zoom",
+      "pass": true,
+      "details": {
+        "zoom": 0.82
+      }
+    },
+    {
+      "name": "pause, focus restoration and photo mode",
+      "pass": true
+    },
+    {
+      "name": "surface controls and physical prop",
+      "pass": true,
+      "details": {
+        "prop": "cube",
+        "movedPx": 135
+      }
+    },
+    {
+      "name": "manual target, turbo, brake and orbit entry",
+      "pass": true,
+      "details": {
+        "cruise": 26,
+        "turbo": 43,
+        "brake": 11,
+        "distanceAtDock": "12"
+      }
+    },
+    {
+      "name": "atlas and intentional destination selection",
+      "pass": true
+    },
+    {
+      "name": "StarCars project and hash",
+      "pass": true,
+      "details": {
+        "title": "StarCars Import",
+        "hash": "#project-starcars"
+      }
+    },
+    {
+      "name": "first round-trip memory sample",
+      "pass": true
+    },
+    {
+      "name": "starcars: arrival, vertical revolution and horizontal orbit",
+      "pass": true,
+      "details": {
+        "verticalMin": -1,
+        "verticalMax": 0.989,
+        "pitchRadians": 8.48,
+        "yawRadians": 1.45
+      }
+    },
+    {
+      "name": "reenergy: arrival, vertical revolution and horizontal orbit",
+      "pass": true,
+      "details": {
+        "verticalMin": -0.991,
+        "verticalMax": 0.999,
+        "pitchRadians": 9.91,
+        "yawRadians": 1.58
+      }
+    },
+    {
+      "name": "b-crm: arrival, vertical revolution and horizontal orbit",
+      "pass": true,
+      "details": {
+        "verticalMin": -0.995,
+        "verticalMax": 0.99,
+        "pitchRadians": 9.61,
+        "yawRadians": 1.45
+      }
+    },
+    {
+      "name": "ai: arrival, vertical revolution and horizontal orbit",
+      "pass": true,
+      "details": {
+        "verticalMin": -0.994,
+        "verticalMax": 0.992,
+        "pitchRadians": 10.31,
+        "yawRadians": 1.62
+      }
+    },
+    {
+      "name": "motomizer: arrival, vertical revolution and horizontal orbit",
+      "pass": true,
+      "details": {
+        "verticalMin": -0.995,
+        "verticalMax": 0.998,
+        "pitchRadians": 9.78,
+        "yawRadians": 1.54
+      }
+    },
+    {
+      "name": "beatmarket: arrival, vertical revolution and horizontal orbit",
+      "pass": true,
+      "details": {
+        "verticalMin": -1,
+        "verticalMax": 0.998,
+        "pitchRadians": 10.2,
+        "yawRadians": 1.58
+      }
+    },
+    {
+      "name": "isto-kebab: arrival, vertical revolution and horizontal orbit",
+      "pass": true,
+      "details": {
+        "verticalMin": -0.999,
+        "verticalMax": 1,
+        "pitchRadians": 9.85,
+        "yawRadians": 1.6
+      }
+    },
+    {
+      "name": "jalapeno: arrival, vertical revolution and horizontal orbit",
+      "pass": true,
+      "details": {
+        "verticalMin": -0.997,
+        "verticalMax": 1,
+        "pitchRadians": 9.98,
+        "yawRadians": 1.6
+      }
+    },
+    {
+      "name": "cardevo: arrival, vertical revolution and horizontal orbit",
+      "pass": true,
+      "details": {
+        "verticalMin": -0.992,
+        "verticalMax": 1,
+        "pitchRadians": 10.43,
+        "yawRadians": 1.6
+      }
+    },
+    {
+      "name": "Cardevo pass, two stamps, both Wallet demos and reward",
+      "pass": true
+    },
+    {
+      "name": "Cardevo project card",
+      "pass": true,
+      "details": {
+        "title": "Cardevo",
+        "hash": "#project-cardevo"
+      }
+    },
+    {
+      "name": "return to home after world switching",
+      "pass": true
+    },
+    {
+      "name": "repeated travel reuses the warmed GPU resources",
+      "pass": true,
+      "details": {
+        "before": {
+          "geometries": 347,
+          "textures": 8
+        },
+        "after": {
+          "geometries": 347,
+          "textures": 8
+        }
+      }
+    },
+    {
+      "name": "secret discovery persists after reload",
+      "pass": true,
+      "details": {
+        "finds": [
+          "cardevoPass",
+          "cardevoBrew",
+          "cardevoRide",
+          "cardevoWallet",
+          "cardevoReward"
+        ],
+        "moon": true,
+        "signal": false,
+        "visited": [
+          "home",
+          "starcars",
+          "reenergy",
+          "b-crm",
+          "ai",
+          "motomizer",
+          "beatmarket",
+          "isto-kebab",
+          "jalapeno",
+          "cardevo",
+          "moon"
+        ]
+      }
+    },
+    {
+      "name": "PL, EN and UK project hash and classic links",
+      "pass": true
+    },
+    {
+      "name": "iphone: emulated WebGL, touch drag and real two-point pinch",
+      "pass": true,
+      "details": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "firstFrameMs": 1658,
+        "width": 487,
+        "height": 830,
+        "dimensions": {
+          "width": 390,
+          "height": 664,
+          "documentWidth": 390,
+          "canvasWidth": 390
+        },
+        "dragRadians": 1.11,
+        "pinchDistanceRatio": 0.41
+      }
+    },
+    {
+      "name": "iPhone emulation: atlas fits and closes",
+      "pass": true
+    },
+    {
+      "name": "android: emulated WebGL, touch drag and real two-point pinch",
+      "pass": true,
+      "details": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "firstFrameMs": 1833,
+        "width": 482,
+        "height": 983,
+        "dimensions": {
+          "width": 412,
+          "height": 839,
+          "documentWidth": 412,
+          "canvasWidth": 412
+        },
+        "dragRadians": 1.05,
+        "pinchDistanceRatio": 0.41
+      }
+    },
+    {
+      "name": "tablet: emulated WebGL, touch drag and real two-point pinch",
+      "pass": true,
+      "details": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "firstFrameMs": 2117,
+        "width": 596,
+        "height": 795,
+        "dimensions": {
+          "width": 768,
+          "height": 1024,
+          "documentWidth": 768,
+          "canvasWidth": 768
+        },
+        "dragRadians": 0.56,
+        "pinchDistanceRatio": 0.41
+      }
+    },
+    {
+      "name": "WebGL-disabled static fallback preserves project access",
+      "pass": true
+    }
+  ],
+  "performance": {
+    "homeOrbit": {
+      "frames": 11,
+      "durationMs": 4289,
+      "fps": 2.33,
+      "p95FrameMs": 548.3,
+      "medianFrameMs": 519.5,
+      "meanMainPassDraws": 205.82,
+      "meanMainPassTriangles": 116606.82,
+      "buffers": [
+        "464×290"
+      ]
+    },
+    "starcarsOrbit": {
+      "frames": 36,
+      "durationMs": 4363,
+      "fps": 8.02,
+      "p95FrameMs": 157.1,
+      "medianFrameMs": 126.7,
+      "meanMainPassDraws": 512.58,
+      "meanMainPassTriangles": 193174.89,
+      "buffers": [
+        "464×290"
+      ]
+    },
+    "iphoneOrbit": {
+      "frames": 28,
+      "durationMs": 4764,
+      "fps": 5.67,
+      "p95FrameMs": 211.8,
+      "medianFrameMs": 188.4,
+      "meanMainPassDraws": 88.32,
+      "meanMainPassTriangles": 89414.71,
+      "buffers": [
+        "281×479"
+      ]
+    }
+  },
+  "memory": {
+    "initialHome": {
+      "usedHeapBytes": 11062572,
+      "embedderHeapBytes": 1809248,
+      "documents": 2,
+      "nodes": 591,
+      "jsEventListeners": 401,
+      "gpu": {
+        "objects": {
+          "Texture": 9,
+          "Framebuffer": 3,
+          "Program": 22,
+          "Shader": 18,
+          "Buffer": 805,
+          "VertexArray": 223
+        },
+        "three": {
+          "geometries": 225,
+          "textures": 5
+        }
+      }
+    },
+    "firstReturn": {
+      "usedHeapBytes": 15233796,
+      "embedderHeapBytes": 2820760,
+      "documents": 2,
+      "nodes": 675,
+      "jsEventListeners": 406,
+      "gpu": {
+        "objects": {
+          "Texture": 12,
+          "Framebuffer": 3,
+          "Program": 43,
+          "Shader": 16,
+          "Buffer": 1136,
+          "VertexArray": 557
+        },
+        "three": {
+          "geometries": 334,
+          "textures": 8
+        }
+      }
+    },
+    "returnHome": {
+      "usedHeapBytes": 16200800,
+      "embedderHeapBytes": 3175592,
+      "documents": 2,
+      "nodes": 708,
+      "jsEventListeners": 406,
+      "gpu": {
+        "objects": {
+          "Texture": 12,
+          "Framebuffer": 3,
+          "Program": 43,
+          "Shader": 14,
+          "Buffer": 1188,
+          "VertexArray": 570
+        },
+        "three": {
+          "geometries": 347,
+          "textures": 8
+        }
+      }
+    },
+    "repeatedReturn": {
+      "usedHeapBytes": 16371644,
+      "embedderHeapBytes": 3142784,
+      "documents": 2,
+      "nodes": 708,
+      "jsEventListeners": 406,
+      "gpu": {
+        "objects": {
+          "Texture": 12,
+          "Framebuffer": 3,
+          "Program": 43,
+          "Shader": 14,
+          "Buffer": 1188,
+          "VertexArray": 570
+        },
+        "three": {
+          "geometries": 347,
+          "textures": 8
+        }
+      }
+    }
+  },
+  "errors": []
+}

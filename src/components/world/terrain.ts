@@ -1,6 +1,6 @@
 import * as T from "three";
 import { globeDirection, globeRadius } from "./globe";
-import { surfaceFinish } from "./planetFinish";
+import { surfaceFinish, type PlanetWeather } from "./planetFinish";
 
 export const lighthouseDirection = globeDirection(-37, -12);
 const islands = [
@@ -9,9 +9,9 @@ const islands = [
 ].map(([lat, lon, spread]) => ({ direction: globeDirection(lat, lon), spread }));
 const coast = 0.65;
 const palette = {
-  ocean: new T.Color("#245a78"), deep: new T.Color("#142648"), shoal: new T.Color("#409194"),
-  foam: new T.Color("#c5d8c2"), sand: new T.Color("#ac916e"), grass: new T.Color("#819571"),
-  meadow: new T.Color("#a6a476"), pine: new T.Color("#4b655d"), rock: new T.Color("#9c8581"),
+  ocean: new T.Color("#184d72"), deep: new T.Color("#111e3d"), shoal: new T.Color("#369fa0"),
+  foam: new T.Color("#d6dfcc"), sand: new T.Color("#c5a785"), grass: new T.Color("#6b8e6b"),
+  meadow: new T.Color("#abb17c"), pine: new T.Color("#334f45"), rock: new T.Color("#a19c9e"),
 };
 const sun = new T.Vector3(33, 56, 37).normalize();
 
@@ -34,6 +34,7 @@ function paintTerrain(direction: T.Vector3, color: T.Color, value = terrainField
   const { x, y, z } = direction;
   const edge = T.MathUtils.smoothstep;
   const variation = Math.sin(x * 27 + y * 21 + z * 19) * Math.cos(z * 19 - y * 13);
+  const ridges = Math.abs(Math.sin(x * 41 + z * 42 + Math.sin(y * 19 - x * 8) * 1.6));
   const grain = Math.sin(x * 83 + y * 43) * Math.sin(z * 46 - y * 37);
   const shore = edge(value, coast - .016, coast + .018);
   if (value < coast) {
@@ -52,14 +53,15 @@ function paintTerrain(direction: T.Vector3, color: T.Color, value = terrainField
   color.copy(palette.sand).lerp(palette.grass, band);
   color.lerp(palette.pine, edge(value + variation * .061, .79, 1.035) * .86);
   color.lerp(palette.meadow, edge(variation, .20, .93) * band * .33);
-  color.lerp(palette.rock, edge(value + grain * .029, .957, 1.10) * .47);
+  color.lerp(palette.rock, edge(value + grain * .029 + ridges * .058, .949, 1.10) * .57);
+  color.multiplyScalar(.96 + ridges * .089 * band);
   color.lerp(palette.shoal, 1 - shore);
   color.multiplyScalar(1 + variation * .059 + grain * .038);
   return 1 - shore;
 }
 
-export function terrainFinish(low: boolean) {
-  return surfaceFinish(low, paintTerrain, palette.shoal);
+export function terrainFinish(low: boolean, weather?: PlanetWeather) {
+  return surfaceFinish(low, paintTerrain, palette.shoal, weather, .66);
 }
 
 export function shapeTerrain(sphere: T.SphereGeometry) {

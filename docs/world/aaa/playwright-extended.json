@@ -1,0 +1,61 @@
+{
+  "mode": "extended",
+  "browser": "156.0.8078.79",
+  "origin": "http://127.0.0.1:3003",
+  "checks": [
+    {
+      "name": "spatial sound is opt-in and starts after a gesture",
+      "pass": true,
+      "details": {
+        "panners": 1
+      }
+    },
+    {
+      "name": "moon: unlocked destination and both poles",
+      "pass": true,
+      "details": {
+        "verticalMin": -0.992,
+        "verticalMax": 0.999,
+        "pitchRadians": 9.86,
+        "yawRadians": 1.71
+      }
+    },
+    {
+      "name": "garage: unlocked destination and both poles",
+      "pass": true,
+      "details": {
+        "verticalMin": -0.992,
+        "verticalMax": 1,
+        "pitchRadians": 9.77,
+        "yawRadians": 1.74
+      }
+    },
+    {
+      "name": "signal: unlocked destination and both poles",
+      "pass": true,
+      "details": {
+        "verticalMin": -0.986,
+        "verticalMax": 1,
+        "pitchRadians": 8.47,
+        "yawRadians": 1.62
+      }
+    },
+    {
+      "name": "StarCars interactive test drive",
+      "pass": false,
+      "details": "The test-drive terminal is not in the local view"
+    },
+    {
+      "name": "iPhone emulation: touch flight depth control",
+      "pass": true
+    }
+  ],
+  "performance": {},
+  "memory": {},
+  "errors": [
+    {
+      "url": "about:blank",
+      "message": "SecurityError: Failed to read the 'localStorage' property from 'Window': Access is denied for this document.\n    at <anonymous>:17:7\n    at <anonymous>:18:7"
+    }
+  ]
+}
