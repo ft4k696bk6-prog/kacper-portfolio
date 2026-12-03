@@ -8,14 +8,16 @@ const read = (relativePath: string) => readFileSync(new URL(relativePath, import
 function simulate({
   pathname = "/", hash = "", reduce = false, store = new Map<string,string>(), denied = false
 } = {}) {
-  const root: {dataset: {homeIntro?: string}} = {dataset:{}};
+  const root: {dataset: {homeIntro?: string, swarmFollow?: string}} = {dataset:{}};
   const timers: (() => void)[] = [];
+  const listeners = new Map<string,(event:{type:string,deltaY?:number,key?:string})=>void>();
   vm.runInNewContext(homeSwarmBootstrap, {
-    document:{documentElement:root}, location:{pathname,hash},
+    document:{documentElement:root}, location:{pathname,hash}, AbortController,
+    addEventListener:(type:string,fn:(event:{type:string,deltaY?:number,key?:string})=>void)=>listeners.set(type,fn),
     matchMedia:() => ({matches:reduce}), setTimeout:(fn:()=>void) => timers.push(fn),
     localStorage:{getItem:(key:string) => {if(denied) throw Error();return store.get(key);},setItem:(key:string,value:string) => store.set(key,value)}
   });
-  return {root,store,timers};
+  return {root,store,timers,listeners};
 }
 
 describe("homepage swarm bootstrap",() => {
@@ -43,6 +45,17 @@ describe("homepage swarm bootstrap",() => {
     running.root.dataset.homeIntro = "running";
     running.timers[0]();
     expect(running.root.dataset.homeIntro).toBe("running");
+  });
+
+  it("preserves a visitor scroll gesture even before the app hydrates or scrollY changes", () => {
+    const {root,listeners}=simulate();
+    listeners.get("wheel")?.({type:"wheel",deltaY:-3});
+    expect(root.dataset.swarmFollow).toBe("manual");
+    expect(root.dataset.homeIntro).toBe("armed");
+    const ignored=simulate();
+    ignored.listeners.get("wheel")?.({type:"wheel",deltaY:0});
+    ignored.listeners.get("keydown")?.({type:"keydown",key:"A"});
+    expect(ignored.root.dataset.swarmFollow).toBeUndefined();
   });
 
   it("preserves the original layout, stage assets and consent",() => {
