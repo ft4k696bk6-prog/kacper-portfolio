@@ -64,7 +64,7 @@ export function HomeSwarm({ lang }: { lang: "pl" | "en" }) {
       else if (el.getAttribute("aria-labelledby") === "home-services-heading") name = 13;
       return { el, meta:NAMES[clamp(name, 0, NAMES.length - 1)] };
     });
-    let detached = false;
+    let detached = root.dataset.swarmFollow === "manual" || scrollY > 3;
     let done = false;
     let frame = 0;
     let watchdog = 0;
@@ -187,7 +187,7 @@ export function HomeSwarm({ lang }: { lang: "pl" | "en" }) {
     };
     stop.current = () => release(true);
     root.dataset.homeIntro = "running";
-    root.dataset.swarmFollow = "auto";
+    root.dataset.swarmFollow = detached ? "manual" : "auto";
     attach("wheel",wheel,{passive:true,capture:true});
     attach("pointerdown",pointerDown,{passive:true,capture:true});
     attach("touchstart",detach,{passive:true,capture:true});
