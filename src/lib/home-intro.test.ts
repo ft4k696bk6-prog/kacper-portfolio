@@ -1,57 +1,67 @@
 import { readFileSync } from "node:fs";
+import vm from "node:vm";
 import { describe, expect, it } from "vitest";
+import { homeSwarmBootstrap } from "./home-swarm-bootstrap";
 
 const read = (relativePath: string) => readFileSync(new URL(relativePath, import.meta.url), "utf8");
-const homepage = read("../components/HomeStudio.tsx");
-const nav = read("../components/LanguageSwitcher.tsx");
-const styles = read("../components/HomeStudio.module.css");
-const layout = read("../app/(pl)/layout.tsx");
-const globals = read("../app/globals.css");
-const consent = read("../components/AnalyticsConsent.tsx");
 
-describe("home page build intro", () => {
-  it("moves the actual navbar mark and never creates a second KB sprite", () => {
+function simulate({
+  pathname = "/", hash = "", reduce = false, store = new Map<string,string>(), denied = false
+} = {}) {
+  const root: {dataset: {homeIntro?: string}} = {dataset:{}};
+  const timers: (() => void)[] = [];
+  vm.runInNewContext(homeSwarmBootstrap, {
+    document:{documentElement:root}, location:{pathname,hash},
+    matchMedia:() => ({matches:reduce}), setTimeout:(fn:()=>void) => timers.push(fn),
+    localStorage:{getItem:(key:string) => {if(denied) throw Error();return store.get(key);},setItem:(key:string,value:string) => store.set(key,value)}
+  });
+  return {root,store,timers};
+}
+
+describe("homepage swarm bootstrap",() => {
+  it("writes the shared browser marker before hydration, including when reloaded mid-build",() => {
+    const {root,store} = simulate();
+    expect(root.dataset.homeIntro).toBe("armed");
+    expect(simulate({store}).root.dataset.homeIntro).toBeUndefined();
+    expect(simulate({store,pathname:"/en"}).root.dataset.homeIntro).toBeUndefined();
+  });
+
+  it("allows a direct English first visit, bypasses hash links and other routes, and respects reduced motion and blocked storage",() => {
+    expect(simulate({pathname:"/en"}).root.dataset.homeIntro).toBe("armed");
+    expect(simulate({pathname:"/en",hash:"#contact"}).root.dataset.homeIntro).toBeUndefined();
+    expect(simulate({pathname:"/kontakt"}).root.dataset.homeIntro).toBeUndefined();
+    expect(simulate({pathname:"/en/contact"}).root.dataset.homeIntro).toBeUndefined();
+    expect(simulate({reduce:true}).root.dataset.homeIntro).toBeUndefined();
+    expect(simulate({denied:true}).root.dataset.homeIntro).toBeUndefined();
+  });
+
+  it("fails open during stalled hydration but never interrupts an active build",() => {
+    const {root,timers} = simulate();
+    timers[0]();
+    expect(root.dataset.homeIntro).toBe("skip");
+    const running = simulate();
+    running.root.dataset.homeIntro = "running";
+    running.timers[0]();
+    expect(running.root.dataset.homeIntro).toBe("running");
+  });
+
+  it("preserves the original layout, stage assets and consent",() => {
+    const homepage = read("../components/HomeStudio.tsx");
+    const globals = read("../app/globals.css");
+    const swarm = read("../components/HomeSwarm.tsx");
+    const nav = read("../components/LanguageSwitcher.tsx");
     expect(nav).toContain("data-bernecki-nav-logo");
-    expect(nav).toContain('initial={pathname === "/" ? false');
-    expect(homepage).toContain('querySelector<HTMLElement>("[data-bernecki-nav-logo]")');
-    expect(homepage).toContain("logo.animate([");
-    expect(homepage).toContain("flight.cancel()");
-    expect(homepage).not.toContain("introFlightMark");
-    expect(homepage).not.toContain("introFlightAnchor");
-    expect(globals).toContain("data-bernecki-nav-logo");
-  });
-
-  it("runs once, permits replay and cannot trap a slow/hydration-disabled visitor", () => {
-    expect(layout).toContain("bernecki-home-intro-v4");
-    expect(layout).toContain('get("intro")==="1"');
-    expect(layout).toContain('root.dataset.homeIntro="armed"');
-    expect(layout).toContain('root.dataset.homeIntro="skip"');
-    expect(layout).toContain("prefers-reduced-motion: reduce");
-    expect(layout).toContain("window.setTimeout(function()");
-    expect(styles).toContain("@media(prefers-reduced-motion:reduce){.introOverlay,.introTerminal{display:none!important}}");
-  });
-
-  it("types the build sequentially and unveils the hero from top down without lines", () => {
-    expect(styles).toContain("studioTopDownUnveil");
-    expect(styles).toContain("studioHeadlineType");
-    expect(styles).toContain("clip-path:inset(100% 0 0 0)");
-    expect(styles).not.toContain("studioTraceH");
-    expect(styles).not.toContain("studioTraceV");
-    expect(homepage).not.toContain("introBlueprint");
-    expect(homepage).toContain("introCodeRowFive");
-    expect(homepage).toContain("AI / BUILD ENGINE");
-    expect(homepage).toContain('/images/profile-3-cutout.png');
-    expect(homepage).toContain('/images/projects/starcars-live-current.jpg');
-    expect(homepage).toContain('/images/projects/isto-live-nov08.jpg');
-    expect(homepage).toContain('/images/projects/bcrm-admin-dashboard.jpg');
-  });
-
-  it("reveals a compact, translucent cookie card only once the intro completes", () => {
-    expect(consent).toContain("cookie-consent-banner");
-    expect(consent).toContain("max-w-[23rem]");
-    expect(consent).toContain("bg-[#101114]/80");
+    expect(nav).toContain('pathname === "/" || pathname === "/en" ? false');
+    expect(homepage).toContain("data-home-swarm");
+    for (const asset of ["/images/profile-3-cutout.png","/images/projects/starcars-live-current.jpg","/images/projects/isto-live-nov08.jpg","/images/projects/bcrm-admin-dashboard.jpg"]) {
+      expect(homepage).toContain(asset);
+    }
+    expect(globals).toContain('[data-home-swarm]>section:not(#home)');
     expect(globals).toContain('html:is([data-home-intro="armed"],[data-home-intro="running"]) .cookie-consent-banner');
-    expect(globals).toContain("visibility: hidden;");
-    expect(globals).toContain("pointer-events: none;");
+    expect(swarm).toContain('attach("wheel",wheel,');
+    expect(swarm).toContain('attach("touchstart",detach,');
+    expect(swarm).toContain('attach("scroll",scrollGuard,');
+    expect(swarm).not.toContain('preventDefault');
+    expect(swarm).not.toContain('style.overflow');
   });
 });

@@ -517,36 +517,18 @@ html.lenis,html.lenis body{height:auto}
 }
 
 
-/* The navbar logo is the animated element itself. During the one-time intro,
-   lift the real header above the reveal and keep its surface transparent.
-   Nothing in the navbar is duplicated or swapped. */
+/* The first-visit build reveals the actual server-rendered page in place. */
 @media(prefers-reduced-motion:no-preference){
- html:is([data-home-intro="armed"],[data-home-intro="running"]) .site-nav{
-  z-index:220!important;
-  background:transparent!important;
-  border-color:transparent!important;
-  backdrop-filter:none!important;
- }
- html[data-home-intro="armed"] .site-nav [data-bernecki-nav-logo]{
-  opacity:0;
- }
- html[data-home-intro="running"] .site-nav [data-bernecki-nav-logo]{
-  position:relative;
-  z-index:3;
-  opacity:1;
-  transform-origin:center;
-  will-change:transform;
- }
- html:is([data-home-intro="armed"],[data-home-intro="running"]) .site-nav > div > :not(:first-child),
- html:is([data-home-intro="armed"],[data-home-intro="running"]) .site-nav > div > a:first-child > span:not([data-bernecki-nav-logo]){
-  opacity:0;
- }
- html[data-home-intro="running"] .site-nav > div > :not(:first-child),
- html[data-home-intro="running"] .site-nav > div > a:first-child > span:not([data-bernecki-nav-logo]){
-  animation:berneckiNavUIArrive .45s ease-out 1.84s both;
- }
+ html:is([data-home-intro="armed"],[data-home-intro="running"]) {scroll-behavior:auto !important}
+ html:is([data-home-intro="armed"],[data-home-intro="running"]) :is(.site-nav,.site-footer,[data-swarm-hero],[data-home-swarm]>section:not(#home)):not([data-swarm-revealed]){visibility:hidden!important}
+ html[data-home-intro="running"] :is([data-swarm-hero],[data-home-swarm]>section:not(#home),.site-footer)[data-swarm-revealed]{animation:swarmBuildReveal .43s cubic-bezier(.16,.78,.26,1)}
+ html[data-home-intro="running"] .site-nav[data-swarm-revealed]{animation:swarmNavReveal .25s ease-out}
 }
-@keyframes berneckiNavUIArrive{from{opacity:0}to{opacity:1}}
+@keyframes swarmBuildReveal {
+ from {opacity:.05;clip-path:inset(0 100% 0 0 round 5px)}
+ to {opacity:1;clip-path:inset(0 0 0 0 round 0)}
+}
+@keyframes swarmNavReveal {from{opacity:0}to{opacity:1}}
 
 /* The cookie prompt joins the page only after the home build intro finishes. */
 .cookie-consent-banner {
@@ -563,17 +545,4 @@ html:is([data-home-intro="armed"],[data-home-intro="running"]) .cookie-consent-b
 }
 @media (prefers-reduced-motion: reduce) {
   .cookie-consent-banner { transition: none; }
-}
-
-
-/* Keep the document stationary while the homepage intro is armed or running.
-   Removing the data state on complete/skip immediately releases the CSS lock,
-   even if React is delayed or the animation is interrupted. */
-html:is([data-home-intro="armed"],[data-home-intro="running"]),
-html:is([data-home-intro="armed"],[data-home-intro="running"]) body {
-  overflow: hidden !important;
-  overscroll-behavior: none;
-}
-html:is([data-home-intro="armed"],[data-home-intro="running"]) body {
-  touch-action: none;
 }

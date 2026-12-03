@@ -7,6 +7,7 @@ import { LanguageMetadataSync } from "@/components/LanguageMetadataSync";
 import { AnalyticsConsent } from "@/components/AnalyticsConsent";
 import { AIMascotAssistant } from "@/components/AIMascotAssistant";
 import { Geist } from "next/font/google";
+import { homeSwarmBootstrap } from "@/lib/home-swarm-bootstrap";
 import { SiteFooter } from "@/components/SiteFooter";
 import { brand } from "@/lib/brand";
 
@@ -109,11 +110,7 @@ export default function RootLayout({
   return (
     <html lang="pl" suppressHydrationWarning className={`scroll-smooth font-sans ${geist.variable}`}>
       <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: '(function(){if(location.pathname!=="/")return;var root=document.documentElement;if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){root.dataset.homeIntro="skip";return;}var replay=new URLSearchParams(location.search).get("intro")==="1";try{var key="bernecki-home-intro-v4";if(sessionStorage.getItem(key)&&!replay){root.dataset.homeIntro="skip";return;}sessionStorage.setItem(key,"1");root.dataset.homeIntro="armed";}catch(e){root.dataset.homeIntro="armed";}window.setTimeout(function(){if(root.dataset.homeIntro==="armed"){root.dataset.homeIntro="skip";}},4150);})();',
-          }}
-        />
+        <script dangerouslySetInnerHTML={{ __html: homeSwarmBootstrap }} />
       </head>
       <body>
         <LanguageProvider>
