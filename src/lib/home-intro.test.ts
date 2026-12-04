@@ -1,82 +1,62 @@
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
-import { describe, expect, it } from "vitest";
-import { homeSwarmBootstrap } from "./home-swarm-bootstrap";
+import { describe, it, expect, vi } from "vitest";
+import { homeBuildCrewBootstrap } from "./home-build-crew-bootstrap";
 
-const read = (relativePath: string) => readFileSync(new URL(relativePath, import.meta.url), "utf8");
-
-function simulate({
-  pathname = "/", hash = "", reduce = false, store = new Map<string,string>(), denied = false
-} = {}) {
-  const root: {dataset: {homeIntro?: string}} = {dataset:{}};
+function load(pathname = "/", hash = "", reduce = false) {
+  const script = { src: "", dataset: { start: "" }, onload: () => {}, onerror: () => {} };
+  const root = { dataset: { homeIntro: undefined as string | undefined } };
+  const append = vi.fn();
+  const finish = vi.fn();
+  const dispatch = vi.fn();
+  const listeners = new Map<string, () => void>();
   const timers: (() => void)[] = [];
-  const listeners = new Map<string,(event:{type:string,deltaY?:number,key?:string,target?: {closest:(selector:string)=>boolean}})=>void>();
-  vm.runInNewContext(homeSwarmBootstrap, {
-    document:{documentElement:root}, location:{pathname,hash}, AbortController,
-    addEventListener:(type:string,fn:(event:{type:string,deltaY?:number,key?:string,target?: {closest:(selector:string)=>boolean}})=>void)=>listeners.set(type,fn),
-    matchMedia:() => ({matches:reduce}), setTimeout:(fn:()=>void) => timers.push(fn),
-    localStorage:{getItem:(key:string) => {if(denied) throw Error();return store.get(key);},setItem:(key:string,value:string) => store.set(key,value)}
+  vm.runInNewContext(homeBuildCrewBootstrap, {
+    document: { documentElement: root, head: { appendChild: append }, createElement: () => script },
+    location: { pathname, hash }, matchMedia: () => ({ matches: reduce }),
+    Element: { prototype: { animate: vi.fn() } }, AbortController, Event,
+    addEventListener: (type: string, fn: () => void) => listeners.set(type, fn),
+    dispatchEvent: dispatch, window: { BuildCrew: { finish } },
+    setTimeout: (callback: () => void) => timers.push(callback), clearTimeout: vi.fn(),
   });
-  return {root,store,timers,listeners};
+  return { root, script, append, timers, finish, listeners, dispatch };
 }
 
-describe("homepage swarm bootstrap",() => {
-  it("writes the shared browser marker before hydration, including when reloaded mid-build",() => {
-    const {root,store} = simulate();
+describe("upstream Build Crew homepage integration", () => {
+  it.each(["/", "/en", "/en/"])("prepares the local engine for hydration on %s", path => {
+    const { append, root, script, dispatch } = load(path);
     expect(root.dataset.homeIntro).toBe("armed");
-    expect(simulate({store}).root.dataset.homeIntro).toBeUndefined();
-    expect(simulate({store,pathname:"/en"}).root.dataset.homeIntro).toBeUndefined();
+    expect(append).toHaveBeenCalledOnce();
+    expect(script.src).toBe("/build-crew/build-crew.js");
+    expect(script.dataset.start).toBe("manual");
+    script.onload();
+    expect(dispatch.mock.calls[0][0].type).toBe("homecrew:loaded");
   });
 
-  it("allows a direct English first visit, bypasses hash links and other routes, and respects reduced motion and blocked storage",() => {
-    expect(simulate({pathname:"/en"}).root.dataset.homeIntro).toBe("armed");
-    expect(simulate({pathname:"/en",hash:"#contact"}).root.dataset.homeIntro).toBeUndefined();
-    expect(simulate({pathname:"/kontakt"}).root.dataset.homeIntro).toBeUndefined();
-    expect(simulate({pathname:"/en/contact"}).root.dataset.homeIntro).toBeUndefined();
-    expect(simulate({reduce:true}).root.dataset.homeIntro).toBeUndefined();
-    expect(simulate({denied:true}).root.dataset.homeIntro).toBeUndefined();
+  it("serves the unaltered MIT engine from MartinGeltl21/build-crew at e24196e", () => {
+    const source = readFileSync("public/build-crew/build-crew.js");
+    expect(createHash("sha256").update(source).digest("hex")).toBe("ccc4d1ea48ef893b2975082ea2a66057ad4483d73588494d3708cd6a339b5d25");
+    expect(readFileSync("public/build-crew/LICENSE", "utf8")).toContain("Martin Geltl");
   });
 
-  it("fails open during stalled hydration but never interrupts an active build",() => {
-    const {root,timers} = simulate();
-    timers[0]();
-    expect(root.dataset.homeIntro).toBe("skip");
-    const running = simulate();
-    running.root.dataset.homeIntro = "running";
-    running.timers[0]();
-    expect(running.root.dataset.homeIntro).toBe("running");
-  });
-
-  it("preserves a visitor scroll gesture even before the app hydrates or scrollY changes", () => {
-    const {root,listeners}=simulate();
-    listeners.get("wheel")?.({type:"wheel",deltaY:-3});
-    expect(root.dataset.homeIntro).toBe("skip");
-    const ignored=simulate();
-    ignored.listeners.get("wheel")?.({type:"wheel",deltaY:0});
-    ignored.listeners.get("keydown")?.({type:"keydown",key:"A"});
-    expect(ignored.root.dataset.homeIntro).toBe("armed");
-  });
-
-  it("allows opening the site before hydration activates the studio controls", () => {
-    const {root, listeners} = simulate();
-    listeners.get("click")?.({type: "click", target: {closest: selector => selector === "[data-open-home]"}});
-    expect(root.dataset.homeIntro).toBe("skip");
-  });
-
-  it("preserves the original layout, stage assets and consent",() => {
-    const homepage = read("../components/HomeStudio.tsx");
-    const globals = read("../app/globals.css");
-    const swarm = read("../components/HomeSwarm.tsx");
-    const nav = read("../components/LanguageSwitcher.tsx");
-    expect(nav).toContain("data-bernecki-nav-logo");
-    expect(nav).toContain('pathname === "/" || pathname === "/en" ? false');
-    expect(homepage).toContain("data-home-swarm");
-    for (const asset of ["/images/profile-3-cutout.png","/images/projects/starcars-live-current.jpg","/images/projects/isto-live-nov08.jpg","/images/projects/bcrm-admin-dashboard.jpg"]) {
-      expect(homepage).toContain(asset);
+  it("bypasses deep links, reduced motion and non-home routes", () => {
+    for (const result of [load("/", "#contact"), load("/en", "", true), load("/en/contact"), load("/kontakt")]) {
+      expect(result.append).not.toHaveBeenCalled();
+      expect(result.root.dataset.homeIntro).toBeUndefined();
     }
-    expect(globals).not.toContain("swarmBuildReveal");
-    expect(globals).toContain('html:is([data-home-intro="armed"],[data-home-intro="running"]) .cookie-consent-banner');
-    expect(swarm.match(/scrollIntoView\(/g)).toHaveLength(1); // Explicit replay only.
-    expect(swarm).not.toMatch(/scrollTo\(|preventDefault|style\.overflow/);
+  });
+
+  it("opens the page on an unavailable engine, late hydration or early interaction", () => {
+    for (const end of ["network", "timer", "wheel"]) {
+      const { script, timers, listeners, root, finish, dispatch } = load();
+      if (end === "network") script.onerror();
+      if (end === "timer") timers[0]();
+      if (end === "wheel") listeners.get("wheel")?.();
+      expect(root.dataset.homeIntro).toBe("skip");
+      script.onload();
+      expect(finish).toHaveBeenCalled();
+      expect(dispatch).not.toHaveBeenCalled();
+    }
   });
 });
