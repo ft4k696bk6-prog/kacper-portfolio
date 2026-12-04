@@ -1,5 +1,5 @@
 // Runs in the two language layouts before paint. Only homepages load the Build Crew
-// engine with the viewport scheduler. The page component calls its manual start after React hydration.
+// engine. The page component starts its one-pass sequence after React hydration.
 export const homeBuildCrewBootstrap = `(() => {
   const root = document.documentElement;
   function prepare() {
@@ -30,7 +30,11 @@ export const homeBuildCrewBootstrap = `(() => {
       if (root.dataset.homeIntro !== "armed") { window.BuildCrew?.finish(); return; }
       dispatchEvent(new Event("homecrew:loaded"));
     };
-    addEventListener("buildcrew:done", ready, {once: true});
+    addEventListener("buildcrew:opening-done", () => {
+      if (root.dataset.homeIntro === "running") root.dataset.homeIntro = "opening-done";
+    }, {...options, once: true});
+    addEventListener("buildcrew:done", ready, {signal: listeners.signal, once: true});
+    addEventListener("homecrew:skip", skip, options);
     addEventListener("focusin", () => { if (root.dataset.homeIntro === "armed") skip(); }, options);
     addEventListener("keydown", event => {
       if (event.key === "Escape" || (event.key === "Tab" && root.dataset.homeIntro === "armed")) skip();
