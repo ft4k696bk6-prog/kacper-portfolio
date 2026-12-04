@@ -648,3 +648,45 @@
   }
   .brand svg { width: 14px; height: 14px }
 }
+
+@media (max-width: 365px) and (max-height: 740px) {
+  :global(html:is([data-home-intro="armed"], [data-home-intro="running"])) .workspace .canvas > :global(#home) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, .85fr);
+    grid-template-areas: "heading scene" "intro scene" "actions actions";
+    grid-template-rows: auto auto minmax(44px, auto);
+    align-items: start;
+    min-height: 0;
+    gap: 4px 6px;
+  }
+  :global(html:is([data-home-intro="armed"], [data-home-intro="running"])) .workspace [data-build-copy] {
+    display: contents;
+  }
+  :global(html:is([data-home-intro="armed"], [data-home-intro="running"])) .workspace [data-build-copy] > div:first-child {
+    grid-area: heading;
+  }
+  :global(html:is([data-home-intro="armed"], [data-home-intro="running"])) .workspace .canvas :global(#hero-title) {
+    font-size: 21px;
+    margin: 4px 0 5px;
+  }
+  :global(html:is([data-home-intro="armed"], [data-home-intro="running"])) .workspace [data-build-intro] {
+    grid-area: intro;
+    -webkit-line-clamp: 3;
+  }
+  :global(html:is([data-home-intro="armed"], [data-home-intro="running"])) .workspace [data-build-scene] {
+    grid-area: scene;
+    align-self: center;
+    height: 166px;
+  }
+  :global(html:is([data-home-intro="armed"], [data-home-intro="running"])) .workspace [data-build-actions] {
+    grid-area: actions;
+    flex-flow: row nowrap;
+    align-items: stretch;
+    margin-top: 3px;
+  }
+  :global(html:is([data-home-intro="armed"], [data-home-intro="running"])) .workspace [data-build-actions] > a {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 44px;
+    justify-content: space-between;
+  }
+}

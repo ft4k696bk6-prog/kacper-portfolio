@@ -18,6 +18,9 @@ export const homeSwarmBootstrap = `(() => {
     root.dataset.homeIntro = "skip";
     early.abort();
   };
+  addEventListener("click", event => {
+    if (event.target?.closest?.("[data-open-home]")) handOver(event);
+  }, options);
   for (const type of ["wheel","touchmove","keydown","scroll"]) addEventListener(type,handOver,options);
   setTimeout(() => {
     early.abort();

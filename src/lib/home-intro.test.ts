@@ -10,10 +10,10 @@ function simulate({
 } = {}) {
   const root: {dataset: {homeIntro?: string}} = {dataset:{}};
   const timers: (() => void)[] = [];
-  const listeners = new Map<string,(event:{type:string,deltaY?:number,key?:string})=>void>();
+  const listeners = new Map<string,(event:{type:string,deltaY?:number,key?:string,target?: {closest:(selector:string)=>boolean}})=>void>();
   vm.runInNewContext(homeSwarmBootstrap, {
     document:{documentElement:root}, location:{pathname,hash}, AbortController,
-    addEventListener:(type:string,fn:(event:{type:string,deltaY?:number,key?:string})=>void)=>listeners.set(type,fn),
+    addEventListener:(type:string,fn:(event:{type:string,deltaY?:number,key?:string,target?: {closest:(selector:string)=>boolean}})=>void)=>listeners.set(type,fn),
     matchMedia:() => ({matches:reduce}), setTimeout:(fn:()=>void) => timers.push(fn),
     localStorage:{getItem:(key:string) => {if(denied) throw Error();return store.get(key);},setItem:(key:string,value:string) => store.set(key,value)}
   });
@@ -55,6 +55,12 @@ describe("homepage swarm bootstrap",() => {
     ignored.listeners.get("wheel")?.({type:"wheel",deltaY:0});
     ignored.listeners.get("keydown")?.({type:"keydown",key:"A"});
     expect(ignored.root.dataset.homeIntro).toBe("armed");
+  });
+
+  it("allows opening the site before hydration activates the studio controls", () => {
+    const {root, listeners} = simulate();
+    listeners.get("click")?.({type: "click", target: {closest: selector => selector === "[data-open-home]"}});
+    expect(root.dataset.homeIntro).toBe("skip");
   });
 
   it("preserves the original layout, stage assets and consent",() => {

@@ -237,11 +237,11 @@ export function HomeSwarm({ lang, hero, children }: { lang: Language; hero: Reac
     <div ref={workspace} className={styles.workspace} data-active={running} data-hydrated={hydrated} data-phase={phase}>
       <div className={styles.bar} data-build-controls>
         <span className={styles.brand}><Workflow size={21} aria-hidden="true"/> Agentic Build</span>
-        <button ref={skip} type="button" className={styles.skip} onClick={() => finish(true)}>{pl ? "Przejdź do strony" : "Open site"}<ArrowUpRight size={16} aria-hidden="true"/></button>
+        <button ref={skip} type="button" data-open-home className={styles.skip} onClick={() => finish(true)}>{pl ? "Przejdź do strony" : "Open site"}<ArrowUpRight size={16} aria-hidden="true"/></button>
       </div>
       <aside className={styles.journal} aria-label={pl ? "Przebieg budowy" : "Build session"} data-build-controls>
         <label className={styles.briefGoal}><span className={styles.kicker}>Brief</span>
-          <select aria-label={pl ? "Cel strony" : "Page goal"} value={goal} onChange={event => reviseBrief(event.target.value as Goal)}>
+          <select disabled={!running} aria-label={pl ? "Cel strony" : "Page goal"} value={goal} onChange={event => reviseBrief(event.target.value as Goal)}>
             <option value="quote">{pl ? "Wycena" : "Get a quote"}</option>
             <option value="work">{pl ? "Realizacje" : "Show projects"}</option>
           </select>
@@ -260,10 +260,10 @@ export function HomeSwarm({ lang, hero, children }: { lang: Language; hero: Reac
           })}
         </ol>
         <div className={styles.controls}>
-          <button type="button" className={styles.control} aria-label={paused ? (pl ? "Wznów" : "Resume") : (pl ? "Wstrzymaj" : "Pause")} onClick={() => setPaused(!paused)}>
+          <button type="button" className={styles.control} disabled={!running} aria-label={paused ? (pl ? "Wznów" : "Resume") : (pl ? "Wstrzymaj" : "Pause")} onClick={() => setPaused(!paused)}>
             {paused ? <Play size={16}/> : <Pause size={16}/>}
           </button>
-          <button type="button" className={styles.next} onClick={advance}>{phase === "verify" ? (pl ? "Gotowe" : "Finish") : (pl ? "Następny krok" : "Next step")}<ArrowRight size={15}/></button>
+          <button type="button" className={styles.next} disabled={!running} onClick={advance}>{phase === "verify" ? (pl ? "Gotowe" : "Finish") : (pl ? "Następny krok" : "Next step")}<ArrowRight size={15}/></button>
         </div>
       </aside>
       <div className={styles.canvas}>
