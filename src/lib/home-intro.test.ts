@@ -4,24 +4,32 @@ import vm from "node:vm";
 import { describe, it, expect, vi } from "vitest";
 import { homeBuildCrewBootstrap } from "./home-build-crew-bootstrap";
 
-function load(pathname = "/", hash = "", reduce = false) {
+type TestEvent = { key?: string; detail?: number; target?: { closest: () => unknown } };
+type Visit = { type?: string; referrer?: string; storage?: Map<string, string>; blocked?: boolean };
+function load(pathname = "/", hash = "", reduce = false, visit: Visit = {}) {
+  const storage = visit.storage ?? new Map<string, string>();
   const script = { src: "", dataset: { start: "" }, onload: () => {}, onerror: () => {} };
   const root = { dataset: { homeIntro: undefined as string | undefined } };
   const append = vi.fn();
   const finish = vi.fn();
   const show = vi.fn();
   const destination = {};
-  const location = { pathname, hash };
+  const location = { pathname, hash, origin: "https://bernecki.dev" };
   const dispatch = vi.fn();
-  const listeners = new Map<string, (event?: { key: string }) => void>();
+  const listeners = new Map<string, (event?: TestEvent) => void>();
   const signals = new Map<string, AbortSignal>();
   const timers: (() => void)[] = [];
   vm.runInNewContext(homeBuildCrewBootstrap, {
-    document: { documentElement: root, head: { appendChild: append }, createElement: () => script,
+    document: { referrer: visit.referrer ?? "", documentElement: root, head: { appendChild: append }, createElement: () => script,
       getElementById: (id: string) => id === "contact" ? destination : null },
-    location, matchMedia: () => ({ matches: reduce }),
+    URL, location, performance: { getEntriesByType: () => [{ type: visit.type ?? "navigate" }] },
+    sessionStorage: {
+      getItem: (key: string) => { if (visit.blocked) throw new Error("storage disabled"); return storage.get(key); },
+      setItem: (key: string, value: string) => storage.set(key, value),
+    },
+    matchMedia: () => ({ matches: reduce }),
     Element: { prototype: { animate: vi.fn() } }, AbortController, Event,
-    addEventListener: (type: string, fn: (event?: { key: string }) => void, options?: { signal?: AbortSignal }) => {
+    addEventListener: (type: string, fn: (event?: TestEvent) => void, options?: { signal?: AbortSignal }) => {
       listeners.set(type, fn);
       if (options?.signal) signals.set(type, options.signal);
     },
@@ -40,6 +48,39 @@ describe("one-pass Build Crew homepage integration", () => {
     expect(script.dataset.start).toBe("manual");
     script.onload();
     expect(dispatch.mock.calls[0][0].type).toBe("homecrew:loaded");
+  });
+
+  it("plays on the first direct homepage visit and on each explicit reload", () => {
+    const storage = new Map<string, string>();
+    expect(load("/", "", false, { storage }).append).toHaveBeenCalledOnce();
+    expect(load("/en", "", false, { storage }).append).not.toHaveBeenCalled();
+    for (const hash of ["", "#contact"]) {
+      expect(load("/en", hash, false, { storage, type: "reload", referrer: "https://bernecki.dev/" }).append).toHaveBeenCalledOnce();
+    }
+    expect(load("/en", "", true, { type: "reload" }).append).not.toHaveBeenCalled();
+  });
+
+  it("keeps the homepage immediately available after other routes, language changes and history traversal", () => {
+    const storage = new Map<string, string>();
+    load("/kontakt", "", false, { storage });
+    expect(load("/", "", false, { storage }).append).not.toHaveBeenCalled();
+    expect(load("/", "", false, { type: "back_forward" }).append).not.toHaveBeenCalled();
+    expect(load("/en", "", false, { blocked: true, referrer: "https://bernecki.dev/" }).append).not.toHaveBeenCalled();
+    expect(load("/", "", false, { blocked: true, type: "reload" }).append).toHaveBeenCalledOnce();
+    expect(load("/kontakt").listeners.has("homecrew:prepare")).toBe(false);
+  });
+
+  it("activates the header skip control before hydration and preserves keyboard focus", () => {
+    const { listeners, root, finish } = load();
+    const focus = vi.fn();
+    const button = { parentElement: { querySelector: () => ({ focus }) } };
+    const target = { closest: () => button };
+    listeners.get("focusin")?.({ target });
+    expect(root.dataset.homeIntro).toBe("armed");
+    listeners.get("click")?.({ target, detail: 0 });
+    expect(root.dataset.homeIntro).toBe("skip");
+    expect(finish).toHaveBeenCalledOnce();
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true });
   });
 
   it("preserves the upstream cursor and frame design from e24196e", () => {
@@ -61,7 +102,7 @@ describe("one-pass Build Crew homepage integration", () => {
       const { script, timers, listeners, root, finish, dispatch } = load();
       if (end === "network") script.onerror();
       if (end === "timer") timers[0]();
-      if (end === "focusin") listeners.get("focusin")?.();
+      if (end === "focusin") listeners.get("focusin")?.({});
       expect(root.dataset.homeIntro).toBe("skip");
       script.onload();
       expect(finish).toHaveBeenCalled();

@@ -522,6 +522,79 @@ html.lenis,html.lenis body{height:auto}
   html[data-home-intro="armed"] [data-build] { opacity: 0 !important; }
 }
 
+/* This control is available before React hydrates. Its click is delegated by the intro bootstrap. */
+.home-crew-skip {
+  --skip-focus: #fff;
+  display: none;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 5px 11px;
+  border: 1px solid #e6e6e6;
+  border-radius: 6px;
+  background: #e6e6e6;
+  color: #131313;
+  font-size: .8125rem;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+.home-crew-skip svg { flex: none }
+.home-crew-skip:hover { background: #fff; border-color: #fff }
+.home-crew-skip:focus-visible { outline: 2px solid var(--skip-focus); outline-offset: 3px }
+.site-nav:not([data-dark="true"]) .home-crew-skip {
+  --skip-focus: #252421;
+  background: #252421;
+  color: #faf8f4;
+  border-color: #252421;
+}
+.site-nav:not([data-dark="true"]) .home-crew-skip:hover { background: #403c37; border-color: #403c37 }
+
+html:is([data-home-intro="armed"], [data-home-intro="running"], [data-home-intro="opening-done"]) .home-crew-skip {
+  display: inline-flex;
+}
+html:is([data-home-intro="armed"], [data-home-intro="running"], [data-home-intro="opening-done"]) .site-nav-cookies {
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+@media (min-width: 1280px) and (max-width: 1399px) {
+  html:is([data-home-intro="armed"], [data-home-intro="running"], [data-home-intro="opening-done"]) .site-nav-row {
+    padding-inline: 20px;
+  }
+  html:is([data-home-intro="armed"], [data-home-intro="running"], [data-home-intro="opening-done"]) .site-nav-links :is(.ui-nav, summary) {
+    padding-inline: 9px;
+  }
+}
+@media (max-width: 420px) {
+  html:is([data-home-intro="armed"], [data-home-intro="running"], [data-home-intro="opening-done"]) .site-nav-row {
+    padding-inline: 11px;
+  }
+  html:is([data-home-intro="armed"], [data-home-intro="running"], [data-home-intro="opening-done"]) .site-nav-mobile-tools {
+    gap: 6px;
+  }
+  html:is([data-home-intro="armed"], [data-home-intro="running"], [data-home-intro="opening-done"]) .site-nav-mobile-tools .nav-language {
+    padding: 2px;
+  }
+  html:is([data-home-intro="armed"], [data-home-intro="running"], [data-home-intro="opening-done"]) .site-nav-mobile-tools .nav-language button {
+    width: 41px;
+    min-width: 41px;
+    padding-inline: 4px;
+  }
+  .home-crew-skip { min-width: 62px; padding-inline: 4px; font-size: .75rem }
+  .home-crew-skip svg { display: none }
+  .home-crew-skip-label { display: flex; flex-direction: column; gap: 1px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-crew-skip { transition: none }
+  html:is([data-home-intro="armed"], [data-home-intro="running"], [data-home-intro="opening-done"]) .home-crew-skip { display: none }
+}
+
 /* The cookie prompt joins the page only after the home build intro finishes. */
 .cookie-consent-banner {
   opacity: 1;

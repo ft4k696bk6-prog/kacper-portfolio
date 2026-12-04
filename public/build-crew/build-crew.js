@@ -41,6 +41,8 @@
   if (window.BuildCrew) return;
 
   const script = document.currentScript;
+  // A visitor can skip while the network is still fetching this script.
+  if (script?.hasAttribute("data-home-crew") && document.documentElement.dataset.homeIntro !== "armed") return;
   const data = (script && script.dataset) || {};
   const user = window.BuildCrewConfig || {};
   const pick = (key, fallback) =>
@@ -121,6 +123,7 @@
 
   // Hides targets until they are built and holds their own animations. Removed when done.
   let pendingStyle = null;
+  let revealStyle = null;
   let validSelector = true;
   try {
     document.createDocumentFragment().querySelector(SELECTOR);
@@ -171,7 +174,7 @@
   if (enabled) {
     pendingStyle = hidePending(`:is(${TARGETS}):not([${BUILT}])`);
     // Reveal animations. No "forwards" fill, so no clip-path stays behind to cut off focus rings.
-    addStyle(
+    revealStyle = addStyle(
       document,
       "build-crew-reveal",
       `[${BUILT}]:not([data-build="none"]):not([data-build="own"]){animation:bc-wipe .46s cubic-bezier(.22,1,.36,1) backwards}` +
@@ -251,6 +254,9 @@
     running = false;
     clearTimeout(safetyTimer);
     animations.forEach((animation) => animation.cancel());
+    // A skip exposes the finished page in this frame, including targets still in a CSS wipe.
+    if (revealStyle) revealStyle();
+    revealStyle = null;
     const pending = enrolled ? document.querySelectorAll("[data-bc-pending]") : targetsIn(document);
     pending.forEach(reveal);
     if (host) host.remove();
