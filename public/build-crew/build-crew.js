@@ -3,6 +3,7 @@
  * A crew of colored multiplayer cursors builds your page on load: each agent flies to a
  * part of the page, drags out a selection frame with its size, and the part appears.
  *
+ * Bernecki.dev adaptation of e24196e: reuse the same drawing crew as new targets enter view.
  * MIT License, (c) 2026 Martin Geltl. https://github.com/MartinGeltl21/build-crew
  *
  * Load it in <head> WITHOUT defer/async so marked parts are hidden before first paint:
@@ -25,14 +26,14 @@
  *   speed          animation speed factor, 2 = twice as fast (default 1)
  *   delay          ms to wait before starting (default 0)
  *   once           "session" = play once per browser session, then show the page directly
- *   safety         ms after page load when everything is shown no matter what (default 9000),
- *                  so a page that never calls start() in manual mode is never left blank
+ *   safety         maximum ms to wait for startup or an active wave (default 9000)
  *   reducedMotion  skip (default) = no crew for visitors who prefer reduced motion | ignore
  *   seed           any number = the same flight paths on every load (for screenshots, tests)
  *
  * API: BuildCrew.start(), BuildCrew.finish(), BuildCrew.isRunning(),
- *      BuildCrew.whenBuilt(element, callback) -> unsubscribe
- * Events: "buildcrew:built" on each target (bubbles), "buildcrew:done" on window.
+ *      BuildCrew.show(element), BuildCrew.whenBuilt(element, callback) -> unsubscribe
+ * Events: "buildcrew:built" on each target, "buildcrew:idle" between waves,
+ *         "buildcrew:done" on window when the session finishes.
  */
 (() => {
   "use strict";
@@ -189,6 +190,11 @@
   let host = null;
   let safetyTimer = 0;
   let observer = null;
+  let contentObserver = null;
+  let scheduled = 0;
+  let started = false;
+  const waiting = new Set();
+  const inView = new Set();
   const animations = new Set();
 
   function targetsIn(root) {
@@ -201,6 +207,9 @@
 
   function reveal(element) {
     if (element.hasAttribute(BUILT)) return;
+    waiting.delete(element);
+    inView.delete(element);
+    if (observer) observer.unobserve(element);
     element.setAttribute(BUILT, "");
     element.dispatchEvent(new CustomEvent("buildcrew:built", { bubbles: true }));
   }
@@ -241,6 +250,10 @@
     running = false;
     clearTimeout(safetyTimer);
     if (observer) observer.disconnect();
+    if (contentObserver) contentObserver.disconnect();
+    cancelAnimationFrame(scheduled);
+    waiting.clear();
+    inView.clear();
     animations.forEach((animation) => animation.cancel());
     targetsIn(document).forEach(reveal);
     if (host) host.remove();
@@ -340,6 +353,13 @@
     return new Promise((done) => whenBuilt(parent, done));
   }
 
+  function onScreen(element) {
+    if (!element.isConnected || isBuilt(element)) return false;
+    const rect = element.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.top < innerHeight &&
+      rect.right > 0 && rect.left < document.documentElement.clientWidth;
+  }
+
   async function agentLoop(agent, index, queue, layer) {
     const speed = config.speed;
     const cursor = document.createElement("div");
@@ -381,9 +401,11 @@
     while (!cancelled) {
       const element = queue.shift();
       if (!element) break;
+      if (!onScreen(element)) continue;
 
       const start = box(element);
       await flyTo({ x: start.x - 4, y: start.y - 4 });
+      if (!onScreen(element)) continue;
       await parentBuilt(element);
       if (cancelled) return;
 
@@ -412,7 +434,7 @@
       ]);
       if (cancelled) return;
 
-      reveal(element);
+      if (onScreen(element)) reveal(element);
       play(frame, [{ opacity: 1 }, { opacity: 0 }], { duration: 420 / speed, delay: 160 / speed }).then(() =>
         frame.remove(),
       );
@@ -427,80 +449,121 @@
     cursor.remove();
   }
 
+  // Observe each real target once. An idle crew has no timer and no overlay.
+  // If the visitor scrolls past a target mid-flight, it stays eligible on the way back.
+  function watch(element) {
+    if (isBuilt(element) || waiting.has(element)) return;
+    if (!element.getClientRects().length) { reveal(element); return; }
+    waiting.add(element);
+    observer.observe(element);
+    if (onScreen(element)) inView.add(element);
+  }
+
+  function scheduleWave() {
+    if (scheduled || running || cancelled) return;
+    scheduled = requestAnimationFrame(() => {
+      scheduled = 0;
+      drawVisible().catch(failOpen);
+    });
+  }
+
+  function failOpen(error) {
+    console.error("[build-crew]", error);
+    finish();
+  }
+
+  async function drawVisible(initial = false) {
+    if (cancelled || running) return;
+    if (!waiting.size) { finish(); return; }
+    const queue = [...inView]
+      .filter(onScreen)
+      .filter(element => {
+        const parent = element.parentElement?.closest(TARGETS);
+        return !parent || isBuilt(parent);
+      })
+      .map(element => ({ element, ...box(element) }))
+      .sort((a, b) => Math.abs(a.y - b.y) < 24 ? a.x - b.x : a.y - b.y)
+      .slice(0, config.agents * 3)
+      .map(item => item.element);
+
+    if (!queue.length) {
+      if (initial) window.dispatchEvent(new CustomEvent("buildcrew:idle"));
+      return;
+    }
+    running = true;
+    const layer = createOverlay();
+    const team = crew().slice(0, queue.length);
+    safetyTimer = setTimeout(finish, config.safety);
+    await Promise.all(team.map((agent, index) => agentLoop(agent, index, queue, layer)));
+    if (cancelled) return;
+    clearTimeout(safetyTimer);
+    host.remove();
+    host = null;
+    running = false;
+    window.dispatchEvent(new CustomEvent("buildcrew:idle"));
+    scheduleWave();
+  }
+
   async function run() {
     await Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), sleep(500)]);
     if (config.delay) await sleep(config.delay);
     if (cancelled) return;
+    if (!("IntersectionObserver" in window)) { finish(); return; }
 
-    const viewportBottom = window.scrollY + window.innerHeight * 1.1;
-    const visible = [];
-    const later = [];
-    for (const element of targetsIn(document)) {
-      if (element.hasAttribute(BUILT)) continue;
-      const rect = element.getBoundingClientRect();
-      if (rect.width === 0 && rect.height === 0) reveal(element);
-      else if (rect.top + window.scrollY > viewportBottom) later.push(element);
-      else visible.push(element);
-    }
-
-    // Parts far below the fold appear with their reveal animation when scrolled into view.
-    if (later.length && "IntersectionObserver" in window) {
-      observer = new IntersectionObserver((entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          observer.unobserve(entry.target);
-          reveal(entry.target);
-        }
-      });
-      later.forEach((element) => observer.observe(element));
-    } else {
-      later.forEach(reveal);
-    }
-
-    // Top to bottom; within a row left to right.
-    const queue = visible
-      .map((element) => ({ element, ...box(element) }))
-      .sort((a, b) => (Math.abs(a.y - b.y) < 24 ? a.x - b.x : a.y - b.y))
-      .map((item) => item.element);
-
-    const layer = createOverlay();
-    await Promise.all(crew().map((agent, index) => agentLoop(agent, index, queue, layer)));
-    if (cancelled) return;
-
-    // Done with the visible part. Remaining targets below the fold keep their observer.
-    running = false;
-    if (host) host.remove();
-    if (!later.length || !observer) finish();
-    else {
-      clearTimeout(safetyTimer);
-      if (pendingStyle) {
-        // Below-the-fold targets stay hidden only until they scroll in; then show the rest.
-        const check = () => {
-          if (targetsIn(document).every((element) => element.hasAttribute(BUILT))) {
-            window.removeEventListener("buildcrew:built", check);
-            finish();
-          }
-        };
-        window.addEventListener("buildcrew:built", check);
-        check();
+    observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!waiting.has(entry.target)) continue;
+        if (entry.isIntersecting) inView.add(entry.target);
+        else inView.delete(entry.target);
       }
-    }
+      scheduleWave();
+    });
+    targetsIn(document).forEach(watch);
+
+    // Keep filters, conditional content and client-rendered widgets usable while
+    // other sections are still waiting. Never observe the crew's shadow tree.
+    contentObserver = new MutationObserver(records => {
+      if (cancelled) return;
+      for (const record of records) {
+        for (const node of record.addedNodes) {
+          if (!(node instanceof Element) || node.localName === "build-crew") continue;
+          if (node.matches(TARGETS)) watch(node);
+          targetsIn(node).forEach(watch);
+        }
+      }
+      for (const element of waiting) {
+        if (element.isConnected) continue;
+        observer.unobserve(element);
+        waiting.delete(element);
+        inView.delete(element);
+      }
+      scheduleWave();
+    });
+    contentObserver.observe(document.body, { childList: true, subtree: true });
+    clearTimeout(safetyTimer);
+    running = false;
+    await drawVisible(true);
   }
 
   function start() {
-    if (!enabled || running || finished) return;
+    if (!enabled || started || finished) return;
+    started = true;
     running = true;
     cancelled = false;
-    run().catch((error) => {
-      console.error("[build-crew]", error);
-      finish();
-    });
+    run().catch(failOpen);
   }
 
   window.BuildCrew = {
     start,
     finish,
     whenBuilt,
+    // Focus and in-page links can expose their destination without cancelling later waves.
+    show(element) {
+      for (let target = element?.closest(TARGETS); target; target = target.parentElement?.closest(TARGETS)) {
+        reveal(target);
+      }
+      if (started) scheduleWave();
+    },
     isRunning: () => running,
     config,
   };

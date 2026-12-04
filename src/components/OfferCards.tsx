@@ -11,7 +11,7 @@ export function OfferCards({offers,english}:{offers:readonly Offer[];english:boo
   {offers.map(([title,description,href],i)=>{
    const Icon=icons[i]||BriefcaseBusiness;
    return <details key={title} className="offer-card group">
-    <summary className="offer-card-summary">
+    <summary className="offer-card-summary" data-build="fade">
       <span className="offer-card-icon"><Icon size={21} strokeWidth={1.6} aria-hidden="true"/></span>
       <span className="offer-card-title">{title}</span>
       <span className="offer-card-toggle"><ChevronDown size={19} aria-hidden="true"/><small>{english?"Details":"Rozwiń"}</small></span>
