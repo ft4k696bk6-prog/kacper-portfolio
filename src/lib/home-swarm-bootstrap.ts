@@ -22,8 +22,16 @@ export const homeSwarmBootstrap = `(() => {
     if (event.target?.closest?.("[data-open-home]")) handOver(event);
   }, options);
   for (const type of ["wheel","touchmove","keydown","scroll"]) addEventListener(type,handOver,options);
-  setTimeout(() => {
+  const failOpen = () => {
     early.abort();
     if (root.dataset.homeIntro === "armed") root.dataset.homeIntro = "skip";
-  }, 2000);
+  };
+  // Give React its hydration window after the page is parsed. Large, bilingual
+  // homepages can spend the entire old timeout receiving HTML and CSS.
+  const loading = document.readyState === "loading";
+  let guard = setTimeout(failOpen, loading ? 8000 : 3000);
+  if (loading) addEventListener("DOMContentLoaded", () => {
+    clearTimeout(guard);
+    guard = setTimeout(failOpen, 3000);
+  }, {once: true, signal: early.signal});
 })();`;
