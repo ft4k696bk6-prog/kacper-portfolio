@@ -24,21 +24,23 @@ export function LanguageProvider({ children, initialLang = "pl" }: { children: R
 
   useEffect(() => {
     if(initialLang==="en")return; // Explicit /en/ pages must not flash Polish from stored preferences.
-    const cookieConsent = localStorage.getItem(COOKIE_CONSENT_KEY);
-    if (cookieConsent !== "accepted") {
-      return;
-    }
-
-    const stored = localStorage.getItem(LANGUAGE_STORAGE_KEY) as Lang | null;
-    if (stored === "pl" || stored === "en") {
-      setLangState(stored);
+    try {
+      if (localStorage.getItem(COOKIE_CONSENT_KEY) !== "accepted") return;
+      const stored = localStorage.getItem(LANGUAGE_STORAGE_KEY);
+      if (stored === "pl" || stored === "en") setLangState(stored);
+    } catch {
+      // The URL's language remains usable when storage is denied.
     }
   }, [initialLang]);
 
   const setLang = (next: Lang) => {
     setLangState(next);
-    if (localStorage.getItem(COOKIE_CONSENT_KEY) === "accepted") {
-      localStorage.setItem(LANGUAGE_STORAGE_KEY, next);
+    try {
+      if (localStorage.getItem(COOKIE_CONSENT_KEY) === "accepted") {
+        localStorage.setItem(LANGUAGE_STORAGE_KEY, next);
+      }
+    } catch {
+      // The selection still applies to the current page.
     }
   };
 

@@ -1,15 +1,610 @@
-.overlay {display:none;position:fixed;inset:0;z-index:150;pointer-events:none;color:#f1f3f6;isolation:isolate}
-:global(html:is([data-home-intro="armed"],[data-home-intro="running"])) .overlay{display:block}
-.visual{position:absolute;inset:0;overflow:hidden}
-:global(html[data-swarm-follow="manual"]) .visual{display:none}
-.cursor{position:absolute;top:0;left:0;display:flex;gap:0;align-items:flex-start;color:var(--swarm-tone,#b7d4ff);opacity:0}
-.cursor svg{width:24px;height:24px;flex:none;filter:drop-shadow(0 3px 4px #000b)}
-.cursor span{margin:14px 0 0 -7px;padding:5px 7px;border:1px solid currentColor;border-radius:4px;background:#0d1016;color:inherit;font:650 10px/1 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.065em;white-space:nowrap;box-shadow:0 3px 12px #0009}
-.progress,.skip{position:absolute;bottom:max(15px,env(safe-area-inset-bottom));display:flex;align-items:center;border:1px solid #ffffff37;border-radius:7px;background:#0d1014ef;min-height:44px}
-.progress{left:max(15px,env(safe-area-inset-left));padding:0 11px 0 7px;gap:7px;font:550 10px/1.2 ui-monospace,monospace;letter-spacing:.035em;text-transform:uppercase}
-.progress b{color:#12161c;background:#c9d7e9;padding:5px 4px;border-radius:4px;font-size:10px}
-.skip{right:max(15px,env(safe-area-inset-right));pointer-events:auto;padding:0 10px;gap:7px;font:650 12px/1.2 system-ui,sans-serif;cursor:pointer}
-.skip:hover{background:#242b33}
-.skip:focus-visible{outline:2px solid #b7d4ff;outline-offset:3px}
-@media(max-width:370px){.progress{max-width:48vw;font-size:8px}.skip{font-size:11px}}
-@media(prefers-reduced-motion:reduce){.overlay{display:none!important}}
+.workspace,
+.canvas { display: contents }
+
+.bar,
+.journal,
+.ruler,
+.sectionMap,
+.textDraft,
+.paragraphDraft,
+.portraitDraft,
+.tileDraft,
+.actionDraft,
+.replay { display: none }
+
+.workspace {
+  --build-panel: #111215;
+  --build-preview: #0c0e12;
+  --build-line: #313640;
+  --build-text: #f3f5f8;
+  --build-muted: #aab3c0;
+  --build-tone: #bdd9fa;
+  --build-active: #1c2633;
+  --build-ease: cubic-bezier(.16, 1, .3, 1);
+}
+
+.workspace[data-phase="verify"] {
+  --build-tone: #a8e1c4;
+  --build-active: #162a24;
+}
+
+.replay {
+  align-items: center;
+  gap: .55rem;
+  min-height: 44px;
+  max-width: 100%;
+  margin-top: 8px;
+  padding: 6px 1px;
+  border: 0;
+  color: #b7c8dd;
+  font-size: .81rem;
+  font-weight: 550;
+  text-align: left;
+  cursor: pointer;
+}
+
+.replay:hover { color: #fff }
+.replay svg { flex: none }
+
+@media (prefers-reduced-motion: no-preference) {
+  .workspace[data-hydrated="true"]:not([data-active="true"]) .replay { display: inline-flex }
+}
+
+:global(html:is([data-home-intro="armed"], [data-home-intro="running"])) .workspace {
+  display: grid;
+  grid-template-columns: minmax(270px, .7fr) minmax(0, 1.86fr);
+  grid-template-areas: "bar bar" "journal canvas";
+  align-items: stretch;
+  width: min(94%, 1336px);
+  margin: 0 auto;
+  padding: 96px 0 42px;
+  color: var(--build-text);
+}
+
+:global(html:is([data-home-intro="armed"], [data-home-intro="running"])) .workspace .replay {
+  display: none;
+}
+
+.bar {
+  grid-area: bar;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 0 0 14px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  min-width: 0;
+  color: var(--build-text);
+  font-size: clamp(1.05rem, 2.5vw, 1.72rem);
+  font-weight: 650;
+  letter-spacing: -.042em;
+  line-height: 1.15;
+}
+
+.brand svg {
+  flex: none;
+  width: 21px;
+  height: 21px;
+  color: var(--build-tone);
+  stroke-width: 1.6;
+}
+
+.skip, .control, .next {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 7px 12px;
+  border: 1px solid var(--build-line);
+  border-radius: 6px;
+  background: #171a20;
+  color: var(--build-text);
+  font-size: .79rem;
+  line-height: 1.2;
+  font-weight: 650;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, transform 140ms var(--build-ease);
+}
+
+.skip svg, .control svg, .next svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+
+.skip:hover, .control:hover { background: #242a33; border-color: #627184 }
+.next {
+  background: #e0ecfa;
+  border-color: #e0ecfa;
+  color: #101623;
+}
+.next:hover { background: #f8fbff; border-color: #f8fbff }
+.skip:active, .control:active, .next:active { transform: scale(.98) }
+.skip:focus-visible, .control:focus-visible, .next:focus-visible, .replay:focus-visible {
+  outline: 2px solid #bdd9fa;
+  outline-offset: 3px;
+}
+
+.journal {
+  grid-area: journal;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0;
+  padding: clamp(15px, 2.3vw, 30px);
+  background: var(--build-panel);
+  border: 1px solid var(--build-line);
+  border-radius: 9px 0 0 9px;
+}
+
+.kicker, .ruler {
+  color: var(--build-muted);
+  font-family: var(--font-geist-mono, ui-monospace), monospace;
+  font-size: .72rem;
+  line-height: 1.3;
+  font-weight: 500;
+  letter-spacing: .075em;
+  text-transform: uppercase;
+}
+
+.brief {
+  margin: 6px 0 19px;
+  color: var(--build-text);
+  font-size: clamp(.95rem, 1.45vw, 1.25rem);
+  font-weight: 600;
+  letter-spacing: -.025em;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+.tasks {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.task {
+  display: grid;
+  grid-template-columns: 19px minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+}
+
+.task + .task { border-top-color: #ffffff0f }
+.task[data-state="active"] {
+  border-color: color-mix(in srgb, var(--build-tone) 30%, var(--build-line));
+  background: var(--build-active);
+}
+.task[data-state="active"] strong { color: var(--build-tone) }
+.task[data-state="pending"] strong { color: var(--build-muted) }
+
+.taskIcon {
+  display: inline-grid;
+  place-items: center;
+  min-width: 19px;
+  min-height: 20px;
+  color: var(--build-muted);
+  font: 500 .69rem/1.1 ui-monospace, monospace;
+}
+.taskIcon svg { width: 15px; height: 15px }
+.task[data-state="active"] .taskIcon { color: var(--build-tone) }
+.task[data-state="done"] .taskIcon { color: #a8e1c4 }
+
+.task strong, .task small { display: block }
+.task strong {
+  color: var(--build-text);
+  font-size: .84rem;
+  line-height: 1.45;
+  letter-spacing: -.01em;
+  font-weight: 650;
+}
+.task small {
+  margin-top: 2px;
+  color: var(--build-muted);
+  font-size: .73rem;
+  line-height: 1.48;
+}
+.task:not([data-state="active"]) small { display: none }
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 17px;
+}
+
+.canvas {
+  grid-area: canvas;
+  min-width: 0;
+  overflow: clip;
+  flex-direction: column;
+  border: 1px solid var(--build-line);
+  border-left: 0;
+  border-radius: 0 9px 9px 0;
+  background: var(--build-preview);
+}
+
+.ruler {
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 43px;
+  padding: 0 17px;
+  border-bottom: 1px solid var(--build-line);
+  background: var(--build-panel);
+}
+
+.ruler svg { flex: none; width: 14px; height: 14px; color: var(--build-tone) }
+.ruler span:last-child {
+  margin-inline-start: auto;
+  color: var(--build-tone);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+:global(html:is([data-home-intro="armed"], [data-home-intro="running"])) .workspace :is(.bar, .journal, .canvas, .ruler) {
+  display: flex;
+}
+
+/* Keep the SSR hero in the document while the initial draft hydrates. */
+:global(html[data-home-intro="armed"]) .workspace :is([data-build-copy], [data-build-scene]) {
+  visibility: hidden;
+}
+
+:global(html:is([data-home-intro="armed"], [data-home-intro="running"])) .workspace .sectionMap {
+  display: grid;
+}
+
+.sectionMap {
+  flex: none;
+  gap: 7px;
+  min-height: 57px;
+  padding: 9px 16px 10px;
+  border-top: 1px solid var(--build-line);
+  background: var(--build-panel);
+}
+
+.mapLabel {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+  color: var(--build-muted);
+  font-size: .73rem;
+  line-height: 1.3;
+}
+.mapLabel strong {
+  color: var(--build-tone);
+  font-weight: 650;
+  text-align: end;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mapTrack {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.mapTrack i {
+  flex: 1 1 0;
+  height: 5px;
+  border-radius: 2px;
+  background: #39414e;
+  transition: background-color 200ms var(--build-ease), box-shadow 200ms var(--build-ease);
+}
+.mapTrack i[data-ready="true"] { background: var(--build-tone) }
+.mapTrack i[data-ready="true"]:not(:has(+ [data-ready="true"])) {
+  box-shadow: 0 0 0 1px var(--build-tone);
+}
+
+:global(html:is([data-home-intro="armed"], [data-home-intro="running"])) .workspace .canvas > :global(#home) {
+  display: grid;
+  grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr);
+  flex: 1;
+  width: 100%;
+  min-height: 440px;
+  margin: 0;
+  padding: clamp(19px, 3vw, 39px);
+  gap: clamp(12px, 1.9vw, 27px);
+  overflow: clip;
+  color: var(--build-text);
+  background-color: var(--build-preview);
+  background-image: radial-gradient(circle, #a5c4ef25 .8px, transparent .9px);
+  background-size: 15px 15px;
+}
+:global(html:is([data-home-intro="armed"], [data-home-intro="running"])) .workspace .canvas :global(#hero-title) {
+  max-width: 15ch;
+  margin: 11px 0 15px;
+  font-size: clamp(27px, 3.3vw, 55px);
+  font-weight: 600;
+  letter-spacing: -.057em;
+  line-height: 1.03;
+  text-wrap: balance;
+}
+
+:global(html:is([data-home-intro="armed"], [data-home-intro="running"])) .workspace [data-build-copy] {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0;
+}
+:global(html:is([data-home-intro="armed"], [data-home-intro="running"])) .workspace [data-build-intro] {
+  font-size: clamp(13px, 1.15vw, 15px);
+  line-height: 1.55;
+}
+:global(html:is([data-home-intro="armed"], [data-home-intro="running"])) .workspace [data-build-actions] {
+  min-height: 44px;
+  margin-top: 15px;
+  gap: 6px;
+}
+:global(html:is([data-home-intro="armed"], [data-home-intro="running"])) .workspace [data-build-actions] > a {
+  min-height: 40px;
+  padding: 8px 10px;
+  gap: 6px;
+  font-size: .71rem;
+  line-height: 1.22;
+}
+:global(html:is([data-home-intro="armed"], [data-home-intro="running"])) .workspace [data-build-actions] > a > svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+:global(html:is([data-home-intro="armed"], [data-home-intro="running"])) .workspace [data-build-scene] {
+  height: clamp(315px, 35vw, 465px);
+  margin: 0;
+}
+:global(html:is([data-home-intro="armed"], [data-home-intro="running"])) .workspace [data-build-portrait] {
+  inset: auto 3% 1% auto;
+  width: 78%;
+  height: 94%;
+}
+:global(html:is([data-home-intro="armed"], [data-home-intro="running"])) .workspace [data-build-tile] {
+  animation: none;
+  border-radius: 7px;
+}
+:global(html:is([data-home-intro="armed"], [data-home-intro="running"])) .workspace [data-build-tile] img {
+  animation: none;
+  filter: none;
+}
+:global(html:is([data-home-intro="armed"], [data-home-intro="running"])) .workspace [data-build-tile] div::after {
+  animation: none;
+}
+:global(html:is([data-home-intro="armed"], [data-home-intro="running"])) .workspace [data-build-tile] > div:last-child:has(strong) {
+  min-height: 27px;
+  padding: 4px 6px;
+  gap: 2px;
+}
+:global(html:is([data-home-intro="armed"], [data-home-intro="running"])) .workspace [data-build-tile] strong {
+  font-size: .68rem;
+  line-height: 1.18;
+}
+:global(html:is([data-home-intro="armed"], [data-home-intro="running"])) .workspace [data-build-tile] svg {
+  width: 11px;
+  height: 11px;
+}
+
+:global(html:is([data-home-intro="armed"], [data-home-intro="running"])) .workspace :is(.textDraft, .paragraphDraft, .portraitDraft, .tileDraft, .actionDraft) {
+  display: grid;
+}
+
+.textDraft, .paragraphDraft {
+  gap: 7px;
+  align-content: center;
+  max-width: 100%;
+}
+.textDraft {
+  min-height: clamp(92px, 10.1vw, 146px);
+  margin: 5px 0 9px;
+}
+.paragraphDraft {
+  min-height: 58px;
+  gap: 6px;
+}
+.textDraft i, .paragraphDraft i {
+  display: block;
+  width: 90%;
+  height: 9px;
+  border-radius: 2px;
+  background: #2a3849;
+}
+.textDraft i { height: clamp(10px, 1.4vw, 19px) }
+.textDraft i:nth-child(2) { width: 82% }
+.textDraft i:nth-child(3) { width: 56% }
+.paragraphDraft i:nth-child(2) { width: 87% }
+.paragraphDraft i:nth-child(3) { width: 63% }
+
+.portraitDraft, .tileDraft, .actionDraft {
+  border: 1px dashed #6a8bac;
+  background-color: #1a2532;
+  background-image:
+    linear-gradient(to right, #54729928 1px, transparent 1px),
+    linear-gradient(to bottom, #54729928 1px, transparent 1px);
+  background-size: 15px 15px;
+}
+.portraitDraft {
+  position: absolute;
+  inset: 3% 7% 3%;
+  border-radius: 6px;
+}
+.portraitDraft::before, .portraitDraft::after {
+  content: "";
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  border-style: solid;
+  border-color: #b2ccef;
+}
+.portraitDraft::before { top: -1px; left: -1px; border-width: 1px 0 0 1px }
+.portraitDraft::after { right: -1px; bottom: -1px; border-width: 0 1px 1px 0 }
+.tileDraft { width: 100%; aspect-ratio: 1.42; border-radius: 5px }
+.actionDraft { width: min(100%, 135px); min-height: 40px; border-radius: 5px }
+.actionDraft + .actionDraft { width: min(100%, 105px) }
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-home-intro="running"]) .workspace :global(#hero-title) > span:not(.textDraft),
+  :global(html[data-home-intro="running"]) .workspace [data-build-intro] > .arrive {
+    animation: build-type 410ms var(--build-ease) both;
+  }
+  :global(html[data-home-intro="running"]) .workspace :global(#hero-title) > span + span {
+    animation-delay: 80ms;
+  }
+  :global(html[data-home-intro="running"]) .workspace a[data-build-tile],
+  :global(html[data-home-intro="running"]) .workspace [data-build-portrait] > img,
+  :global(html[data-home-intro="running"]) .workspace [data-build-actions] > a {
+    animation: build-place 460ms var(--build-ease) both;
+  }
+  :global(html[data-home-intro="running"]) .workspace [data-build-actions] > a:nth-child(2) {
+    animation-delay: 85ms;
+  }
+  :global(html[data-home-intro="running"]) .workspace [data-build-actions] > a:nth-child(3) {
+    animation-delay: 155ms;
+  }
+}
+@keyframes build-type {
+  from { opacity: 0; translate: 0 7px; clip-path: inset(0 0 100% 0) }
+  to { opacity: 1; translate: 0 0; clip-path: inset(0) }
+}
+@keyframes build-place {
+  from { opacity: .14; translate: 0 10px; scale: .975 }
+  to { opacity: 1; translate: 0 0; scale: 1 }
+}
+
+@media (max-width: 850px) {
+  :global(html:is([data-home-intro="armed"], [data-home-intro="running"])) .workspace {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "bar" "journal" "canvas";
+    width: calc(100% - 32px);
+    padding: 79px 0 26px;
+  }
+  .bar { padding-bottom: 9px }
+  .brand { gap: 6px }
+  .brand svg { width: 18px; height: 18px }
+  .skip, .control, .next { padding-inline: 9px; font-size: .75rem }
+  .journal { padding: 12px; border-radius: 8px 8px 0 0 }
+  .brief { margin: 3px 0 8px; max-width: 48ch; font-size: .93rem }
+  .tasks { gap: 0 }
+  .task { min-height: 59px; padding: 7px }
+  .tasks:has(.task[data-state="active"]) .task:not([data-state="active"]) { display: none }
+  .tasks:not(:has(.task[data-state="active"])) .task:not(:last-child) { display: none }
+  .task small { font-size: .74rem; line-height: 1.35 }
+  .controls { padding-top: 8px }
+  .canvas {
+    border-left: 1px solid var(--build-line);
+    border-top: 0;
+    border-radius: 0 0 8px 8px;
+  }
+  .ruler { min-height: 35px; padding-inline: 11px; font-size: .69rem }
+  .sectionMap { min-height: 52px; padding: 7px 11px 9px }
+  .mapLabel { gap: 5px; font-size: .72rem }
+  .mapTrack { gap: 3px }
+
+  :global(html:is([data-home-intro="armed"], [data-home-intro="running"])) .workspace .canvas > :global(#home) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, .82fr);
+    align-items: center;
+    min-height: 295px;
+    padding: 12px;
+    gap: 6px;
+  }
+  :global(html:is([data-home-intro="armed"], [data-home-intro="running"])) .workspace .canvas :global(#hero-title) {
+    margin: 7px 0 10px;
+    font-size: clamp(22px, 5.2vw, 34px);
+    line-height: 1.06;
+    text-wrap: initial;
+  }
+  :global(html:is([data-home-intro="armed"], [data-home-intro="running"])) .workspace [data-build-intro] {
+    font-size: .74rem;
+    line-height: 1.35;
+  }
+  :global(html:is([data-home-intro="armed"], [data-home-intro="running"])) .workspace [data-build-scene] {
+    height: clamp(207px, 62vw, 337px);
+  }
+  :global(html:is([data-home-intro="armed"], [data-home-intro="running"])) .workspace [data-build-portrait] {
+    inset: auto -9% 12% auto;
+    width: 87%;
+    height: 86%;
+  }
+  :global(html:is([data-home-intro="armed"], [data-home-intro="running"])) .workspace [data-build-tile] {
+    border-radius: 4px;
+  }
+  :global(html:is([data-home-intro="armed"], [data-home-intro="running"])) .workspace [data-build-tile="0"] {
+    left: 0;
+    top: 8%;
+    width: 58%;
+    transform: rotate(-2deg);
+  }
+  :global(html:is([data-home-intro="armed"], [data-home-intro="running"])) .workspace [data-build-tile="1"] {
+    width: 55%;
+    left: -1%;
+    right: auto;
+    top: 43%;
+    transform: rotate(2deg);
+  }
+  :global(html:is([data-home-intro="armed"], [data-home-intro="running"])) .workspace [data-build-tile="2"] {
+    width: 72%;
+    left: 3%;
+    bottom: 1%;
+    transform: rotate(-2deg);
+  }
+  :global(html:is([data-home-intro="armed"], [data-home-intro="running"])) .workspace [data-build-actions] {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    margin-top: 9px;
+  }
+  :global(html:is([data-home-intro="armed"], [data-home-intro="running"])) .workspace [data-build-actions] > a {
+    flex: none;
+    width: fit-content;
+    min-height: 36px;
+    padding: 5px 6px;
+    border-radius: 4px;
+    gap: 4px;
+    font-size: .68rem;
+  }
+  :global(html:is([data-home-intro="armed"], [data-home-intro="running"])) .workspace [data-build-actions] > a > svg {
+    width: 10px;
+    height: 10px;
+  }
+  .textDraft { min-height: 72px }
+  .paragraphDraft { min-height: 35px }
+  .paragraphDraft i { height: 5px }
+  .portraitDraft { inset: 6% 1% 4% }
+  .actionDraft { min-height: 36px }
+}
+
+@media (max-width: 365px) {
+  :global(html:is([data-home-intro="armed"], [data-home-intro="running"])) .workspace {
+    width: calc(100% - 24px);
+  }
+  .skip { padding-inline: 7px }
+  .journal { padding: 9px 10px }
+  .task { min-height: 53px }
+  :global(html:is([data-home-intro="armed"], [data-home-intro="running"])) .workspace [data-build-intro] {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    overflow: hidden;
+  }
+  :global(html:is([data-home-intro="armed"], [data-home-intro="running"])) .workspace .canvas > :global(#home) {
+    padding: 8px;
+    min-height: 275px;
+  }
+  .brand svg { width: 14px; height: 14px }
+}

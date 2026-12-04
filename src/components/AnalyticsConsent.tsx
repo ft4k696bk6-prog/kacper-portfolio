@@ -20,18 +20,31 @@ export function AnalyticsConsent() {
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    localStorage.removeItem(LEGACY_ANALYTICS_CONSENT_KEY);
-    const stored = localStorage.getItem(COOKIE_CONSENT_KEY);
-    setConsent(stored === "accepted" || stored === "rejected" ? stored : null);
-    setLoaded(true);
+    try {
+      localStorage.removeItem(LEGACY_ANALYTICS_CONSENT_KEY);
+      const stored = localStorage.getItem(COOKIE_CONSENT_KEY);
+      setConsent(stored === "accepted" || stored === "rejected" ? stored : null);
+      setLoaded(true);
+    } catch {
+      // Leave analytics disabled when consent cannot be read.
+    }
   }, []);
 
   function choose(next: Exclude<ConsentState, null>) {
-    localStorage.setItem(COOKIE_CONSENT_KEY, next);
-    if (next === "accepted") {
-      localStorage.setItem(LANGUAGE_STORAGE_KEY, lang);
-    } else {
-      localStorage.removeItem(LANGUAGE_STORAGE_KEY);
+    try {
+      localStorage.setItem(COOKIE_CONSENT_KEY, next);
+    } catch {
+      // Keep tracking disabled when the consent choice cannot be saved.
+      if (next === "accepted") return;
+    }
+    try {
+      if (next === "accepted") {
+        localStorage.setItem(LANGUAGE_STORAGE_KEY, lang);
+      } else {
+        localStorage.removeItem(LANGUAGE_STORAGE_KEY);
+      }
+    } catch {
+      // Language persistence is optional.
     }
     setConsent(next);
     window.dispatchEvent(new CustomEvent(COOKIE_CONSENT_EVENT, { detail: { consent: next } }));

@@ -8,7 +8,7 @@ const read = (relativePath: string) => readFileSync(new URL(relativePath, import
 function simulate({
   pathname = "/", hash = "", reduce = false, store = new Map<string,string>(), denied = false
 } = {}) {
-  const root: {dataset: {homeIntro?: string, swarmFollow?: string}} = {dataset:{}};
+  const root: {dataset: {homeIntro?: string}} = {dataset:{}};
   const timers: (() => void)[] = [];
   const listeners = new Map<string,(event:{type:string,deltaY?:number,key?:string})=>void>();
   vm.runInNewContext(homeSwarmBootstrap, {
@@ -50,12 +50,11 @@ describe("homepage swarm bootstrap",() => {
   it("preserves a visitor scroll gesture even before the app hydrates or scrollY changes", () => {
     const {root,listeners}=simulate();
     listeners.get("wheel")?.({type:"wheel",deltaY:-3});
-    expect(root.dataset.swarmFollow).toBe("manual");
-    expect(root.dataset.homeIntro).toBe("armed");
+    expect(root.dataset.homeIntro).toBe("skip");
     const ignored=simulate();
     ignored.listeners.get("wheel")?.({type:"wheel",deltaY:0});
     ignored.listeners.get("keydown")?.({type:"keydown",key:"A"});
-    expect(ignored.root.dataset.swarmFollow).toBeUndefined();
+    expect(ignored.root.dataset.homeIntro).toBe("armed");
   });
 
   it("preserves the original layout, stage assets and consent",() => {
@@ -69,12 +68,8 @@ describe("homepage swarm bootstrap",() => {
     for (const asset of ["/images/profile-3-cutout.png","/images/projects/starcars-live-current.jpg","/images/projects/isto-live-nov08.jpg","/images/projects/bcrm-admin-dashboard.jpg"]) {
       expect(homepage).toContain(asset);
     }
-    expect(globals).toContain('[data-home-swarm]>section:not(#home)');
+    expect(globals).not.toContain("swarmBuildReveal");
     expect(globals).toContain('html:is([data-home-intro="armed"],[data-home-intro="running"]) .cookie-consent-banner');
-    expect(swarm).toContain('attach("wheel",wheel,');
-    expect(swarm).toContain('attach("touchstart",detach,');
-    expect(swarm).toContain('attach("scroll",scrollGuard,');
-    expect(swarm).not.toContain('preventDefault');
-    expect(swarm).not.toContain('style.overflow');
+    expect(swarm).not.toMatch(/scrollTo\(|scrollIntoView\(|preventDefault|style\.overflow/);
   });
 });

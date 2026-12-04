@@ -1,215 +1,245 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { Children, Fragment, createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { flushSync } from "react-dom";
+import { ArrowRight, ArrowUpRight, Check, Crosshair, Image as ImageIcon, Layers3, Link2, Pause, Play, RotateCcw, ScanLine, Type, Workflow, PanelsTopLeft } from "lucide-react";
 import styles from "./HomeSwarm.module.css";
 
-const TEAMS = [
-  { pl: "Układ", en: "Layout", tone: "#b7d4ff" },
-  { pl: "Treść", en: "Copy", tone: "#ddc2fc" },
-  { pl: "Projekty", en: "Projects", tone: "#9ce5d2" }
-] as const;
-const NAMES = [
-  ["Nawigacja", "Navigation", 0], ["Nagłówek", "Headline", 1],
-  ["Opis", "Intro", 1], ["Wezwania do działania", "Actions", 0], ["Realizacje", "Project covers", 2],
-  ["Współprace", "Clients", 2], ["Projekty", "Selected work", 2],
-  ["Opinie", "Testimonials", 1], ["Partnerstwo", "Partnership", 0],
-  ["Oferta", "Services", 1], ["Cennik", "Pricing", 0], ["Narzędzia", "Tools", 2],
-  ["Poradniki", "Guides", 1], ["Katalog usług", "Service directory", 0],
-  ["O mnie", "About", 1], ["FAQ", "FAQ", 1], ["Kontakt", "Contact", 0], ["Stopka", "Footer", 2],
-] as const;
-const START = 170;
-const STEP = 585;
-const clamp = (x: number, min: number, max: number) => Math.min(max, Math.max(min, x));
-const ease = (x: number) => x * x * (3 - 2 * x);
-const scrollKeys = new Set(["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " ", "Tab"]);
+type Language = "pl" | "en";
+type Job = "layout" | "copy" | "media" | "sections" | "links" | "verify";
+type Part = "title" | "intro" | "portrait" | "project" | "actions";
 
-export function HomeSwarm({ lang }: { lang: "pl" | "en" }) {
-  const layer = useRef<HTMLDivElement>(null);
-  const marker = useRef<HTMLSpanElement>(null);
-  const stop = useRef<() => void>(() => {});
-  const language = useRef(lang);
-  useEffect(() => { language.current = lang; }, [lang]);
+const jobs = {
+  layout: { icon: Layers3, pl: "Rozplanuj stronę", en: "Lay out the page", duration: 2300 },
+  copy: { icon: Type, pl: "Złóż nagłówek i opis", en: "Set the headline and copy", duration: 2400 },
+  media: { icon: ImageIcon, pl: "Osadź realizacje", en: "Place the project work", duration: 3200 },
+  sections: { icon: PanelsTopLeft, pl: "Zamontuj sekcje strony", en: "Assemble the page sections", duration: 3100 },
+  links: { icon: Link2, pl: "Połącz ofertę z kontaktem", en: "Connect the contact links", duration: 2000 },
+  verify: { icon: ScanLine, pl: "Sprawdź gotowy widok", en: "Check the finished page", duration: 2200 },
+} as const;
+
+const defaultPlan: Job[] = ["layout", "copy", "media", "sections", "links", "verify"];
+const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+type Run = {
+  plan: Job[];
+  step: number;
+  mediaCount: number;
+  projectCount: number;
+  sections: { label: string; height: number; preserve: boolean }[];
+  sectionCount: number;
+};
+
+const StudioContext = createContext<{
+  run: Run | null;
+  hydrated: boolean;
+  replay: () => void;
+}>({ run: null, hydrated: false, replay: () => {} });
+
+/** The SSR and finished trees use the very same content. Only an active build mounts
+ * a drafting shape until the responsible job places the actual element into its slot. */
+export function BuildPart({ part, index = 0, frameClass, children }: {
+  part: Part; index?: number; frameClass?: string; children: ReactNode;
+}) {
+  const { run } = useContext(StudioContext);
+  if (!run) return children;
+  const job = part === "actions" ? "links" : part === "portrait" || part === "project" ? "media" : "copy";
+  const placed = run.plan.indexOf(job) <= run.step;
+  if (placed && (part !== "project" || index < run.mediaCount)) {
+    return part === "intro" ? <span className={styles.arrive}>{children}</span> : children;
+  }
+  if (part === "project") return <div className={frameClass} aria-hidden="true" data-build-tile={index}><div className={styles.tileDraft}/></div>;
+  const draft = { title: styles.textDraft, intro: styles.paragraphDraft, portrait: styles.portraitDraft, actions: styles.actionDraft };
+  return <span aria-hidden="true" className={draft[part]}><i/><i/><i/></span>;
+}
+
+export function HomeBuildReplay({ lang }: { lang: Language }) {
+  const { replay, hydrated, run } = useContext(StudioContext);
+  if (!hydrated || run) return null;
+  return <button type="button" className={styles.replay} data-hydrated="true" onClick={replay}>
+    <RotateCcw size={14} aria-hidden="true"/>{lang === "pl" ? "Powtórz budowę" : "Replay build"}
+  </button>;
+}
+
+function inspect(home: HTMLElement) {
+  const links = [...home.querySelectorAll<HTMLAnchorElement>('[data-build-actions] a[href^="#"]')];
+  const images = [...home.querySelectorAll<HTMLImageElement>("[data-build-scene] img")];
+  const connected = links.filter(a => document.getElementById(a.hash.slice(1))).length;
+  const loaded = images.filter(img => img.complete && img.naturalWidth > 0).length;
+  return { connected, total: links.length, loaded, images: images.length };
+}
+
+export function HomeSwarm({ lang, hero, children }: { lang: Language; hero: ReactNode; children: ReactNode }) {
+  const pl = lang === "pl";
+  const workspace = useRef<HTMLDivElement>(null);
+  const skip = useRef<HTMLButtonElement>(null);
+  const [hydrated, setHydrated] = useState(false);
+  const [run, setRun] = useState<Run | null>(null);
+  const [paused, setPaused] = useState(false);
+  const [width, setWidth] = useState(0);
+  const [checks, setChecks] = useState<ReturnType<typeof inspect> | null>(null);
+  const phase = run?.plan[run.step];
+  const running = Boolean(run);
+  const finish = useCallback((focus = false) => {
+    document.documentElement.dataset.homeIntro = "skip";
+    setRun(null);
+    setPaused(false);
+    if (focus) {
+      const title = document.getElementById("hero-title");
+      if (title) { title.tabIndex = -1; title.focus({ preventScroll: true }); }
+    }
+  }, []);
+  const start = useCallback((manual = false) => {
+    const node = workspace.current;
+    if (!node || reduced()) { finish(); return; }
+    // Read the delivered page before replacing any slots. Small screens start with copy.
+    const bodySections = [...(node.closest("main")?.querySelectorAll<HTMLElement>(":scope > section") ?? [])];
+    const sections = bodySections.map(section => ({
+      label: section.querySelector("h2")?.textContent?.trim() || section.id,
+      height: section.getBoundingClientRect().height,
+      // Preserve filled forms and interactive state when replaying an existing page.
+      preserve: manual || Boolean(section.querySelector("form")),
+    }));
+    const projectCount = node.querySelectorAll("a[data-build-tile]").length;
+    const plan = [...defaultPlan];
+    if (document.documentElement.clientWidth >= 900) plan.splice(1, 2, "media", "copy");
+    document.documentElement.dataset.homeIntro = "running";
+    setPaused(false);
+    setChecks(null);
+    setRun({ plan, projectCount, mediaCount: 0, sections, sectionCount: 0, step: 0 });
+    if (manual) skip.current?.focus({ preventScroll: true });
+  }, [finish]);
+
+  useLayoutEffect(() => {
+    setHydrated(true);
+    if (document.documentElement.dataset.homeIntro === "armed") {
+      if (location.hash || window.scrollY > 3) finish();
+      else start();
+    }
+    return () => { document.documentElement.dataset.homeIntro = "skip"; };
+  }, [finish, start]);
 
   useEffect(() => {
-    const root = document.documentElement;
-    if (root.dataset.homeIntro !== "armed") return;
-    const main = document.querySelector<HTMLElement>("[data-home-swarm]");
-    const hero = main?.querySelector("#home");
-    const hud = layer.current;
-    const progress = marker.current;
-    if (!hud || !main || !hero || !progress || location.hash) {
-      root.dataset.homeIntro = "skip";
-      return;
-    }
-    const nav = document.querySelector<HTMLElement>(".site-nav");
-    const footer = document.querySelector<HTMLElement>(".site-footer");
-    const cursor = [...hud.querySelectorAll<HTMLElement>("[data-swarm-cursor]")];
+    if (!running || !workspace.current) return;
+    document.documentElement.dataset.homeIntro = "running";
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const stages = [
-      nav, ...Array.from(hero.querySelectorAll<HTMLElement>("[data-swarm-hero]")),
-      ...Array.from(main.querySelectorAll<HTMLElement>(":scope > section:not(#home)")),
-      footer,
-    ].filter((el): el is HTMLElement => Boolean(el));
-    // English omits a long Polish-only catalogue; tie labels to the sections,
-    // not to animated copies or positions of translated content.
-    const namedStages = stages.map((el, index) => {
-      const byId: Record<string, number> = {
-        collaborations: 5, projects: 6, services: 9, cennik: 10, tools: 11,
-        guides: 12, about: 14, faq: 15, contact: 16,
-      };
-      let name = index;
-      if (el.id && el.id in byId) name = byId[el.id];
-      else if (el === footer) name = 17;
-      else if (el.getAttribute("aria-labelledby") === "leadership-intro") name = 8;
-      else if (el.getAttribute("aria-labelledby") === "home-services-heading") name = 13;
-      return { el, meta:NAMES[clamp(name, 0, NAMES.length - 1)] };
-    });
-    let detached = root.dataset.swarmFollow === "manual" || scrollY > 3;
-    let done = false;
-    let frame = 0;
-    let watchdog = 0;
-    let current = 0;
-    let flightTo = scrollY;
-    let flightFrom = scrollY;
-    let expected = scrollY;
-    let flightAt = 0;
-    let flightTime = 0;
-    const started = performance.now();
-    const observer = new AbortController();
-    const anims = new Set<Animation>();
-    const length = namedStages.length;
-    const heroCount = 5;
-    const attach = (name: keyof WindowEventMap, fn: EventListener, opts: AddEventListenerOptions = {}) => {
-      window.addEventListener(name, fn, { ...opts, signal: observer.signal });
+    const controller = new AbortController();
+    const options = { capture: true, passive: true, signal: controller.signal };
+    // Restore anchor destinations before the browser performs its native scroll or link action.
+    const stop = () => flushSync(() => finish());
+    const keyboard = (event: KeyboardEvent) => {
+      if (event.key === "Escape") { finish(true); return; }
+      const insideControls = event.target instanceof Element && event.target.closest("[data-build-controls]");
+      if (!insideControls && ["Tab", "PageDown", "PageUp", "Home", "End", " ", "ArrowUp", "ArrowDown"].includes(event.key)) stop();
     };
-    const release = (withFocus = false) => {
-      if (done) return;
-      done = true;
-      observer.abort();
-      media.removeEventListener("change", onReduced);
-      cancelAnimationFrame(frame);
-      clearTimeout(watchdog);
-      anims.forEach(a => a.cancel());
-      stages.forEach(el => { delete el.dataset.swarmRevealed; });
-      root.dataset.homeIntro = "skip";
-      delete root.dataset.swarmFollow;
-      cursor.forEach(el => { el.style.opacity = "0"; });
-      if(withFocus) {
-        const heading = document.getElementById("hero-title");
-        if (heading) {
-          heading.tabIndex = -1;
-          heading.focus({preventScroll: true});
-        }
-      }
+    const leaveForLink = (event: Event) => {
+      if (event.target instanceof Element && event.target.closest("a[href]")) stop();
     };
-    const detach = () => {
-      if (done || detached) return;
-      detached = true;
-      root.dataset.swarmFollow = "manual";
-      cursor.forEach(el => { el.style.opacity = "0"; });
-    };
-    function onReduced(event: MediaQueryListEvent) { if (event.matches) release(); }
-    const wheel = (event: Event) => { if ((event as WheelEvent).deltaY) detach(); };
-    const pointerDown = (event: Event) => {
-      const e = event as PointerEvent;
-      if (e.pointerType === "touch" || e.clientX >= root.clientWidth ||
-          (e.pointerType !== "mouse" && e.pointerType !== "pen")) detach();
-    };
-    const keyDown = (event: Event) => {
-      const e = event as KeyboardEvent;
-      if (e.key === "Escape") { release(true); return; }
-      if (!scrollKeys.has(e.key)) return;
-      detach();
-    };
-    const scrollGuard = () => {
-      if (!detached && Math.abs(scrollY - expected) > 3) detach();
-    };
-    const move = (item: HTMLElement, now: number) => {
-      if (detached) return;
-      const rect = item.getBoundingClientRect();
-      const max = Math.max(0, document.documentElement.scrollHeight - innerHeight);
-      const above = Math.min(140, innerHeight * .17);
-      const next = clamp(Math.round(rect.top + scrollY - above), 0, max);
-      if (next <= scrollY + 2) return;
-      flightFrom = scrollY;
-      flightTo = next;
-      flightAt = now;
-      flightTime = STEP * .91;
-    };
-    const flash = (el: HTMLElement, tone: string, agent: HTMLElement|undefined) => {
-      if (detached || !agent || !el.animate) return;
-      const r = el.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > innerHeight - 36) return;
-      const width = root.clientWidth;
-      const x = clamp(r.left + Math.min(76,r.width*.14), 12, Math.max(12,width-112));
-      const y = clamp(r.top + Math.min(49,r.height*.19), 23, innerHeight-50);
-      const fromX = clamp(x + (agent.dataset.swarmCursor === "1" ? -67 : 68),8,Math.max(8,width-100));
-      const fromY = clamp(y + (agent.dataset.swarmCursor === "2" ? 65 : -58),8,innerHeight-35);
-      agent.style.setProperty("--swarm-tone", tone);
-      const a = agent.animate([
-        { opacity:0,transform:`translate3d(${fromX}px,${fromY}px,0)` },
-        { opacity:1,transform:`translate3d(${x}px,${y}px,0)`,offset:.4 },
-        { opacity:1,transform:`translate3d(${x}px,${y}px,0)`,offset:.7 },
-        { opacity:0,transform:`translate3d(${x+12}px,${y+8}px,0)` }
-      ], {duration:510,easing:"cubic-bezier(.18,.75,.22,1)"});
-      anims.add(a);
-      a.onfinish=()=>anims.delete(a);
-    };
-    const reveal = (index: number) => {
-      const { el, meta } = namedStages[index];
-      el.dataset.swarmRevealed = "true";
-      const team = TEAMS[meta[2]];
-      flash(el,team.tone,cursor[meta[2]]);
-      const title = meta[language.current === "pl" ? 0 : 1];
-      progress.textContent = `${String(index+1).padStart(2,"0")} / ${length} · ${title}`;
-    };
-    const tick = (now: number) => {
-      if (done) return;
-      scrollGuard();
-      const elapsed = now - started;
-      const due = (i: number) => i < heroCount ? START + i * 220 : START + (heroCount - 1) * 220 + (i - heroCount + 1) * STEP;
-      if (!detached && current >= heroCount && current < length &&
-          now > flightAt+flightTime && elapsed >= due(current)-STEP*.87) {
-        move(namedStages[current].el,now);
-      }
-      if (!detached && flightTime && now <= flightAt + flightTime + 24) {
-        expected = Math.round(flightFrom + (flightTo-flightFrom)*ease(clamp((now-flightAt)/flightTime,0,1)));
-        window.scrollTo({top:expected, behavior:"instant"});
-      }
-      while (current < length && elapsed >= due(current)) {
-        reveal(current++);
-      }
-      if (current === length && elapsed >= due(length-1)+530) {
-        release();
-      } else {
-        frame = requestAnimationFrame(tick);
-      }
-    };
-    stop.current = () => release(true);
-    root.dataset.homeIntro = "running";
-    root.dataset.swarmFollow = detached ? "manual" : "auto";
-    attach("wheel",wheel,{passive:true,capture:true});
-    attach("pointerdown",pointerDown,{passive:true,capture:true});
-    attach("touchstart",detach,{passive:true,capture:true});
-    attach("keydown",keyDown,{capture:true});
-    attach("scroll",scrollGuard,{passive:true});
-    attach("hashchange",()=>release());
-    attach("pagehide",()=>release());
-    attach("blur",detach);
-    media.addEventListener("change", onReduced);
-    watchdog=window.setTimeout(()=>release(),11000);
-    frame=requestAnimationFrame(tick);
-    return () => { release(); stop.current = () => {}; };
-  }, []);
+    const viewportChanged = () => { if (media.matches) stop(); };
+    const measure = () => setWidth(Math.round(workspace.current?.querySelector("#home")?.getBoundingClientRect().width || 0));
+    const resize = new ResizeObserver(measure);
+    resize.observe(workspace.current);
+    measure();
+    window.addEventListener("wheel", event => { if (event.deltaY) stop(); }, options);
+    window.addEventListener("touchmove", stop, options);
+    window.addEventListener("scroll", stop, { passive: true, signal: controller.signal });
+    window.addEventListener("keydown", keyboard, options);
+    window.addEventListener("click", leaveForLink, options);
+    window.addEventListener("hashchange", stop, options);
+    window.addEventListener("pagehide", stop, options);
+    media.addEventListener("change", viewportChanged);
+    return () => { controller.abort(); resize.disconnect(); media.removeEventListener("change", viewportChanged); };
+  }, [running, finish]);
 
-  return <div ref={layer} className={styles.overlay}>
-    <div className={styles.visual} aria-hidden="true">
-      {TEAMS.map((team,i)=><div className={styles.cursor} key={team.en} data-swarm-cursor={i}>
-        <svg viewBox="0 0 24 24" fill="none"><path fill="currentColor" stroke="#08080a" strokeWidth="1.1" d="M3 2.8 20 12.2l-7.3 1.15-3.5 6.55L3 2.8Z"/></svg>
-        <span>{team[lang]}</span>
-      </div>)}
-      <div className={styles.progress}><b>KB</b><span ref={marker}>{lang==="pl"?"00 · Budowa strony":"00 · Building page"}</span></div>
+  const advance = useCallback(() => {
+    if (!run) return;
+    if (run.step === run.plan.length - 1) {
+      finish(workspace.current?.contains(document.activeElement));
+    } else {
+      setRun({ ...run, mediaCount: phase === "media" ? run.projectCount : run.mediaCount, sectionCount: phase === "sections" ? run.sections.length : run.sectionCount, step: run.step + 1 });
+    }
+  }, [run, phase, finish]);
+
+  // Place the portfolio items separately. Both pause and manual advance operate
+  // on the same React tree, so advancing early still installs every remaining item.
+  useEffect(() => {
+    if (!phase || !run || paused) return;
+    if (phase === "media" && run.mediaCount < run.projectCount) {
+      const timer = window.setTimeout(() => setRun({ ...run, mediaCount: run.mediaCount + 1 }), 480);
+      return () => clearTimeout(timer);
+    }
+    if (phase === "sections" && run.sectionCount < run.sections.length) {
+      const timer = window.setTimeout(() => setRun({ ...run, sectionCount: run.sectionCount + 1 }), 175);
+      return () => clearTimeout(timer);
+    }
+    const remaining = phase === "media" ? jobs.media.duration - run.projectCount * 480
+      : phase === "sections" ? jobs.sections.duration - run.sections.length * 175 : jobs[phase].duration;
+    const timer = window.setTimeout(advance, Math.max(950, remaining));
+    return () => clearTimeout(timer);
+  }, [phase, run, paused, advance]);
+
+  useEffect(() => {
+    const node = workspace.current;
+    if (!node || (phase !== "verify" && phase !== "links")) return;
+    const read = () => setChecks(inspect(node));
+    read();
+    node.addEventListener("load", read, true);
+    node.addEventListener("error", read, true);
+    return () => { node.removeEventListener("load", read, true); node.removeEventListener("error", read, true); };
+  }, [phase]);
+
+  const detail = (job: Job) => {
+    if (!run) return "";
+    switch (job) {
+      case "layout": return pl ? `Sekcje strony: ${run.sections.length + 1} · siatka ${width} px` : `${run.sections.length + 1} page sections · ${width} px grid`;
+      case "copy": return pl ? "Nagłówek H1 i opis usług" : "Page heading and service introduction";
+      case "media": return pl ? `Portret i realizacje · ${run.mediaCount}/${run.projectCount}` : `Portrait and projects · ${run.mediaCount}/${run.projectCount}`;
+      case "sections": return pl ? `Komponenty · ${run.sectionCount}/${run.sections.length}` : `Components · ${run.sectionCount}/${run.sections.length}`;
+      case "links": return pl ? "Realizacje i formularz wyceny" : "Projects and quote form";
+      case "verify": return checks ? (pl ? `Odnośniki ${checks.connected}/${checks.total} · obrazy ${checks.loaded}/${checks.images}` : `Anchors ${checks.connected}/${checks.total} · images ${checks.loaded}/${checks.images}`) : (pl ? "Odczyt elementów strony…" : "Inspecting the page…");
+    }
+  };
+  return <StudioContext.Provider value={{ run, hydrated, replay: () => start(true) }}>
+    <div ref={workspace} className={styles.workspace} data-active={running} data-hydrated={hydrated} data-phase={phase}>
+      <div className={styles.bar} data-build-controls>
+        <span className={styles.brand}><Workflow size={21} aria-hidden="true"/> Agentic Build</span>
+        <button ref={skip} type="button" className={styles.skip} onClick={() => finish(true)}>{pl ? "Przejdź do strony" : "Open site"}<ArrowUpRight size={16} aria-hidden="true"/></button>
+      </div>
+      <aside className={styles.journal} aria-label={pl ? "Przebieg budowy" : "Build session"} data-build-controls>
+        <p className={styles.kicker}>Brief</p>
+        <p className={styles.brief}>{pl ? "Zbuduj stronę z realizacjami i prostą drogą do wyceny." : "Build a portfolio with a clear path to a project quote."}</p>
+        <ol className={styles.tasks}>
+          {(run?.plan ?? defaultPlan).map((job, i) => {
+            const state = i < (run?.step ?? 0) ? "done" : i === (run?.step ?? 0) ? "active" : "pending";
+            const Icon = state === "done" ? Check : jobs[job].icon;
+            return <li key={job} className={styles.task} data-state={state} aria-current={state === "active" ? "step" : undefined}>
+              <span className={styles.taskIcon}><Icon size={16} aria-hidden="true"/></span>
+              <div><strong>{jobs[job][lang]}</strong><small>{state === "pending" ? "" : detail(job)}</small></div>
+            </li>;
+          })}
+        </ol>
+        <div className={styles.controls}>
+          <button type="button" className={styles.control} aria-label={paused ? (pl ? "Wznów" : "Resume") : (pl ? "Wstrzymaj" : "Pause")} onClick={() => setPaused(!paused)}>
+            {paused ? <Play size={16}/> : <Pause size={16}/>}
+          </button>
+          <button type="button" className={styles.next} onClick={advance}>{phase === "verify" ? (pl ? "Gotowe" : "Finish") : (pl ? "Następny krok" : "Next step")}<ArrowRight size={15}/></button>
+        </div>
+      </aside>
+      <div className={styles.canvas}>
+        <div className={styles.ruler} aria-hidden="true"><Crosshair size={14}/> bernecki.dev <span>{width ? `${width} px` : "—"}</span></div>
+        {hero}
+        {run && <div className={styles.sectionMap}>
+          <div className={styles.mapLabel}><span>{pl ? "Sekcje strony" : "Page sections"} · {run.sectionCount}/{run.sections.length}</span>
+            <strong>{run.sections[run.sectionCount - 1]?.label ?? (pl ? "Plan montażu" : "Assembly plan")}</strong></div>
+          <div className={styles.mapTrack} aria-hidden="true">{run.sections.map((section, i) => <i key={i} data-ready={i < run.sectionCount} title={section.label}/>)}</div>
+        </div>}
+      </div>
     </div>
-    <button type="button" className={styles.skip} onClick={()=>stop.current()}>{lang==="pl"?"Pomiń budowę":"Skip page build"} <svg aria-hidden="true" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12l8-8M5 4h7v7"/></svg></button>
-  </div>;
+    {Children.toArray(children).map((child, i) => {
+      const section = run?.sections[i];
+      return <Fragment key={i}>{section && !section.preserve && i >= run.sectionCount
+        ? <div data-build-section-slot={i} aria-hidden="true" style={{ height: section.height }}/>
+        : child}</Fragment>;
+    })}
+  </StudioContext.Provider>;
 }

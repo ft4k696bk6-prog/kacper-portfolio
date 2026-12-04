@@ -15,49 +15,67 @@ import { LeadContactForm } from "./LeadContactForm";
 import { OfferCards } from "./OfferCards";
 import { commercialServiceDetails } from "@/content/commercial-services";
 import styles from "./HomeStudio.module.css";
-import { HomeSwarm } from "./HomeSwarm";
+import { BuildPart, HomeBuildReplay, HomeSwarm } from "./HomeSwarm";
+
+const tileClasses = {
+  starCars: [styles.heroTile, styles.tileStarCars].join(" "),
+  isto: [styles.heroTile, styles.tileIsto].join(" "),
+  crm: [styles.heroTile, styles.tileCrm].join(" "),
+};
 
 export function HomeStudio() {
   const { lang, t } = useLanguage();
   const c = homepageCopy[lang];
   return <main className={`${styles.studio} portfolio-content`} data-home-swarm>
-    <HomeSwarm lang={lang}/>
-    <section id="home" className={[styles.hero, "hero-night"].join(" ")} aria-labelledby="hero-title">
-      <div className={styles.heroCopy}>
-        <div data-swarm-hero><p className={styles.eyebrow}>{c.signature}</p>
-        <h1 id="hero-title">{c.title.map(line => <span key={line}>{line}</span>)}</h1></div>
-        <p className={styles.intro} data-swarm-hero>{c.intro}</p>
-        <div className={styles.actions} data-swarm-hero>
-          <a className={styles.primary} href="#contact">{c.call}<ArrowUpRight size={18}/></a>
-          <a className={styles.secondary} href="#projects">{c.projects}<ArrowUpRight size={18}/></a>
-          <Link className={styles.secondary} href={lang==="en"?"/en/services/websites":"/tworzenie-stron-internetowych"}>{lang==="pl"?"Strony i landing page":"Websites and landing pages"}<ArrowUpRight size={18}/></Link>
+    <HomeSwarm lang={lang} hero={
+      <section id="home" className={[styles.hero, "hero-night"].join(" ")} aria-labelledby="hero-title">
+        <div className={styles.heroCopy} data-build-copy>
+          <div><p className={styles.eyebrow}>{c.signature}</p>
+          <h1 id="hero-title"><BuildPart part="title">{c.title.map(line => <span key={line}>{line}</span>)}</BuildPart></h1></div>
+          <p className={styles.intro} data-build-intro><BuildPart part="intro">{c.intro}</BuildPart></p>
+          <div className={styles.actions} data-build-actions>
+            <BuildPart part="actions">
+              <a className={styles.primary} href="#contact">{c.call}<ArrowUpRight size={18}/></a>
+              <a className={styles.secondary} href="#projects">{c.projects}<ArrowUpRight size={18}/></a>
+              <Link className={styles.secondary} href={lang==="en"?"/en/services/websites":"/tworzenie-stron-internetowych"}>{lang==="pl"?"Strony i landing page":"Websites and landing pages"}<ArrowUpRight size={18}/></Link>
+            </BuildPart>
+          </div>
+          <HomeBuildReplay lang={lang}/>
         </div>
-      </div>
-      <div className={styles.heroScene} data-swarm-hero>
-        <div className={styles.portraitLight} aria-hidden="true" />
-        <div className={styles.portrait}>
-          <Image src="/images/profile-3-cutout.png" alt={c.portrait} width={1000} height={1280} priority sizes="(min-width:1024px) 560px, (min-width:768px) 44vw, 75vw"/>
+        <div className={styles.heroScene} data-build-scene>
+          <div className={styles.portraitLight} aria-hidden="true" />
+          <div className={styles.portrait} data-build-portrait>
+            <BuildPart part="portrait">
+              <Image src="/images/profile-3-cutout.png" alt={c.portrait} width={1000} height={1280} priority sizes="(min-width:1024px) 560px, (min-width:768px) 44vw, 75vw"/>
+            </BuildPart>
+          </div>
+          <BuildPart part="project" index={0} frameClass={tileClasses.starCars}>
+            <Link data-build-tile="0" href={lang==="en"?"/en/case-studies":"/case-studies/starcars"} className={tileClasses.starCars} aria-label={lang === "pl" ? "Zobacz projekt StarCars" : "View StarCars project"}>
+              <div className={styles.tileVisual}>
+                <Image src="/images/projects/starcars-live-current.jpg" alt={lang === "pl" ? "Zrzut prawdziwej strony StarCars" : "Screenshot of the actual StarCars website"} width={640} height={400} sizes="(min-width:1024px) 330px, (min-width:768px) 23vw, 46vw" loading="eager" />
+              </div>
+              <div className={styles.tileCaption}><strong>StarCars</strong><ArrowUpRight size={16}/></div>
+            </Link>
+          </BuildPart>
+          <BuildPart part="project" index={1} frameClass={tileClasses.isto}>
+            <Link data-build-tile="1" href={lang==="en"?"/en/projects/isto-kebab-strona":"/realizacje/isto-kebab-strona"} className={tileClasses.isto} aria-label={lang === "pl" ? "Zobacz projekt Isto Kebab" : "View Isto Kebab project"}>
+              <div className={styles.tileVisual}>
+                <Image src="/images/projects/isto-live-nov08.jpg" alt={lang === "pl" ? "Zrzut prawdziwej strony Isto Kebab" : "Screenshot of the actual Isto Kebab website"} width={640} height={400} sizes="(min-width:1024px) 260px, (min-width:768px) 22vw, 36vw" loading="eager" />
+              </div>
+              <div className={styles.tileCaption}><strong>Isto Kebab</strong><ArrowUpRight size={16}/></div>
+            </Link>
+          </BuildPart>
+          <BuildPart part="project" index={2} frameClass={tileClasses.crm}>
+            <Link data-build-tile="2" href={lang==="en"?"/en/case-studies":"/case-studies/b-crm"} className={tileClasses.crm} aria-label={lang === "pl" ? "Zobacz projekt B-CRM" : "View B-CRM project"}>
+              <div className={styles.tileVisual}>
+                <Image src="/images/projects/bcrm-admin-dashboard.jpg" alt={lang === "pl" ? "Zrzut rzeczywistego panelu B-CRM" : "Screenshot of the real B-CRM dashboard"} width={640} height={400} sizes="(min-width:1024px) 450px, (min-width:768px) 36vw, 62vw" loading="eager" />
+              </div>
+              <div className={styles.tileCaption}><strong>B-CRM</strong><ArrowUpRight size={16}/></div>
+            </Link>
+          </BuildPart>
         </div>
-        <Link href={lang==="en"?"/en/case-studies":"/case-studies/starcars"} className={[styles.heroTile, styles.tileStarCars].join(" ")} aria-label={lang === "pl" ? "Zobacz projekt StarCars" : "View StarCars project"}>
-          <div className={styles.tileVisual}>
-            <Image src="/images/projects/starcars-live-current.jpg" alt={lang === "pl" ? "Zrzut prawdziwej strony StarCars" : "Screenshot of the actual StarCars website"} width={640} height={400} sizes="(min-width:1024px) 330px, (min-width:768px) 23vw, 46vw" loading="eager" />
-          </div>
-          <div className={styles.tileCaption}><strong>StarCars</strong><ArrowUpRight size={16}/></div>
-        </Link>
-        <Link href={lang==="en"?"/en/projects/isto-kebab-strona":"/realizacje/isto-kebab-strona"} className={[styles.heroTile, styles.tileIsto].join(" ")} aria-label={lang === "pl" ? "Zobacz projekt Isto Kebab" : "View Isto Kebab project"}>
-          <div className={styles.tileVisual}>
-            <Image src="/images/projects/isto-live-nov08.jpg" alt={lang === "pl" ? "Zrzut prawdziwej strony Isto Kebab" : "Screenshot of the actual Isto Kebab website"} width={640} height={400} sizes="(min-width:1024px) 260px, (min-width:768px) 22vw, 36vw" loading="eager" />
-          </div>
-          <div className={styles.tileCaption}><strong>Isto Kebab</strong><ArrowUpRight size={16}/></div>
-        </Link>
-        <Link href={lang==="en"?"/en/case-studies":"/case-studies/b-crm"} className={[styles.heroTile, styles.tileCrm].join(" ")} aria-label={lang === "pl" ? "Zobacz projekt B-CRM" : "View B-CRM project"}>
-          <div className={styles.tileVisual}>
-            <Image src="/images/projects/bcrm-admin-dashboard.jpg" alt={lang === "pl" ? "Zrzut rzeczywistego panelu B-CRM" : "Screenshot of the real B-CRM dashboard"} width={640} height={400} sizes="(min-width:1024px) 450px, (min-width:768px) 36vw, 62vw" loading="eager" />
-          </div>
-          <div className={styles.tileCaption}><strong>B-CRM</strong><ArrowUpRight size={16}/></div>
-        </Link>
-      </div>
-    </section>
+      </section>
+    }>
     <ClientMarquee/>
     <Projects/>
     <ClientTestimonials/>
@@ -168,5 +186,6 @@ export function HomeStudio() {
       </div>
       <div className={styles.calendar}><LeadContactForm english={lang === "en"}/><Link href={lang==="en"?"/en/contact":"/kontakt"} className="mt-5 inline-flex items-center gap-2 text-sm text-white/85 underline underline-offset-4">{lang === "pl" ? "Wolisz umówić rozmowę w kalendarzu?" : "Prefer to book a call?"} <ArrowRight size={16}/></Link></div>
     </section>
+    </HomeSwarm>
   </main>;
 }
