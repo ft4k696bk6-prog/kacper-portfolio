@@ -571,7 +571,7 @@ html:is([data-home-intro="armed"], [data-home-intro="running"], [data-home-intro
     padding-inline: 9px;
   }
 }
-@media (max-width: 420px) {
+@media (max-width: 460px) {
   html:is([data-home-intro="armed"], [data-home-intro="running"], [data-home-intro="opening-done"]) .site-nav-row {
     padding-inline: 11px;
   }
@@ -589,6 +589,11 @@ html:is([data-home-intro="armed"], [data-home-intro="running"], [data-home-intro
   .home-crew-skip { min-width: 62px; padding-inline: 4px; font-size: .75rem }
   .home-crew-skip svg { display: none }
   .home-crew-skip-label { display: flex; flex-direction: column; gap: 1px }
+}
+@media (min-width: 390px) and (max-width: 460px) {
+  .home-crew-skip { gap: 4px; padding-inline: 7px }
+  .home-crew-skip svg { display: block; width: 13px; height: 13px }
+  .home-crew-skip-label { display: inline }
 }
 @media (prefers-reduced-motion: reduce) {
   .home-crew-skip { transition: none }
