@@ -127,7 +127,12 @@ export function HomeSwarm({ lang, hero, children }: { lang: Language; hero: Reac
     setPaused(false);
     setChecks(null);
     setRun({ plan, projectCount, mediaCount: 0, sections, sectionCount: 0, step: 0 });
-    if (manual) skip.current?.focus({ preventScroll: true });
+    if (manual) {
+      // The visitor explicitly opened the studio, sometimes from below the fold.
+      // Bring its controls into view once; build jobs never move the viewport.
+      if (node.getBoundingClientRect().top < 0) node.scrollIntoView({ behavior: "instant", block: "start" });
+      skip.current?.focus({ preventScroll: true });
+    }
   }, [finish]);
 
   useLayoutEffect(() => {
@@ -176,7 +181,9 @@ export function HomeSwarm({ lang, hero, children }: { lang: Language; hero: Reac
     measure();
     window.addEventListener("wheel", event => { if (event.deltaY) stop(); }, options);
     window.addEventListener("touchmove", stop, options);
-    window.addEventListener("scroll", stop, { passive: true, signal: controller.signal });
+    window.addEventListener("pointerdown", event => {
+      if (event.pointerType === "mouse" && event.clientX >= document.documentElement.clientWidth - 1) stop();
+    }, options);
     window.addEventListener("keydown", keyboard, options);
     window.addEventListener("click", leaveForLink, options);
     window.addEventListener("hashchange", stop, options);

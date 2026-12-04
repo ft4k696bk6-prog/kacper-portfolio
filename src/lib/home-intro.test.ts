@@ -76,6 +76,7 @@ describe("homepage swarm bootstrap",() => {
     }
     expect(globals).not.toContain("swarmBuildReveal");
     expect(globals).toContain('html:is([data-home-intro="armed"],[data-home-intro="running"]) .cookie-consent-banner');
-    expect(swarm).not.toMatch(/scrollTo\(|scrollIntoView\(|preventDefault|style\.overflow/);
+    expect(swarm.match(/scrollIntoView\(/g)).toHaveLength(1); // Explicit replay only.
+    expect(swarm).not.toMatch(/scrollTo\(|preventDefault|style\.overflow/);
   });
 });
