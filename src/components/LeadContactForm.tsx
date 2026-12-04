@@ -50,7 +50,7 @@ async function getBotProof():Promise<Proof>{
  throw Error("challenge_failed");
 }
 
-export function LeadContactForm({initialService="",initialMessage="",english=false}:{initialService?:string;initialMessage?:string;english?:boolean}){
+export function LeadContactForm({initialService="",initialMessage="",english=false,buildCrew=false}:{initialService?:string;initialMessage?:string;english?:boolean;buildCrew?:boolean}){
  const [name,setName]=useState(""),[email,setEmail]=useState(""),[company,setCompany]=useState("");
  const normalizedInitialService=initialService.trim();
  // Preserve the precise service selected from a commercial landing page, not only predefined categories.
@@ -61,6 +61,7 @@ export function LeadContactForm({initialService="",initialMessage="",english=fal
  const [readPolicy,setReadPolicy]=useState(false);
  const [status,setStatus]=useState<Status>("idle"),[feedback,setFeedback]=useState("");
  const mountedAt=useRef(Date.now());
+ const buildEffect = buildCrew ? "fade" : undefined;
  const field="w-full min-w-0 rounded-xl border border-white/20 bg-[#111] px-4 py-3.5 text-sm text-white outline-none transition placeholder:text-white/40 focus:border-white/70";
  async function submit(event:FormEvent<HTMLFormElement>){
   event.preventDefault();if(status==="sending"||!readPolicy)return;
@@ -92,32 +93,32 @@ export function LeadContactForm({initialService="",initialMessage="",english=fal
   }
  }
  return <div className="rounded-2xl border border-white/15 bg-white/[0.025] p-5 sm:p-7">
-  <div className="mb-6">
+  <div className="mb-6" data-build={buildEffect}>
    <p className="text-xs uppercase tracking-[0.16em] text-white/55">{english?"Project enquiry":"Zapytanie ofertowe"}</p>
    <h2 className="mt-2 text-2xl font-semibold text-white">{english?"Tell me what you need":"Napisz, co chcesz zrobić"}</h2>
    <p className="mt-2 text-sm leading-6 text-white/65">{english?"A short description is enough. No technical brief needed.":"Wystarczy kilka zdań. Nie musisz znać technicznych szczegółów."}</p>
   </div>
   <form onSubmit={submit} className="grid gap-4">
    <div className="grid gap-4 sm:grid-cols-2">
-    <label className="grid gap-2 text-sm text-white/85">{english?"Your name":"Imię i nazwisko"}
+    <label className="grid gap-2 text-sm text-white/85" data-build={buildEffect}>{english?"Your name":"Imię i nazwisko"}
      <input className={field} name="name" autoComplete="name" value={name} onChange={e=>setName(e.target.value)} maxLength={90} required/>
     </label>
-    <label className="grid gap-2 text-sm text-white/85">E-mail
+    <label className="grid gap-2 text-sm text-white/85" data-build={buildEffect}>E-mail
      <input className={field} name="email" type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} maxLength={160} required/>
     </label>
    </div>
    <div className="grid gap-4 sm:grid-cols-2">
-    <label className="grid gap-2 text-sm text-white/85">{english?"Company (optional)":"Firma (opcjonalnie)"}
+    <label className="grid gap-2 text-sm text-white/85" data-build={buildEffect}>{english?"Company (optional)":"Firma (opcjonalnie)"}
      <input className={field} name="company" autoComplete="organization" value={company} onChange={e=>setCompany(e.target.value)} maxLength={100}/>
     </label>
-    <label className="grid gap-2 text-sm text-white/85">{english?"Project type":"Czego potrzebujesz?"}
+    <label className="grid gap-2 text-sm text-white/85" data-build={buildEffect}>{english?"Project type":"Czego potrzebujesz?"}
      <select className={field} name="service" value={service} onChange={e=>setService(e.target.value)}>
       {customService && <option value={customService}>{customService}</option>}
       {options.map(([value,label])=><option key={value} value={value}>{english?englishOptions[value]||label:label}</option>)}
      </select>
     </label>
    </div>
-   <label className="grid gap-2 text-sm text-white/85">{english?"Describe your project":"Opisz swój pomysł lub problem"}
+   <label className="grid gap-2 text-sm text-white/85" data-build={buildEffect}>{english?"Describe your project":"Opisz swój pomysł lub problem"}
     <textarea className={field+" min-h-36 resize-y"} name="message" value={message} onChange={e=>setMessage(e.target.value)} minLength={12} maxLength={3000} required placeholder={english?"What would you like to build or improve?":"Co chcesz zbudować lub usprawnić? Jakich narzędzi używasz?"}/>
    </label>
    <div className="absolute -left-[10000px]" aria-hidden="true"><label>Website <input name="website" value={website} onChange={e=>setWebsite(e.target.value)} autoComplete="off" tabIndex={-1}/></label></div>
@@ -127,7 +128,7 @@ export function LeadContactForm({initialService="",initialMessage="",english=fal
    </label>
    <p className="text-xs leading-5 text-white/50">{english?"Please do not send passwords, API keys or sensitive information.":"Nie przesyłaj haseł, kluczy API ani wrażliwych informacji."}</p>
    {feedback&&<p role={status==="error"?"alert":"status"} className="rounded-lg border border-white/25 p-3 text-sm leading-6 text-white/85">{feedback}</p>}
-   <button type="submit" disabled={status==="sending"||!readPolicy} className="brand-action inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-6 py-3.5 font-semibold text-black disabled:cursor-not-allowed disabled:opacity-50">
+   <button type="submit" data-build={buildEffect} disabled={status==="sending"||!readPolicy} className="brand-action inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-6 py-3.5 font-semibold text-black disabled:cursor-not-allowed disabled:opacity-50">
     {status==="sending"?<Loader2 size={17} className="animate-spin"/>:status==="success"||status==="notice"?<CheckCircle2 size={17}/>:<Send size={17}/>}
     {status==="sending"?(english?"Sending...":"Wysyłanie..."):(english?"Send enquiry":"Wyślij zapytanie")}
    </button>

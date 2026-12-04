@@ -1,5 +1,5 @@
-// Runs in the two language layouts before paint. Only homepages load the unmodified
-// upstream script. The page component calls its manual start after React hydration.
+// Runs in the two language layouts before paint. Only homepages load the Build Crew
+// engine with the viewport scheduler. The page component calls its manual start after React hydration.
 export const homeBuildCrewBootstrap = `(() => {
   const root = document.documentElement;
   function prepare() {
@@ -31,13 +31,15 @@ export const homeBuildCrewBootstrap = `(() => {
       dispatchEvent(new Event("homecrew:loaded"));
     };
     addEventListener("buildcrew:done", ready, {once: true});
-    for (const type of ["wheel", "touchmove", "focusin"]) {
-      addEventListener(type, () => { if (root.dataset.homeIntro === "armed") skip(); }, options);
-    }
+    addEventListener("focusin", () => { if (root.dataset.homeIntro === "armed") skip(); }, options);
     addEventListener("keydown", event => {
-      if (["Escape", "Tab"].includes(event.key)) skip();
+      if (event.key === "Escape" || (event.key === "Tab" && root.dataset.homeIntro === "armed")) skip();
     }, options);
-    addEventListener("hashchange", skip, options);
+    addEventListener("hashchange", () => {
+      if (root.dataset.homeIntro === "armed") { skip(); return; }
+      const target = document.getElementById(location.hash.slice(1));
+      if (target) window.BuildCrew?.show(target);
+    }, options);
     addEventListener("pagehide", skip, options);
     document.head.appendChild(script);
   }

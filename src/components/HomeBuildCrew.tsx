@@ -5,7 +5,7 @@ import { RotateCcw, SkipForward } from "lucide-react";
 
 declare global {
   interface Window {
-    BuildCrew?: { start(): void; finish(): void; isRunning(): boolean };
+    BuildCrew?: { start(): void; finish(): void; show(element: Element): void; isRunning(): boolean };
   }
 }
 
@@ -19,15 +19,14 @@ export function HomeBuildCrew({ lang }: { lang: "pl" | "en" }) {
     let frame = 0;
     let started = false;
     const sync = () => {
-      // Upstream keeps an observer for targets below the fold after its cursors exit.
-      // At that point the normal consent, assistant and replay controls can return.
+      // Only the opening wave delays the consent banner and assistant.
       if (started && !window.BuildCrew?.isRunning()) root.dataset.homeIntro = "skip";
       setPlaying(root.dataset.homeIntro === "armed" || root.dataset.homeIntro === "running");
       setAvailable(!reduced.matches && typeof Element.prototype.animate === "function" && (Boolean(window.BuildCrew) || Boolean(location.hash)));
     };
     const start = () => {
       if (!window.BuildCrew || root.dataset.homeIntro !== "armed") { sync(); return; }
-      if (location.hash || window.scrollY > 2 || reduced.matches) {
+      if (location.hash || reduced.matches) {
         window.BuildCrew.finish();
         sync();
         return;
@@ -40,10 +39,9 @@ export function HomeBuildCrew({ lang }: { lang: "pl" | "en" }) {
     const schedule = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(start); };
     const preference = () => { if (reduced.matches) window.BuildCrew?.finish(); sync(); };
     const onFocus = (event: FocusEvent) => {
-      if (event.target instanceof Element && event.target.closest("[data-build]:not([data-bc-built])")) window.BuildCrew?.finish();
+      if (event.target instanceof Element) window.BuildCrew?.show(event.target);
     };
-    const bodyChanges = new MutationObserver(sync);
-    bodyChanges.observe(document.body, { childList: true });
+    window.addEventListener("buildcrew:idle", sync);
     window.addEventListener("homecrew:loaded", schedule);
     window.addEventListener("buildcrew:done", sync);
     document.addEventListener("focusin", onFocus);
@@ -53,7 +51,7 @@ export function HomeBuildCrew({ lang }: { lang: "pl" | "en" }) {
 
     return () => {
       cancelAnimationFrame(frame);
-      bodyChanges.disconnect();
+      window.removeEventListener("buildcrew:idle", sync);
       window.removeEventListener("homecrew:loaded", schedule);
       window.removeEventListener("buildcrew:done", sync);
       document.removeEventListener("focusin", onFocus);

@@ -91,7 +91,7 @@ export function ClientTestimonials() {
         </div>
         <div className="mt-9 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {testimonials.map((item) => (
-            <article key={item.company + item.projectPl} className="flex min-w-0 flex-col justify-between rounded-2xl border border-white/15 bg-white/[.025] p-6 transition-colors hover:border-white/30 md:p-7">
+            <article key={item.company + item.projectPl} data-build className="flex min-w-0 flex-col justify-between rounded-2xl border border-white/15 bg-white/[.025] p-6 transition-colors hover:border-white/30 md:p-7">
               <div>
                 <p className="text-xs uppercase tracking-[.13em] text-white/55">{pl ? item.projectPl : item.projectEn}</p>
                 <blockquote className="mt-5 text-[15px] leading-[1.85] text-white/85">
