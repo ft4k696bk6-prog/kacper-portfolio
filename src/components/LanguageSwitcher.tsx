@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { CalendarDays, ChevronDown, Cookie, Mail } from "lucide-react";
+import { CalendarDays, ChevronDown, Cookie, Mail, SkipForward } from "lucide-react";
 import { motion } from "framer-motion";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { englishToolboxItems, englishToolPath, localizedToolboxPath } from "@/lib/toolbox-en";
@@ -127,7 +127,13 @@ export function LanguageSwitcher() {
     window.addEventListener("scroll", update, { passive: true }); update();
     return () => window.removeEventListener("scroll", update);
   }, [pathname]);
-  const cookies = <button type="button" aria-label={t.consent.settings} onClick={() => window.dispatchEvent(new Event("portfolio-open-cookie-settings"))} className="brand-outline grid h-10 w-10 place-items-center rounded-md"><Cookie size={17}/></button>;
+  const cookies = <button type="button" aria-label={t.consent.settings} onClick={() => window.dispatchEvent(new Event("portfolio-open-cookie-settings"))} className="brand-outline site-nav-cookies grid h-10 w-10 place-items-center rounded-md"><Cookie size={17} aria-hidden="true"/></button>;
+  const skipBuild = isHomepage && (
+    <button type="button" className="home-crew-skip" data-home-crew-skip>
+      <SkipForward size={15} aria-hidden="true"/>
+      <span className="home-crew-skip-label"><span>{pathname === "/en" ? "Skip" : "Pomiń"}</span>{" "}<span>{pathname === "/en" ? "animation" : "animację"}</span></span>
+    </button>
+  );
   const anchorHref = (hash: string) => hash==="/narzedzia" ? localizedToolboxPath(lang) : hash.startsWith("/") ? hash : (pathname === "/" ? hash : lang==="en" ? `/en${hash}` : `/${hash}`);
 
   const languageButton = (value: "pl" | "en", label: string) => (
@@ -151,7 +157,7 @@ export function LanguageSwitcher() {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, ease: "easeOut" }}
     >
-      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5 md:px-8">
+      <div className="site-nav-row mx-auto flex h-20 max-w-7xl items-center justify-between px-5 md:px-8">
         <a
           href={anchorHref("#home")}
           className="group flex items-center gap-3"
@@ -166,7 +172,7 @@ export function LanguageSwitcher() {
           </span>
         </a>
 
-        <nav className="hidden items-center gap-1 xl:flex" data-build={isHomepage ? "fade" : undefined}>
+        <nav className="site-nav-links hidden items-center gap-1 xl:flex" data-build={isHomepage ? "fade" : undefined}>
           {navItems.map((item) => item.href === "#cennik" ? (
             <details key={item.href} className="group relative">
               <summary className="ui-nav flex cursor-pointer list-none items-center gap-1 rounded-md px-4 py-2 text-sm">
@@ -184,29 +190,35 @@ export function LanguageSwitcher() {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-3 xl:flex" data-build={isHomepage ? "fade" : undefined}>{cookies}
+        <div className="hidden items-center gap-3 xl:flex">
+          {cookies}
+          {skipBuild}
           <div className="nav-language flex rounded-md border border-white/10 bg-[var(--brand-black)] p-1">
             {languageButton("pl", "PL")}
             {languageButton("en", "ENG")}
           </div>
-          <a
-            href={lang==="en"?"/en/contact":"/kontakt"}
-            className="brand-action glass-action inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm transition-all hover:-translate-y-0.5"
-          >
-            <Mail className="h-4 w-4" />
-            {t.nav.cta}
-          </a>
-          <a
-            href={lang==="en"?"/en/contact":"/kontakt"}
-            aria-label={t.contact.calendarCta}
-            className="brand-outline grid h-10 w-10 place-items-center rounded-md transition-colors"
-          >
-            <CalendarDays className="h-4 w-4" />
-          </a>
+          <div className="flex items-center gap-3" data-build={isHomepage ? "fade" : undefined}>
+            <a
+              href={lang==="en"?"/en/contact":"/kontakt"}
+              className="brand-action glass-action inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm transition-all hover:-translate-y-0.5"
+            >
+              <Mail className="h-4 w-4" />
+              {t.nav.cta}
+            </a>
+            <a
+              href={lang==="en"?"/en/contact":"/kontakt"}
+              aria-label={t.contact.calendarCta}
+              className="brand-outline grid h-10 w-10 place-items-center rounded-md transition-colors"
+            >
+              <CalendarDays className="h-4 w-4" />
+            </a>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2 xl:hidden">{cookies}
-          <div className="nav-language flex rounded-md border border-white/35 bg-[var(--brand-black)] p-1" data-build={isHomepage ? "fade" : undefined}>
+        <div className="site-nav-mobile-tools flex items-center gap-2 xl:hidden">
+          {cookies}
+          {skipBuild}
+          <div className="nav-language flex rounded-md border border-white/35 bg-[var(--brand-black)] p-1">
             {languageButton("pl", "PL")}
             {languageButton("en", "ENG")}
           </div>

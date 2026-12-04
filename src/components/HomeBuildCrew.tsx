@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { RotateCcw, SkipForward } from "lucide-react";
+import { RotateCcw } from "lucide-react";
 
 declare global {
   interface Window {
@@ -17,18 +17,18 @@ export function HomeBuildCrew({ lang }: { lang: "pl" | "en" }) {
     const root = document.documentElement;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
+    const initialPath = location.pathname;
     let started = false;
     const sync = () => {
       const armed = root.dataset.homeIntro === "armed";
       setPlaying(armed || Boolean(window.BuildCrew?.isRunning()));
-      setAvailable(!reduced.matches && typeof Element.prototype.animate === "function" &&
-        (armed || Boolean(window.BuildCrew) || Boolean(location.hash)));
+      setAvailable(!reduced.matches && typeof Element.prototype.animate === "function");
     };
     const stop = () => { window.dispatchEvent(new Event("homecrew:skip")); };
     const start = () => {
       const crew = window.BuildCrew;
       if (!crew || root.dataset.homeIntro !== "armed") { sync(); return; }
-      if (location.hash || reduced.matches) {
+      if (reduced.matches) {
         stop();
         sync();
         return;
@@ -50,7 +50,6 @@ export function HomeBuildCrew({ lang }: { lang: "pl" | "en" }) {
     window.addEventListener("buildcrew:done", sync);
     document.addEventListener("focusin", onFocus);
     reduced.addEventListener("change", preference);
-    window.dispatchEvent(new Event("homecrew:prepare"));
     schedule();
 
     return () => {
@@ -60,26 +59,21 @@ export function HomeBuildCrew({ lang }: { lang: "pl" | "en" }) {
       window.removeEventListener("buildcrew:done", sync);
       document.removeEventListener("focusin", onFocus);
       reduced.removeEventListener("change", preference);
-      if (started) window.BuildCrew?.finish();
+      if (started || location.pathname !== initialPath) stop();
     };
   }, []);
 
   if (!available) return null;
-  const activate = () => {
-    if (playing) {
-      window.dispatchEvent(new Event("homecrew:skip"));
-      setPlaying(false);
-      return;
-    }
+  const replay = () => {
     // The upstream demo replays on a fresh document. Remove a previous in-page
     // anchor and start the requested replay at the top even on a short screen.
     history.replaceState(history.state, "", location.pathname + location.search);
     history.scrollRestoration = "manual";
     location.reload();
   };
-  return <button type="button" onClick={activate}
-    className="mt-2 inline-flex min-h-11 items-center gap-2 text-xs text-white/70 hover:text-white focus-visible:outline">
-    {playing ? <SkipForward size={14} aria-hidden="true"/> : <RotateCcw size={14} aria-hidden="true"/>}
-    {playing ? (lang === "pl" ? "Pomiń budowę" : "Skip build") : (lang === "pl" ? "Powtórz budowę" : "Replay build")}
+  return <button type="button" onClick={replay} disabled={playing}
+    className={`mt-2 inline-flex min-h-11 items-center gap-2 text-xs text-white/70 hover:text-white focus-visible:outline${playing ? " invisible" : ""}`}>
+    <RotateCcw size={14} aria-hidden="true"/>
+    {lang === "pl" ? "Powtórz budowę" : "Replay build"}
   </button>;
 }
