@@ -6,6 +6,7 @@ import { ArrowRight, ArrowUpRight, Check, Crosshair, Image as ImageIcon, Layers3
 import styles from "./HomeSwarm.module.css";
 
 type Language = "pl" | "en";
+type Goal = "quote" | "work";
 type Job = "layout" | "copy" | "media" | "sections" | "links" | "verify";
 type Part = "title" | "intro" | "portrait" | "project" | "actions";
 
@@ -14,12 +15,18 @@ const jobs = {
   copy: { icon: Type, pl: "Złóż nagłówek i opis", en: "Set the headline and copy", duration: 2400 },
   media: { icon: ImageIcon, pl: "Osadź realizacje", en: "Place the project work", duration: 3200 },
   sections: { icon: PanelsTopLeft, pl: "Zamontuj sekcje strony", en: "Assemble the page sections", duration: 3100 },
-  links: { icon: Link2, pl: "Połącz ofertę z kontaktem", en: "Connect the contact links", duration: 2000 },
+  links: { icon: Link2, pl: "Podłącz główną akcję", en: "Wire up the primary action", duration: 2000 },
   verify: { icon: ScanLine, pl: "Sprawdź gotowy widok", en: "Check the finished page", duration: 2200 },
 } as const;
 
 const defaultPlan: Job[] = ["layout", "copy", "media", "sections", "links", "verify"];
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function planFor(goal: Goal, width: number): Job[] {
+  if (goal === "work") return ["layout", "media", "sections", "copy", "links", "verify"];
+  if (width >= 900) return ["layout", "media", "copy", "sections", "links", "verify"];
+  return defaultPlan;
+}
 
 type Run = {
   plan: Job[];
@@ -33,8 +40,9 @@ type Run = {
 const StudioContext = createContext<{
   run: Run | null;
   hydrated: boolean;
+  goal: Goal;
   replay: () => void;
-}>({ run: null, hydrated: false, replay: () => {} });
+}>({ run: null, hydrated: false, goal: "quote", replay: () => {} });
 
 /** The SSR and finished trees use the very same content. Only an active build mounts
  * a drafting shape until the responsible job places the actual element into its slot. */
@@ -51,6 +59,20 @@ export function BuildPart({ part, index = 0, frameClass, children }: {
   if (part === "project") return <div className={frameClass} aria-hidden="true" data-build-tile={index}><div className={styles.tileDraft}/></div>;
   const draft = { title: styles.textDraft, intro: styles.paragraphDraft, portrait: styles.portraitDraft, actions: styles.actionDraft };
   return <span aria-hidden="true" className={draft[part]}><i/><i/><i/></span>;
+}
+
+export function HomeGoalLinks({ quote, work, primary, secondary }: {
+  quote: string; work: string; primary: string; secondary: string;
+}) {
+  const { goal } = useContext(StudioContext);
+  const links = [
+    { href: "#contact", text: quote },
+    { href: "#projects", text: work },
+  ];
+  if (goal === "work") links.reverse();
+  return links.map(({ href, text }, i) => <a key={href} className={i === 0 ? primary : secondary} href={href}>
+    {text}<ArrowUpRight size={18} aria-hidden="true"/>
+  </a>);
 }
 
 export function HomeBuildReplay({ lang }: { lang: Language }) {
@@ -73,6 +95,8 @@ export function HomeSwarm({ lang, hero, children }: { lang: Language; hero: Reac
   const pl = lang === "pl";
   const workspace = useRef<HTMLDivElement>(null);
   const skip = useRef<HTMLButtonElement>(null);
+  const focusHeading = useRef(false);
+  const [goal, setGoal] = useState<Goal>("quote");
   const [hydrated, setHydrated] = useState(false);
   const [run, setRun] = useState<Run | null>(null);
   const [paused, setPaused] = useState(false);
@@ -84,12 +108,9 @@ export function HomeSwarm({ lang, hero, children }: { lang: Language; hero: Reac
     document.documentElement.dataset.homeIntro = "skip";
     setRun(null);
     setPaused(false);
-    if (focus) {
-      const title = document.getElementById("hero-title");
-      if (title) { title.tabIndex = -1; title.focus({ preventScroll: true }); }
-    }
+    focusHeading.current = focus;
   }, []);
-  const start = useCallback((manual = false) => {
+  const start = useCallback((manual = false, brief: Goal = "quote") => {
     const node = workspace.current;
     if (!node || reduced()) { finish(); return; }
     // Read the delivered page before replacing any slots. Small screens start with copy.
@@ -101,8 +122,7 @@ export function HomeSwarm({ lang, hero, children }: { lang: Language; hero: Reac
       preserve: manual || Boolean(section.querySelector("form")),
     }));
     const projectCount = node.querySelectorAll("a[data-build-tile]").length;
-    const plan = [...defaultPlan];
-    if (document.documentElement.clientWidth >= 900) plan.splice(1, 2, "media", "copy");
+    const plan = planFor(brief, document.documentElement.clientWidth);
     document.documentElement.dataset.homeIntro = "running";
     setPaused(false);
     setChecks(null);
@@ -118,6 +138,20 @@ export function HomeSwarm({ lang, hero, children }: { lang: Language; hero: Reac
     }
     return () => { document.documentElement.dataset.homeIntro = "skip"; };
   }, [finish, start]);
+
+  useLayoutEffect(() => {
+    if (running || !focusHeading.current) return;
+    focusHeading.current = false;
+    const title = document.getElementById("hero-title");
+    if (title) { title.tabIndex = -1; title.focus({ preventScroll: true }); }
+  }, [running]);
+
+  const reviseBrief = (next: Goal) => {
+    if (!run || goal === next) return;
+    setGoal(next);
+    setChecks(null);
+    setRun({ ...run, plan: planFor(next, document.documentElement.clientWidth), step: 0, mediaCount: 0, sectionCount: 0 });
+  };
 
   useEffect(() => {
     if (!running || !workspace.current) return;
@@ -195,19 +229,26 @@ export function HomeSwarm({ lang, hero, children }: { lang: Language; hero: Reac
       case "copy": return pl ? "Nagłówek H1 i opis usług" : "Page heading and service introduction";
       case "media": return pl ? `Portret i realizacje · ${run.mediaCount}/${run.projectCount}` : `Portrait and projects · ${run.mediaCount}/${run.projectCount}`;
       case "sections": return pl ? `Komponenty · ${run.sectionCount}/${run.sections.length}` : `Components · ${run.sectionCount}/${run.sections.length}`;
-      case "links": return pl ? "Realizacje i formularz wyceny" : "Projects and quote form";
+      case "links": return goal === "work" ? "→ #projects" : "→ #contact";
       case "verify": return checks ? (pl ? `Odnośniki ${checks.connected}/${checks.total} · obrazy ${checks.loaded}/${checks.images}` : `Anchors ${checks.connected}/${checks.total} · images ${checks.loaded}/${checks.images}`) : (pl ? "Odczyt elementów strony…" : "Inspecting the page…");
     }
   };
-  return <StudioContext.Provider value={{ run, hydrated, replay: () => start(true) }}>
+  return <StudioContext.Provider value={{ run, hydrated, goal, replay: () => start(true, goal) }}>
     <div ref={workspace} className={styles.workspace} data-active={running} data-hydrated={hydrated} data-phase={phase}>
       <div className={styles.bar} data-build-controls>
         <span className={styles.brand}><Workflow size={21} aria-hidden="true"/> Agentic Build</span>
         <button ref={skip} type="button" className={styles.skip} onClick={() => finish(true)}>{pl ? "Przejdź do strony" : "Open site"}<ArrowUpRight size={16} aria-hidden="true"/></button>
       </div>
       <aside className={styles.journal} aria-label={pl ? "Przebieg budowy" : "Build session"} data-build-controls>
-        <p className={styles.kicker}>Brief</p>
-        <p className={styles.brief}>{pl ? "Zbuduj stronę z realizacjami i prostą drogą do wyceny." : "Build a portfolio with a clear path to a project quote."}</p>
+        <label className={styles.briefGoal}><span className={styles.kicker}>Brief</span>
+          <select aria-label={pl ? "Cel strony" : "Page goal"} value={goal} onChange={event => reviseBrief(event.target.value as Goal)}>
+            <option value="quote">{pl ? "Wycena" : "Get a quote"}</option>
+            <option value="work">{pl ? "Realizacje" : "Show projects"}</option>
+          </select>
+        </label>
+        <p className={styles.brief}>{goal === "work"
+          ? (pl ? "Pokaż realizacje i skieruj odwiedzających do portfolio." : "Show the work and guide visitors to the project portfolio.")
+          : (pl ? "Zbuduj stronę z realizacjami i prostą drogą do wyceny." : "Build a portfolio with a clear path to a project quote.")}</p>
         <ol className={styles.tasks}>
           {(run?.plan ?? defaultPlan).map((job, i) => {
             const state = i < (run?.step ?? 0) ? "done" : i === (run?.step ?? 0) ? "active" : "pending";

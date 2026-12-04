@@ -15,7 +15,7 @@ import { LeadContactForm } from "./LeadContactForm";
 import { OfferCards } from "./OfferCards";
 import { commercialServiceDetails } from "@/content/commercial-services";
 import styles from "./HomeStudio.module.css";
-import { BuildPart, HomeBuildReplay, HomeSwarm } from "./HomeSwarm";
+import { BuildPart, HomeBuildReplay, HomeGoalLinks, HomeSwarm } from "./HomeSwarm";
 
 const tileClasses = {
   starCars: [styles.heroTile, styles.tileStarCars].join(" "),
@@ -35,8 +35,7 @@ export function HomeStudio() {
           <p className={styles.intro} data-build-intro><BuildPart part="intro">{c.intro}</BuildPart></p>
           <div className={styles.actions} data-build-actions>
             <BuildPart part="actions">
-              <a className={styles.primary} href="#contact">{c.call}<ArrowUpRight size={18}/></a>
-              <a className={styles.secondary} href="#projects">{c.projects}<ArrowUpRight size={18}/></a>
+              <HomeGoalLinks quote={c.call} work={c.projects} primary={styles.primary} secondary={styles.secondary}/>
               <Link className={styles.secondary} href={lang==="en"?"/en/services/websites":"/tworzenie-stron-internetowych"}>{lang==="pl"?"Strony i landing page":"Websites and landing pages"}<ArrowUpRight size={18}/></Link>
             </BuildPart>
           </div>

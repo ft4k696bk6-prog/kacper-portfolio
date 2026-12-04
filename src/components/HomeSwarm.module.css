@@ -152,6 +152,44 @@
   text-transform: uppercase;
 }
 
+.briefGoal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 7px;
+  min-width: 0;
+  color: var(--build-muted);
+  font-family: var(--font-geist-mono, ui-monospace), monospace;
+  font-size: .72rem;
+  font-weight: 500;
+  letter-spacing: .075em;
+  text-transform: uppercase;
+}
+
+.briefGoal select {
+  max-width: 100%;
+  min-height: 44px;
+  padding: 6px 9px;
+  border: 1px solid var(--build-line);
+  border-radius: 6px;
+  background: #171a20;
+  color: var(--build-text);
+  color-scheme: dark;
+  font-family: var(--font-geist-sans, system-ui), sans-serif;
+  font-size: .8rem;
+  font-weight: 650;
+  letter-spacing: normal;
+  text-transform: none;
+  cursor: pointer;
+}
+
+.briefGoal select:hover { border-color: #627184 }
+.briefGoal select:focus-visible {
+  outline: 2px solid #bdd9fa;
+  outline-offset: 3px;
+}
+
 .brief {
   margin: 6px 0 19px;
   color: var(--build-text);
@@ -458,6 +496,8 @@
 .actionDraft { width: min(100%, 135px); min-height: 40px; border-radius: 5px }
 .actionDraft + .actionDraft { width: min(100%, 105px) }
 
+:global(html[data-home-intro="running"]) .workspace [data-build-intro] > .arrive { display: block }
+
 @media (prefers-reduced-motion: no-preference) {
   :global(html[data-home-intro="running"]) .workspace :global(#hero-title) > span:not(.textDraft),
   :global(html[data-home-intro="running"]) .workspace [data-build-intro] > .arrive {
@@ -499,7 +539,7 @@
   .brand svg { width: 18px; height: 18px }
   .skip, .control, .next { padding-inline: 9px; font-size: .75rem }
   .journal { padding: 12px; border-radius: 8px 8px 0 0 }
-  .brief { margin: 3px 0 8px; max-width: 48ch; font-size: .93rem }
+  .brief { margin: 2px 0 7px; max-width: 48ch; font-size: .93rem }
   .tasks { gap: 0 }
   .task { min-height: 59px; padding: 7px }
   .tasks:has(.task[data-state="active"]) .task:not([data-state="active"]) { display: none }
