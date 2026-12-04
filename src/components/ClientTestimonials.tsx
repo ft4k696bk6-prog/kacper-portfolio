@@ -85,7 +85,7 @@ export function ClientTestimonials() {
           {pl ? "Referencje" : "Testimonials"}
         </p>
         <div className="mt-4 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <h2 id="testimonials-title" className="max-w-2xl text-3xl leading-tight tracking-tight text-white md:text-5xl">
+          <h2 id="testimonials-title" data-build className="max-w-2xl text-3xl leading-tight tracking-tight text-white md:text-5xl">
             {pl ? "Co mówią firmy, z którymi pracuję." : "What the businesses I work with say."}
           </h2>
         </div>

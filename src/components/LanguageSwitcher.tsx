@@ -31,6 +31,7 @@ export function LanguageSwitcher() {
     return () => document.removeEventListener("keydown", closeOnEscape);
   }, [isOpen]);
   const pathname = usePathname();
+  const isHomepage = pathname === "/" || pathname === "/en";
   const router = useRouter();
   // Every static business route has a real English counterpart, not just translated menu labels.
   const bilingualRoutes: Record<string,string> = {
@@ -146,7 +147,7 @@ export function LanguageSwitcher() {
   return (
     <motion.header
       data-dark={dark} className="site-nav fixed left-0 right-0 top-0 z-50 border-b border-white/10 bg-[var(--brand-black)]/85 backdrop-blur-xl"
-      initial={pathname === "/" || pathname === "/en" ? false : { opacity: 0, y: -18 }}
+      initial={isHomepage ? false : { opacity: 0, y: -18 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, ease: "easeOut" }}
     >
@@ -154,6 +155,7 @@ export function LanguageSwitcher() {
         <a
           href={anchorHref("#home")}
           className="group flex items-center gap-3"
+          data-build={isHomepage ? "fade" : undefined}
           onClick={() => setIsOpen(false)}
         >
           <span data-bernecki-nav-logo className="brand-mark grid h-10 w-10 place-items-center rounded-md border text-sm">
@@ -164,7 +166,7 @@ export function LanguageSwitcher() {
           </span>
         </a>
 
-        <nav className="hidden items-center gap-1 xl:flex">
+        <nav className="hidden items-center gap-1 xl:flex" data-build={isHomepage ? "fade" : undefined}>
           {navItems.map((item) => item.href === "#cennik" ? (
             <details key={item.href} className="group relative">
               <summary className="ui-nav flex cursor-pointer list-none items-center gap-1 rounded-md px-4 py-2 text-sm">
@@ -182,7 +184,7 @@ export function LanguageSwitcher() {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-3 xl:flex">{cookies}
+        <div className="hidden items-center gap-3 xl:flex" data-build={isHomepage ? "fade" : undefined}>{cookies}
           <div className="nav-language flex rounded-md border border-white/10 bg-[var(--brand-black)] p-1">
             {languageButton("pl", "PL")}
             {languageButton("en", "ENG")}
@@ -204,7 +206,7 @@ export function LanguageSwitcher() {
         </div>
 
         <div className="flex items-center gap-2 xl:hidden">{cookies}
-          <div className="nav-language flex rounded-md border border-white/35 bg-[var(--brand-black)] p-1">
+          <div className="nav-language flex rounded-md border border-white/35 bg-[var(--brand-black)] p-1" data-build={isHomepage ? "fade" : undefined}>
             {languageButton("pl", "PL")}
             {languageButton("en", "ENG")}
           </div>

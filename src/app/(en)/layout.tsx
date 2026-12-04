@@ -7,7 +7,7 @@ import { LanguageMetadataSync } from "@/components/LanguageMetadataSync";
 import { AnalyticsConsent } from "@/components/AnalyticsConsent";
 import { AIMascotAssistant } from "@/components/AIMascotAssistant";
 import { Geist } from "next/font/google";
-import { homeSwarmBootstrap } from "@/lib/home-swarm-bootstrap";
+import { homeBuildCrewBootstrap } from "@/lib/home-build-crew-bootstrap";
 import { SiteFooter } from "@/components/SiteFooter";
 import { brand } from "@/lib/brand";
 
@@ -106,7 +106,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning className={`scroll-smooth font-sans ${geist.variable}`}>
-      <head><script dangerouslySetInnerHTML={{ __html: homeSwarmBootstrap }} /></head>
+      <head><script dangerouslySetInnerHTML={{ __html: homeBuildCrewBootstrap }} /></head>
       <body>
         <LanguageProvider initialLang="en">
           <AnalyticsConsent />

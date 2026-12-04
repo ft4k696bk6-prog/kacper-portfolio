@@ -517,6 +517,11 @@ html.lenis,html.lenis body{height:auto}
 }
 
 
+/* The original engine takes over hiding and revealing targets once hydrated. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-home-intro="armed"] [data-build] { opacity: 0 !important; }
+}
+
 /* The cookie prompt joins the page only after the home build intro finishes. */
 .cookie-consent-banner {
   opacity: 1;

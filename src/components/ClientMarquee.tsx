@@ -95,7 +95,7 @@ export function ClientMarquee(){
    document.removeEventListener("visibilitychange",visibility);media.removeEventListener("change",visibility);
   };
  },[]);
- return <section id="collaborations" className="border-y border-white/10 bg-[var(--brand-black)] py-7">
+ return <section id="collaborations" data-build="fade" className="border-y border-white/10 bg-[var(--brand-black)] py-7">
   <div className="mx-auto mb-4 flex max-w-7xl items-center justify-between gap-3 px-5 md:px-8">
    <h2 className="text-xs uppercase tracking-[.18em] text-white/70">{pl?"Wybrane współprace":"Selected collaborations"}</h2>
   </div>
