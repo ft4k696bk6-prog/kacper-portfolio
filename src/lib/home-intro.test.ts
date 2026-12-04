@@ -13,21 +13,25 @@ function load(pathname = "/", hash = "", reduce = false) {
   const destination = {};
   const location = { pathname, hash };
   const dispatch = vi.fn();
-  const listeners = new Map<string, () => void>();
+  const listeners = new Map<string, (event?: { key: string }) => void>();
+  const signals = new Map<string, AbortSignal>();
   const timers: (() => void)[] = [];
   vm.runInNewContext(homeBuildCrewBootstrap, {
     document: { documentElement: root, head: { appendChild: append }, createElement: () => script,
       getElementById: (id: string) => id === "contact" ? destination : null },
     location, matchMedia: () => ({ matches: reduce }),
     Element: { prototype: { animate: vi.fn() } }, AbortController, Event,
-    addEventListener: (type: string, fn: () => void) => listeners.set(type, fn),
+    addEventListener: (type: string, fn: (event?: { key: string }) => void, options?: { signal?: AbortSignal }) => {
+      listeners.set(type, fn);
+      if (options?.signal) signals.set(type, options.signal);
+    },
     dispatchEvent: dispatch, window: { BuildCrew: { finish, show } },
     setTimeout: (callback: () => void) => timers.push(callback), clearTimeout: vi.fn(),
   });
-  return { root, script, append, timers, finish, show, location, destination, listeners, dispatch };
+  return { root, script, append, timers, finish, show, location, destination, listeners, signals, dispatch };
 }
 
-describe("upstream Build Crew homepage integration", () => {
+describe("one-pass Build Crew homepage integration", () => {
   it.each(["/", "/en", "/en/"])("prepares the local engine for hydration on %s", path => {
     const { append, root, script, dispatch } = load(path);
     expect(root.dataset.homeIntro).toBe("armed");
@@ -65,14 +69,35 @@ describe("upstream Build Crew homepage integration", () => {
     }
   });
 
-  it("keeps the crew available when scrolling early or following an in-page link after startup", () => {
-    const { listeners, root, location, finish, show, destination } = load();
-    for (const gesture of ["wheel", "touchmove"]) listeners.get(gesture)?.();
+  it("lets wheel and touch input remain native while the crew prepares and runs", () => {
+    const { listeners, root, finish } = load();
+    for (const gesture of ["wheel", "touchmove", "scroll"]) expect(listeners.has(gesture)).toBe(false);
     expect(root.dataset.homeIntro).toBe("armed");
+    expect(finish).not.toHaveBeenCalled();
+  });
+
+  it("opens the banner after the hero and keeps navigation and skip listeners alive until completion", () => {
+    const { listeners, signals, root, location, finish, show, destination } = load();
     root.dataset.homeIntro = "running";
+    listeners.get("buildcrew:opening-done")?.();
+    expect(root.dataset.homeIntro).toBe("opening-done");
+    expect(signals.get("homecrew:skip")?.aborted).toBe(false);
     location.hash = "#contact";
     listeners.get("hashchange")?.();
     expect(show).toHaveBeenCalledWith(destination);
     expect(finish).not.toHaveBeenCalled();
+    listeners.get("buildcrew:done")?.();
+    expect(root.dataset.homeIntro).toBe("skip");
+    expect(signals.get("homecrew:skip")?.aborted).toBe(true);
   });
+
+  it.each(["homecrew:skip", "keydown"])("can still finish the page after the hero via %s", event => {
+    const { listeners, root, finish } = load();
+    root.dataset.homeIntro = "running";
+    listeners.get("buildcrew:opening-done")?.();
+    listeners.get(event)?.({ key: "Escape" });
+    expect(root.dataset.homeIntro).toBe("skip");
+    expect(finish).toHaveBeenCalledOnce();
+  });
+
 });

@@ -19,29 +19,33 @@ export function HomeBuildCrew({ lang }: { lang: "pl" | "en" }) {
     let frame = 0;
     let started = false;
     const sync = () => {
-      // Only the opening wave delays the consent banner and assistant.
-      if (started && !window.BuildCrew?.isRunning()) root.dataset.homeIntro = "skip";
-      setPlaying(root.dataset.homeIntro === "armed" || root.dataset.homeIntro === "running");
-      setAvailable(!reduced.matches && typeof Element.prototype.animate === "function" && (Boolean(window.BuildCrew) || Boolean(location.hash)));
+      const armed = root.dataset.homeIntro === "armed";
+      setPlaying(armed || Boolean(window.BuildCrew?.isRunning()));
+      setAvailable(!reduced.matches && typeof Element.prototype.animate === "function" &&
+        (armed || Boolean(window.BuildCrew) || Boolean(location.hash)));
     };
+    const stop = () => { window.dispatchEvent(new Event("homecrew:skip")); };
     const start = () => {
-      if (!window.BuildCrew || root.dataset.homeIntro !== "armed") { sync(); return; }
+      const crew = window.BuildCrew;
+      if (!crew || root.dataset.homeIntro !== "armed") { sync(); return; }
       if (location.hash || reduced.matches) {
-        window.BuildCrew.finish();
+        stop();
         sync();
         return;
       }
-      window.BuildCrew.start();
-      started = window.BuildCrew.isRunning();
-      root.dataset.homeIntro = started ? "running" : "skip";
+      root.dataset.homeIntro = "running";
+      crew.start();
+      started = crew.isRunning();
+      if (!started) stop();
       sync();
     };
     const schedule = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(start); };
-    const preference = () => { if (reduced.matches) window.BuildCrew?.finish(); sync(); };
+    const preference = () => { if (reduced.matches) stop(); sync(); };
     const onFocus = (event: FocusEvent) => {
       if (event.target instanceof Element) window.BuildCrew?.show(event.target);
     };
-    window.addEventListener("buildcrew:idle", sync);
+    const stateChanges = new MutationObserver(sync);
+    stateChanges.observe(root, { attributes: true, attributeFilter: ["data-home-intro"] });
     window.addEventListener("homecrew:loaded", schedule);
     window.addEventListener("buildcrew:done", sync);
     document.addEventListener("focusin", onFocus);
@@ -51,7 +55,7 @@ export function HomeBuildCrew({ lang }: { lang: "pl" | "en" }) {
 
     return () => {
       cancelAnimationFrame(frame);
-      window.removeEventListener("buildcrew:idle", sync);
+      stateChanges.disconnect();
       window.removeEventListener("homecrew:loaded", schedule);
       window.removeEventListener("buildcrew:done", sync);
       document.removeEventListener("focusin", onFocus);
@@ -63,7 +67,7 @@ export function HomeBuildCrew({ lang }: { lang: "pl" | "en" }) {
   if (!available) return null;
   const activate = () => {
     if (playing) {
-      window.BuildCrew?.finish();
+      window.dispatchEvent(new Event("homecrew:skip"));
       setPlaying(false);
       return;
     }
