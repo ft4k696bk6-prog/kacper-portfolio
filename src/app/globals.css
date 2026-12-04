@@ -517,19 +517,6 @@ html.lenis,html.lenis body{height:auto}
 }
 
 
-/* The first-visit build reveals the actual server-rendered page in place. */
-@media(prefers-reduced-motion:no-preference){
- html:is([data-home-intro="armed"],[data-home-intro="running"]) {scroll-behavior:auto !important}
- html:is([data-home-intro="armed"],[data-home-intro="running"]) :is(.site-nav,.site-footer,[data-swarm-hero],[data-home-swarm]>section:not(#home)):not([data-swarm-revealed]){visibility:hidden!important}
- html[data-home-intro="running"] :is([data-swarm-hero],[data-home-swarm]>section:not(#home),.site-footer)[data-swarm-revealed]{animation:swarmBuildReveal .43s cubic-bezier(.16,.78,.26,1)}
- html[data-home-intro="running"] .site-nav[data-swarm-revealed]{animation:swarmNavReveal .25s ease-out}
-}
-@keyframes swarmBuildReveal {
- from {opacity:.05;clip-path:inset(0 100% 0 0 round 5px)}
- to {opacity:1;clip-path:inset(0 0 0 0 round 0)}
-}
-@keyframes swarmNavReveal {from{opacity:0}to{opacity:1}}
-
 /* The cookie prompt joins the page only after the home build intro finishes. */
 .cookie-consent-banner {
   opacity: 1;

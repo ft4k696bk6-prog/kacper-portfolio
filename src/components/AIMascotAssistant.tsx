@@ -265,17 +265,22 @@ export function AIMascotAssistant() {
   const closedBubbleRect = { top: closedBubbleTop, right: 16, width: 56, height: 56, borderRadius: 28, opacity: 0.95 };
   useEffect(() => {
     setMounted(true);
-    const hiddenUntil = Number(localStorage.getItem(HIDDEN_UNTIL_KEY) || 0);
-    setHidden(Number.isFinite(hiddenUntil) && hiddenUntil > Date.now());
-    setNudgesDisabled(localStorage.getItem(NUDGE_OPT_OUT_KEY) === "1");
-    if (sessionStorage.getItem(NUDGE_RETURNING_SESSION_KEY) === null) {
-      sessionStorage.setItem(
-        NUDGE_RETURNING_SESSION_KEY,
-        localStorage.getItem(NUDGE_RETURNING_KEY) === "1" ? "1" : "0",
-      );
+    try {
+      const hiddenUntil = Number(localStorage.getItem(HIDDEN_UNTIL_KEY) || 0);
+      setHidden(Number.isFinite(hiddenUntil) && hiddenUntil > Date.now());
+      setNudgesDisabled(localStorage.getItem(NUDGE_OPT_OUT_KEY) === "1");
+      if (sessionStorage.getItem(NUDGE_RETURNING_SESSION_KEY) === null) {
+        sessionStorage.setItem(
+          NUDGE_RETURNING_SESSION_KEY,
+          localStorage.getItem(NUDGE_RETURNING_KEY) === "1" ? "1" : "0",
+        );
+      }
+      syncCookieBannerVisibility();
+      setNudgeSettingsLoaded(true);
+    } catch {
+      // Keep the manual chat available without storage-backed nudges.
+      setNudgesDisabled(true);
     }
-    setNudgeSettingsLoaded(true);
-    syncCookieBannerVisibility();
 
     const compactQuery = window.matchMedia("(max-width: 767px)");
     const syncCompactViewport = () => setIsCompactViewport(compactQuery.matches);
@@ -295,8 +300,13 @@ export function AIMascotAssistant() {
       }
     };
     function syncCookieBannerVisibility() {
-      const stored = localStorage.getItem(COOKIE_CONSENT_KEY);
-      setCookieBannerVisible(stored !== "accepted" && stored !== "rejected");
+      try {
+        const stored = localStorage.getItem(COOKIE_CONSENT_KEY);
+        setCookieBannerVisible(stored !== "accepted" && stored !== "rejected");
+      } catch {
+        setCookieBannerVisible(false);
+        setNudgesDisabled(true);
+      }
     }
 
     syncCompactViewport();
@@ -528,13 +538,21 @@ export function AIMascotAssistant() {
   }, [nudge]);
 
   function disableNudges() {
-    localStorage.setItem(NUDGE_OPT_OUT_KEY, "1");
+    try {
+      localStorage.setItem(NUDGE_OPT_OUT_KEY, "1");
+    } catch {
+      // The preference still applies to this page.
+    }
     setNudgesDisabled(true);
     setNudge(null);
   }
 
   function enableNudges() {
-    localStorage.removeItem(NUDGE_OPT_OUT_KEY);
+    try {
+      localStorage.removeItem(NUDGE_OPT_OUT_KEY);
+    } catch {
+      return;
+    }
     setNudgesDisabled(false);
   }
 
@@ -565,14 +583,22 @@ export function AIMascotAssistant() {
 
   function hideMascot() {
     setNudge(null);
-    localStorage.setItem(HIDDEN_UNTIL_KEY, String(Date.now() + HIDE_DURATION_MS));
+    try {
+      localStorage.setItem(HIDDEN_UNTIL_KEY, String(Date.now() + HIDE_DURATION_MS));
+    } catch {
+      // The preference still applies to this page.
+    }
     setOpen(false);
     setHidden(true);
   }
 
   function restoreMascot() {
     setNudge(null);
-    localStorage.removeItem(HIDDEN_UNTIL_KEY);
+    try {
+      localStorage.removeItem(HIDDEN_UNTIL_KEY);
+    } catch {
+      // The preference still applies to this page.
+    }
     setHidden(false);
     setOpen(true);
     window.setTimeout(() => {if(!window.matchMedia("(max-width: 767px)").matches)inputRef.current?.focus();}, 80);
