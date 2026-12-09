@@ -67,6 +67,43 @@ export default function ServicesIndex() {
         <div className="mt-6 flex flex-wrap gap-3">
           {offers.map(([name, href]) => <Link key={href} className="rounded-full border border-white/25 px-5 py-3 hover:bg-white/10" href={href}>{name}</Link>)}
         </div>
+        <section className="mt-14 border-t border-white/10 pt-10" aria-labelledby="problem-heading">
+          <h2 id="problem-heading" className="text-2xl font-semibold">Jaki problem chcesz rozwiązać w firmie?</h2>
+          <p className="mt-3 max-w-3xl leading-7 text-white/65">Wybierz zakres prac według tego, co chcesz usprawnić. Nie musisz zamawiać kompletnego systemu ani wdrażać AI, jeśli wystarczy prostsza integracja.</p>
+          <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <article className="rounded-2xl border border-white/15 bg-white/[0.04] p-6">
+              <h3 className="text-lg font-semibold">Klienci pytają o cenę, a oferty powstają ręcznie</h3>
+              <p className="mt-3 leading-7 text-white/70">Kalkulator na stronie zbiera parametry wyceny; wewnętrzny program do ofertowania porządkuje ceny, rabaty i dokumenty PDF. Dla instalacji, okien, mebli lub usług zaczynamy od prawdziwego cennika.</p>
+              <div className="mt-5 space-y-3"><Link className="block underline underline-offset-4" href="/oferta/kalkulator-wyceny-na-strone">Kalkulator i konfigurator produktu</Link><Link className="block underline underline-offset-4" href="/oferta/program-do-ofertowania">Program do ofertowania</Link></div>
+            </article>
+            <article className="rounded-2xl border border-white/15 bg-white/[0.04] p-6">
+              <h3 className="text-lg font-semibold">Arkusze, leady i zadania nie są uporządkowane</h3>
+              <p className="mt-3 leading-7 text-white/70">Panel może obsługiwać zlecenia, zadania i role pracowników. CRM dopasowujemy do procesu: np. kontaktów w nieruchomościach, terminów w autodetailingu lub ofert w firmie instalacyjnej.</p>
+              <div className="mt-5 space-y-3"><Link className="block underline underline-offset-4" href="/oferta/aplikacja-zamiast-excela">Aplikacja zamiast Excela</Link><Link className="block underline underline-offset-4" href="/oferta/wdrozenie-crm">Wdrożenie CRM</Link></div>
+            </article>
+            <article className="rounded-2xl border border-white/15 bg-white/[0.04] p-6">
+              <h3 className="text-lg font-semibold">Aplikacja już istnieje, ale nie jest gotowa</h3>
+              <p className="mt-3 leading-7 text-white/70">Przejmuję do analizy repozytorium lub prototyp z narzędzia AI. Sprawdzamy błędy, integracje i brakujące funkcje. Agencja może zamówić tylko konkretny moduł lub etap prac.</p>
+              <div className="mt-5 space-y-3"><Link className="block underline underline-offset-4" href="/oferta/dokonczenie-aplikacji">Dokończenie aplikacji</Link><Link className="block underline underline-offset-4" href="/dla-agencji">Podwykonawstwo dla agencji</Link></div>
+            </article>
+            <article className="rounded-2xl border border-white/15 bg-white/[0.04] p-6">
+              <h3 className="text-lg font-semibold">Systemy i skrzynki nie wymieniają danych</h3>
+              <p className="mt-3 leading-7 text-white/70">Najpierw sprawdzamy API CRM, sklepu, hurtowni, poczty i komunikatorów. Dobieramy przepływy, logi błędów i odpowiedzialność za dane. AI jest opcją, nie obowiązkowym dodatkiem.</p>
+              <div className="mt-5 space-y-3"><Link className="block underline underline-offset-4" href="/oferta/integracje-api">Integracje API i sklepów</Link><Link className="block underline underline-offset-4" href="/integracja-wiadomosci-dla-firm">Wspólna skrzynka wiadomości</Link><Link className="block underline underline-offset-4" href="/automatyzacja-procesow-biznesowych">Automatyzacja dokumentów i procesów</Link></div>
+            </article>
+            <article className="rounded-2xl border border-white/15 bg-white/[0.04] p-6">
+              <h3 className="text-lg font-semibold">Reklamy działają, ale nie wiesz, skąd są zapytania</h3>
+              <p className="mt-3 leading-7 text-white/70">Sprawdzamy pomiar GA4, GTM, konwersje Google Ads i Meta, a potem źródła ruchu oraz faktycznie zapisane leady. Przy SEO i widoczności w AI zaczynamy od dostępności stron i wiarygodnych treści.</p>
+              <div className="mt-5 space-y-3"><Link className="block underline underline-offset-4" href="/oferta/konfiguracja-pomiaru-konwersji">Konfiguracja pomiaru konwersji</Link><Link className="block underline underline-offset-4" href="/oferta/audyt-google-ads">Audyt Google Ads</Link><Link className="block underline underline-offset-4" href="/oferta/audyt-seo">Audyt SEO</Link><Link className="block underline underline-offset-4" href="/oferta/widocznosc-w-ai">Widoczność w AI</Link></div>
+            </article>
+            <article className="rounded-2xl border border-white/15 bg-white/[0.04] p-6">
+              <h3 className="text-lg font-semibold">Potrzebujesz strony, rezerwacji lub obsługi klientów</h3>
+              <p className="mt-3 leading-7 text-white/70">Strona dla psychologa, fotografa, biura rachunkowego czy dewelopera może mieć inne cele i wymagania. W zależności od procesu dobieramy formularze, portfolio, rezerwacje lub asystenta odpowiadającego na zatwierdzone pytania.</p>
+              <div className="mt-5 space-y-3"><Link className="block underline underline-offset-4" href="/tworzenie-stron-internetowych">Tworzenie stron firmowych</Link><Link className="block underline underline-offset-4" href="/oferta/landing-page">Landing page</Link><Link className="block underline underline-offset-4" href="/automatyzacja-rezerwacji-i-wizyt">System rezerwacji</Link><Link className="block underline underline-offset-4" href="/oferta/chatbot-ai-dla-firm">Chatbot dla firmy</Link><Link className="block underline underline-offset-4" href="/cennik">Cennik i zakres</Link></div>
+            </article>
+          </div>
+        </section>
+
         <section className="mt-16 border-t border-white/10 pt-12" aria-labelledby="specializacje-heading">
           <p className="text-xs font-semibold uppercase tracking-[.16em] text-white/50">Szczegółowe specjalizacje · Cała Polska</p>
           <h2 id="specializacje-heading" className="mt-4 text-3xl font-semibold">Znajdź konkretną usługę – od SEO i reklam po SaaS i AI</h2>
