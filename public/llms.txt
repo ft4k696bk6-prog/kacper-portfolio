@@ -22,6 +22,10 @@ Kacper Bernecki tworzy i rozwija strony internetowe, aplikacje i systemy CRM, ł
 - Diagnoza, dokończenie i naprawa istniejących aplikacji webowych: https://bernecki.dev/oferta/dokonczenie-aplikacji
 - Aplikacje firmowe zamiast arkuszy Excel: https://bernecki.dev/oferta/aplikacja-zamiast-excela
 - Podwykonawstwo techniczne dla agencji, współpraca white-label: https://bernecki.dev/dla-agencji
+- Programy do ofertowania i wycen dla zespołów sprzedaży: https://bernecki.dev/oferta/program-do-ofertowania
+- Konfiguracja i diagnoza GA4, GTM oraz pomiaru konwersji: https://bernecki.dev/oferta/konfiguracja-pomiaru-konwersji
+- Integracje API i systemów: https://bernecki.dev/oferta/integracje-api
+- Dobór usługi do problemu biznesowego: https://bernecki.dev/uslugi
 - Kontakt: https://bernecki.dev/kontakt
 
 ## Udokumentowane projekty
