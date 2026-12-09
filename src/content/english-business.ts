@@ -71,11 +71,11 @@ export const englishRealizations = {
     ]
   },
   "reenergy-crm":{
-    title:"Re-Energy System — CRM and Sales Operations",category:"CRM and applications",
-    summary:"A sales workflow connecting enquiries, assignments and customer follow-up.",
+    title:"From enquiry to sales rep: Re-Energy's CRM rollout",category:"CRM and applications",
+    summary:"How B-CRM organises enquiries, sales assignments, follow-up tasks and team access at Re-Energy System.",
     details:[
-      "The project connects customer acquisition with CRM tools for assigning and managing new contacts.",
-      "A practical sales system needs clear ownership of each lead, activity history, statuses and appropriate access for each role. These features help the team respond consistently."
+      "At Re-Energy System, the website and advertising generate enquiries. B-CRM supports the next stage: assigning each contact to a team member, updating the status and planning a follow-up.",
+      "Sales reps work with statuses, tasks and a calendar. Managers can see the team's work, while access is determined by each user's role."
     ]
   },
   "reenergy-strona":{

@@ -66,7 +66,7 @@ export default async function EnglishServicesPage({params}:Props){
     <article><h3 className="text-xl">Integrate the tools</h3><p className="mt-3 leading-7 text-white/70">Connect website forms, Meta Lead Ads, Google services and other APIs where they actually reduce manual work.</p></article>
     <article><h3 className="text-xl">Build safely</h3><p className="mt-3 leading-7 text-white/70">Role-based access, workflow tests, incremental rollout and clear scoping of integrations and ongoing support.</p></article>
    </div>
-   <p className="mt-6 leading-7 text-white/75">Explore the <Link className="underline underline-offset-4" href="/case-studies/b-crm">B-CRM case study</Link>, check <Link className="underline underline-offset-4" href="/en/pricing">indicative pricing</Link> and <Link className="underline underline-offset-4" href="/en/contact">describe your process</Link>.</p>
+   <p className="mt-6 leading-7 text-white/75">See <Link className="underline underline-offset-4" href="/en/projects/reenergy-crm">how Re-Energy uses B-CRM</Link>, check <Link className="underline underline-offset-4" href="/en/pricing">indicative pricing</Link> and <Link className="underline underline-offset-4" href="/en/contact">describe your process</Link>.</p>
   </section>}
   <section className="mt-16 border-t border-white/15 pt-12">
    <h2 className="text-2xl">Project scope</h2><p className="mt-4 max-w-3xl leading-8 text-white/75">{service.scope}</p>
