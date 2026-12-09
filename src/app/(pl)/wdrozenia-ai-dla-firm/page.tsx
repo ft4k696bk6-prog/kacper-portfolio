@@ -68,10 +68,11 @@ export default function AIPage(){return <main className="site-page min-h-screen 
   <section className="border-b border-white/15 py-20">
    <p className="text-xs uppercase tracking-[.2em] text-white/55">Projekt własny · B-AI</p>
    <h2 className="mt-4 text-3xl font-semibold md:text-4xl">Automatyzacje, które pokazuję na własnym przykładzie.</h2>
-   <p className="mt-6 max-w-3xl leading-8 text-white/75">B-AI rozwija wcześniejsze doświadczenia z B-Code w stronę prostszych przepływów: od wiadomości i zadań do szkiców odpowiedzi i decyzji człowieka. Zobacz zakres sprawdzony w wewnętrznym projekcie i interaktywne demo na fikcyjnych danych.</p>
-   <div className="mt-8 grid gap-4 md:grid-cols-3">
+   <p className="mt-6 max-w-3xl leading-8 text-white/75">B-AI rozwija wcześniejsze doświadczenia z B-Code w stronę prostszych przepływów: od wiadomości, zadań i materiałów marketingowych do szkiców, kolejki akceptacji i decyzji człowieka. Zobacz zakres sprawdzony w wewnętrznym projekcie i interaktywne demo na fikcyjnych danych.</p>
+   <div className="mt-8 grid gap-4 md:grid-cols-2">
     <Link href="/case-studies/b-ai" className="rounded-xl border border-white/15 p-6 hover:border-white/50"><h3 className="text-xl font-medium">B-AI – case study</h3><p className="mt-3 text-sm leading-6 text-white/65">Co zostało sprawdzone, a czego jeszcze nie potwierdzono.</p><ArrowRight className="mt-4 h-5 w-5"/></Link>
     <Link href="/integracja-wiadomosci-dla-firm" className="rounded-xl border border-white/15 p-6 hover:border-white/50"><h3 className="text-xl font-medium">Jedna skrzynka wiadomości</h3><p className="mt-3 text-sm leading-6 text-white/65">Instagram, Messenger, e-mail i inne dostępne kanały. Demo obsługi AI.</p><ArrowRight className="mt-4 h-5 w-5"/></Link>
+    <Link href="/automatyzacja-social-media" className="rounded-xl border border-white/15 p-6 hover:border-white/50"><h3 className="text-xl font-medium">Automatyzacja social media</h3><p className="mt-3 text-sm leading-6 text-white/65">Własne posty lub treści AI, wspólna kolejka, kontrola i publikacja po akceptacji.</p><ArrowRight className="mt-4 h-5 w-5"/></Link>
     <Link href="/automatyzacja-procesow-biznesowych" className="rounded-xl border border-white/15 p-6 hover:border-white/50"><h3 className="text-xl font-medium">Automatyzacja procesów biznesowych</h3><p className="mt-3 text-sm leading-6 text-white/65">CRM, raporty, dokumenty i przepływy pracy.</p><ArrowRight className="mt-4 h-5 w-5"/></Link>
    </div>
   </section>

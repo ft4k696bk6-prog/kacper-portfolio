@@ -37,6 +37,7 @@ export function LanguageSwitcher() {
   const bilingualRoutes: Record<string,string> = {
     "/": "/en",
     "/case-studies": "/en/case-studies",
+    "/automatyzacja-social-media": "/en/services/social-media-automation",
     "/integracja-wiadomosci-dla-firm": "/en/services/unified-inbox",
     "/automatyzacja-procesow-biznesowych": "/en/services/business-process-automation",
     "/case-studies/b-ai": "/en/case-studies/b-ai",
@@ -120,7 +121,7 @@ export function LanguageSwitcher() {
     if ((pathname.startsWith("/en/") || pathname==="/en") && lang !== "en") setLang("en");
     if ((pathname.startsWith("/narzedzia") || pathname.startsWith("/poradniki") || pathname.startsWith("/blog") || pathname.startsWith("/realizacje/") ||
       ["/case-studies","/case-studies/re-energy-meta-ads","/reklamy-meta-ads-dla-firm",
-       "/tworzenie-stron-internetowych","/crm-i-aplikacje-webowe","/marketing-i-reklamy","/rozwoj-biznesu","/cennik","/pakiety","/reklamy-online","/pozyskiwanie-klientow","/kontakt","/automatyzacja-leadow-i-sprzedazy","/integracja-wiadomosci-dla-firm","/automatyzacja-procesow-biznesowych","/case-studies/b-ai"].includes(pathname)) &&
+       "/tworzenie-stron-internetowych","/crm-i-aplikacje-webowe","/marketing-i-reklamy","/rozwoj-biznesu","/cennik","/pakiety","/reklamy-online","/pozyskiwanie-klientow","/kontakt","/automatyzacja-leadow-i-sprzedazy","/integracja-wiadomosci-dla-firm","/automatyzacja-procesow-biznesowych","/case-studies/b-ai","/automatyzacja-social-media"].includes(pathname)) &&
        lang !== "pl") setLang("pl");
   }, [pathname, lang, setLang]);
 

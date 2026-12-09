@@ -23,6 +23,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   ];
 
   const entries: MetadataRoute.Sitemap = [
+    {url:siteUrl+"/automatyzacja-social-media",changeFrequency:"monthly",priority:0.9,alternates:{languages:{"pl-PL":siteUrl+"/automatyzacja-social-media",en:siteUrl+"/en/services/social-media-automation"}}},
+    {url:siteUrl+"/en/services/social-media-automation",changeFrequency:"monthly",priority:0.9,alternates:{languages:{"pl-PL":siteUrl+"/automatyzacja-social-media",en:siteUrl+"/en/services/social-media-automation"}}},
     {url:siteUrl+"/integracja-wiadomosci-dla-firm",changeFrequency:"monthly",priority:0.9,alternates:{languages:{"pl-PL":siteUrl+"/integracja-wiadomosci-dla-firm",en:siteUrl+"/en/services/unified-inbox"}}},
     {url:siteUrl+"/en/services/unified-inbox",changeFrequency:"monthly",priority:0.9,alternates:{languages:{"pl-PL":siteUrl+"/integracja-wiadomosci-dla-firm",en:siteUrl+"/en/services/unified-inbox"}}},
     {url:siteUrl+"/automatyzacja-procesow-biznesowych",changeFrequency:"monthly",priority:0.9,alternates:{languages:{"pl-PL":siteUrl+"/automatyzacja-procesow-biznesowych",en:siteUrl+"/en/services/business-process-automation"}}},

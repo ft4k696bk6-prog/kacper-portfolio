@@ -25,3 +25,7 @@ Skoncentrować się na firmach usługowych z wysoką wartością zapytania i kil
 
 ## Weryfikacja
 Dane case study: wewnętrzny przebieg 01.12.2026 — 85 pozycji DM, 18 wyników Gmail, jeden nowy prywatny szkic, brak wysyłki, niepełne pokrycie i niezależna kontrola jakości niewykonana. Nie są to dane o sprzedaży, liczbie unikalnych klientów ani oszczędnościach. Publiczne demo nie komunikuje się z zewnętrznymi API; wszystkie treści są przykładowe.
+
+## Rozszerzenie: publikacja social media (09.12.2026)
+- /automatyzacja-social-media oraz /en/services/social-media-automation: osobna intencja zakupu wdrożenia publikacji; własny materiał i opis, materiał + AI, polecenie dla AI, wybór profili, kontrola, akceptacja i harmonogram. Frazy do walidacji GSC/Keyword Planner: automatyzacja social media, automatyzacja postów na Facebooku, automatyczne publikowanie postów na Instagramie, planowanie postów social media, AI do tworzenia postów. Nie deklarować wolumenów.
+- Case B-AI: wewnętrzny test routingu potwierdził 4 szkice tekstowe dla 4 marek, status draft, 0 prób publikacji. Bez ujawnienia ID, danych klientów i informacji poufnych. Demo działa lokalnie i nie przesyła plików, nie uruchamia AI ani nie publikuje.

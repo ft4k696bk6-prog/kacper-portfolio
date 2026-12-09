@@ -35,6 +35,7 @@ export function SiteFooter() {
         <Link data-build={buildEffect} className="block" href={english?"/en/services/automation":"/wdrozenia-ai-dla-firm"}>{english?"AI and process automation":"AI i automatyzacje dla firm"}</Link>
         <Link className="block" href={english?"/en/services/unified-inbox":"/integracja-wiadomosci-dla-firm"}>{english?"Unified business inbox":"Integracja wiadomości firmowych"}</Link>
         <Link className="block" href={english?"/en/services/business-process-automation":"/automatyzacja-procesow-biznesowych"}>{english?"Business process automation":"Automatyzacja procesów biznesowych"}</Link>
+        <Link className="block" href={english?"/en/services/social-media-automation":"/automatyzacja-social-media"}>{english?"Social media automation and publishing":"Automatyzacja social media i publikacji"}</Link>
         <Link className="block" href={english?"/en/case-studies/b-ai":"/case-studies/b-ai"}>{english?"B-AI case study":"B-AI – case study i demo"}</Link>
       </nav>
       <nav aria-label={english?"Before we talk":"Poznaj współpracę"} className="space-y-4 text-white">

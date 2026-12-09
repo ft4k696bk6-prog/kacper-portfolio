@@ -13,11 +13,12 @@ Kacper Bernecki tworzy i rozwija strony internetowe, aplikacje i systemy CRM, ł
 - AI i automatyzacje: https://bernecki.dev/wdrozenia-ai-dla-firm
 - Automatyzacja procesów biznesowych, dokumentów, raportów i przepływu pracy: https://bernecki.dev/automatyzacja-procesow-biznesowych
 - Integracja wiadomości firmowych, e-maila i social media: https://bernecki.dev/integracja-wiadomosci-dla-firm
+- Automatyzacja social media, ręczne i wspomagane AI posty, kolejka akceptacji i publikacja: https://bernecki.dev/automatyzacja-social-media
 - Kontakt: https://bernecki.dev/kontakt
 
 ## Udokumentowane projekty
 
-- B-AI — własny projekt obsługi wiadomości i szkiców odpowiedzi, udokumentowany zakres częściowego testu i interaktywne demo na fikcyjnych danych: https://bernecki.dev/case-studies/b-ai
+- B-AI — własny projekt obsługi wiadomości, szkiców odpowiedzi i publikacji, udokumentowany zakres częściowych testów i interaktywne demo na fikcyjnych danych: https://bernecki.dev/case-studies/b-ai
 
 - StarCars — strona importera aut z USA, kalkulator orientacyjnych kosztów, formularze kontaktowe: https://bernecki.dev/case-studies/starcars ; https://star-cars.us
 - Isto Kebab — strona restauracji, menu, proces składania zamówień: https://bernecki.dev/realizacje/isto-kebab-strona ; https://isto.bernecki.dev

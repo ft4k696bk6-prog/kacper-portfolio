@@ -1,4 +1,4 @@
-export type AutomationKind = "inbox" | "process" | "case";
+export type AutomationKind = "inbox" | "process" | "case" | "social";
 export type AutomationLanguage = "pl" | "en";
 export const automationRoutes = {
   "inbox": {
@@ -12,6 +12,10 @@ export const automationRoutes = {
   "case": {
     "pl": "/case-studies/b-ai",
     "en": "/en/case-studies/b-ai"
+  },
+  "social": {
+    "pl": "/automatyzacja-social-media",
+    "en": "/en/services/social-media-automation"
   }
 } as const;
 export const automationContent = {
@@ -205,10 +209,10 @@ export const automationContent = {
   },
   "case": {
     "pl": {
-      "title": "B-AI – case study automatyzacji obsługi wiadomości i zadań w firmie",
+      "title": "B-AI – case study automatyzacji wiadomości, social media i zadań w firmie",
       "h1": "B-AI: od kilku narzędzi do jednego procesu",
-      "desc": "Case study własnego projektu Kacpra Berneckiego: wspólna obsługa wiadomości, integracje, szkice odpowiedzi i kontrolowane automatyzacje firmowe.",
-      "intro": "B-AI to mój wewnętrzny projekt usprawniający pracę przy kilku markach. Wcześniejszy projekt B-Code koncentrował się na łączeniu modeli AI. W B-AI upraszczam podejście: ważniejsze jest wykonanie konkretnego procesu niż liczba modeli i narzędzi.",
+      "desc": "Case study własnego projektu Kacpra Berneckiego: wiadomości, szkice odpowiedzi, przygotowywanie i akceptowanie postów, integracje i kontrolowane automatyzacje.",
+      "intro": "B-AI to mój wewnętrzny projekt usprawniający pracę przy kilku markach. Wcześniejszy projekt B-Code koncentrował się na łączeniu modeli AI. W B-AI upraszczam podejście: ważniejsze jest wykonanie konkretnego procesu niż liczba modeli i narzędzi. Obejmuje również proces przygotowywania publikacji — od własnych materiałów lub polecenia dla AI do kontroli i decyzji właściciela.",
       "sections": [
         [
           "Problem",
@@ -225,6 +229,10 @@ export const automationContent = {
         [
           "Czego nie dowodzi ten test",
           "To zapis jednego przebiegu, nie wynik sprzedaży ani dowód pełnej automatyzacji. Nie potwierdza automatycznego wysyłania, oszczędności czasu ani pełnego dostępu do WhatsApp i TikTok. Demo poniżej przedstawia przykładowy proces na fikcyjnych danych."
+        ],
+        [
+          "Marketing i publikacje",
+          "W wewnętrznym teście routingu potwierdzono zapis czterech szkiców tekstowych dla czterech marek. Miały status draft i nie podjęto próby publikacji. To dowód zapisu szkiców, nie potwierdzenie automatycznej publikacji wszystkich formatów ani skuteczności marketingu. Docelowy proces pozwala dostarczać własne zdjęcia i filmy lub zlecać przygotowanie treści, a następnie zatwierdzać konkretną wersję."
         ]
       ],
       "faq": [
@@ -239,14 +247,18 @@ export const automationContent = {
         [
           "Czy demonstracja pokazuje prawdziwe wiadomości?",
           "Nie. Wszystkie wiadomości w interaktywnym demo są fikcyjne. Nie łączy się ono z kontami klientów ani nie wysyła wiadomości."
+        ],
+        [
+          "Czy system może też obsługiwać posty?",
+          "Tak, w ramach odrębnego wdrożenia publikacji na kwalifikujących się kontach. Możesz pisać samodzielnie lub korzystać z AI. Wewnętrzny test potwierdził zapis szkiców; zakres realnej publikacji wymaga sprawdzenia dla danego kanału."
         ]
       ]
     },
     "en": {
-      "title": "B-AI case study – business inbox and workflow automation",
+      "title": "B-AI case study – business inbox, social publishing and workflow automation",
       "h1": "B-AI: from separate tools to one workflow",
-      "desc": "Kacper Bernecki's internal project: message handling, integrations, draft replies and supervised business automation.",
-      "intro": "B-AI is my internal project for work across multiple brands. The earlier B-Code project focused on connecting AI models. B-AI simplifies that approach around concrete business workflows.",
+      "desc": "Kacper Bernecki's internal project: message handling, social post drafts, review workflows and supervised automation.",
+      "intro": "B-AI is my internal project for work across multiple brands. The earlier B-Code project focused on connecting AI models. B-AI simplifies that approach around concrete business workflows. It also covers publishing workflows: from supplied assets or an AI brief to review and owner approval.",
       "sections": [
         [
           "Problem",
@@ -263,6 +275,10 @@ export const automationContent = {
         [
           "What this does not prove",
           "This is one recorded run, not sales performance or evidence of complete automation. It does not establish automatic sending, time savings or complete WhatsApp and TikTok access. The demo uses fictional data."
+        ],
+        [
+          "Marketing and publishing",
+          "An internal routing test confirmed four saved text drafts for four brands, with no publication attempts. This establishes draft storage, not automatic publication of every format or marketing results. The intended workflow accepts your own assets or an AI content brief, followed by review of a specific version."
         ]
       ],
       "faq": [
@@ -277,6 +293,128 @@ export const automationContent = {
         [
           "Does the demo contain real customer messages?",
           "No. All messages are fictional. The demo does not connect to accounts or send messages."
+        ],
+        [
+          "Can the workflow handle social posts too?",
+          "Yes, as a separate implementation for eligible accounts. Write your own content or use AI assistance. Internal testing confirmed draft storage; live publishing scope must be validated for each channel."
+        ]
+      ]
+    }
+  },
+  "social": {
+    "pl": {
+      "title": "Automatyzacja social media – publikowanie postów na Facebooku i Instagramie z AI",
+      "h1": "Twórz i publikuj posty z jednego miejsca.",
+      "desc": "Wdrażam automatyzację social media: własne zdjęcia i filmy, ręczne posty lub treści z AI, kontrola jakości, akceptacja i harmonogram publikacji.",
+      "intro": "Masz gotowy film albo zdjęcie? Nie musisz powtarzać tych samych czynności w aplikacjach Facebooka, Instagrama i innych sieci. Wdrażam wspólny proces przygotowania postów i publikacji: sam tworzysz materiał, zlecasz AI dopracowanie opisu albo zaczynasz od polecenia. Ty kontrolujesz, co pojawia się na profilach.",
+      "sections": [
+        [
+          "Trzy sposoby przygotowania posta",
+          "Wgraj gotowy film lub zdjęcie i własny opis. Możesz również poprosić AI o dopracowanie opisu do Twojego materiału, albo zlecić przygotowanie propozycji treści od początku — na podstawie briefu, wiedzy o firmie i zatwierdzonych zasobów. AI nie jest obowiązkowe."
+        ],
+        [
+          "Jedna kolejka publikacji",
+          "Wybierasz profile i format, ustawiasz termin lub publikację po akceptacji. System przygotowuje osobne wersje dostosowane do kanałów, zamiast wymagać ponownego wgrywania i klikania w każdej aplikacji."
+        ],
+        [
+          "Kontrola przed publikacją",
+          "Pracownik widzi dokładny materiał, opis, właściwy profil, format i termin. Może poprawić, zaakceptować albo odrzucić propozycję. Zmiana treści po zatwierdzeniu wymaga ponownego sprawdzenia. Stan publikacji powinien wynikać z odpowiedzi dostawcy, a nie z deklaracji AI."
+        ],
+        [
+          "Obsługiwane konta i integracje",
+          "Zakres ustalam po sprawdzeniu dostępności oficjalnych API lub autoryzowanych integracji. Facebook, Instagram, LinkedIn, TikTok i inne sieci mają różne wymagania zależne od typu konta, uprawnień, materiału i formatu. Nie obiecuję automatycznej publikacji każdego rodzaju relacji, rolki czy posta."
+        ],
+        [
+          "Autoryzacja bez przekazywania hasła",
+          "Jeśli dostawca obsługuje oficjalne logowanie lub nadanie roli, właściciel sam autoryzuje konto. Ustalamy osobno dostęp do publikacji, danych i harmonogramu; dostęp można odwołać."
+        ],
+        [
+          "Wdrożenie i utrzymanie",
+          "Konfiguruję proces, konta, kolejkę akceptacji i integracje. Zaczynam od jednego profilu i testowego szkicu; dalsze kanały dodajemy po odbiorze. To usługa wdrożeniowa dopasowana do firmy, nie obowiązkowy zakup nowej aplikacji."
+        ]
+      ],
+      "faq": [
+        [
+          "Jak automatycznie publikować posty na Facebooku i Instagramie?",
+          "Do prostego planowania tych dwóch sieci może wystarczyć Meta Business Suite. Jeśli chcesz połączyć więcej profili, własne materiały, AI, reguły akceptacji i harmonogram, można skonfigurować wspólną kolejkę z odpowiednimi integracjami."
+        ],
+        [
+          "Czy mogę tworzyć posty samodzielnie, bez AI?",
+          "Tak. Możesz dostarczyć gotowe media i własny tekst; AI jest opcją, a system przejmuje wybrane czynności związane z przygotowaniem, kontrolą i publikacją."
+        ],
+        [
+          "Czy AI może przygotować post, grafikę albo rolkę?",
+          "Może przygotować tekst, pomysł lub materiał za pomocą odpowiednich narzędzi, zależnie od zakresu i kosztów. Przed publikacją potrzebna jest kontrola finalnego pliku i treści; sama propozycja nie jest gotowym materiałem."
+        ],
+        [
+          "Czy mogę zatwierdzić post z telefonu?",
+          "Można zaprojektować mobilną kolejkę, w której widzisz konkretną wersję treści, konto i termin oraz decydujesz o publikacji. Zakres ustalamy w pilotażu."
+        ],
+        [
+          "Czy można publikować równocześnie na kilku profilach?",
+          "Tak, tam gdzie integracje i format materiału na to pozwalają. Każdy profil i format trzeba zweryfikować osobno."
+        ],
+        [
+          "Ile kosztuje automatyzacja social media?",
+          "Koszt zależy od liczby kont, kanałów, rodzaju treści, generacji AI i dostawców API. Wyceniam wdrożenie i bieżące utrzymanie oddzielnie."
+        ]
+      ]
+    },
+    "en": {
+      "title": "Social media automation – publish Facebook and Instagram posts with AI",
+      "h1": "Create and publish posts from one place.",
+      "desc": "Social media automation setup: own photos and videos, manual posts or AI-assisted content, human approval and scheduling.",
+      "intro": "Already have a video or photo? Avoid repeating the same work in every social app. I configure a shared workflow for creating and publishing posts: write your own, ask AI to refine a caption, or start with a brief. You remain in control of what goes live.",
+      "sections": [
+        [
+          "Three ways to prepare a post",
+          "Upload your own media and caption, ask AI to refine your caption, or request a new content proposal based on your brief and approved brand assets. AI is optional."
+        ],
+        [
+          "One publishing queue",
+          "Choose profiles and formats, then a schedule or approval-triggered publication. Prepare channel-specific versions without uploading and entering everything again."
+        ],
+        [
+          "Review before publishing",
+          "Review the exact asset, caption, destination account, format and time. Edit, approve or reject it. Changes after approval require another check. Publication status must be based on the provider response."
+        ],
+        [
+          "Accounts and integrations",
+          "I verify official APIs or authorised integrations first. Facebook, Instagram, LinkedIn, TikTok and other networks have different eligibility, account, permission and format requirements. Not every post, story or reel format can be automated."
+        ],
+        [
+          "Authorise without sharing passwords",
+          "Where supported, administrators sign in directly with the provider or delegate a role. Define and revoke permissions as appropriate."
+        ],
+        [
+          "Implementation and maintenance",
+          "I configure accounts, review workflows and integrations, beginning with a test draft and one eligible profile. This is a tailored implementation service, not a mandatory new app subscription."
+        ]
+      ],
+      "faq": [
+        [
+          "How can I automate Facebook and Instagram posts?",
+          "Meta Business Suite may be sufficient for simple scheduling. A shared workflow can combine additional profiles, your own assets, AI and approval rules where integrations allow."
+        ],
+        [
+          "Can I create posts without AI?",
+          "Yes. Supply your own media and caption; AI assistance is optional."
+        ],
+        [
+          "Can AI create posts, graphics or videos?",
+          "Depending on tools and budget, AI can prepare copy, concepts or media. Review the final asset and text before publishing."
+        ],
+        [
+          "Can I approve posts on my phone?",
+          "A mobile review queue can show the exact version, destination and scheduled time for approval. Scope is agreed in the pilot."
+        ],
+        [
+          "Can I publish to multiple profiles?",
+          "Yes, subject to each account, format and integration's eligibility."
+        ],
+        [
+          "How much does it cost?",
+          "Costs depend on channels, accounts, content generation and provider charges. Implementation and ongoing costs are scoped separately."
         ]
       ]
     }
