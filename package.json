@@ -19,21 +19,25 @@
     "prebuild": "npm run verify:bilingual && node scripts/normalize-berni-eye-colors.mjs && npm run test:toolbox && npm run test:companion && npm run test:berni",
     "test:companion": "vitest run src/lib/companion-scenarios.test.ts src/lib/companion-rotation.test.ts src/lib/companion-verified-location.test.ts",
     "test:berni": "vitest run src/lib/berni-reactions.test.ts src/lib/berni-animation-matrix.test.ts src/lib/berni-premium.test.ts src/lib/berni-rendered-3d.test.ts src/lib/berni-live-motion.test.ts src/lib/berni-reaction-model.test.ts",
-    "verify:bilingual": "node scripts/verify-bilingual-sales.mjs"
+    "verify:bilingual": "node scripts/verify-bilingual-sales.mjs",
+    "build:cloudflare": "NEXT_TELEMETRY_DISABLED=1 NEXT_PUBLIC_CLOUDFLARE_MIGRATION_PREVIEW=1 opennextjs-cloudflare build && node scripts/cloudflare-preview-assets.mjs",
+    "preview:cloudflare": "wrangler dev --local",
+    "check:cloudflare": "wrangler deploy --dry-run --outdir .wrangler/dry-run"
   },
   "dependencies": {
+    "@fortawesome/free-brands-svg-icons": "^6.7.2",
     "@marsidev/react-turnstile": "^1.5.0",
     "@studio-freight/lenis": "^1.0.42",
     "framer-motion": "^12.38.0",
     "gsap": "^3.15.1",
     "lucide-react": "^0.487.0",
-    "next": "^15.3.1",
+    "next": "15.5.29",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "zod": "^4.3.6",
-    "@fortawesome/free-brands-svg-icons": "^6.7.2"
+    "zod": "^4.3.6"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "1.20.20",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
@@ -42,7 +46,8 @@
     "eslint-config-next": "^15.3.1",
     "tailwindcss": "^4",
     "typescript": "^5",
-    "vitest": "^4.0.15"
+    "vitest": "^4.0.15",
+    "wrangler": "4.172.1"
   },
   "overrides": {
     "postcss": "^8.5.14"

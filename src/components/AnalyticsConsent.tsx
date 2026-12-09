@@ -57,7 +57,10 @@ export function AnalyticsConsent() {
   }, []);
 
 
-  const analyticsEnabled = loaded && consent === "accepted";
+  const analyticsEnabled =
+    process.env.NEXT_PUBLIC_CLOUDFLARE_MIGRATION_PREVIEW !== "1" &&
+    loaded &&
+    consent === "accepted";
   useEffect(() => {
     const measurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "G-9T1ZPCK96T";
     (window as unknown as Record<string, boolean>)[`ga-disable-${measurementId}`] = !analyticsEnabled;
