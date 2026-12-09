@@ -8,7 +8,7 @@ import { realizations } from "../content/realizations";
 import { englishServices, englishRealizations } from "../content/english-business";
 import {blogPosts, BLOG_PUBLISHED_DATE} from "../content/blog";
 import { serviceCities } from "../lib/service-cities";
-import { commercialServiceSlugs } from "../content/commercial-services";
+import { commercialServiceDetails, commercialServiceSlugs } from "../content/commercial-services";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const siteUrl = "https://bernecki.dev";
@@ -70,13 +70,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: siteUrl + "/materialy/brief-strony", changeFrequency: "monthly", priority: 0.8 },
     { url: siteUrl + "/materialy/brief-crm", changeFrequency: "monthly", priority: 0.8 },
     { url: siteUrl + "/case-studies/isto-kebab", changeFrequency: "monthly", priority: 0.9 },
-    { url: siteUrl + "/uslugi", lastModified: new Date("2026-11-16"), changeFrequency: "monthly", priority: 0.75 },
+    { url: siteUrl + "/uslugi", lastModified: new Date("2026-12-10"), changeFrequency: "monthly", priority: 0.75 },
     ...serviceCities.map(city => ({ url: `${siteUrl}/uslugi/${city.slug}`, changeFrequency: "monthly" as const, priority: 0.7 })),
     // Keep the focused city hubs indexable; city-by-service variants remain available but are noindex.
     // National, substantial commercial landing pages stay in the sitemap.
     ...commercialServiceSlugs.map(slug => ({
       url: siteUrl + "/oferta/" + slug,
-      lastModified: new Date("2026-11-18"),
+      lastModified: new Date(commercialServiceDetails[slug].updatedAt ?? "2026-11-18"),
       changeFrequency: "monthly" as const,
       priority: 0.9,
     })),

@@ -18,6 +18,10 @@ Kacper Bernecki tworzy i rozwija strony internetowe, aplikacje i systemy CRM, ł
 - Automatyzacja rezerwacji, terminów i przypomnień: https://bernecki.dev/automatyzacja-rezerwacji-i-wizyt
 - Poradnik o kosztach wdrożenia AI: https://bernecki.dev/poradnik/koszt-wdrozenia-ai
 - Kacper automatyzuje, profil autora i przykłady: https://bernecki.dev/kacper-automatyzuje
+- Kalkulatory wycen i konfiguratory produktów: https://bernecki.dev/oferta/kalkulator-wyceny-na-strone
+- Diagnoza, dokończenie i naprawa istniejących aplikacji webowych: https://bernecki.dev/oferta/dokonczenie-aplikacji
+- Aplikacje firmowe zamiast arkuszy Excel: https://bernecki.dev/oferta/aplikacja-zamiast-excela
+- Podwykonawstwo techniczne dla agencji, współpraca white-label: https://bernecki.dev/dla-agencji
 - Kontakt: https://bernecki.dev/kontakt
 
 ## Udokumentowane projekty

@@ -12,7 +12,9 @@ const capabilities = [
   ["Strony i landing page", "Wdrożenia stron firmowych, rozbudowa istniejących witryn, responsywność i integracja formularzy."],
   ["CRM i panele biznesowe", "Leady, uprawnienia, obieg zadań, dashboardy, raportowanie oraz integracje API."],
   ["Frontend i integracje", "React, Next.js, TypeScript, interfejsy aplikacji i połączenia z usługami zewnętrznymi."],
-  ["Automatyzacje", "Integracja formularzy, poczty, CRM i procesów sprzedaży; AI tam, gdzie ma jasne zastosowanie."]
+  ["Automatyzacje", "Integracja formularzy, poczty, CRM i procesów sprzedaży; AI tam, gdzie ma jasne zastosowanie."],
+  ["Kalkulatory i konfiguratory", "Moduły wyceny oraz konfiguratory parametrów produktu, również jako element istniejącej strony klienta."],
+  ["Przejęcie istniejącego kodu", "Diagnoza niedokończonych aplikacji, usuwanie uzgodnionych błędów, testy i dokumentacja zmian przed przekazaniem projektu."]
 ];
 const schema = {
   "@context": "https://schema.org",
@@ -38,6 +40,16 @@ export default function ForAgenciesPage() {
           <h2 className="text-2xl font-semibold">W czym mogę odciążyć Twój zespół?</h2>
           <div className="mt-7 grid gap-4 sm:grid-cols-2">
             {capabilities.map(([title, text]) => <article key={title} className="rounded-2xl border border-white/15 bg-white/[0.04] p-7"><h3 className="text-xl font-semibold">{title}</h3><p className="mt-3 leading-7 text-white/70">{text}</p></article>)}
+          </div>
+        </section>
+
+        <section className="mt-12 border-t border-white/15 pt-10">
+          <h2 className="text-2xl font-semibold">Konkretny zakres podwykonawstwa</h2>
+          <p className="mt-4 max-w-3xl leading-7 text-white/75">Możemy rozpocząć od jednego zadania, audytu lub modułu, a następnie ustalić powtarzalny zakres wsparcia. Integracje wymagające dodatkowych uprawnień lub narzędzi wyceniam po weryfikacji.</p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Link href="/oferta/kalkulator-wyceny-na-strone" className="rounded-full border border-white/25 px-5 py-3 hover:bg-white/10">Kalkulator wyceny</Link>
+            <Link href="/oferta/dokonczenie-aplikacji" className="rounded-full border border-white/25 px-5 py-3 hover:bg-white/10">Dokończenie aplikacji</Link>
+            <Link href="/oferta/integracje-api" className="rounded-full border border-white/25 px-5 py-3 hover:bg-white/10">Integracje API</Link>
           </div>
         </section>
 
