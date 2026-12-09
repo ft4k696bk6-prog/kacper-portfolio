@@ -85,11 +85,11 @@ Ogłoszenia potwierdzają istnienie potrzeb, nie rozmiar rynku, niską konkurenc
 | 59 | CRM, leady i sprzedaż | CRM dla firmy instalacyjnej | A | /crm-dla-firm-handlowych |
 | 60 | CRM, leady i sprzedaż | CRM dla firmy motoryzacyjnej | A | /crm-dla-firm-handlowych |
 | 61 | Pomiar, reklamy i SEO | audyt Google Ads | B | /oferta/audyt-google-ads |
-| 62 | Pomiar, reklamy i SEO | konfiguracja GA4 i Google Tag Manager | B | /oferta/audyt-google-ads |
-| 63 | Pomiar, reklamy i SEO | naprawa śledzenia konwersji Google Ads | B | /oferta/audyt-google-ads |
-| 64 | Pomiar, reklamy i SEO | konfiguracja konwersji na stronie internetowej | B | /oferta/audyt-google-ads |
+| 62 | Pomiar, reklamy i SEO | konfiguracja GA4 i Google Tag Manager | B | /oferta/konfiguracja-pomiaru-konwersji |
+| 63 | Pomiar, reklamy i SEO | naprawa śledzenia konwersji Google Ads | B | /oferta/konfiguracja-pomiaru-konwersji |
+| 64 | Pomiar, reklamy i SEO | konfiguracja konwersji na stronie internetowej | B | /oferta/konfiguracja-pomiaru-konwersji |
 | 65 | Pomiar, reklamy i SEO | audyt Meta Ads | B | /reklamy-meta-ads-dla-firm |
-| 66 | Pomiar, reklamy i SEO | integracja Meta Pixel z formularzem | B | /reklamy-meta-ads-dla-firm |
+| 66 | Pomiar, reklamy i SEO | integracja Meta Pixel z formularzem | B | /oferta/konfiguracja-pomiaru-konwersji |
 | 67 | Pomiar, reklamy i SEO | pozycjonowanie stron internetowych dla firm | B | /oferta/widocznosc-w-internecie |
 | 68 | Pomiar, reklamy i SEO | audyt SEO strony internetowej | B | /oferta/audyt-seo |
 | 69 | Pomiar, reklamy i SEO | optymalizacja strony pod ChatGPT | B | /oferta/widocznosc-w-ai |
@@ -106,8 +106,8 @@ Ogłoszenia potwierdzają istnienie potrzeb, nie rozmiar rynku, niską konkurenc
 | 80 | Obsługa klienta i komunikatory | wirtualna recepcjonistka AI | B | /oferta/wirtualna-recepcjonistka-ai |
 | 81 | Dokumenty, procesy i AI | automatyzacja procesów biznesowych | B | /automatyzacja-procesow-biznesowych |
 | 82 | Dokumenty, procesy i AI | automatyzacja dokumentów w firmie | B | /automatyzacja-procesow-biznesowych |
-| 83 | Dokumenty, procesy i AI | automatyczne generowanie ofert PDF | B | /automatyzacja-procesow-biznesowych |
-| 84 | Dokumenty, procesy i AI | automatyzacja ofertowania | B | /automatyzacja-procesow-biznesowych |
+| 83 | Dokumenty, procesy i AI | automatyczne generowanie ofert PDF | B | /oferta/program-do-ofertowania |
+| 84 | Dokumenty, procesy i AI | automatyzacja ofertowania | B | /oferta/program-do-ofertowania |
 | 85 | Dokumenty, procesy i AI | automatyzacja raportów firmowych | B | /automatyzacja-procesow-biznesowych |
 | 86 | Dokumenty, procesy i AI | automatyzacja wprowadzania danych | B | /automatyzacja-procesow-biznesowych |
 | 87 | Dokumenty, procesy i AI | automatyzacja pracy biurowej | B | /automatyzacja-procesow-biznesowych |
@@ -134,3 +134,5 @@ Ogłoszenia potwierdzają istnienie potrzeb, nie rozmiar rynku, niską konkurenc
 5. Test sprzedażowy: trzy wąskie oferty, 10–20 rozmów z firmami mającymi rozpoznany problem, płatne pilotaże po ustaleniu zakresu. Nie gwarantować terminu lub ceny bez specyfikacji. Po 30–60 dniach ocenić ruch, zapytania i jakość leadów; decyzje o rozbudowie na podstawie danych.
 
 Status: propozycja do recenzji, nie potwierdzony ranking i nie zgoda na publikację produkcyjną.
+
+Aktualizacja: drugie badanie [100 dodatkowych sugestii Google Autocomplete](google-autocomplete-2026-12-10.md) poszerza mapę do 200 rozłącznych zapytań. Dwie nowo dodane oferty obejmują wewnętrzne programy do ofertowania i pomiar konwersji. Pierwsze 100 pozostaje hipotezami, nie zweryfikowanymi wolumenami.
