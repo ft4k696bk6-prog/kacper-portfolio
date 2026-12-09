@@ -44,6 +44,8 @@ const startupScopes: Record<string, { intro: string; scope: string[]; check: str
 };
 
 function getOffer(slug: string) {
+  const customOffer = commercialServiceDetails[slug]?.offer;
+  if (customOffer) return customOffer;
   const offer = getLocalOffer(slug);
   if (offer) return offer;
   return startupScopes[slug] ?? null;
@@ -91,7 +93,7 @@ export default async function ServiceHubPage({ params }: Props) {
   if (!service || !offer) notFound();
   const url = `${base}/oferta/${usluga}`;
   const nearby = commercialServiceSlugs.filter((slug) => slug !== usluga && commercialServiceDetails[slug].category === service.category).slice(0, 3);
-  const other = nearby.length > 0 ? nearby : commercialServiceSlugs.filter((slug) => slug !== usluga).slice(0, 3);
+  const other = service.related?.filter(slug => slug !== usluga && Object.hasOwn(commercialServiceDetails, slug)) ?? (nearby.length > 0 ? nearby : commercialServiceSlugs.filter((slug) => slug !== usluga).slice(0, 3));
   const data = {
     "@context": "https://schema.org",
     "@graph": [
@@ -196,6 +198,20 @@ export default async function ServiceHubPage({ params }: Props) {
             {service.proofLabel}
           </Link>
         </section>
+
+        {service.faq?.length ? (
+          <section aria-labelledby="faq-heading" className="border-b border-white/15 py-16">
+            <h2 id="faq-heading" className="text-2xl font-semibold">Najczęstsze pytania przed zleceniem</h2>
+            <div className="mt-7 grid gap-6 md:grid-cols-2">
+              {service.faq.map(({q, a}) => (
+                <article key={q}>
+                  <h3 className="text-lg font-semibold">{q}</h3>
+                  <p className="mt-3 leading-7 text-white/70">{a}</p>
+                </article>
+              ))}
+            </div>
+          </section>
+        ) : null}
 
         <nav aria-label="Powiązane usługi" className="py-16">
           <h2 className="text-2xl font-semibold">Powiązane usługi</h2>
