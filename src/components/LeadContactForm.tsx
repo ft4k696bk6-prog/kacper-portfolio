@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { trackLeadEvent } from "@/lib/lead-analytics";
+import type { AutomationKind } from "@/content/automation-routes";
 import { useRef, useState, type FormEvent } from "react";
 import { CheckCircle2, Loader2, Send } from "lucide-react";
 
@@ -50,7 +52,7 @@ async function getBotProof():Promise<Proof>{
  throw Error("challenge_failed");
 }
 
-export function LeadContactForm({initialService="",initialMessage="",english=false,buildCrew=false}:{initialService?:string;initialMessage?:string;english?:boolean;buildCrew?:boolean}){
+export function LeadContactForm({initialService="",initialMessage="",english=false,buildCrew=false,workflow}:{initialService?:string;initialMessage?:string;english?:boolean;buildCrew?:boolean;workflow?:AutomationKind}){
  const [name,setName]=useState(""),[email,setEmail]=useState(""),[company,setCompany]=useState("");
  const normalizedInitialService=initialService.trim();
  // Preserve the precise service selected from a commercial landing page, not only predefined categories.
@@ -61,10 +63,13 @@ export function LeadContactForm({initialService="",initialMessage="",english=fal
  const [readPolicy,setReadPolicy]=useState(false);
  const [status,setStatus]=useState<Status>("idle"),[feedback,setFeedback]=useState("");
  const mountedAt=useRef(Date.now());
+ const sending = useRef(false);
  const buildEffect = buildCrew ? "fade" : undefined;
  const field="w-full min-w-0 rounded-xl border border-white/20 bg-[#111] px-4 py-3.5 text-sm text-white outline-none transition placeholder:text-white/40 focus:border-white/70";
  async function submit(event:FormEvent<HTMLFormElement>){
-  event.preventDefault();if(status==="sending"||!readPolicy)return;
+  event.preventDefault();
+  if (sending.current || !readPolicy || message.trim().length < 12) return;
+  sending.current = true;
   setStatus("sending");setFeedback("");
   try{
    const botProof=await getBotProof();
@@ -84,12 +89,12 @@ export function LeadContactForm({initialService="",initialMessage="",english=fal
     ?(english?"Your enquiry has been saved and delivered. Thank you.":"Zgłoszenie zapisane i powiadomienie wysłane. Dziękuję.")
     :(english?"Your enquiry has been saved. Email notification is not confirmed; you may also book a call below.":"Zgłoszenie zostało zapisane. Powiadomienie e-mail nie jest potwierdzone — możesz też umówić rozmowę poniżej."));
    setMessage("");
-   if(typeof window!=="undefined"&&typeof window.gtag==="function" && window.localStorage.getItem("site-cookie-consent")==="accepted"){
-    window.gtag("event","generate_lead",{lead_type:"contact_form",page_path:window.location.pathname});
-   }
+   trackLeadEvent("generate_lead", { lead_type: "contact_form", ...(workflow ? { workflow } : {}) });
   }catch{
    setStatus("error");
    setFeedback(english?"Unable to save your message. Please try again or book a conversation.":"Nie udało się zapisać zgłoszenia. Spróbuj ponownie lub umów rozmowę.");
+  } finally {
+   sending.current = false;
   }
  }
  return <div className="rounded-2xl border border-white/15 bg-white/[0.025] p-5 sm:p-7">

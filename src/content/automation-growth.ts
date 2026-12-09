@@ -1,34 +1,27 @@
-export type AutomationKind = "inbox" | "process" | "case" | "social";
-export type AutomationLanguage = "pl" | "en";
-export const automationRoutes = {
-  "inbox": {
-    "pl": "/integracja-wiadomosci-dla-firm",
-    "en": "/en/services/unified-inbox"
-  },
-  "process": {
-    "pl": "/automatyzacja-procesow-biznesowych",
-    "en": "/en/services/business-process-automation"
-  },
-  "case": {
-    "pl": "/case-studies/b-ai",
-    "en": "/en/case-studies/b-ai"
-  },
-  "social": {
-    "pl": "/automatyzacja-social-media",
-    "en": "/en/services/social-media-automation"
-  }
-} as const;
-export const automationContent = {
+import type { AutomationKind, AutomationLanguage } from "./automation-routes";
+import { expansionContent } from "./automation-expansion";
+
+export type AutomationCopy = {
+  title: string;
+  h1: string;
+  desc: string;
+  intro: string;
+  sections: readonly (readonly [string, string])[];
+  faq: readonly (readonly [string, string])[];
+};
+
+export const automationContent: Record<AutomationKind, Record<AutomationLanguage, AutomationCopy>> = {
+  ...expansionContent,
   "inbox": {
     "pl": {
       "title": "Integracja wiadomości dla firm – Instagram, Messenger, WhatsApp i e-mail",
-      "h1": "Wszystkie wiadomości firmowe. Jedno miejsce.",
+      "h1": "Wspólna skrzynka wiadomości firmowych",
       "desc": "Wdrożenie wspólnej skrzynki firmowej, integracja wiadomości z social media i e-maila, kwalifikacja leadów oraz odpowiedzi AI z kontrolą pracownika.",
       "intro": "Klient pisze na Instagramie, kolejny na Messengerze, a trzeci wysyła e-mail. Zamiast sprawdzać pięć aplikacji, zespół obsługuje wspólną kolejkę spraw. Konfiguruję integracje, reguły i asystenta AI odpowiednio do Twojej firmy.",
       "sections": [
         [
           "Wspólna skrzynka, nie kolejny abonament bez wdrożenia",
-          "Dobieram istniejące narzędzia lub indywidualną integrację, konfiguruję obsługiwane kanały, rozdzielam rozmowy między pracowników i ustalam reguły eskalacji. Nie musisz samodzielnie budować automatyzacji."
+          "Dobieram narzędzia, konfiguruję połączenia i prawa dostępu oraz ustalam, kto przejmuje rozmowy. Automatyzacja Gmaila może zacząć się od oznaczania wiadomości i szkiców. Integracja WhatsApp Business z CRM może dopisywać uzgodnione informacje do sprawy, jeśli pozwalają na to uprawnienia obu systemów."
         ],
         [
           "Połączenie kont bez podawania mi hasła",
@@ -68,13 +61,13 @@ export const automationContent = {
     },
     "en": {
       "title": "Unified business inbox – Instagram, Messenger, WhatsApp and email",
-      "h1": "All your business messages. One place.",
+      "h1": "A shared inbox for business messages",
       "desc": "Unified inbox setup, social and email integrations, lead qualification and AI-assisted replies with human review.",
       "intro": "Customers contact you across social media and email. I configure a shared work queue, account integrations and AI-assisted workflows tailored to your business.",
       "sections": [
         [
           "A unified inbox, not just another subscription",
-          "I assess existing tools and custom integrations, configure eligible channels, assign conversations and define escalation rules."
+          "I configure connections, access and routing. A Gmail rollout can start with labels and drafts. An eligible WhatsApp Business connection can add agreed details to a CRM case, subject to permissions on both sides."
         ],
         [
           "Connect accounts without giving me your password",
@@ -122,7 +115,7 @@ export const automationContent = {
       "sections": [
         [
           "Automatyzacja przepływu pracy",
-          "Łączę formularze, systemy CRM, pocztę i inne dostępne narzędzia. Nowe zgłoszenie może wywołać zadanie, przypomnienie lub zmianę statusu. Wybieramy działanie, które da się przetestować i zmierzyć."
+          "Łączę formularze, CRM, pocztę i inne dostępne narzędzia. Przy zgłoszeniu wybieramy regułę przydziału, sposób unikania podwójnego wpisu i informację dla zespołu, gdy integracja jest niedostępna."
         ],
         [
           "Automatyzacja dokumentów i raportów",
@@ -141,6 +134,10 @@ export const automationContent = {
         [
           "Co można zautomatyzować w małej firmie?",
           "Obsługę formularzy, przekazywanie leadów, przypomnienia, kategoryzację poczty, przygotowanie raportów i roboczych dokumentów. Wybór zależy od powtarzalności pracy i dostępności danych."
+        ],
+        [
+          "Czy można połączyć narzędzia w Make, n8n lub Zapier?",
+          "Jeśli masz już gotowe przepływy, oceniam ich jakość i dostępne integracje. Przy wyborze narzędzia sprawdzam kiedy potrzebne są webhooki, własny kod, ponawianie i monitoring. Złożone lub nietypowe połączenia wyceniam indywidualnie."
         ],
         [
           "Czy trzeba kupić nowy CRM?",
@@ -189,6 +186,10 @@ export const automationContent = {
           "Forms, lead handoffs, reminders, email classification and report preparation, depending on repetition and available data."
         ],
         [
+          "Can you work with an existing Make, n8n or Zapier setup?",
+          "I review the workflows and available integrations first. The choice depends on webhook support, custom code, retry behaviour and monitoring. I scope complex or unusual connections individually."
+        ],
+        [
           "Do I need a new CRM?",
           "Not necessarily. Existing API or webhook integrations may be sufficient."
         ],
@@ -212,7 +213,7 @@ export const automationContent = {
       "title": "B-AI – case study automatyzacji wiadomości, social media i zadań w firmie",
       "h1": "B-AI: od kilku narzędzi do jednego procesu",
       "desc": "Case study własnego projektu Kacpra Berneckiego: wiadomości, szkice odpowiedzi, przygotowywanie i akceptowanie postów, integracje i kontrolowane automatyzacje.",
-      "intro": "B-AI to mój wewnętrzny projekt usprawniający pracę przy kilku markach. Wcześniejszy projekt B-Code koncentrował się na łączeniu modeli AI. W B-AI upraszczam podejście: ważniejsze jest wykonanie konkretnego procesu niż liczba modeli i narzędzi. Obejmuje również proces przygotowywania publikacji — od własnych materiałów lub polecenia dla AI do kontroli i decyzji właściciela.",
+      "intro": "B-AI to mój wewnętrzny projekt usprawniający pracę przy Cardevo, Bernecki.dev, StarCars i Re-Energy System. Wcześniejszy projekt B-Code koncentrował się na łączeniu modeli AI. W B-AI upraszczam podejście: ważniejsze jest wykonanie konkretnego procesu niż liczba modeli i narzędzi. Obejmuje również proces przygotowywania publikacji — od własnych materiałów lub polecenia dla AI do kontroli i decyzji właściciela.",
       "sections": [
         [
           "Problem",
@@ -227,8 +228,8 @@ export const automationContent = {
           "W wewnętrznej kontroli z 1 grudnia 2026 r. odczytano 85 pozycji DM i 18 wyników Gmail. Przygotowano jeden nowy prywatny szkic odpowiedzi do zatwierdzenia. Pokrycie kanałów było częściowe; szkic nie został wysłany, a niezależna kontrola jakości nie była wykonana."
         ],
         [
-          "Czego nie dowodzi ten test",
-          "To zapis jednego przebiegu, nie wynik sprzedaży ani dowód pełnej automatyzacji. Nie potwierdza automatycznego wysyłania, oszczędności czasu ani pełnego dostępu do WhatsApp i TikTok. Demo poniżej przedstawia przykładowy proces na fikcyjnych danych."
+          "Co sprawdzamy w kolejnych etapach",
+          "Automatyczne wysyłanie, pełną obsługę WhatsApp i TikToka oraz wyniki biznesowe oceniamy osobno. Publiczne demo pokazuje proces na przykładowych danych, a osobny scenariusz prezentuje przekazanie sprawy do CRM i zadanie dla pracownika."
         ],
         [
           "Marketing i publikacje",
@@ -258,7 +259,7 @@ export const automationContent = {
       "title": "B-AI case study – business inbox, social publishing and workflow automation",
       "h1": "B-AI: from separate tools to one workflow",
       "desc": "Kacper Bernecki's internal project: message handling, social post drafts, review workflows and supervised automation.",
-      "intro": "B-AI is my internal project for work across multiple brands. The earlier B-Code project focused on connecting AI models. B-AI simplifies that approach around concrete business workflows. It also covers publishing workflows: from supplied assets or an AI brief to review and owner approval.",
+      "intro": "B-AI is my internal project for Cardevo, Bernecki.dev, StarCars and Re-Energy System. The earlier B-Code project focused on connecting AI models. B-AI simplifies that approach around concrete business workflows. It also covers publishing workflows: from supplied assets or an AI brief to review and owner approval.",
       "sections": [
         [
           "Problem",
@@ -273,8 +274,8 @@ export const automationContent = {
           "An internal check on 1 December 2026 read 85 DM items and 18 Gmail results, preparing one new private reply draft for approval. Channel coverage was partial; the draft was not sent and independent quality review was not performed."
         ],
         [
-          "What this does not prove",
-          "This is one recorded run, not sales performance or evidence of complete automation. It does not establish automatic sending, time savings or complete WhatsApp and TikTok access. The demo uses fictional data."
+          "What still needs to be validated",
+          "Automatic sending, full WhatsApp and TikTok coverage, and business impact require separate validation. The public demo uses sample data. A separate scenario shows how a case could become a CRM record and a task for a teammate."
         ],
         [
           "Marketing and publishing",
@@ -304,7 +305,7 @@ export const automationContent = {
   "social": {
     "pl": {
       "title": "Automatyzacja social media – publikowanie postów na Facebooku i Instagramie z AI",
-      "h1": "Twórz i publikuj posty z jednego miejsca.",
+      "h1": "Automatyzacja publikacji w social media",
       "desc": "Wdrażam automatyzację social media: własne zdjęcia i filmy, ręczne posty lub treści z AI, kontrola jakości, akceptacja i harmonogram publikacji.",
       "intro": "Masz gotowy film albo zdjęcie? Nie musisz powtarzać tych samych czynności w aplikacjach Facebooka, Instagrama i innych sieci. Wdrażam wspólny proces przygotowania postów i publikacji: sam tworzysz materiał, zlecasz AI dopracowanie opisu albo zaczynasz od polecenia. Ty kontrolujesz, co pojawia się na profilach.",
       "sections": [
@@ -330,7 +331,7 @@ export const automationContent = {
         ],
         [
           "Wdrożenie i utrzymanie",
-          "Konfiguruję proces, konta, kolejkę akceptacji i integracje. Zaczynam od jednego profilu i testowego szkicu; dalsze kanały dodajemy po odbiorze. To usługa wdrożeniowa dopasowana do firmy, nie obowiązkowy zakup nowej aplikacji."
+          "Konfiguruję proces, konta, kolejkę akceptacji i integracje. Zaczynam od jednego profilu i testowego szkicu. Zespół sprawdza poprawki, wygaśnięcie autoryzacji oraz informację o błędzie publikacji. Kolejne profile dodajemy po odbiorze. To usługa wdrożeniowa dopasowana do firmy, nie obowiązkowy zakup nowej aplikacji."
         ]
       ],
       "faq": [
@@ -362,7 +363,7 @@ export const automationContent = {
     },
     "en": {
       "title": "Social media automation – publish Facebook and Instagram posts with AI",
-      "h1": "Create and publish posts from one place.",
+      "h1": "Social media publishing automation",
       "desc": "Social media automation setup: own photos and videos, manual posts or AI-assisted content, human approval and scheduling.",
       "intro": "Already have a video or photo? Avoid repeating the same work in every social app. I configure a shared workflow for creating and publishing posts: write your own, ask AI to refine a caption, or start with a brief. You remain in control of what goes live.",
       "sections": [
@@ -388,7 +389,7 @@ export const automationContent = {
         ],
         [
           "Implementation and maintenance",
-          "I configure accounts, review workflows and integrations, beginning with a test draft and one eligible profile. This is a tailored implementation service, not a mandatory new app subscription."
+          "I configure accounts, review workflows and integrations, starting with a test draft and one eligible profile. The team tests edits, expired authorisation and how publishing failures are reported. This is a tailored implementation service, not a mandatory new app subscription."
         ]
       ],
       "faq": [

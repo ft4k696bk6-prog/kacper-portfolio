@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AutomationGrowthPage, automationMetadata } from "@/components/AutomationGrowthPage";
 import { getLocalOffer } from "@/lib/local-offers";
 import { commercialServiceDetails, commercialServiceSlugs } from "@/content/commercial-services";
 
@@ -56,6 +57,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { usluga } = await params;
+  if (usluga === "automatyzacja-obslugi-klienta") return automationMetadata("support", "pl");
   const service = commercialServiceDetails[usluga];
   const offer = getOffer(usluga);
   if (!service || !offer) return {};
@@ -83,6 +85,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ServiceHubPage({ params }: Props) {
   const { usluga } = await params;
+  if (usluga === "automatyzacja-obslugi-klienta") return <AutomationGrowthPage kind="support" lang="pl" />;
   const service = commercialServiceDetails[usluga];
   const offer = getOffer(usluga);
   if (!service || !offer) notFound();

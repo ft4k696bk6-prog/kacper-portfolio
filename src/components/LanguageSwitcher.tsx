@@ -4,8 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { CalendarDays, ChevronDown, Cookie, Mail, SkipForward } from "lucide-react";
 import { motion } from "framer-motion";
+import { automationRoutes } from "@/content/automation-routes";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { englishToolboxItems, englishToolPath, localizedToolboxPath } from "@/lib/toolbox-en";
+
+const automationTranslations = Object.fromEntries(Object.values(automationRoutes).map(({ pl, en }) => [pl, en]));
 
 const navItems = [
   { href: "#services", pl: "Oferta", en: "Services" },
@@ -37,10 +40,7 @@ export function LanguageSwitcher() {
   const bilingualRoutes: Record<string,string> = {
     "/": "/en",
     "/case-studies": "/en/case-studies",
-    "/automatyzacja-social-media": "/en/services/social-media-automation",
-    "/integracja-wiadomosci-dla-firm": "/en/services/unified-inbox",
-    "/automatyzacja-procesow-biznesowych": "/en/services/business-process-automation",
-    "/case-studies/b-ai": "/en/case-studies/b-ai",
+    ...automationTranslations,
     "/blog": "/en/blog",
     "/rozwoj-biznesu": "/en/business",
     "/case-studies/re-energy-meta-ads": "/en/case-studies/re-energy-meta-ads",
@@ -55,7 +55,6 @@ export function LanguageSwitcher() {
     "/kontakt": "/en/contact",
     "/polityka-prywatnosci": "/en/privacy",
     "/automatyzacja-leadow-i-sprzedazy": "/en/services/automation",
-    "/wdrozenia-ai-dla-firm": "/en/services/automation",
     "/crm-dla-firm-handlowych": "/en/services/crm",
     "/google-ads-dla-firm": "/en/advertising"
   };
@@ -119,9 +118,9 @@ export function LanguageSwitcher() {
   };
   useEffect(() => {
     if ((pathname.startsWith("/en/") || pathname==="/en") && lang !== "en") setLang("en");
-    if ((pathname.startsWith("/narzedzia") || pathname.startsWith("/poradniki") || pathname.startsWith("/blog") || pathname.startsWith("/realizacje/") ||
+    if ((pathname.startsWith("/narzedzia") || pathname.startsWith("/poradniki") || pathname.startsWith("/blog") || pathname.startsWith("/realizacje/") || pathname in automationTranslations ||
       ["/case-studies","/case-studies/re-energy-meta-ads","/reklamy-meta-ads-dla-firm",
-       "/tworzenie-stron-internetowych","/crm-i-aplikacje-webowe","/marketing-i-reklamy","/rozwoj-biznesu","/cennik","/pakiety","/reklamy-online","/pozyskiwanie-klientow","/kontakt","/automatyzacja-leadow-i-sprzedazy","/integracja-wiadomosci-dla-firm","/automatyzacja-procesow-biznesowych","/case-studies/b-ai","/automatyzacja-social-media"].includes(pathname)) &&
+       "/tworzenie-stron-internetowych","/crm-i-aplikacje-webowe","/marketing-i-reklamy","/rozwoj-biznesu","/cennik","/pakiety","/reklamy-online","/pozyskiwanie-klientow","/kontakt","/automatyzacja-leadow-i-sprzedazy"].includes(pathname)) &&
        lang !== "pl") setLang("pl");
   }, [pathname, lang, setLang]);
 

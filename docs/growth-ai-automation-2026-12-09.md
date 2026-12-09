@@ -1,31 +1,29 @@
-# Growth — automatyzacje AI
+# Automatyzacje dla firm · PR #130
 
-## Punkt odniesienia
-GA4 Portfolio, 09.11–08.12.2026, hostname bernecki.dev: 83 sesje, w tym 6 Organic Search, 6 AI Assistant, 58 Direct, 8 Organic Social, 4 Referral, 1 Unassigned. Zero zarejestrowanych key events; nie jest to dowód braku kontaktów. Cała usługa GA4 obejmuje też inne hosty.
+## Adresy i rozdzielenie intencji
 
-## Intencje i adresy
-- Integracja wiadomości, Messenger i Instagram w jednym miejscu, wspólna skrzynka, automatyzacja wiadomości — /integracja-wiadomosci-dla-firm.
-- Automatyzacja procesów biznesowych, automatyzacja pracy biurowej, integracje API — /automatyzacja-procesow-biznesowych.
-- Wdrożenia AI, AI dla firm — istniejący /wdrozenia-ai-dla-firm.
-- Automatyzacja sprzedaży, leadów i CRM — istniejący /automatyzacja-leadow-i-sprzedazy.
-- Chatbot, automatyzacja obsługi klienta — istniejące strony /oferta/.
-- Case study B-AI i demo — /case-studies/b-ai.
+| PL | EN | Zadanie strony |
+| --- | --- | --- |
+| `/wdrozenia-ai-dla-firm` | `/en/services/ai-implementation` | Wdrożenie AI i agentów, pilot, zakres dostępu, kontrola pracownika |
+| `/automatyzacja-procesow-biznesowych` | `/en/services/business-process-automation` | Procesy operacyjne, dokumenty, raporty i integracje narzędzi |
+| `/oferta/automatyzacja-obslugi-klienta` | `/en/services/customer-service-automation` | Obsługa zgłoszeń, baza wiedzy, eskalacja i odpowiedzialność |
+| `/integracja-wiadomosci-dla-firm` | `/en/services/unified-inbox` | Wspólna skrzynka, wiadomości i komentarze, e-mail oraz szkice |
+| `/automatyzacja-social-media` | `/en/services/social-media-automation` | Publikacja na wielu profilach, kontrola materiałów, AI opcjonalne |
+| `/automatyzacja-rezerwacji-i-wizyt` | `/en/services/booking-automation` | Wolne terminy, kalendarz, przełożenie wizyty i przypomnienia |
+| `/automatyzacja-leadow-i-sprzedazy` | `/en/services/automation` | Formularze, CRM, opiekun sprawy, przypomnienie i przekazanie leada |
+| `/poradnik/koszt-wdrozenia-ai` | `/en/insights/ai-implementation-cost` | Wycena, koszt pilotażu i koszty stałe |
+| `/kacper-automatyzuje` | `/en/kacper-automates` | Profil autora, własne przykłady i edukacja |
+| `/case-studies/b-ai` | `/en/case-studies/b-ai` | Demonstracje i ograniczenia udokumentowanych prób |
 
-To mapa intencji, nie ranking popularności. Nie uzyskano miesięcznych wolumenów: konto Ahrefs Free ma 0 jednostek API, GSC nie jest podłączone do dostępnych konektorów. Nie generować dodatkowych stron przed analizą rzeczywistych zapytań.
+Do sitemap dodano kuratorowany katalog AI i trzy pary artykułów: `ai-w-firmie-od-czego-zaczac`, `jak-pisac-prompty-do-ai` i `prompty-ai-dla-handlowcow`. Angielskie wydania są kompletne. Katalog technicznych poradników pozostaje poza mapą. Wszystkie zestawy w tabeli stosują własne kanonikalia i wzajemne alternatywy językowe.
 
-## Pomiar po publikacji
-1. Zweryfikować GSC i sitemap, URL inspection nowych polskich i angielskich stron; nie zgłaszać masowo stron o tej samej intencji.
-2. Sprawdzić canonical, hreflang, render HTML, dostępność przy ograniczonym ruchu animacji, formularz kontaktowy i istniejącą zgodę analityczną.
-3. W GA4 rozdzielić rzeczywiste zgłoszenia i kliknięcia CTA; sprawdzić, czy zdarzenia konwersji nie są podwójnie wysyłane. Nie liczyć demo jako leada.
-4. Raportować zapytania GSC, kliknięcia, sesje właściwego hosta i zakwalifikowane zgłoszenia. AI Assistant oznacza źródło sesji, niekoniecznie niezależne polecenie.
-5. W pilotażu B-AI mierzyć czas obsługi i jakość szkiców, liczbę przekazanych spraw i faktyczne koszty; nie publikować deklaracji ROI bez danych.
+## Granice interaktywnych przykładów
 
-## Kanał sprzedażowy
-Skoncentrować się na firmach usługowych z wysoką wartością zapytania i kilkoma kanałami kontaktu: motoryzacja, instalacje, usługi premium. Odpowiadać na publiczne zlecenia wdrożeniowe, budować partnerstwa z agencjami i CRM, pokazywać krótkie demonstracje własnego workflow. Bez masowych niezamówionych wiadomości. Na start pojedynczy płatny pilotaż, jeden proces, jeden właściciel decyzji, ręczna akceptacja i pomiar.
+Wszystkie dema używają przykładowych danych. Pliki dodane przez odwiedzających są podglądane lokalnie jako blob i żaden z przykładów nie wywołuje modelu ani nie wykonuje publikacji. Kontrola i akceptacja są krokami interfejsu. Role CRM są przykładowe. Publikacja na kontach klientów wymaga osobnego sprawdzenia konta, uprawnień, kanału i formatu. Nie przypisujemy B-AI wyników sprzedaży ani oszczędności.
 
-## Weryfikacja
-Dane case study: wewnętrzny przebieg 01.12.2026 — 85 pozycji DM, 18 wyników Gmail, jeden nowy prywatny szkic, brak wysyłki, niepełne pokrycie i niezależna kontrola jakości niewykonana. Nie są to dane o sprzedaży, liczbie unikalnych klientów ani oszczędnościach. Publiczne demo nie komunikuje się z zewnętrznymi API; wszystkie treści są przykładowe.
+## Pomiar i odbiór
 
-## Rozszerzenie: publikacja social media (09.12.2026)
-- /automatyzacja-social-media oraz /en/services/social-media-automation: osobna intencja zakupu wdrożenia publikacji; własny materiał i opis, materiał + AI, polecenie dla AI, wybór profili, kontrola, akceptacja i harmonogram. Frazy do walidacji GSC/Keyword Planner: automatyzacja social media, automatyzacja postów na Facebooku, automatyczne publikowanie postów na Instagramie, planowanie postów social media, AI do tworzenia postów. Nie deklarować wolumenów.
-- Case B-AI: wewnętrzny test routingu potwierdził 4 szkice tekstowe dla 4 marek, status draft, 0 prób publikacji. Bez ujawnienia ID, danych klientów i informacji poufnych. Demo działa lokalnie i nie przesyła plików, nie uruchamia AI ani nie publikuje.
+- `automation_contact_click` jest kliknięciem CTA, nie zgłoszeniem.
+- Formularz wysyła `generate_lead` po potwierdzonym zapisie i po zgodzie na analitykę. Parametr `workflow` przyjmuje wyłącznie znane procesy. Zdarzenie nie przesyła danych pól formularza.
+- `form_submit` z pomiaru interakcji należy rozpatrywać osobno. Kwalifikację ustala CRM.
+- Podgląd nie podlega indeksacji. Po akceptacji i publikacji produkcyjnej sprawdzić kanonikalia, mapę witryny, wybrane adresy w GSC i ustawienia zdarzeń w GA4. Zweryfikowaną sprzedaż raportować na podstawie CRM.

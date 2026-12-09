@@ -1,3 +1,5 @@
+import automationGuidesEn from "../content/automation-guides.en.json";
+import { automationAlternates, automationRoutes, type AutomationKind } from "../content/automation-routes";
 import type { MetadataRoute } from "next";
 import { ukSalesPages, ukAlternates, ukPath } from "../content/uk-sales";
 import { toolboxItems } from "../lib/toolbox";
@@ -23,14 +25,20 @@ export default function sitemap(): MetadataRoute.Sitemap {
   ];
 
   const entries: MetadataRoute.Sitemap = [
-    {url:siteUrl+"/automatyzacja-social-media",changeFrequency:"monthly",priority:0.9,alternates:{languages:{"pl-PL":siteUrl+"/automatyzacja-social-media",en:siteUrl+"/en/services/social-media-automation"}}},
-    {url:siteUrl+"/en/services/social-media-automation",changeFrequency:"monthly",priority:0.9,alternates:{languages:{"pl-PL":siteUrl+"/automatyzacja-social-media",en:siteUrl+"/en/services/social-media-automation"}}},
-    {url:siteUrl+"/integracja-wiadomosci-dla-firm",changeFrequency:"monthly",priority:0.9,alternates:{languages:{"pl-PL":siteUrl+"/integracja-wiadomosci-dla-firm",en:siteUrl+"/en/services/unified-inbox"}}},
-    {url:siteUrl+"/en/services/unified-inbox",changeFrequency:"monthly",priority:0.9,alternates:{languages:{"pl-PL":siteUrl+"/integracja-wiadomosci-dla-firm",en:siteUrl+"/en/services/unified-inbox"}}},
-    {url:siteUrl+"/automatyzacja-procesow-biznesowych",changeFrequency:"monthly",priority:0.9,alternates:{languages:{"pl-PL":siteUrl+"/automatyzacja-procesow-biznesowych",en:siteUrl+"/en/services/business-process-automation"}}},
-    {url:siteUrl+"/en/services/business-process-automation",changeFrequency:"monthly",priority:0.9,alternates:{languages:{"pl-PL":siteUrl+"/automatyzacja-procesow-biznesowych",en:siteUrl+"/en/services/business-process-automation"}}},
-    {url:siteUrl+"/case-studies/b-ai",changeFrequency:"monthly",priority:0.9,alternates:{languages:{"pl-PL":siteUrl+"/case-studies/b-ai",en:siteUrl+"/en/case-studies/b-ai"}}},
-    {url:siteUrl+"/en/case-studies/b-ai",changeFrequency:"monthly",priority:0.9,alternates:{languages:{"pl-PL":siteUrl+"/case-studies/b-ai",en:siteUrl+"/en/case-studies/b-ai"}}},
+    ...(Object.keys(automationRoutes) as AutomationKind[]).flatMap(kind =>
+      Object.values(automationRoutes[kind]).map(path => ({
+        url: siteUrl + path,
+        changeFrequency: "monthly" as const,
+        lastModified: new Date("2026-12-09"),
+        alternates: { languages: automationAlternates(kind) },
+      }))
+    ),
+    ...[["/poradniki/tematy/ai-w-firmie", "/en/guides/topics/ai-w-firmie"],
+      ...Object.keys(automationGuidesEn).map(slug => [`/poradniki/${slug}`, `/en/guides/${slug}`]),
+    ].flatMap(([pl, en]) => [pl, en].map(path => ({
+      url: siteUrl + path,
+      alternates: { languages: { "pl-PL": siteUrl + pl, en: siteUrl + en } },
+    }))),
     ...ukSalesPages.map(page=>({url:siteUrl+ukPath(page),changeFrequency:"monthly" as const,priority:page.slug?0.82:0.93,alternates:{languages:ukAlternates(page)}})),
     {url:siteUrl+"/minigry",changeFrequency:"monthly",priority:0.8,alternates:{languages:{"pl-PL":siteUrl+"/minigry",en:siteUrl+"/en/games"}}},
     {url:siteUrl+"/en/games",changeFrequency:"monthly",priority:0.8,alternates:{languages:{"pl-PL":siteUrl+"/minigry",en:siteUrl+"/en/games"}}},
@@ -76,7 +84,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
     { url: siteUrl + "/google-ads-dla-firm", changeFrequency: "monthly", priority: 0.95 },
     { url: siteUrl + "/narzedzia/kalkulator-budzetu-google-ads", changeFrequency: "monthly", priority: 0.85 },
-    { url: siteUrl + "/wdrozenia-ai-dla-firm", changeFrequency: "monthly", priority: 0.9 },
     { url: siteUrl + "/crm-dla-firm-handlowych", changeFrequency: "monthly", priority: 0.9 },
 
     {url:siteUrl+"/blog",lastModified:new Date(BLOG_PUBLISHED_DATE),alternates:{languages:{"pl-PL":siteUrl+"/blog",en:siteUrl+"/en/blog"}}},
@@ -98,7 +105,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${siteUrl}/en/projects/${slug}`,
       alternates:{languages:{"pl-PL":`${siteUrl}/realizacje/${slug}`,en:`${siteUrl}/en/projects/${slug}`}}
     })),
-    // Editorial guide archive intentionally excluded from sitemap.
+    // The full editorial archive stays out of the sitemap. See the curated bilingual AI articles above.
     // Commercial pages, real case studies, tools and curated blog posts stay listed.
     // Removing URLs from a sitemap alone does NOT deindex them; follow up with
     // page-level noindex for low-value technical guides after route verification.

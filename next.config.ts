@@ -8,6 +8,7 @@ const ContentSecurityPolicy = `
   img-src 'self' data: blob: https://www.googletagmanager.com https://www.google-analytics.com https://s0.wp.com;
   connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://challenges.cloudflare.com;
   frame-src https://www.googletagmanager.com https://challenges.cloudflare.com;
+  media-src 'self' blob:;
   font-src 'self' data:;
   object-src 'none';
   base-uri 'self';

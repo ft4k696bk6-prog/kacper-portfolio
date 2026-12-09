@@ -1,51 +1,198 @@
 "use client";
-import { useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
-import { CheckCircle2, FileText, ImagePlus, Send, ShieldCheck, Sparkles } from "lucide-react";
 
-const platforms=["Facebook","Instagram","LinkedIn","TikTok"];
-const sample={pl:"Poznaj naszą nową usługę. Napisz do nas, a opowiemy Ci więcej.",en:"Discover our new service. Message us to learn more."};
-const aiSample={pl:"Masz pytania o naszą nową usługę? Pokażemy Ci, jak działa i pomożemy dobrać odpowiedni wariant. Napisz do nas!",en:"Curious about our new service? We'll show you how it works and help you choose the right option. Send us a message!"};
-export function BAIPublishingDemo({lang="pl"}:{lang?:"pl"|"en"}){
- const en=lang==="en", reduced=useReducedMotion();
- const [mode,setMode]=useState<"own"|"assist"|"ai">("own");
- const [caption,setCaption]=useState(sample[lang]);
- const [selected,setSelected]=useState<string[]>(["Facebook","Instagram"]);
- const [stage,setStage]=useState(0);
- const [timing,setTiming]=useState<"now"|"later">("now");
- const [fileName,setFileName]=useState("");
- const choices=[{id:"own" as const,icon:FileText,label:en?"My own post":"Mój gotowy post"},{id:"assist" as const,icon:ImagePlus,label:en?"My media + AI":"Mój materiał + AI"},{id:"ai" as const,icon:Sparkles,label:en?"Ask AI to create":"Zleć przygotowanie AI"}];
- function selectMode(next:"own"|"assist"|"ai"){setMode(next);setStage(0);setCaption(next==="own"?sample[lang]:aiSample[lang]);}
- function reset(){setStage(0);}
- return <div className="overflow-hidden rounded-3xl border border-white/15 bg-[#111217] p-4 text-white shadow-2xl md:p-8">
-  <header className="flex flex-wrap items-center justify-between gap-3"><span className="flex items-center gap-2 text-sm font-semibold"><span className="grid h-9 w-9 place-items-center rounded-xl bg-white text-black">B</span>B-AI / Publishing</span><span className="rounded-full border border-white/15 px-3 py-1 text-[11px] text-white/65">{en?"Interactive simulation":"Interaktywna symulacja"}</span></header>
-  <div className="mt-7 grid gap-2 sm:grid-cols-3">{choices.map(({id,icon:Icon,label})=><button type="button" key={id} onClick={()=>selectMode(id)} aria-pressed={mode===id} className={"flex items-center gap-2 rounded-xl border p-3 text-left text-xs transition focus-visible:outline-2 focus-visible:outline-offset-2 "+(mode===id?"border-white bg-white/10":"border-white/10 hover:bg-white/5")}><Icon size={17} aria-hidden="true"/>{label}</button>)}</div>
-  <div className="mt-5 grid gap-3 lg:grid-cols-[1.05fr_.95fr]">
-   <div className="rounded-2xl border border-white/10 bg-white/[.035] p-4">
-    <p className="text-xs uppercase tracking-wider text-white/55">{en?"Compose":"Przygotuj post"}</p>
-    <div className="mt-4 rounded-xl border border-dashed border-white/20 p-4">
-      <label className="block text-xs font-medium text-white/75">{en?"Optional local media":"Opcjonalnie własny plik"}<input type="file" accept="image/*,video/*" onChange={e=>{setFileName(e.target.files?.[0]?.name??"");reset();}} className="mt-2 block w-full min-w-0 text-xs file:mr-2 file:rounded-md file:border-0 file:bg-white/10 file:px-3 file:py-2 file:text-white"/></label>
-      <p className="mt-2 break-all text-xs text-white/55">{fileName|| (en?"Example asset · no upload required":"Przykładowy materiał · bez wgrywania")}</p>
+import { useEffect, useState } from "react";
+import { Check, FileText, ImagePlus, Sparkles } from "lucide-react";
+import type { AutomationLanguage } from "@/content/automation-routes";
+
+const platforms = ["Facebook", "Instagram", "LinkedIn", "TikTok"] as const;
+type Platform = typeof platforms[number];
+type Mode = "own" | "assist" | "ai";
+type Stage = "compose" | "review" | "approved" | "done";
+
+const copy = {
+  pl: {
+    title: "B-AI / Publikacja", badge: "Symulacja · dane przykładowe",
+    modes: ["Mój gotowy post", "Mój materiał + AI", "Polecenie dla AI"],
+    file: "Własne zdjęcie lub film (opcjonalnie)", asset: "Materiał przykładowy",
+    brief: "Polecenie dla AI", seed: "Zaproponuj post i krótki film o nowej usłudze firmy.",
+    caption: "Opis posta", example: "Poznaj naszą nową usługę. Napisz do nas po szczegóły.",
+    suggestions: ["Chcesz sprawdzić, czy ta usługa pasuje do Twojej firmy? Napisz do nas.", "Nowa usługa dla firm. Zobacz, jak działa na krótkim przykładzie."],
+    suggest: "Pokaż przykładową propozycję", mediaIdea: "Propozycja filmu: problem klienta, ujęcie działania usługi, zaproszenie do rozmowy.",
+    profiles: "Profile do publikacji", format: "Sprawdź wersję dla profilu",
+    schedule: "Termin publikacji", immediate: "Po zatwierdzeniu", later: "Zaplanuj",
+    date: "Data i godzina (lokalna)", review: "Przekaż do kontroli", edit: "Edytuj",
+    approve: "Zatwierdź wersję", finish: "Symuluj publikację lub zapis w harmonogramie",
+    reviewReady: "Sprawdź materiał, opis, profile i termin, a potem zatwierdź tę wersję.",
+    approved: "Wersja zatwierdzona. Możesz wykonać symulację.",
+    queued: "Symulacja: wpis w harmonogramie", published: "Symulacja: publikacja po akceptacji",
+    checklist: "Kontrola: materiał, osobny opis, wybrane profile i termin.",
+    hint: "Plik zostaje na urządzeniu. Propozycje są przykładowe. Demo nie wysyła materiału do AI ani na profile.",
+    empty: "Wybierz co najmniej jeden profil, uzupełnij opis i podaj przyszły termin, jeśli planujesz publikację.",
+  },
+  en: {
+    title: "B-AI / Publishing", badge: "Simulation · sample data",
+    modes: ["My finished post", "My media + AI", "Brief for AI"],
+    file: "Your own photo or video (optional)", asset: "Sample media",
+    brief: "Brief for AI", seed: "Suggest a post and a short video introducing our new service.",
+    caption: "Caption", example: "Discover our new service. Message us for details.",
+    suggestions: ["Curious whether this service fits your business? Get in touch.", "New service for businesses. See how it works in a short example."],
+    suggest: "Show a sample suggestion", mediaIdea: "Sample video: show the customer's problem, the service in action and an invitation to get in touch.",
+    profiles: "Destination profiles", format: "Review the version for a profile",
+    schedule: "Publish timing", immediate: "After approval", later: "Schedule",
+    date: "Date and time (local)", review: "Send to review", edit: "Edit",
+    approve: "Approve this version", finish: "Simulate publishing or scheduling",
+    reviewReady: "Check the media, caption, profiles and timing, then approve this version.",
+    approved: "Version approved. You can now run the simulation.",
+    queued: "Simulation: post added to the schedule", published: "Simulation: published after approval",
+    checklist: "Check the media, each caption, destination profiles and timing.",
+    hint: "Files stay on your device. Suggestions are samples. The demo sends nothing to an AI service or a social profile.",
+    empty: "Select at least one profile, enter a caption and choose a future date if scheduling.",
+  },
+};
+
+const modes = [{ id: "own", icon: FileText }, { id: "assist", icon: ImagePlus }, { id: "ai", icon: Sparkles }] as const;
+const field = "mt-2 block w-full min-w-0 rounded-lg border border-white/25 bg-[#111217] p-3 text-sm text-white";
+const action = "min-h-11 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-black disabled:opacity-50";
+const outline = "min-h-11 rounded-lg border border-white/25 px-4 py-2 text-sm hover:border-white/55";
+
+export function BAIPublishingDemo({ lang }: { lang: AutomationLanguage }) {
+  const ui = copy[lang];
+  const [mode, setMode] = useState<Mode>("own");
+  const [brief, setBrief] = useState(ui.seed);
+  const [caption, setCaption] = useState(ui.example);
+  const [variants, setVariants] = useState<Partial<Record<Platform, string>>>({});
+  const [selected, setSelected] = useState<Platform[]>(["Facebook", "Instagram"]);
+  const [profile, setProfile] = useState<Platform>("Facebook");
+  const [stage, setStage] = useState<Stage>("compose");
+  const [later, setLater] = useState(false);
+  const [date, setDate] = useState("");
+  const [file, setFile] = useState<File>();
+  const [mediaUrl, setMediaUrl] = useState("");
+  const [suggested, setSuggested] = useState(false);
+  const [showError, setShowError] = useState(false);
+  const profileCaption = variants[profile] ?? caption;
+  const formattedDate = date ? new Date(date).toLocaleString(lang === "pl" ? "pl-PL" : "en-GB") : "";
+  const schedule = later ? formattedDate : ui.immediate;
+
+  useEffect(() => {
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    setMediaUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
+
+  function pickMode(next: Mode) {
+    setMode(next);
+    setCaption(ui.example);
+    setVariants({});
+    setSuggested(false);
+    setShowError(false);
+    setStage("compose");
+  }
+
+  function toggle(platform: Platform) {
+    const next = selected.includes(platform) ? selected.filter((item) => item !== platform) : [...selected, platform];
+    setSelected(next);
+    if (!next.includes(profile)) setProfile(next[0] ?? platform);
+  }
+
+  function showSuggestion() {
+    setCaption(ui.suggestions[mode === "assist" ? 0 : 1]);
+    setVariants({
+      Instagram: ui.suggestions[0],
+      TikTok: ui.suggestions[1],
+      LinkedIn: ui.suggestions[1],
+    });
+    setSuggested(true);
+  }
+
+  function review() {
+    const valid = selected.length > 0
+      && selected.every((item) => (variants[item] ?? caption).trim())
+      && (!later || (date && new Date(date).getTime() > Date.now()));
+    setShowError(!valid);
+    if (valid) setStage("review");
+  }
+
+  return (
+    <div className="rounded-2xl border border-white/15 bg-[#111217] p-4 md:p-7">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="font-semibold">{ui.title}</h3><span className="text-xs text-white/65">{ui.badge}</span>
+      </div>
+      <div className="mt-4 grid gap-2 sm:grid-cols-3">
+        {modes.map(({ id, icon: Icon }, index) => (
+          <button type="button" key={id} onClick={() => pickMode(id)} aria-pressed={mode === id}
+            className={`flex min-h-11 items-center gap-2 rounded-lg border px-3 py-2 text-left text-sm ${mode === id ? "border-white/75 bg-white/10" : "border-white/20 hover:border-white/50"}`}>
+            <Icon size={17} className="shrink-0" aria-hidden="true" />{ui.modes[index]}
+          </button>
+        ))}
+      </div>
+      <div className="mt-4 grid gap-3 lg:grid-cols-2">
+        <div className="min-w-0 rounded-xl border border-white/15 p-4">
+          {stage === "compose" ? (
+            <div className="space-y-4">
+              <label className="block text-sm">{ui.file}
+                <input type="file" accept="image/*,video/*" className="mt-2 block w-full min-w-0 text-xs file:mr-2 file:rounded-md file:border-0 file:bg-white/10 file:px-3 file:py-2 file:text-white" onChange={(event) => {
+                  setMediaUrl("");
+                  setFile(event.target.files?.[0]);
+                }} />
+              </label>
+              {mode === "ai" && <label className="block text-sm">{ui.brief}<textarea className={field} rows={2} maxLength={400} value={brief} onChange={(event) => setBrief(event.target.value)} /></label>}
+              {mode !== "own" && <button type="button" disabled={mode === "ai" && !brief.trim()} className={outline} onClick={showSuggestion}>{ui.suggest}</button>}
+              <label className="block text-sm">{ui.caption}<textarea className={field} rows={3} maxLength={800} value={caption} onChange={(event) => setCaption(event.target.value)} /></label>
+              <fieldset>
+                <legend className="text-sm">{ui.profiles}</legend>
+                <div className="mt-2 flex flex-wrap gap-2">{platforms.map((item) => (
+                  <label key={item} className="flex min-h-10 items-center gap-2 rounded-lg border border-white/20 px-3 text-xs">
+                    <input type="checkbox" checked={selected.includes(item)} onChange={() => toggle(item)} />{item}
+                  </label>
+                ))}</div>
+              </fieldset>
+              <label className="block text-sm">{ui.schedule}
+                <select className={field} value={later ? "later" : "now"} onChange={(event) => setLater(event.target.value === "later")}>
+                  <option value="now">{ui.immediate}</option><option value="later">{ui.later}</option>
+                </select>
+              </label>
+              {later && <label className="block text-sm">{ui.date}<input className={field} type="datetime-local" value={date} onChange={(event) => setDate(event.target.value)} /></label>}
+              {showError && <p role="alert" className="text-sm text-amber-200">{ui.empty}</p>}
+              <button type="button" className={action} onClick={review}>{ui.review}</button>
+            </div>
+          ) : (
+            <div className="bai-result-enter space-y-3">
+              <p className="text-sm leading-6" role="status">{stage === "review" ? ui.reviewReady : stage === "approved" ? ui.approved : later ? `${ui.queued} · ${schedule}` : ui.published}</p>
+              <p className="text-sm text-white/75">{ui.profiles}: {selected.join(", ")}</p>
+              {stage !== "done" && <p className="text-sm text-white/75">{ui.schedule}: {schedule}</p>}
+              <div className="flex flex-wrap gap-2">
+                <button type="button" className={outline} onClick={() => setStage("compose")}>{ui.edit}</button>
+                {stage === "review" && <button type="button" className={action} onClick={() => setStage("approved")}>{ui.approve}</button>}
+                {stage === "approved" && <button type="button" className={action} onClick={() => setStage("done")}>{ui.finish}</button>}
+                {stage === "done" && <Check size={22} aria-hidden="true" />}
+              </div>
+            </div>
+          )}
+        </div>
+        <div className="min-w-0 rounded-xl border border-white/15 bg-[#181a21] p-4">
+          <label className="block text-sm">{ui.format}
+            <select className={field} value={profile} disabled={!selected.length} onChange={(event) => setProfile(event.target.value as Platform)}>
+              {selected.map((item) => <option key={item}>{item}</option>)}
+            </select>
+          </label>
+          <div className="mt-4 overflow-hidden rounded-xl border border-white/15 bg-black/25">
+            {mediaUrl && file?.type.startsWith("image/") ? (
+              // The local blob has no remote URL and is never uploaded.
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={mediaUrl} alt={file.name} className="max-h-60 w-full object-contain" />
+            ) : mediaUrl && file?.type.startsWith("video/") ? (
+              <video src={mediaUrl} controls playsInline preload="metadata" className="max-h-60 w-full" aria-label={file.name} />
+            ) : <p className="p-4 text-sm leading-6 text-white/70">{mode === "ai" && suggested ? ui.mediaIdea : ui.asset}</p>}
+          </div>
+          {stage === "compose" && selected.length > 0 ? (
+            <textarea aria-label={`${ui.caption} · ${profile}`} className={field} rows={3} maxLength={800} value={profileCaption} onChange={(event) => setVariants({ ...variants, [profile]: event.target.value })} />
+          ) : <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-6">{profileCaption}</p>}
+          <p className="mt-3 text-xs text-white/65">{ui.checklist}</p>
+        </div>
+      </div>
+      <p className="mt-4 text-xs leading-5 text-white/65">{ui.hint}</p>
     </div>
-    <label className="mt-4 block text-xs text-white/65">{en?"Caption":"Opis posta"}<textarea value={caption} maxLength={800} onChange={e=>{setCaption(e.target.value);reset();}} rows={4} className="mt-2 block w-full resize-y rounded-xl border border-white/15 bg-black/20 p-3 text-sm leading-6 text-white focus-visible:outline-2 focus-visible:outline-offset-2"/></label>
-    {mode!=="own"&&<p className="mt-2 text-xs leading-5 text-white/55">{en?"Example AI suggestion, editable. No model is called.":"Przykładowa propozycja AI, do edycji. Demo nie wywołuje modelu."}</p>}
-    <fieldset className="mt-5"><legend className="text-xs font-medium text-white/75">{en?"Destination profiles":"Profile docelowe"}</legend><div className="mt-2 flex flex-wrap gap-2">{platforms.map(p=><button type="button" key={p} aria-pressed={selected.includes(p)} onClick={()=>{setSelected(s=>s.includes(p)?s.filter(x=>x!==p):[...s,p]);reset();}} className={"rounded-lg border px-3 py-2 text-xs transition focus-visible:outline-2 focus-visible:outline-offset-2 "+(selected.includes(p)?"border-white bg-white/10":"border-white/15 text-white/60")}>{p}</button>)}</div></fieldset>
-    <fieldset className="mt-5"><legend className="text-xs font-medium text-white/75">{en?"Timing":"Termin"}</legend><div className="mt-2 flex flex-wrap gap-2">{(["now","later"] as const).map(t=><button type="button" key={t} aria-pressed={timing===t} onClick={()=>{setTiming(t);reset();}} className={"rounded-lg border px-3 py-2 text-xs transition focus-visible:outline-2 focus-visible:outline-offset-2 "+(timing===t?"border-white bg-white/10":"border-white/15 text-white/60")}>{t==="now"?(en?"After approval":"Po akceptacji"):(en?"Scheduled":"W harmonogramie")}</button>)}</div></fieldset>
-   </div>
-   <div className="flex flex-col rounded-2xl border border-white/10 bg-[#181a21] p-4">
-    <div className="flex items-center gap-2 text-sm font-medium"><ShieldCheck size={18} aria-hidden="true"/>{en?"Review queue":"Kolejka akceptacji"}</div>
-    <div className="mt-4 rounded-xl border border-white/10 bg-black/20 p-4" aria-live="polite">
-      <motion.div key={stage} initial={reduced?false:{opacity:0,y:5}} animate={{opacity:1,y:0}} transition={{duration:.25}}>
-      <p className="text-[10px] uppercase tracking-wider text-white/55">{stage===0?(en?"Draft":"Szkic"):stage===1?(en?"Ready for your review":"Do Twojej akceptacji"):(en?"Approval simulated":"Symulacja akceptacji")}</p>
-      <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-6">{caption||(en?"Enter a caption.":"Wpisz opis.")}</p>
-      <p className="mt-3 text-xs text-white/55">{selected.length?selected.join(" · "):(en?"No profiles selected":"Nie wybrano profili")}</p>
-      <p className="mt-2 text-xs text-white/55">{timing==="now"?(en?"After approval":"Po zatwierdzeniu"):(en?"Scheduled publication":"Publikacja według harmonogramu")}</p>
-      </motion.div>
-    </div>
-    <div className="mt-5 space-y-3">{(en?["Prepare material and caption","Review exact version","Approve publication"]:["Przygotuj materiał i opis","Sprawdź dokładną wersję","Zatwierdź publikację"]).map((label,i)=><div key={label} className="flex items-center gap-3 text-xs"><span className={"grid h-6 w-6 place-items-center rounded-full "+(i<=stage?"bg-white text-black":"border border-white/20 text-white/50")}>{i<=stage?<CheckCircle2 size={15} aria-hidden="true"/>:i+1}</span><span className={i<=stage?"text-white":"text-white/50"}>{label}</span></div>)}</div>
-    <div className="mt-auto pt-6">{stage<2?<button type="button" disabled={!caption.trim()||selected.length===0} onClick={()=>setStage(s=>s+1)} className="flex w-full items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-black transition hover:bg-white/85 disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2">{stage===0?(en?"Send to review":"Przekaż do kontroli"):(en?"Simulate approval":"Zasymuluj akceptację")}<Send size={15} aria-hidden="true"/></button>:<div className="rounded-xl border border-white/20 bg-white/10 p-4"><p className="text-sm font-semibold">{en?"Approved in demo only":"Zatwierdzono wyłącznie w demo"}</p><p className="mt-2 text-xs text-white/65">{en?"Nothing was published or scheduled on any account.":"Nic nie opublikowano ani nie zaplanowano na żadnym koncie."}</p><button type="button" onClick={reset} className="mt-3 text-xs underline underline-offset-4">{en?"Edit again":"Edytuj ponownie"}</button></div>}</div>
-   </div>
-  </div>
-  <p className="mt-4 text-xs leading-5 text-white/55">{en?"Local-only simulation. The file stays in your browser; no media is uploaded, no account is connected, and no real publication is performed. Supported formats and permissions are checked during implementation.":"Lokalna symulacja. Plik pozostaje w przeglądarce; nie przesyłamy mediów, nie łączymy kont i nie publikujemy. Dostępne formaty i uprawnienia sprawdzamy przy wdrożeniu."}</p>
- </div>;
+  );
 }

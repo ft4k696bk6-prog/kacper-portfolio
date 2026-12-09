@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import englishRecords from "../content/pseo/guide-translations.en.json";
+import automationGuidesEn from "../content/automation-guides.en.json";
 import salesEnA from "../content/sales-en-a.json";
 import salesEnB from "../content/sales-en-b.json";
 import salesEnC from "../content/sales-en-c.json";
@@ -18,6 +19,7 @@ describe("published PL/EN guide pairs", () => {
       ...Object.keys(salesEnB),
       ...Object.keys(salesEnC),
       ...Object.keys(salesEnD),
+      ...Object.keys(automationGuidesEn),
       ...businessArticles.map((article) => article.slug),
     ]).size;
     expect(editions.length).toBeLessThanOrEqual(sourceTranslationCount);

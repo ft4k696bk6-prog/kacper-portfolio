@@ -77,7 +77,7 @@ export default async function EnglishGuidePage({params}:Props){
   <aside className="surface-card mt-14 rounded-2xl border border-white/30 p-7">
    <h2 className="text-2xl">Need help with a similar project?</h2>
    <p className="mt-4 leading-7 text-white/70">Describe the problem, your current setup and the expected outcome. We can discuss a practical implementation.</p>
-   <div className="mt-6 flex flex-wrap gap-5"><a href={`mailto:kacper@bernecki.dev?subject=${encodeURIComponent(guide.title)}`} className="rounded-lg brand-action px-5 py-3 text-black">Contact me</a><Link href={guide.service} className="py-3 text-white">{guide.serviceLabel} (PL) →</Link></div>
+   <div className="mt-6 flex flex-wrap gap-5"><a href={`mailto:kacper@bernecki.dev?subject=${encodeURIComponent(guide.title)}`} className="rounded-lg brand-action px-5 py-3 text-black">Contact me</a><Link href={guide.service} className="py-3 text-white">{guide.serviceLabel} →</Link></div>
   </aside>
   {connectedBlogPosts.length>0&&<nav aria-label="Related blog article" className="mt-12 border-t border-white/20 pt-9">
    <h2 className="text-2xl">Explore the broader topic</h2>

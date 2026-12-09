@@ -8,11 +8,12 @@ const channels = [
  {name:"Messenger",mark:"M",color:"#0866ff",pl:"Czy macie wolny termin w piątek?",en:"Do you have availability on Friday?",answerPl:"Dziękuję za wiadomość. Przekażę prośbę o termin do zespołu.",answerEn:"Thanks for your message. I'll pass your booking request to the team."},
  {name:"WhatsApp",mark:"WA",color:"#16834b",pl:"Chcę dowiedzieć się więcej o ofercie.",en:"I'd like to know more about your offer.",answerPl:"Jasne. Która usługa Cię interesuje? Przekażę szczegóły do doradcy.",answerEn:"Sure. Which service interests you? I'll pass the details to an adviser."},
  {name:"Gmail",mark:"@",color:"#ad392f",pl:"Proszę o wycenę wdrożenia.",en:"Please provide an implementation quote.",answerPl:"Dziękuję. Napisz, z jakich narzędzi korzysta firma i co chcesz usprawnić.",answerEn:"Thank you. Please describe your current tools and the process you want to improve."},
- {name:"TikTok",mark:"TT",color:"#454c61",pl:"Gdzie znajdę więcej informacji?",en:"Where can I find more information?",answerPl:"Dziękuję za zainteresowanie. Przekażę pytanie do obsługi.",answerEn:"Thanks for your interest. I'll pass your question to the team."}
+ {name:"Facebook",mark:"f",color:"#0866ff",pl:"Komentarz: Czy obsługujecie firmy z innych miast?",en:"Comment: Do you work with companies in other cities?",answerPl:"Tak, możemy zacząć od rozmowy zdalnej. Napisz, jakiej usługi potrzebujesz.",answerEn:"Yes, we can start with a remote call. Tell us which service you need."}
 ];
 export function BAIInboxDemo({lang="pl"}:{lang?:"pl"|"en"}){
  const en=lang==="en", reduced=useReducedMotion();
  const [channel,setChannel]=useState(0),[stage,setStage]=useState(0),[playing,setPlaying]=useState(false);
+ const [approved, setApproved] = useState(false);
  const item=channels[channel];
  useEffect(()=>{
   if(!playing || stage>=3) return;
@@ -22,7 +23,7 @@ export function BAIInboxDemo({lang="pl"}:{lang?:"pl"|"en"}){
  const steps=en?["Message received","Intent recognised","Reply drafted","Human review"]:["Nowa wiadomość","Rozpoznanie intencji","Szkic odpowiedzi","Akceptacja człowieka"];
  return <div className="overflow-hidden rounded-3xl border border-white/15 bg-[#111217] p-4 text-white shadow-2xl md:p-8">
   <div className="flex flex-wrap items-center justify-between gap-3"><span className="flex items-center gap-2 text-sm font-semibold"><span className="grid h-9 w-9 place-items-center rounded-xl bg-white text-black">B</span>B-AI / Inbox</span><span className="rounded-full border border-white/15 px-3 py-1 text-[11px] text-white/65">{en?"Interactive simulation":"Interaktywna symulacja"}</span></div>
-  <div className="mt-7 flex flex-wrap gap-2" aria-label={en?"Select sample channel":"Wybierz przykładowy kanał"}>{channels.map((c,i)=><button type="button" key={c.name} aria-pressed={channel===i} onClick={()=>{setChannel(i);setStage(0);setPlaying(false)}} className={"flex items-center gap-2 rounded-xl border px-3 py-2 text-xs transition focus-visible:outline-2 focus-visible:outline-offset-2 "+(channel===i?"border-white bg-white/10":"border-white/10 hover:bg-white/5")}><span className="grid h-6 w-6 place-items-center rounded-md text-[10px] font-bold" style={{backgroundColor:c.color}}>{c.mark}</span>{c.name}</button>)}</div>
+  <div className="mt-7 flex flex-wrap gap-2" aria-label={en?"Select sample channel":"Wybierz przykładowy kanał"}>{channels.map((c,i)=><button type="button" key={c.name} aria-pressed={channel===i} onClick={()=>{setChannel(i);setStage(0);setPlaying(false);setApproved(false)}} className={"flex items-center gap-2 rounded-xl border min-h-11 px-3 py-2 text-xs transition focus-visible:outline-2 focus-visible:outline-offset-2 "+(channel===i?"border-white bg-white/10":"border-white/10 hover:bg-white/5")}><span className="grid h-6 w-6 place-items-center rounded-md text-[10px] font-bold" style={{backgroundColor:c.color}}>{c.mark}</span>{c.name}</button>)}</div>
   <div className="mt-5 grid gap-3 lg:grid-cols-[.8fr_1.2fr]">
    <div className="rounded-2xl border border-white/10 bg-white/[.035] p-4">
     <p className="text-xs uppercase tracking-wider text-white/50">{en?"Incoming":"Przychodzące"} · {item.name}</p>
@@ -38,7 +39,9 @@ export function BAIInboxDemo({lang="pl"}:{lang?:"pl"|"en"}){
     </div>
    </div>
   </div>
-  <div className="mt-5 flex flex-wrap items-center justify-between gap-3"><p className="flex items-center gap-2 text-xs text-white/65"><ShieldCheck size={17} aria-hidden="true"/>{stage===3?(en?"Ready for human review":"Gotowe do zatwierdzenia"):(en?"No messages are sent":"Bez wysyłania wiadomości")}</p><button type="button" onClick={()=>{setStage(0);setPlaying(true)}} disabled={playing&&stage<3} className="rounded-xl bg-white px-5 py-3 text-sm font-semibold text-black transition hover:bg-white/85 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2">{stage===3?(en?"Replay demo":"Powtórz demo"):playing?(en?"Processing…":"Przetwarzanie…"):(en?"Run demo":"Uruchom demo")}</button></div>
-  <p className="mt-4 text-xs leading-5 text-white/55">{en?"Fictional data, not a live connected inbox. WhatsApp and TikTok access is subject to eligibility and provider permissions.":"Dane fikcyjne, nie podłączona skrzynka produkcyjna. Dostęp do WhatsApp i TikTok zależy od kwalifikacji konta i uprawnień dostawcy."}</p>
+  <div className="mt-5 flex flex-wrap items-center justify-between gap-3"><p className="flex items-center gap-2 text-xs text-white/65"><ShieldCheck size={17} aria-hidden="true"/>{approved ? (en?"Sample reply approved locally":"Szkic zatwierdzony w symulacji") : stage===3?(en?"Ready for human review":"Gotowe do zatwierdzenia"):(en?"Local simulation":"Symulacja lokalna")}</p><div className="flex flex-wrap gap-2">
+    {stage === 3 && !approved && <button type="button" onClick={() => setApproved(true)} className="min-h-11 rounded-xl border border-white/25 px-4 py-2 text-sm">{en ? "Approve sample reply" : "Zatwierdź przykładową odpowiedź"}</button>}
+    <button type="button" onClick={()=>{setStage(0);setPlaying(true);setApproved(false)}} disabled={playing&&stage<3} className="rounded-xl bg-white px-5 py-3 text-sm font-semibold text-black transition hover:bg-white/85 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2">{stage===3?(en?"Replay demo":"Powtórz demo"):playing?(en?"Processing…":"Przetwarzanie…"):(en?"Run demo":"Uruchom demo")}</button></div></div>
+  <p className="mt-4 text-xs leading-5 text-white/55">{en?"Sample data. WhatsApp availability depends on the business account and its permissions. TikTok appears in the publishing demo.":"Dane przykładowe. Dostępność WhatsApp zależy od konta firmowego i jego uprawnień. TikTok pokazujemy w demo publikacji."}</p>
  </div>;
 }

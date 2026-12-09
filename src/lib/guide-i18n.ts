@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import englishCorpus from "../content/pseo/guide-translations.en.json";
+import automationGuidesEn from "../content/automation-guides.en.json";
 import salesEnA from "../content/sales-en-a.json";
 import salesEnB from "../content/sales-en-b.json";
 import salesEnC from "../content/sales-en-c.json";
@@ -29,7 +30,7 @@ export type EnglishGuide = {
   status:"machine"|"reviewed";
 };
 const manuallyTranslatedSalesGuides:Record<string, Omit<EnglishEdition,"sourceHash"|"status">> = {
-  ...salesEnA,...salesEnB,...salesEnC,...salesEnD
+  ...salesEnA,...salesEnB,...salesEnC,...salesEnD,...automationGuidesEn
 };
 const english:Record<string,EnglishEdition> = {
   ...(englishCorpus as Record<string,EnglishEdition>),
@@ -70,6 +71,7 @@ export function getEnglishGuide(slug:string):EnglishGuide | undefined {
   return {
     slug, title:t.title,description:t.description,intro:t.intro,
     sections:t.sections,service:({
+      "/wdrozenia-ai-dla-firm":"/en/services/ai-implementation",
       "/reklamy-online":"/en/advertising",
       "/reklamy-meta-ads-dla-firm":"/en/meta-ads",
       "/google-ads-dla-firm":"/en/advertising",
@@ -79,7 +81,10 @@ export function getEnglishGuide(slug:string):EnglishGuide | undefined {
       "/tworzenie-stron-internetowych":"/en/services/websites",
       "/pozyskiwanie-klientow":"/en/customer-acquisition"
     } as Record<string,string>)[original.service] || "/en/customer-acquisition",serviceLabel:t.serviceLabel,
-    sources:"sources" in original ? original.sources : undefined,status:t.status
+    sources:"sources" in original ? original.sources?.map(source=>({
+      ...source,
+      label:source.label.replace("Zasady bezpieczeństwa", "Safety best practices").replace("Wdrożenia produkcyjne", "Production best practices"),
+    })) : undefined,status:t.status
   };
 }
 export function getEnglishGuides():EnglishGuide[] {
@@ -87,6 +92,7 @@ export function getEnglishGuides():EnglishGuide[] {
 }
 const categoryLabels:Record<string,readonly [string,string]>={
   "rozwoj-firmy":["Business growth and customer acquisition","Business advertising, marketing budgets, sales, pricing and growth decisions."],
+  "ai-w-firmie":["AI in business","Practical guides to choosing a workflow, testing AI and writing instructions grounded in business information."],
   "google-ads":["Google Ads and search advertising","Keywords, budgets, lead tracking and campaign optimisation."],
   "meta-ads":["Meta Ads and advertising","Ads Manager, lead forms, Pixel, conversion measurement and account restrictions."],
   "vercel-hosting":["Vercel and hosting","Deployments, project settings, domains, SSL and runtime errors."],
