@@ -7,6 +7,7 @@ import type { AutomationKind } from "../content/automation-routes";
 describe("automation landing pages", () => {
   it("announces both canonical URLs once and with reciprocal translations", () => {
     const entries = sitemap();
+    expect(entries.some(({ url }) => url === portfolioOrigin + "/realizacje")).toBe(false);
     for (const kind of Object.keys(automationRoutes) as AutomationKind[]) {
       const pair = automationRoutes[kind];
       for (const route of Object.values(pair)) {
