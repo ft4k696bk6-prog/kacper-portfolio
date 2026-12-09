@@ -213,7 +213,7 @@ export const automationContent: Record<AutomationKind, Record<AutomationLanguage
       "title": "B-AI – case study automatyzacji wiadomości, social media i zadań w firmie",
       "h1": "B-AI: od kilku narzędzi do jednego procesu",
       "desc": "Case study własnego projektu Kacpra Berneckiego: wiadomości, szkice odpowiedzi, przygotowywanie i akceptowanie postów, integracje i kontrolowane automatyzacje.",
-      "intro": "B-AI to mój wewnętrzny projekt usprawniający pracę przy Cardevo, Bernecki.dev, StarCars i Re-Energy System. Wcześniejszy projekt B-Code koncentrował się na łączeniu modeli AI. W B-AI upraszczam podejście: ważniejsze jest wykonanie konkretnego procesu niż liczba modeli i narzędzi. Obejmuje również proces przygotowywania publikacji — od własnych materiałów lub polecenia dla AI do kontroli i decyzji właściciela.",
+      "intro": "B-AI porządkuje wiadomości, publikacje i zadania w moich czterech markach. Sprawdź, jak zgłoszenie staje się zadaniem w CRM, a gotowy film trafia do kolejki publikacji.",
       "sections": [
         [
           "Problem",
@@ -221,7 +221,7 @@ export const automationContent: Record<AutomationKind, Record<AutomationLanguage
         ],
         [
           "Rozwiązanie",
-          "Przepływ od odczytu dostępnych kanałów przez klasyfikację i propozycję odpowiedzi do kolejki dla właściciela. Konfiguracja korzysta z istniejących integracji, zamiast odtwarzać wszystkie platformy od zera."
+          "B-AI rozwija wcześniejszy B-Code, który łączył modele AI. Wspiera pracę przy Cardevo, Bernecki.dev, StarCars i Re-Energy System. Odczytuje dostępne kanały i przygotowuje kolejne kroki w konkretnym procesie, na przykład szkic odpowiedzi do sprawdzenia."
         ],
         [
           "Co zostało sprawdzone",
@@ -259,7 +259,7 @@ export const automationContent: Record<AutomationKind, Record<AutomationLanguage
       "title": "B-AI case study – business inbox, social publishing and workflow automation",
       "h1": "B-AI: from separate tools to one workflow",
       "desc": "Kacper Bernecki's internal project: message handling, social post drafts, review workflows and supervised automation.",
-      "intro": "B-AI is my internal project for Cardevo, Bernecki.dev, StarCars and Re-Energy System. The earlier B-Code project focused on connecting AI models. B-AI simplifies that approach around concrete business workflows. It also covers publishing workflows: from supplied assets or an AI brief to review and owner approval.",
+      "intro": "B-AI brings messages, publishing and tasks together across my four brands. See how an enquiry becomes a CRM task and how a finished video moves into a publishing queue.",
       "sections": [
         [
           "Problem",
@@ -267,7 +267,7 @@ export const automationContent: Record<AutomationKind, Record<AutomationLanguage
         ],
         [
           "Solution",
-          "Read available channels, classify enquiries, prepare suggested replies and place them in a human-review queue. Use existing integrations instead of recreating every platform."
+          "B-AI builds on B-Code, an earlier project that connected AI models. It supports work across Cardevo, Bernecki.dev, StarCars and Re-Energy System. It reads eligible channels and prepares a next step, such as a draft for someone to review."
         ],
         [
           "What was checked",

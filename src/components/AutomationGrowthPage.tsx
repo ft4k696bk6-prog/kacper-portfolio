@@ -58,7 +58,7 @@ export function AutomationGrowthPage({ kind, lang, demos }: { kind: AutomationKi
     : kind === "ai" || kind === "author"
       ? null
       : { href: automationRoutes.ai[lang], label: en ? "AI implementation" : "Wdrożenia AI" };
-  const names = [en ? "Home" : "Portfolio", ...(parent ? [parent.label] : []), page.h1];
+  const names = [en ? "Home" : "Portfolio", ...(parent ? [parent.label] : []), kind === "case" ? "B-AI" : page.h1];
   const urls = [portfolioOrigin + root, ...(parent ? [portfolioOrigin + parent.href] : []), canonical];
   const provider = { "@type": "Person", "@id": portfolioOrigin + "/#person", name: "Kacper Bernecki", url: portfolioOrigin };
   const entity = kind === "case" || kind === "cost"
@@ -82,7 +82,7 @@ export function AutomationGrowthPage({ kind, lang, demos }: { kind: AutomationKi
           <Link className="underline-offset-4 hover:underline" href={root}>{names[0]}</Link>
           <span aria-hidden="true">/</span>
           {parent && <><Link className="underline-offset-4 hover:underline" href={parent.href}>{parent.label}</Link><span aria-hidden="true">/</span></>}
-          <span aria-current="page">{page.h1}</span>
+          <span aria-current="page">{names.at(-1)}</span>
         </nav>
 
         <header className="grid gap-8 border-b border-white/15 pb-12 pt-8 md:pb-16 md:pt-12 lg:grid-cols-[1.15fr_.85fr] lg:items-start">
