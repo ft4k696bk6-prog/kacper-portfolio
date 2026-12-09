@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, ArrowRight, Github, Linkedin, BookOpen, BrainCircuit, Newspaper } from "lucide-react";
+import { ArrowUpRight, ArrowRight, Award, Github, Linkedin, BookOpen, BrainCircuit, Newspaper } from "lucide-react";
 import { localizedToolboxPath, localizedToolPath } from "@/lib/toolbox-en";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { homepageCopy } from "@/content/homepage-copy";
@@ -164,7 +164,29 @@ export function HomeStudio() {
       </section>
     )}
     <section id="about" className={`${styles.section} ${styles.about}`}>
-      <div><p className={styles.eyebrow}>{lang === "pl" ? "O mnie" : "About me"}</p><h2 data-build>{c.about}</h2><p data-build="fade" className={styles.bio}>{c.bio}</p><div className={styles.textLinks}><Link href={lang==="en"?"/en/case-studies":"/case-studies/b-crm"}>{c.technical}<ArrowUpRight size={15}/></Link><a href={t.contact.github} target="_blank" rel="noopener noreferrer">GitHub<ArrowUpRight size={15}/></a></div></div>
+      <div>
+        <p className={styles.eyebrow}>{lang === "pl" ? "O mnie" : "About me"}</p>
+        <h2 data-build>{c.about}</h2>
+        <p data-build="fade" className={styles.bio}>{c.bio}</p>
+        <div className={styles.textLinks}>
+          <Link href={lang === "en" ? "/en/case-studies" : "/case-studies/b-crm"}>{c.technical}<ArrowUpRight size={15}/></Link>
+          <a href={t.contact.github} target="_blank" rel="noopener noreferrer">GitHub<ArrowUpRight size={15}/></a>
+        </div>
+        <div className="mt-8 rounded-xl border border-white/15 bg-white/[.025] p-4">
+          <h3 className="flex items-center gap-2 text-sm font-medium">
+            <Award size={17} aria-hidden="true" />
+            {lang === "pl" ? "Certyfikat" : "Certification"}
+          </h3>
+          <p className="mt-2 font-medium">ScrumLearn Scrum Awareness Certified</p>
+          <p className="mt-1 text-sm text-white/70">
+            iLEARN - Innovative Learning · {lang === "pl" ? "sierpień 2025" : "August 2025"} · ID 63120
+          </p>
+          <a className="mt-3 inline-flex items-center gap-2 text-sm underline underline-offset-4" href={t.contact.linkedin} target="_blank" rel="noopener noreferrer">
+            {lang === "pl" ? "Zobacz w profilu LinkedIn" : "View on LinkedIn"}
+            <ArrowUpRight size={15} aria-hidden="true" />
+          </a>
+        </div>
+      </div>
       <ol className={styles.steps}>{c.steps.map(([title, description], i) => <li key={title} data-build="fade"><span>0{i+1}</span><div><h3>{title}</h3><p>{description}</p></div></li>)}</ol>
     </section>
     <section id="faq" className={`${styles.section} ${styles.faq}`}>
