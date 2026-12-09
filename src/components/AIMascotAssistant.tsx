@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Turnstile } from "@marsidev/react-turnstile";
 import { usePathname, useRouter } from "next/navigation";
 import { CalendarDays, Eye, Loader2, MessageCircle, RotateCcw, Send, X } from "lucide-react";
+import { automationRoutes } from "@/content/automation-routes";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { DEFAULT_BOOKING_TIME_ZONE, formatSlotDate } from "@/lib/booking";
 import type { AvailableBookingDay } from "@/lib/calcom";
@@ -216,12 +217,19 @@ const defaultBookingState: BookingState = {
   message: "",
 };
 
+const focusPages = new Set([
+  ...Object.values(automationRoutes).flatMap(({ pl, en }) => [pl, en]),
+  "/kontakt",
+  "/en/contact",
+]);
+
 export function AIMascotAssistant() {
   const { lang, t } = useLanguage();
   const prefersReducedMotion = useReducedMotion();
   const assistantRuntimeCopy = useMemo(() => getAssistantRuntimeCopy(lang), [lang]);
   const router = useRouter();
   const pathname = usePathname();
+  const suppressNudges = focusPages.has(pathname);
   const [mounted, setMounted] = useState(false);
   const [introFinished, setIntroFinished] = useState(false);
   const [hidden, setHidden] = useState(false);
@@ -407,7 +415,7 @@ export function AIMascotAssistant() {
   }, [mounted, cookieBannerVisible, nudgesDisabled]);
 
   useEffect(() => {
-    if (!mounted || !introFinished || !nudgeSettingsLoaded || cookieBannerVisible || hidden || open || nudge || nudgesDisabled) return;
+    if (suppressNudges || !mounted || !introFinished || !nudgeSettingsLoaded || cookieBannerVisible || hidden || open || nudge || nudgesDisabled) return;
     const alreadyShown = Number(sessionStorage.getItem(NUDGE_SESSION_COUNT_KEY) || 0);
     if (alreadyShown >= 2) return;
 
@@ -451,12 +459,12 @@ export function AIMascotAssistant() {
     }
     timer = window.setTimeout(maybeShow, alreadyShown === 0 ? 10500 : 120000);
     return () => window.clearTimeout(timer);
-  }, [mounted, introFinished, nudgeSettingsLoaded, cookieBannerVisible, hidden, open, nudge, nudgesDisabled, pathname, lang, serverContext]);
+  }, [suppressNudges, mounted, introFinished, nudgeSettingsLoaded, cookieBannerVisible, hidden, open, nudge, nudgesDisabled, pathname, lang, serverContext]);
 
   // React to the actual page/section/card being explored, not just the URL.
   // All messages are local, bilingual and use the existing no-repeat memory.
   useEffect(() => {
-    if (!mounted || !introFinished || cookieBannerVisible || hidden || open || nudgesDisabled) return;
+    if (suppressNudges || !mounted || !introFinished || cookieBannerVisible || hidden || open || nudgesDisabled) return;
     let timer: number | undefined;
     let disposed = false;
 
@@ -529,7 +537,7 @@ export function AIMascotAssistant() {
       window.removeEventListener("hashchange", onHashChange);
       observer?.disconnect();
     };
-  }, [mounted, introFinished, cookieBannerVisible, hidden, open, nudgesDisabled, pathname, lang]);
+  }, [suppressNudges, mounted, introFinished, cookieBannerVisible, hidden, open, nudgesDisabled, pathname, lang]);
 
   useEffect(() => {
     if (!nudge) return;
@@ -1084,7 +1092,7 @@ export function AIMascotAssistant() {
               
 
               
-                {!open && nudge && !nudgesDisabled ? (
+                {!open && nudge && !nudgesDisabled && !suppressNudges ? (
                   <div
                     role="status"
                     aria-live="polite"

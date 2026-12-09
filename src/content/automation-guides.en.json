@@ -1,0 +1,89 @@
+{
+  "ai-w-firmie-od-czego-zaczac": {
+    "title": "How to start using AI in a business",
+    "description": "Choose a measurable workflow, run a small pilot and evaluate its real cost before buying tools.",
+    "intro": "Before paying for tools, check whether a specific task is frequent, costly and easy to measure.",
+    "serviceLabel": "AI implementation for businesses",
+    "sections": [
+      {
+        "title": "Choose a specific task",
+        "paragraphs": [
+          "List the tasks you repeat in a week, their frequency, how long they take and what happens if someone gets them wrong. Drafting replies and classifying messages are good starting points.",
+          "Keep transfers, price changes and dispatch decisions under direct review in the first pilot. One error in these workflows could cost more than the time saved."
+        ]
+      },
+      {
+        "title": "Run a limited pilot",
+        "paragraphs": [
+          "Select a few dozen anonymised cases and record what the correct outcomes should be. Compare AI output with a colleague's assessment. Cases with missing information should be flagged for review.",
+          "Start with a workflow that makes no automatic changes to business systems. For each error, record the source data, instruction version and type of mistake."
+        ]
+      },
+      {
+        "title": "Decide from the results",
+        "paragraphs": [
+          "Include API usage, implementation, monitoring and the time people spend correcting output. Measure time saved against the same task handled manually.",
+          "Set a success threshold before you test. Use the results to decide whether to expand the project."
+        ]
+      }
+    ]
+  },
+  "jak-pisac-prompty-do-ai": {
+    "title": "How to write AI prompts for everyday work",
+    "description": "Give an AI tool a clear task, context, constraints, sources and an output format. Includes a customer service example.",
+    "intro": "Write an instruction that someone else on your team could follow. Describe what a correct answer looks like and what to do if the information is incomplete.",
+    "serviceLabel": "AI implementation for businesses",
+    "sections": [
+      {
+        "title": "Five parts of a good instruction",
+        "paragraphs": [
+          "Specify the goal, audience, input, constraints and output format. State which details the tool cannot infer, such as prices, dates and product specifications.",
+          "Supply the sources and an example of a correct answer. If the sources are insufficient, ask for a list of missing information."
+        ]
+      },
+      {
+        "title": "A prompt you can adapt",
+        "paragraphs": [
+          "Draft a reply based on the returns policy below. Keep it under 120 words. If the policy cannot answer the question, list the information you need. Use only the exceptions in the policy and quote the relevant passage at the end.",
+          "For sales, replace the policy with the approved offer. Keep personal data out of tools whose data practices you have not verified."
+        ]
+      },
+      {
+        "title": "How to check quality",
+        "paragraphs": [
+          "Collect ten different cases and compare results on the same sample. Change one part of the prompt at a time so you can see which change helped.",
+          "Store production prompts in version control. Re-run the checks when you change the model, documents or how the workflow passes data to the tool."
+        ]
+      }
+    ]
+  },
+  "prompty-ai-dla-handlowcow": {
+    "title": "AI prompts for sales follow-up and lead qualification",
+    "description": "Draft follow-up messages, classify new enquiries and summarise CRM history using only approved facts.",
+    "intro": "Use AI to reduce time spent drafting while keeping the sales conversation with the person who owns the relationship.",
+    "serviceLabel": "AI implementation for businesses",
+    "sections": [
+      {
+        "title": "Follow up after a conversation",
+        "paragraphs": [
+          "Prompt: Draft a follow-up based on these notes: [agreed facts]. Include one next step and one question. Do not offer discounts. Use no more than 100 words.",
+          "Check whether the draft attributes an unconfirmed decision to the customer. A colleague approves the message before sending it."
+        ]
+      },
+      {
+        "title": "Qualify new enquiries",
+        "paragraphs": [
+          "Define allowed categories such as new quote, complaint, order status and insufficient information. Ask for the category and a short explanation.",
+          "Flag ambiguous cases for a person to review. Keep credit decisions outside this workflow."
+        ]
+      },
+      {
+        "title": "Summarise CRM history",
+        "paragraphs": [
+          "Retrieve only notes that the sales adviser is allowed to see. Ask for a summary, open questions and a follow-up date if the notes contain one.",
+          "Store the suggestion separately from confirmed facts and compare it with the original notes. Review any automatic sending or status changes in a later phase."
+        ]
+      }
+    ]
+  }
+}

@@ -11,9 +11,18 @@ Kacper Bernecki tworzy i rozwija strony internetowe, aplikacje i systemy CRM, ł
 - CRM dla handlowców: https://bernecki.dev/crm-dla-firm-handlowych
 - Automatyzacja leadów i sprzedaży: https://bernecki.dev/automatyzacja-leadow-i-sprzedazy
 - AI i automatyzacje: https://bernecki.dev/wdrozenia-ai-dla-firm
+- Automatyzacja procesów biznesowych, dokumentów, raportów i przepływu pracy: https://bernecki.dev/automatyzacja-procesow-biznesowych
+- Automatyzacja obsługi klienta, zgłoszeń i eskalacji: https://bernecki.dev/oferta/automatyzacja-obslugi-klienta
+- Integracja wiadomości firmowych, e-maila i social media: https://bernecki.dev/integracja-wiadomosci-dla-firm
+- Automatyzacja social media, ręczne i wspomagane AI posty, kolejka akceptacji i publikacja: https://bernecki.dev/automatyzacja-social-media
+- Automatyzacja rezerwacji, terminów i przypomnień: https://bernecki.dev/automatyzacja-rezerwacji-i-wizyt
+- Poradnik o kosztach wdrożenia AI: https://bernecki.dev/poradnik/koszt-wdrozenia-ai
+- Kacper automatyzuje, profil autora i przykłady: https://bernecki.dev/kacper-automatyzuje
 - Kontakt: https://bernecki.dev/kontakt
 
 ## Udokumentowane projekty
+
+- B-AI — własny projekt obsługi wiadomości, szkiców odpowiedzi i publikacji, udokumentowany zakres częściowych testów i interaktywne demo na fikcyjnych danych: https://bernecki.dev/case-studies/b-ai
 
 - StarCars — strona importera aut z USA, kalkulator orientacyjnych kosztów, formularze kontaktowe: https://bernecki.dev/case-studies/starcars ; https://star-cars.us
 - Isto Kebab — strona restauracji, menu, proces składania zamówień: https://bernecki.dev/realizacje/isto-kebab-strona ; https://isto.bernecki.dev
@@ -27,6 +36,18 @@ Kacper Bernecki tworzy i rozwija strony internetowe, aplikacje i systemy CRM, ł
 - Blog: https://bernecki.dev/blog
 - GitHub: https://github.com/ft4k696bk6-prog
 - LinkedIn: https://www.linkedin.com/in/kacper-bernecki/
+
+## English
+
+- [AI implementation](https://bernecki.dev/en/services/ai-implementation)
+- [Business process automation](https://bernecki.dev/en/services/business-process-automation)
+- [Customer service automation](https://bernecki.dev/en/services/customer-service-automation)
+- [Unified inbox](https://bernecki.dev/en/services/unified-inbox)
+- [Social media publishing automation](https://bernecki.dev/en/services/social-media-automation)
+- [Booking automation](https://bernecki.dev/en/services/booking-automation)
+- [AI implementation costs](https://bernecki.dev/en/insights/ai-implementation-cost)
+- [B-AI case study](https://bernecki.dev/en/case-studies/b-ai)
+- [Kacper Automates](https://bernecki.dev/en/kacper-automates)
 
 ## Ważne ograniczenia
 

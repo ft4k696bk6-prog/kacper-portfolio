@@ -1,3 +1,5 @@
+import automationGuidesEn from "../content/automation-guides.en.json";
+import { automationAlternates, automationRoutes, type AutomationKind } from "../content/automation-routes";
 import type { MetadataRoute } from "next";
 import { ukSalesPages, ukAlternates, ukPath } from "../content/uk-sales";
 import { toolboxItems } from "../lib/toolbox";
@@ -23,6 +25,20 @@ export default function sitemap(): MetadataRoute.Sitemap {
   ];
 
   const entries: MetadataRoute.Sitemap = [
+    ...(Object.keys(automationRoutes) as AutomationKind[]).flatMap(kind =>
+      Object.values(automationRoutes[kind]).map(path => ({
+        url: siteUrl + path,
+        changeFrequency: "monthly" as const,
+        lastModified: new Date("2026-12-09"),
+        alternates: { languages: automationAlternates(kind) },
+      }))
+    ),
+    ...[["/poradniki/tematy/ai-w-firmie", "/en/guides/topics/ai-w-firmie"],
+      ...Object.keys(automationGuidesEn).map(slug => [`/poradniki/${slug}`, `/en/guides/${slug}`]),
+    ].flatMap(([pl, en]) => [pl, en].map(path => ({
+      url: siteUrl + path,
+      alternates: { languages: { "pl-PL": siteUrl + pl, en: siteUrl + en } },
+    }))),
     ...ukSalesPages.map(page=>({url:siteUrl+ukPath(page),changeFrequency:"monthly" as const,priority:page.slug?0.82:0.93,alternates:{languages:ukAlternates(page)}})),
     {url:siteUrl+"/minigry",changeFrequency:"monthly",priority:0.8,alternates:{languages:{"pl-PL":siteUrl+"/minigry",en:siteUrl+"/en/games"}}},
     {url:siteUrl+"/en/games",changeFrequency:"monthly",priority:0.8,alternates:{languages:{"pl-PL":siteUrl+"/minigry",en:siteUrl+"/en/games"}}},
@@ -54,7 +70,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: siteUrl + "/materialy/brief-strony", changeFrequency: "monthly", priority: 0.8 },
     { url: siteUrl + "/materialy/brief-crm", changeFrequency: "monthly", priority: 0.8 },
     { url: siteUrl + "/case-studies/isto-kebab", changeFrequency: "monthly", priority: 0.9 },
-    { url: siteUrl + "/realizacje", changeFrequency: "monthly", priority: 0.85 },
     { url: siteUrl + "/uslugi", lastModified: new Date("2026-11-16"), changeFrequency: "monthly", priority: 0.75 },
     ...serviceCities.map(city => ({ url: `${siteUrl}/uslugi/${city.slug}`, changeFrequency: "monthly" as const, priority: 0.7 })),
     // Keep the focused city hubs indexable; city-by-service variants remain available but are noindex.
@@ -68,7 +83,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
     { url: siteUrl + "/google-ads-dla-firm", changeFrequency: "monthly", priority: 0.95 },
     { url: siteUrl + "/narzedzia/kalkulator-budzetu-google-ads", changeFrequency: "monthly", priority: 0.85 },
-    { url: siteUrl + "/wdrozenia-ai-dla-firm", changeFrequency: "monthly", priority: 0.9 },
     { url: siteUrl + "/crm-dla-firm-handlowych", changeFrequency: "monthly", priority: 0.9 },
 
     {url:siteUrl+"/blog",lastModified:new Date(BLOG_PUBLISHED_DATE),alternates:{languages:{"pl-PL":siteUrl+"/blog",en:siteUrl+"/en/blog"}}},
@@ -90,7 +104,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${siteUrl}/en/projects/${slug}`,
       alternates:{languages:{"pl-PL":`${siteUrl}/realizacje/${slug}`,en:`${siteUrl}/en/projects/${slug}`}}
     })),
-    // Editorial guide archive intentionally excluded from sitemap.
+    // The full editorial archive stays out of the sitemap. See the curated bilingual AI articles above.
     // Commercial pages, real case studies, tools and curated blog posts stay listed.
     // Removing URLs from a sitemap alone does NOT deindex them; follow up with
     // page-level noindex for low-value technical guides after route verification.

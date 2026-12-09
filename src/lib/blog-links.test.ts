@@ -61,7 +61,21 @@ describe("bilingual blog and contextual internal SEO links",()=>{
    expect(enItem?.alternates?.languages?.["pl-PL"]).toBe(pl);
    expect(enItem?.alternates?.languages?.en).toBe(en);
   }
-  expect(urls.some(item=>item.url.startsWith(base+"/poradniki/"))).toBe(false);
-  expect(urls.some(item=>item.url.startsWith(base+"/en/guides/"))).toBe(false);
+  const selectedGuides = [
+   "ai-w-firmie-od-czego-zaczac",
+   "jak-pisac-prompty-do-ai",
+   "prompty-ai-dla-handlowcow",
+  ];
+  const guidePairs = [
+   ["/poradniki/tematy/ai-w-firmie", "/en/guides/topics/ai-w-firmie"],
+   ...selectedGuides.map(slug => [`/poradniki/${slug}`, `/en/guides/${slug}`]),
+  ];
+  const guideEntries = urls.filter(({url}) => url.startsWith(base+"/poradniki/") || url.startsWith(base+"/en/guides/"));
+  expect(guideEntries).toHaveLength(2 * guidePairs.length);
+  for (const [pl, en] of guidePairs) {
+   const languages = {"pl-PL":base+pl,en:base+en};
+   expect(byUrl.get(base+pl)?.alternates?.languages).toEqual(languages);
+   expect(byUrl.get(base+en)?.alternates?.languages).toEqual(languages);
+  }
  });
 });

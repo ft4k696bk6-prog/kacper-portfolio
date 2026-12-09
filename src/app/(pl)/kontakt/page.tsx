@@ -1,3 +1,4 @@
+import { findAutomationKind } from "@/content/automation-routes";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, CalendarDays } from "lucide-react";
@@ -16,7 +17,7 @@ const partnershipPackages:Record<string,string>={
  partner:"Partner ds. wzrostu (od 7 900 zł netto miesięcznie)",
  dyrektor:"Dyrektor na wynajęcie (od 12 900 zł netto miesięcznie)"
 };
-export default async function ContactPage({searchParams}:{searchParams:Promise<{usluga?:string;pakiet?:string}>}){
+export default async function ContactPage({searchParams}:{searchParams:Promise<{usluga?:string;pakiet?:string;proces?:string}>}){
  const query=await searchParams;
  const selectedPackage=partnershipPackages[query.pakiet||""]||"";
  const requestedService=(query.usluga||"").slice(0,100).trim();
@@ -35,7 +36,7 @@ export default async function ContactPage({searchParams}:{searchParams:Promise<{
    <h1 className="mt-4 max-w-3xl text-4xl font-semibold tracking-tight md:text-6xl">Porozmawiajmy o Twoim projekcie.</h1>
    <p className="mt-6 max-w-3xl text-lg leading-8 text-white/70">Strona, CRM, AI, marketing albo pomysł na biznes? Opisz, czego potrzebujesz. Sprawdzimy zakres i możliwy następny krok — bez presji na duże wdrożenie.</p>
    <div className="mt-12 grid items-start gap-8 lg:grid-cols-[1.15fr_.85fr]">
-    <LeadContactForm initialService={isBundle?"Pakiety usług":requestedService} initialMessage={prefilledMessage}/>
+    <section id="zapytanie" className="scroll-mt-24"><LeadContactForm initialService={isBundle?"Pakiety usług":requestedService} initialMessage={prefilledMessage} workflow={findAutomationKind(query.proces)}/></section>
     <div className="space-y-7">
      <div id="kalendarz" className="scroll-mt-24 rounded-2xl border border-white/15 bg-white/[.025] p-6">
       {selectedPackage && <p className="mb-3 rounded-lg border border-white/20 p-3 text-sm text-white/80">Rozmowa o pakiecie: <strong>{selectedPackage}</strong></p>}

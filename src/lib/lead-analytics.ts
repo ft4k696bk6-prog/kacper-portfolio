@@ -10,3 +10,17 @@ export function trackContactInteraction(action: "reveal" | "click", method: "pho
     page_path: window.location.pathname,
   });
 }
+
+export function trackAutomationContact(workflow: string, ctaPosition: "hero" | "footer") {
+  trackLeadEvent("automation_contact_click", { workflow, cta_position: ctaPosition });
+}
+
+export function trackLeadEvent(event: "automation_contact_click" | "generate_lead", fields: Record<string, string>) {
+  if (typeof window === "undefined" || typeof window.gtag !== "function") return;
+  try {
+    if (window.localStorage.getItem(COOKIE_CONSENT_KEY) !== "accepted") return;
+    window.gtag("event", event, { ...fields, page_path: window.location.pathname });
+  } catch {
+    // An analytics failure must not change the result of sending the enquiry.
+  }
+}

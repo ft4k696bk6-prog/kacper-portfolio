@@ -121,6 +121,11 @@ export function BusinessOfferPage({kind}:{kind:BusinessOfferKey}){
         <Link href="/materialy/brief-crm" className="mt-7 inline-flex items-center gap-2 rounded-lg border border-white/25 px-5 py-3 text-sm text-white">
           Checklista do rozmowy o CRM i leadach <ArrowRight className="h-4 w-4"/>
         </Link>
+        {kind === "growth" && <nav aria-label="Wdrożenia automatyzacji" className="mt-6 flex flex-wrap gap-4 text-sm">
+          <Link className="underline underline-offset-4" href="/integracja-wiadomosci-dla-firm">Wspólna skrzynka wiadomości firmowych</Link>
+          <Link className="underline underline-offset-4" href="/automatyzacja-procesow-biznesowych">Automatyzacja pozostałych procesów w firmie</Link>
+          <Link className="underline underline-offset-4" href="/case-studies/b-ai#crm-demo">Demo przekazania sprawy do CRM</Link>
+        </nav>}
         <h3 className="mt-10 text-xl font-semibold">Poradniki związane z usługą</h3>
         <div className="mt-5 grid gap-3 sm:grid-cols-2">{relatedGuides.map(([label,slug])=><Link key={slug} href={`/poradniki/${slug}`} className="rounded-lg border border-white/15 p-4 text-sm leading-6 text-white/75 hover:border-white/40">{label}<ArrowRight className="ml-2 inline h-4 w-4"/></Link>)}</div>
       </section>

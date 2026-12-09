@@ -32,7 +32,13 @@ export function SiteFooter() {
         {!english && <Link className="block" href="/automatyzacja-leadow-i-sprzedazy">Automatyzacja leadów i sprzedaży</Link>}
         <Link className="block" href={english?"/en/services/marketing":"/marketing-i-reklamy"}>{english?"Marketing, advertising and social media":"Marketing, reklamy i social media"}</Link>
         {!english && <Link className="block" href="/uslugi">Usługi dla firm w całej Polsce</Link>}
-        <Link data-build={buildEffect} className="block" href={english?"/en/services/automation":"/wdrozenia-ai-dla-firm"}>{english?"AI and process automation":"AI i automatyzacje dla firm"}</Link>
+        <Link data-build={buildEffect} className="block" href={english?"/en/services/ai-implementation":"/wdrozenia-ai-dla-firm"}>{english?"AI and process automation":"AI i automatyzacje dla firm"}</Link>
+        <Link className="block" href={english?"/en/services/unified-inbox":"/integracja-wiadomosci-dla-firm"}>{english?"Unified business inbox":"Integracja wiadomości firmowych"}</Link>
+        <Link className="block" href={english?"/en/services/business-process-automation":"/automatyzacja-procesow-biznesowych"}>{english?"Business process automation":"Automatyzacja procesów biznesowych"}</Link>
+        <Link className="block" href={english?"/en/services/social-media-automation":"/automatyzacja-social-media"}>{english?"Social media automation and publishing":"Automatyzacja social media i publikacji"}</Link>
+        <Link className="block" href={english ? "/en/services/booking-automation" : "/automatyzacja-rezerwacji-i-wizyt"}>{english ? "Booking automation" : "Automatyzacja rezerwacji i wizyt"}</Link>
+        <Link className="block" href={english ? "/en/kacper-automates" : "/kacper-automatyzuje"}>{english ? "Kacper Automates" : "Kacper automatyzuje"}</Link>
+        <Link className="block" href={english?"/en/case-studies/b-ai":"/case-studies/b-ai"}>{english?"B-AI case study":"B-AI – case study i demo"}</Link>
       </nav>
       <nav aria-label={english?"Before we talk":"Poznaj współpracę"} className="space-y-4 text-white">
         <p data-build={buildEffect} className="text-xs uppercase tracking-widest text-white/70">{english?"Before we talk":"Przed rozmową"}</p>

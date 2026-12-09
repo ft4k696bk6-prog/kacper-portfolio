@@ -1,0 +1,169 @@
+import type { Metadata } from "next";
+import type { ReactNode } from "react";
+import Link from "next/link";
+import { ArrowDown, ArrowRight } from "lucide-react";
+import { automationContent } from "@/content/automation-growth";
+import {
+  automationAlternates,
+  automationRoutes,
+  portfolioOrigin,
+  salesAutomationRoutes,
+  type AutomationKind,
+  type AutomationLanguage,
+} from "@/content/automation-routes";
+import { AutomationContactLink } from "@/components/AutomationContactLink";
+import { automationExamples, caseEvidence, growthLinks } from "@/content/automation-workflows";
+
+const related: Record<AutomationKind, AutomationKind[]> = {
+  ai: ["process", "support", "inbox", "social", "booking", "cost", "case", "author"],
+  process: ["ai", "inbox", "cost", "case"],
+  support: ["inbox", "booking", "ai", "case"],
+  inbox: ["support", "booking", "ai", "social", "case"],
+  social: ["inbox", "process", "case", "author"],
+  booking: ["inbox", "process", "cost", "case"],
+  cost: ["ai", "process", "inbox", "case"],
+  author: ["case", "ai", "social", "cost"],
+  case: ["ai", "inbox", "social", "process", "booking", "author"],
+};
+
+
+export function automationMetadata(kind: AutomationKind, lang: AutomationLanguage): Metadata {
+  const page = automationContent[kind][lang];
+  const canonical = portfolioOrigin + automationRoutes[kind][lang];
+  const isArticle = kind === "case" || kind === "cost";
+  return {
+    title: page.title,
+    description: page.desc,
+    alternates: { canonical, languages: automationAlternates(kind) },
+    openGraph: {
+      title: page.title,
+      description: page.desc,
+      url: canonical,
+      type: isArticle ? "article" : "website",
+      locale: lang === "pl" ? "pl_PL" : "en_US",
+      alternateLocale: lang === "pl" ? "en_US" : "pl_PL",
+      images: ["/opengraph-image"],
+    },
+  };
+}
+
+export function AutomationGrowthPage({ kind, lang, demos }: { kind: AutomationKind; lang: AutomationLanguage; demos?: ReactNode }) {
+  const en = lang === "en";
+  const page = automationContent[kind][lang];
+  const example = automationExamples[kind][lang];
+  const canonical = portfolioOrigin + automationRoutes[kind][lang];
+  const root = en ? "/en" : "/";
+  const parent = kind === "case"
+    ? { href: en ? "/en/case-studies" : "/case-studies", label: en ? "Case studies" : "Realizacje" }
+    : kind === "ai" || kind === "author"
+      ? null
+      : { href: automationRoutes.ai[lang], label: en ? "AI implementation" : "Wdrożenia AI" };
+  const names = [en ? "Home" : "Portfolio", ...(parent ? [parent.label] : []), kind === "case" ? "B-AI" : page.h1];
+  const urls = [portfolioOrigin + root, ...(parent ? [portfolioOrigin + parent.href] : []), canonical];
+  const provider = { "@type": "Person", "@id": portfolioOrigin + "/#person", name: "Kacper Bernecki", url: portfolioOrigin };
+  const entity = kind === "case" || kind === "cost"
+    ? { "@type": "Article", "@id": canonical + "#article", headline: page.h1, description: page.desc, mainEntityOfPage: canonical, inLanguage: lang, dateModified: "2026-12-09", author: provider }
+    : kind === "author"
+      ? { "@type": "ProfilePage", "@id": canonical + "#profile", mainEntity: provider, inLanguage: lang, url: canonical }
+      : { "@type": "Service", "@id": canonical + "#service", name: page.h1, description: page.desc, url: canonical, provider, areaServed: { "@type": "Country", name: "Poland" } };
+  const schema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      entity,
+      { "@type": "BreadcrumbList", itemListElement: names.map((name, i) => ({ "@type": "ListItem", position: i + 1, name, item: urls[i] })) },
+    ],
+  };
+
+  return (
+    <main lang={lang} className="site-page min-h-screen bg-[var(--brand-black)] text-white">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\u003c") }} />
+      <div className="mx-auto max-w-6xl px-5 pb-24 pt-28 sm:pt-32 md:px-8 md:pt-36">
+        <nav className="flex flex-wrap gap-x-2 gap-y-1 text-sm text-white/65" aria-label={en ? "Breadcrumb" : "Ścieżka strony"}>
+          <Link className="underline-offset-4 hover:underline" href={root}>{names[0]}</Link>
+          <span aria-hidden="true">/</span>
+          {parent && <><Link className="underline-offset-4 hover:underline" href={parent.href}>{parent.label}</Link><span aria-hidden="true">/</span></>}
+          <span aria-current="page">{names.at(-1)}</span>
+        </nav>
+
+        <header className="grid gap-8 border-b border-white/15 pb-12 pt-8 md:pb-16 md:pt-12 lg:grid-cols-[1.15fr_.85fr] lg:items-start">
+          <div>
+            {kind !== "author" && <Link href={automationRoutes.author[lang]} className="text-sm font-medium text-white/70 underline-offset-4 hover:underline">{en ? "Kacper Automates" : "Kacper automatyzuje"}</Link>}
+            <h1 className="mt-3 max-w-3xl text-4xl font-semibold leading-[1.12] tracking-tight md:text-6xl">{page.h1}</h1>
+            <p className="mt-5 max-w-2xl text-lg leading-8 text-white/75">{page.intro}</p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <AutomationContactLink kind={kind} lang={lang} position="hero" />
+              <a href={demos ? "#demo" : "#zastosowania"} className="inline-flex min-h-12 items-center rounded-lg border border-white/25 px-5 py-3 hover:border-white/60">
+                {demos ? (en ? "Try the demo" : "Wypróbuj demo") : (en ? "See what it includes" : "Zobacz zakres")}
+                <ArrowDown className="ml-2" size={16} aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+          <section aria-label={en ? "Workflow example" : "Przykładowy proces"} className="grid gap-px overflow-hidden rounded-2xl border border-white/15 bg-white/15">
+            {example.map(([label, body]) => (
+              <div key={label} className="bg-[#15161b] p-5 md:p-6">
+                <h2 className="text-sm font-semibold text-white">{label}</h2>
+                <p className="mt-2 text-sm leading-6 text-white/75">{body}</p>
+              </div>
+            ))}
+          </section>
+        </header>
+
+        {kind === "case" && (
+          <section className="border-b border-white/15 py-12 md:py-16">
+            <h2 className="text-3xl font-semibold">{en ? "B-AI implementation and test status" : "Stan wdrożenia i testów B-AI"}</h2>
+            <dl className="mt-6 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+              {caseEvidence[lang].map(([label, body]) => (
+                <div key={label} className="rounded-xl border border-white/15 p-5">
+                  <dt className="font-semibold">{label}</dt>
+                  <dd className="mt-3 text-sm leading-7 text-white/75">{body}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        )}
+
+        {demos && <section id="demo" className="scroll-mt-24 space-y-12 border-b border-white/15 py-12 md:py-16">{demos}</section>}
+
+        <section id="zastosowania" className="scroll-mt-24 border-b border-white/15 py-12 md:py-16">
+          <h2 className="text-3xl font-semibold">{en ? "How it works in practice" : "Jak to wygląda w praktyce"}</h2>
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {page.sections.map(([title, body]) => <article key={title} className="rounded-xl border border-white/15 bg-white/[.025] p-5 md:p-7">
+              <h3 className="text-xl font-semibold">{title}</h3>
+              <p className="mt-3 leading-7 text-white/75">{body}</p>
+            </article>)}
+          </div>
+        </section>
+
+        <section className="grid gap-7 border-b border-white/15 py-12 md:py-16 lg:grid-cols-[.65fr_1.35fr]">
+          <h2 className="text-3xl font-semibold">{en ? "Common questions" : "Najczęstsze pytania"}</h2>
+          <div className="space-y-3">{page.faq.map(([question, answer]) => <details key={question} className="rounded-xl border border-white/15 p-5">
+            <summary className="cursor-pointer font-medium">{question}</summary>
+            <p className="mt-3 leading-7 text-white/75">{answer}</p>
+          </details>)}</div>
+        </section>
+
+        <section className="py-12 md:py-16">
+          <h2 className="text-3xl font-semibold">{en ? "Related services and projects" : "Powiązane usługi i realizacje"}</h2>
+          <div className="mt-6 grid gap-3 md:grid-cols-2">
+            {[
+              ...related[kind].map((item) => [automationRoutes[item][lang], automationContent[item][lang].h1]),
+              [salesAutomationRoutes[lang], en ? "Lead and sales automation" : "Automatyzacja leadów i sprzedaży"],
+              ...growthLinks[kind][lang],
+            ].map(([href, label]) => <Link key={href} href={href} className="flex items-center justify-between gap-5 rounded-xl border border-white/15 p-4 hover:border-white/50">
+              <span>{label}</span><ArrowRight className="shrink-0" size={18} aria-hidden="true" />
+            </Link>)}
+          </div>
+        </section>
+
+        <section id="rozmowa" className="scroll-mt-24 rounded-2xl border border-white/20 bg-white/[.05] p-6 md:p-9">
+          <h2 className="text-3xl font-semibold">{en ? "What would you like to automate?" : "Co chcesz zautomatyzować?"}</h2>
+          <p className="mb-6 mt-3 max-w-2xl leading-7 text-white/75">{en
+            ? "Tell me where the workflow starts, what your team handles manually and which tools you use. I'll help define a first implementation."
+            : "Napisz, gdzie zaczyna się proces, co zespół robi ręcznie i jakich narzędzi używa. Na tej podstawie ustalimy zakres pierwszego wdrożenia."}</p>
+          <AutomationContactLink kind={kind} lang={lang} position="footer" />
+          <p className="mt-5 text-sm text-white/65">{en ? "Kacper Bernecki · Updated 9 December 2026" : "Kacper Bernecki · Aktualizacja 9 grudnia 2026"}</p>
+        </section>
+      </div>
+    </main>
+  );
+}
