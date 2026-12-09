@@ -1,34 +1,17 @@
-import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
-function getPreviewAssets() {
- if (process.env.NEXT_PUBLIC_CLOUDFLARE_MIGRATION_PREVIEW !== "1") return;
- try {
-  return getCloudflareContext().env.ASSETS;
- } catch {
-  // Next.js pre-renders the Open Graph image before there is a Worker request.
- }
-}
-
 /** Social preview uses the *same, real* project screenshots and untouched portrait as the home hero. */
 export async function renderPortfolioHeroImage(width=1200,height=630){
- const assets=getPreviewAssets();
- const load=async(name:string)=>{
-  if (!assets) return readFile(join(process.cwd(),"public",name));
-  const response=await assets.fetch(new Request(`https://assets.local/${name}`));
-  if (!response.ok) throw new Error(`Could not load portfolio image asset: ${name}`);
-  return Buffer.from(await response.arrayBuffer());
- };
  const file=async(name:string,type:string)=>"data:image/"+type+";base64,"+
-  (await load(name)).toString("base64");
+  (await readFile(join(process.cwd(),"public",name))).toString("base64");
  const [portrait,star,isto,crm,font]=await Promise.all([
   file("images/profile-3-cutout.png","png"),
   file("images/projects/starcars-live-current.jpg","jpeg"),
   file("images/projects/isto-live-nov08.jpg","jpeg"),
   file("images/projects/bcrm-admin-dashboard.jpg","jpeg"),
-  load("fonts/OpenSans-Regular.ttf")
+  readFile(join(process.cwd(),"public/fonts/OpenSans-Regular.ttf"))
  ]);
  const stretch=height/630;
  const labelStyle={display:"flex",alignItems:"center",justifyContent:"space-between",
