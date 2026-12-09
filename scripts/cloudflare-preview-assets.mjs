@@ -1,6 +1,7 @@
-import { appendFile, readFile } from "node:fs/promises";
+import { appendFile, readdir, readFile, rm } from "node:fs/promises";
 
-const headersFile = new URL("../.open-next/assets/_headers", import.meta.url);
+const directory = new URL("../.open-next/assets/", import.meta.url);
+const headersFile = new URL("_headers", directory);
 const previewHeaders = "/*\n  X-Robots-Tag: noindex, nofollow\n";
 const existing = await readFile(headersFile, "utf8").catch((error) => {
   if (error.code !== "ENOENT") throw error;
@@ -9,3 +10,9 @@ const existing = await readFile(headersFile, "utf8").catch((error) => {
 if (!existing.includes(previewHeaders)) {
   await appendFile(headersFile, (existing ? "\n" : "") + previewHeaders);
 }
+
+const assets = await readdir(directory, { withFileTypes: true });
+const verificationFiles = assets.filter(
+  (entry) => entry.isFile() && /^[a-f0-9]{32,64}\.txt$/i.test(entry.name),
+);
+await Promise.all(verificationFiles.map((entry) => rm(new URL(entry.name, directory))));
