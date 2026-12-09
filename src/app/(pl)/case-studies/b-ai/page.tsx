@@ -1,0 +1,3 @@
+import { AutomationGrowthPage, automationMetadata } from "@/components/AutomationGrowthPage";
+export const metadata=automationMetadata("case","pl");
+export default function Page(){return <AutomationGrowthPage kind="case" lang="pl"/>;}

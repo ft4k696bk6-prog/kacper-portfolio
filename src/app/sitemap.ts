@@ -23,6 +23,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
   ];
 
   const entries: MetadataRoute.Sitemap = [
+    {url:siteUrl+"/integracja-wiadomosci-dla-firm",changeFrequency:"monthly",priority:0.9,alternates:{languages:{"pl-PL":siteUrl+"/integracja-wiadomosci-dla-firm",en:siteUrl+"/en/services/unified-inbox"}}},
+    {url:siteUrl+"/en/services/unified-inbox",changeFrequency:"monthly",priority:0.9,alternates:{languages:{"pl-PL":siteUrl+"/integracja-wiadomosci-dla-firm",en:siteUrl+"/en/services/unified-inbox"}}},
+    {url:siteUrl+"/automatyzacja-procesow-biznesowych",changeFrequency:"monthly",priority:0.9,alternates:{languages:{"pl-PL":siteUrl+"/automatyzacja-procesow-biznesowych",en:siteUrl+"/en/services/business-process-automation"}}},
+    {url:siteUrl+"/en/services/business-process-automation",changeFrequency:"monthly",priority:0.9,alternates:{languages:{"pl-PL":siteUrl+"/automatyzacja-procesow-biznesowych",en:siteUrl+"/en/services/business-process-automation"}}},
+    {url:siteUrl+"/case-studies/b-ai",changeFrequency:"monthly",priority:0.9,alternates:{languages:{"pl-PL":siteUrl+"/case-studies/b-ai",en:siteUrl+"/en/case-studies/b-ai"}}},
+    {url:siteUrl+"/en/case-studies/b-ai",changeFrequency:"monthly",priority:0.9,alternates:{languages:{"pl-PL":siteUrl+"/case-studies/b-ai",en:siteUrl+"/en/case-studies/b-ai"}}},
     ...ukSalesPages.map(page=>({url:siteUrl+ukPath(page),changeFrequency:"monthly" as const,priority:page.slug?0.82:0.93,alternates:{languages:ukAlternates(page)}})),
     {url:siteUrl+"/minigry",changeFrequency:"monthly",priority:0.8,alternates:{languages:{"pl-PL":siteUrl+"/minigry",en:siteUrl+"/en/games"}}},
     {url:siteUrl+"/en/games",changeFrequency:"monthly",priority:0.8,alternates:{languages:{"pl-PL":siteUrl+"/minigry",en:siteUrl+"/en/games"}}},
