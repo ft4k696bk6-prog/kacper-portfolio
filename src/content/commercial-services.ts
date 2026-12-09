@@ -7,6 +7,10 @@ export type CommercialServiceDetail = {
   caution: string;
   proofUrl: string;
   proofLabel: string;
+  updatedAt?: string;
+  related?: string[];
+  offer?: { intro: string; scope: string[]; check: string[]; result: string };
+  faq?: { q: string; a: string }[];
 };
 
 /**
@@ -15,6 +19,147 @@ export type CommercialServiceDetail = {
  * /crm-i-aplikacje-webowe, /google-ads-dla-firm itd.
  */
 export const commercialServiceDetails: Record<string, CommercialServiceDetail> = {
+  "kalkulator-wyceny-na-strone": {
+    "title": "Kalkulator wyceny na stronę – projekt i wdrożenie",
+    "category": "Strony i sprzedaż",
+    "problem": "Klient pyta o cenę, ale pracownik musi każdorazowo dopytywać o te same wymiary, materiały i warianty. Prosty kalkulator cen lub konfigurator produktu pozwala zebrać komplet parametrów, przedstawić orientacyjną wycenę i przekazać zapytanie do handlowca.",
+    "scenario": "Przykład: firma sprzedająca okna lub meble definiuje wymiary, materiały, cennik i dopłaty. Odwiedzający wybiera parametry, widzi szacunkowy koszt i może wysłać podsumowanie wraz z kontaktem. Podobny mechanizm można dopasować do remontów, usług instalacyjnych lub motoryzacji; zakres ustalamy na podstawie rzeczywistych reguł wyceny.",
+    "decision": "Warto zacząć od jednego produktu lub usługi, dla której firma posiada powtarzalną metodę wyceny. Jeżeli indywidualna wycena wymaga oględzin, kalkulator może zbierać dane zamiast podawać wiążącą cenę.",
+    "caution": "Firma odpowiada za aktualność cennika, stawki, podatki i reguły biznesowe. Wycenę orientacyjną oznaczamy jako taką. Modele 3D, płatności, PDF i integracja z CRM wymagają odrębnego potwierdzenia zakresu i możliwości technicznych.",
+    "proofUrl": "/case-studies/starcars",
+    "proofLabel": "StarCars – strona usługowa z kalkulatorem kosztów importu",
+    "updatedAt": "2026-12-10",
+    "related": [
+      "landing-page",
+      "integracje-api",
+      "aplikacje-webowe-na-zamowienie"
+    ],
+    "offer": {
+      "intro": "Projektuję kalkulatory cen i konfiguratory produktów dla firm, które chcą usprawnić wycenę na istniejącej stronie internetowej lub w osobnej aplikacji.",
+      "scope": [
+        "Ustalenie parametrów, danych wejściowych, reguł wyceny i sposobu aktualizacji cen przez właściciela",
+        "Responsywny formularz wyboru wariantów, czytelne podsumowanie i walidacja danych",
+        "Porównanie wyników z zaakceptowanymi przykładami, w tym wartości graniczne i błędy wejściowe",
+        "Integracja z obecną witryną oraz uzgodniony sposób przekazania zapytania do e-maila lub CRM",
+        "Pomiar zapytań po wycenie oraz opcjonalny eksport PDF po weryfikacji zakresu"
+      ],
+      "check": [
+        "Czy masz cennik, arkusz lub przykładowe wyceny, które definiują reguły?",
+        "Czy klient ma dostać cenę orientacyjną, przedział czy tylko formularz zapytania?",
+        "Kto aktualizuje ceny, rabaty i opcje produktu?",
+        "Czy potrzebny jest podgląd wizualny, plik PDF lub integracja z CRM?"
+      ],
+      "result": "Kalkulator przetestowany na uzgodnionych przykładach, zbierający dane potrzebne do wyceny i przekazania zapytania."
+    },
+    "faq": [
+      {
+        "q": "Czy można dodać kalkulator do istniejącej strony?",
+        "a": "Tak, jeżeli obecna platforma pozwala osadzić lub zintegrować aplikację. Przed wyceną sprawdzamy sposób wdrożenia, uprawnienia, dostęp do kodu oraz zgodność mobilną."
+      },
+      {
+        "q": "Ile kosztuje stworzenie kalkulatora wyceny?",
+        "a": "Cena zależy od liczby reguł, wariantów, sposobu zarządzania cennikiem, podglądu wizualnego i integracji. Najpierw ustalamy przykłady wejścia i oczekiwanych wyników, potem wyceniamy konkretny zakres."
+      },
+      {
+        "q": "Czy kalkulator może generować leady i oferty PDF?",
+        "a": "Można zaprojektować przekazanie parametrów wyceny do formularza, CRM lub dokumentu PDF. Wymaga to ustalenia formatu, podstawy przetwarzania danych, dostępu do systemów i testów dostarczania zapytań."
+      }
+    ]
+  },
+  "dokonczenie-aplikacji": {
+    "title": "Dokończenie i naprawa aplikacji webowej",
+    "category": "Aplikacje i utrzymanie",
+    "problem": "Masz prototyp aplikacji, kod po poprzednim wykonawcy albo projekt rozpoczęty w Lovable, Bolt, Replit, v0 czy z pomocą Cursor. Interfejs wygląda obiecująco, ale logowanie, formularze, baza danych lub wdrożenie nie działają w wymaganych scenariuszach.",
+    "scenario": "Najpierw odtwarzamy konkretny problem na środowisku testowym i przeglądamy repozytorium. Ustalamy, co można zachować, co wymaga poprawy oraz które funkcje są niezbędne przed udostępnieniem aplikacji użytkownikom. Dopiero po diagnozie wybieramy naprawę, refaktoryzację lub odbudowę fragmentu.",
+    "decision": "Jeżeli kluczowy proces działa, często warto poprawić istniejący projekt zamiast od początku budować cały system. Jeśli kod, licencje albo architektura uniemożliwiają bezpieczną naprawę, jasno określamy ograniczenia przed dalszymi pracami.",
+    "caution": "Nie gwarantuję uratowania dowolnego projektu ani pełnego bezpieczeństwa na podstawie samego audytu. Zmiany produkcyjne wymagają testów, kopii zapasowych i uzgodnienia dostępu. Przy systemach regulowanych lub wysokiego ryzyka może być potrzebny niezależny specjalista.",
+    "proofUrl": "/case-studies/b-crm",
+    "proofLabel": "B-CRM – przykład aplikacji webowej i pracy z rolami (nie realizacja naprawy Lovable)",
+    "updatedAt": "2026-12-10",
+    "related": [
+      "aplikacje-webowe-na-zamowienie",
+      "mvp-dla-startupow",
+      "integracje-api"
+    ],
+    "offer": {
+      "intro": "Pomagam przejąć istniejący kod aplikacji, ustalić źródło problemów i doprowadzić uzgodniony zakres do stanu możliwego do przetestowania i wdrożenia.",
+      "scope": [
+        "Płatna diagnoza repozytorium, sposobu uruchomienia, zależności i nieudanych scenariuszy",
+        "Lista błędów i ryzyk, priorytet funkcji oraz kryteria odbioru przed właściwą realizacją",
+        "Naprawa wybranych funkcji, integracji API, formularzy i logiki po stronie serwera",
+        "Weryfikacja logowania, uprawnień, walidacji danych i ochrony sekretów w zakresie projektu",
+        "Testy uzgodnionych przypadków na środowisku testowym, dokumentacja zmian i plan wdrożenia"
+      ],
+      "check": [
+        "Czy masz prawa do kodu i dostęp do repozytorium?",
+        "Które działanie jest dziś zablokowane i jak można odtworzyć problem?",
+        "Czy aplikacja ma już użytkowników i dane produkcyjne?",
+        "Które funkcje są krytyczne dla pierwszego wdrożenia?"
+      ],
+      "result": "Diagnoza i uzgodniony zestaw poprawek z wynikami testów, które pozwalają zdecydować o gotowości do wdrożenia."
+    },
+    "faq": [
+      {
+        "q": "Czy naprawiasz aplikacje stworzone przez AI?",
+        "a": "Możemy zacząć od oceny kodu wygenerowanego w Lovable, Bolt, Replit, v0 lub innym narzędziu. Warunkiem jest dostęp do kodu i możliwość bezpiecznego odtworzenia działania. Sam generator nie przesądza, czy projekt da się naprawić."
+      },
+      {
+        "q": "Czy trzeba budować wszystko od nowa?",
+        "a": "Nie zawsze. Najpierw sprawdzamy sprawne części, błędy, zależności i wymagania. Wybór między naprawą a przebudową powinien wynikać z kosztu, ryzyka i zakresu dalszego utrzymania."
+      },
+      {
+        "q": "Jak wyceniasz dokończenie istniejącej aplikacji?",
+        "a": "Najpierw potrzebna jest diagnoza. Wycena realizacji opiera się na liście konkretnych błędów i funkcji, dostępie do projektu, zależnościach oraz kryteriach odbioru."
+      }
+    ]
+  },
+  "aplikacja-zamiast-excela": {
+    "title": "Aplikacja zamiast Excela – panel dla firmy",
+    "category": "CRM i sprzedaż",
+    "problem": "Pracownicy prowadzą zlecenia, klientów lub zadania w kilku plikach Excel i Google Sheets. Dane się dublują, statusy są nieaktualne, a menedżer nie ma pewności, kto odpowiada za następny krok.",
+    "scenario": "Na przykład firma usługowa importuje przykładowe zlecenia z arkusza, pracownicy dostają własne konta i aktualizują statusy w panelu. Osoba zarządzająca widzi kolejkę realizacji i może eksportować raport. Zasady dostępu oraz historia zmian są projektowane pod rzeczywisty proces, nie według wyglądu arkusza.",
+    "decision": "Jeśli wystarczy jeden współdzielony arkusz, nie warto kupować rozbudowanej aplikacji. Własny panel ma sens, gdy potrzebujesz powtarzalnych operacji, wielu ról, integracji, historii zmian albo ograniczenia dostępu do danych.",
+    "caution": "Migracja wymaga weryfikacji formuł, kompletności rekordów, duplikatów, uprawnień i kopii zapasowej. Nie zastępujemy systemu ERP, MES lub programu księgowego bez odrębnej analizy wymagań.",
+    "proofUrl": "/realizacje/reenergy-crm",
+    "proofLabel": "Re-Energy – przykład systemu CRM dla zespołu sprzedaży",
+    "updatedAt": "2026-12-10",
+    "related": [
+      "wdrozenie-crm",
+      "integracje-api",
+      "aplikacje-webowe-na-zamowienie"
+    ],
+    "offer": {
+      "intro": "Projektuję aplikacje webowe i panele firmowe, które porządkują procesy wykonywane dziś w Excelu, Google Sheets lub ręcznie aktualizowanych plikach.",
+      "scope": [
+        "Mapa kolumn, formuł, zależności, użytkowników i aktualnego procesu pracy",
+        "Prototyp najważniejszego widoku: zlecenia, klienci, zadania lub status realizacji",
+        "Model danych, walidacja, role pracowników i uprawnienia po stronie serwera",
+        "Import próbki Excel/CSV, sprawdzenie zgodności rekordów i sposobu aktualizacji",
+        "Testy z pracownikami, instrukcja użytkowania, eksport i plan przejścia z arkusza"
+      ],
+      "check": [
+        "Które dane i czynności są najważniejsze dla firmy?",
+        "Ile osób korzysta z arkusza i które dane powinny widzieć?",
+        "Czy potrzebujesz raportów, powiadomień lub połączenia z CRM?",
+        "Co będzie dowodem, że nowy panel działa lepiej niż dotychczasowy arkusz?"
+      ],
+      "result": "Pierwszy uzgodniony proces przeniesiony do aplikacji z testowanym importem i dostępem, bez niepotrzebnej rozbudowy systemu."
+    },
+    "faq": [
+      {
+        "q": "Czy można przenieść dane z Excela do aplikacji?",
+        "a": "Tak, po analizie struktury arkusza i jakości danych. Najpierw importujemy próbkę, sprawdzamy zgodność i reguły, a dopiero później uzgadniamy pełną migrację."
+      },
+      {
+        "q": "Czy aplikacja może działać dla wielu pracowników?",
+        "a": "Może mieć odrębne konta, role i widoki, pod warunkiem właściwej konfiguracji autoryzacji i testów uprawnień. Zakres dostępu ustalamy wspólnie przed wdrożeniem."
+      },
+      {
+        "q": "Ile kosztuje zamiana Excela na aplikację?",
+        "a": "Wycena zależy od złożoności procesu, formuł, liczby ról, integracji i danych do migracji. Najbezpieczniej zacząć od jednego modułu i rozszerzyć go po testach użytkowników."
+      }
+    ]
+  },
   "landing-page": {
     "title": "Landing page sprzedażowy – projekt i wdrożenie",
     "category": "Strony i sprzedaż",
