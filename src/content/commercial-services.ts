@@ -63,6 +63,14 @@ export const commercialServiceDetails: Record<string, CommercialServiceDetail> =
       {
         "q": "Czy kalkulator może generować leady i oferty PDF?",
         "a": "Można zaprojektować przekazanie parametrów wyceny do formularza, CRM lub dokumentu PDF. Wymaga to ustalenia formatu, podstawy przetwarzania danych, dostępu do systemów i testów dostarczania zapytań."
+      },
+      {
+        "q": "Czy można przygotować konfigurator produktu do WordPressa, WooCommerce, Shoper lub PrestaShop?",
+        "a": "Najpierw sprawdzam możliwości techniczne sklepu, API i sposób osadzania modułów. Konfigurator może zbierać parametry produktu i przygotować orientacyjną wycenę; dostępność koszyka, wariantów i synchronizacji zależy od danej platformy."
+      },
+      {
+        "q": "Jak przygotować kalkulator wyceny okien, mebli, druku 3D lub instalacji elektrycznej?",
+        "a": "Przekaż cennik, przykładowe obliczenia oraz reguły dla wymiarów, materiałów, robocizny i dopłat. Najpierw testujemy prawidłowość wyników; podgląd 3D wymaga osobnego zakresu i nie jest niezbędny do pierwszego kalkulatora."
       }
     ]
   },
@@ -110,6 +118,14 @@ export const commercialServiceDetails: Record<string, CommercialServiceDetail> =
       {
         "q": "Jak wyceniasz dokończenie istniejącej aplikacji?",
         "a": "Najpierw potrzebna jest diagnoza. Wycena realizacji opiera się na liście konkretnych błędów i funkcji, dostępie do projektu, zależnościach oraz kryteriach odbioru."
+      },
+      {
+        "q": "Tworzenie aplikacji przez AI: kiedy potrzebny jest programista?",
+        "a": "Gdy prototyp ma działać dla realnych użytkowników, sprawdzamy logowanie, uprawnienia, zapisy danych, integracje i błędy wdrożenia. Nie trzeba porzucać działającego interfejsu; zakres poprawek wynika z audytu."
+      },
+      {
+        "q": "Czy można przejąć niedokończony projekt po innym wykonawcy?",
+        "a": "Tak, po sprawdzeniu prawa do kodu, możliwości uruchomienia projektu, dokumentacji i dostępów. Najpierw ustalamy jeden problem do odtworzenia oraz sposób odbioru zmian."
       }
     ]
   },
@@ -157,6 +173,14 @@ export const commercialServiceDetails: Record<string, CommercialServiceDetail> =
       {
         "q": "Ile kosztuje zamiana Excela na aplikację?",
         "a": "Wycena zależy od złożoności procesu, formuł, liczby ról, integracji i danych do migracji. Najbezpieczniej zacząć od jednego modułu i rozszerzyć go po testach użytkowników."
+      },
+      {
+        "q": "Czy zamiast arkusza można zrobić system do zarządzania firmą lub zadaniami w zespole?",
+        "a": "Tak. Zacznijmy od jednego procesu, np. zleceń, statusów, terminów lub zadań. Panel może mieć osobne konta i role, filtrowanie, historię zmian i eksport. Nie każda firma potrzebuje od razu rozbudowanego systemu."
+      },
+      {
+        "q": "Jak wybrać aplikację do zarządzania projektami i zleceniami?",
+        "a": "Jeżeli gotowe narzędzie wystarcza, zwykle nie warto budować własnego. Dedykowane rozwiązanie rozważamy, gdy potrzebne są nietypowe reguły procesu, uprawnienia lub połączenia z innymi systemami."
       }
     ]
   },
@@ -168,7 +192,18 @@ export const commercialServiceDetails: Record<string, CommercialServiceDetail> =
     "decision": "Warto zacząć od landing page, gdy kampania ma jeden cel. Jeśli prezentujesz wiele usług i chcesz budować ruch organiczny na różnych tematach, lepsza będzie rozbudowana witryna firmowa.",
     "caution": "Wskaźnikiem sukcesu powinny być wartościowe zapytania, a nie sama liczba kliknięć reklamy.",
     "proofUrl": "/case-studies/starcars",
-    "proofLabel": "StarCars – strona i kalkulator"
+    "proofLabel": "StarCars – strona i kalkulator",
+    "faq": [
+      {
+        "q": "Ile kosztuje landing page i co powinien zawierać?",
+        "a": "Cena zależy od liczby wariantów, treści, integracji formularza, analityki i potrzebnych testów. Najważniejsze elementy to czytelna oferta, dowód doświadczenia, jedno wezwanie do działania i działający kontakt."
+      },
+      {
+        "q": "Kiedy zamiast strony firmowej wybrać landing page?",
+        "a": "Landing sprawdza się przy konkretnej kampanii lub produkcie. Jeżeli klienci wyszukują wiele usług, lepsza będzie witryna z odrębnymi, wartościowymi stronami ofertowymi."
+      }
+    ],
+    "updatedAt": "2026-12-10"
   },
   "wdrozenie-crm": {
     "title": "Wdrożenie CRM w firmie – migracja i konfiguracja",
@@ -178,7 +213,22 @@ export const commercialServiceDetails: Record<string, CommercialServiceDetail> =
     "decision": "Nie zawsze potrzebny jest nowy system od zera. Najpierw warto sprawdzić, czy obecne narzędzie można skonfigurować, zintegrować lub rozbudować.",
     "caution": "Przed migracją ustalamy uprawnienia, odpowiedzialność za dane i plan wycofania zmian.",
     "proofUrl": "/case-studies/b-crm",
-    "proofLabel": "B-CRM – role, leady i zadania"
+    "proofLabel": "B-CRM – role, leady i zadania",
+    "faq": [
+      {
+        "q": "Ile kosztuje wdrożenie CRM dla małej firmy?",
+        "a": "To zależy od liczby użytkowników, zakresu migracji, dostępnych integracji i potrzebnych uprawnień. Można rozpocząć od konfiguracji jednego pipeline'u i importu próbki danych, a dopiero później rozszerzać funkcje."
+      },
+      {
+        "q": "Czy CRM można dostosować do biura nieruchomości, autodetailingu, biura rachunkowego lub firmy produkcyjnej?",
+        "a": "Tak, jeżeli proces da się jasno opisać. Biuro nieruchomości może śledzić kontakty i prezentacje, detailing — zapytania i terminy, a firma produkcyjna — ofertowanie i etapy zlecenia. Rozwiązanie nie zastępuje specjalistycznego ERP, systemu księgowego ani systemu branżowego bez analizy."
+      },
+      {
+        "q": "Jak wygląda integracja CRM z ERP?",
+        "a": "Najpierw ustalamy system źródłowy, które pola mają być synchronizowane, identyfikatory rekordów i sposób obsługi błędów. Niezbędne są udokumentowane możliwości API i odpowiednie uprawnienia."
+      }
+    ],
+    "updatedAt": "2026-12-10"
   },
   "crm-z-ai": {
     "title": "CRM z AI – podsumowania, klasyfikacja i automatyzacja",
@@ -198,7 +248,18 @@ export const commercialServiceDetails: Record<string, CommercialServiceDetail> =
     "decision": "Chatbot ma sens, gdy baza wiedzy jest aktualna i firma umie szybko odbierać przekazane rozmowy. Przy kilku pytaniach miesięcznie wystarczy dobrze napisane FAQ.",
     "caution": "Nie obiecuję bezbłędnych odpowiedzi; przed uruchomieniem potrzebne są testy faktów, odmów i przypadków nietypowych.",
     "proofUrl": "/wdrozenia-ai-dla-firm",
-    "proofLabel": "Jak projektuję i testuję wdrożenia AI"
+    "proofLabel": "Jak projektuję i testuję wdrożenia AI",
+    "faq": [
+      {
+        "q": "Jaki chatbot dla firmy ma sens?",
+        "a": "Taki, który zna zatwierdzoną ofertę, ceny i zasady, odpowiada na powtarzalne pytania oraz przekazuje trudne sprawy pracownikowi. Wybór między prostymi regułami a AI zależy od liczby i rodzaju rozmów."
+      },
+      {
+        "q": "Czy bot może działać na stronie i w komunikatorach?",
+        "a": "Zakres zależy od dostępnych oficjalnych API, uprawnień i zasad platform. Najpierw testujemy jeden kanał, poprawność odpowiedzi i bezpieczne przekazanie rozmowy."
+      }
+    ],
+    "updatedAt": "2026-12-10"
   },
   "wirtualna-recepcjonistka-ai": {
     "title": "Wirtualna recepcjonistka AI – zapytania i rezerwacje",
@@ -208,7 +269,14 @@ export const commercialServiceDetails: Record<string, CommercialServiceDetail> =
     "decision": "Najpierw ustalamy kanał: czat na stronie, komunikator albo telefon. Obsługa głosowa wymaga dodatkowych integracji i nie jest automatycznym dodatkiem do chatbota.",
     "caution": "Rezerwacje muszą być potwierdzane w rzeczywistym kalendarzu, a nie proponowane na podstawie zgadywania przez model.",
     "proofUrl": "/wdrozenia-ai-dla-firm",
-    "proofLabel": "Proces wdrożeń AI"
+    "proofLabel": "Proces wdrożeń AI",
+    "faq": [
+      {
+        "q": "Czy system rezerwacji online można połączyć z asystentem obsługi klienta?",
+        "a": "Tak, jeżeli kalendarz udostępnia wiarygodną informację o dostępności i możliwość zapisu. Najpierw ustalamy zasady zmian, anulowania, potwierdzenia i przekazania nietypowej sprawy człowiekowi."
+      }
+    ],
+    "updatedAt": "2026-12-10"
   },
   "automatyzacja-obslugi-klienta": {
     "title": "Automatyzacja obsługi klienta – formularze, e-mail i CRM",
@@ -228,7 +296,14 @@ export const commercialServiceDetails: Record<string, CommercialServiceDetail> =
     "decision": "Stała praca nad widocznością różni się od jednorazowego audytu SEO. Gdy witryna ma błędy techniczne, najpierw naprawiamy podstawy, dopiero później rozwijamy treści.",
     "caution": "Indeksowanie, pozycje i ruch zależą od decyzji wyszukiwarki. Nie gwarantuję miejsc w TOP 3.",
     "proofUrl": "/narzedzia",
-    "proofLabel": "Darmowe narzędzia diagnostyczne"
+    "proofLabel": "Darmowe narzędzia diagnostyczne",
+    "faq": [
+      {
+        "q": "Ile kosztuje pozycjonowanie strony w Google?",
+        "a": "Koszt zależy od stanu witryny, zakresu usług i trudności tematów. Najpierw warto sprawdzić dostęp robotów, indeksację, zapytania i konwersje, zamiast od razu kupować wiele artykułów lub nowe podstrony."
+      }
+    ],
+    "updatedAt": "2026-12-10"
   },
   "audyt-google-ads": {
     "title": "Audyt Google Ads – dlaczego reklamy nie sprzedają?",
@@ -238,7 +313,18 @@ export const commercialServiceDetails: Record<string, CommercialServiceDetail> =
     "decision": "Gdy kampania nie ma poprawnie mierzonego celu, samo zwiększanie budżetu bywa nieopłacalne. Najpierw trzeba ustalić, które działania są prawdziwym sygnałem sprzedaży.",
     "caution": "Dostęp do konta reklamowego i do danych CRM uzgadniamy oddzielnie; nie opieram rekomendacji wyłącznie na liczbie kliknięć.",
     "proofUrl": "/google-ads-dla-firm",
-    "proofLabel": "Zakres obsługi Google Ads"
+    "proofLabel": "Zakres obsługi Google Ads",
+    "faq": [
+      {
+        "q": "Co obejmuje audyt konta i kampanii Google Ads?",
+        "a": "Weryfikujemy cele kampanii, dopasowanie słów, zapytania, wykluczenia, lokalizacje, stronę docelową oraz sposób mierzenia konwersji. Wyniki porównujemy z faktycznymi zapytaniami, jeśli są dostępne."
+      },
+      {
+        "q": "Od czego zależy cena audytu Google Ads?",
+        "a": "Od liczby kampanii, historii konta, zakresu pomiaru i potrzeby analizy strony. Przed zleceniem ustalamy, czy chodzi o samą diagnozę, konfigurację konwersji, czy również wdrożenie poprawek."
+      }
+    ],
+    "updatedAt": "2026-12-10"
   },
   "sklepy-internetowe": {
     "title": "Tworzenie sklepów internetowych – sprzedaż i integracje",
@@ -258,7 +344,18 @@ export const commercialServiceDetails: Record<string, CommercialServiceDetail> =
     "decision": "Zaczynamy od najważniejszego procesu i pierwszej wersji użytkowej. Dopiero po testach w zespole dokładamy raporty, integracje oraz mniej krytyczne moduły.",
     "caution": "Projekt obejmuje też logowanie, walidację danych, kopie zapasowe i testy dostępu, nie tylko interfejs.",
     "proofUrl": "/case-studies/b-crm",
-    "proofLabel": "B-CRM – rzeczywisty projekt web app"
+    "proofLabel": "B-CRM – rzeczywisty projekt web app",
+    "faq": [
+      {
+        "q": "Kiedy aplikacja webowa na zamówienie ma sens dla przedsiębiorstwa?",
+        "a": "Gdy gotowe systemy nie obsługują ważnego procesu lub ręczna praca generuje błędy. Dobrym punktem startowym jest niewielki panel do obsługi zleceń, projektów, najmu lub sprzedaży, z jasno określonym zakresem."
+      },
+      {
+        "q": "Czy można zacząć od jednego modułu zamiast całej aplikacji?",
+        "a": "Tak. Wybieramy kluczowy ekran, model danych, role i kryteria akceptacji. Po testach z pracownikami dopiero planujemy kolejne moduły."
+      }
+    ],
+    "updatedAt": "2026-12-10"
   },
   "opieka-nad-strona": {
     "title": "Opieka techniczna nad stroną WWW – utrzymanie",
@@ -268,7 +365,14 @@ export const commercialServiceDetails: Record<string, CommercialServiceDetail> =
     "decision": "Prostej statycznej stronie może wystarczyć okresowy przegląd. Aplikacja z API i danymi klientów wymaga wyraźnych zasad utrzymania i czasu reakcji.",
     "caution": "Zakres serwisu, monitoring i możliwość dostępu do hostingu potwierdzamy przed rozpoczęciem opieki.",
     "proofUrl": "/case-studies/starcars",
-    "proofLabel": "StarCars – przykład rozwijanej witryny"
+    "proofLabel": "StarCars – przykład rozwijanej witryny",
+    "faq": [
+      {
+        "q": "Czy można zlecić naprawę strony internetowej zamiast budować nową?",
+        "a": "Tak, jeśli dostęp do kodu lub panelu pozwala bezpiecznie odtworzyć usterkę. Najpierw sprawdzamy kopię zapasową, logi, formularze i problematyczne urządzenia; zakres aktualizacji zależy od platformy i jej stanu."
+      }
+    ],
+    "updatedAt": "2026-12-10"
   },
   "audyt-seo": {
     "title": "Audyt SEO – indeksacja, technika i struktura strony",
@@ -278,7 +382,18 @@ export const commercialServiceDetails: Record<string, CommercialServiceDetail> =
     "decision": "Audyt daje listę przyczyn i priorytetów. Osobnym etapem jest wdrożenie poprawek, rozwijanie wartościowych ofert i monitorowanie reakcji Google.",
     "caution": "Brak indeksacji nie zawsze jest błędem technicznym; Google sam decyduje, które adresy dodać do wyszukiwarki.",
     "proofUrl": "/narzedzia",
-    "proofLabel": "Narzędzia do wstępnej analizy witryny"
+    "proofLabel": "Narzędzia do wstępnej analizy witryny",
+    "faq": [
+      {
+        "q": "Czym różni się darmowy audyt SEO online od audytu sklepu lub strony przez specjalistę?",
+        "a": "Automatyczne narzędzie pomaga znaleźć część błędów technicznych. Audyt ręczny łączy kod, dane z Search Console, indeksację, strukturę treści i rzeczywistą ścieżkę klienta. Wynik powinien zawierać priorytety oraz sposób weryfikacji poprawek."
+      },
+      {
+        "q": "Ile kosztuje audyt SEO?",
+        "a": "Cena zależy od liczby typów stron, wersji językowych, dostępności danych i zakresu analizy. Najpierw sprawdzamy reprezentatywne adresy i ustalamy, czy potrzebny jest audyt techniczny, treści czy obu obszarów."
+      }
+    ],
+    "updatedAt": "2026-12-10"
   },
   "audyt-wcag": {
     "title": "Audyt WCAG – dostępność stron i aplikacji",
@@ -298,7 +413,22 @@ export const commercialServiceDetails: Record<string, CommercialServiceDetail> =
     "decision": "Przed napisaniem integracji trzeba sprawdzić dokumentację API, limity, koszty dostawców i uprawnienia. Czasem proste połączenie wystarczy, a czasem potrzebna jest kolejka zdarzeń.",
     "caution": "Nie deklaruję gotowej integracji z każdym systemem bez weryfikacji jego API.",
     "proofUrl": "/case-studies/b-crm",
-    "proofLabel": "B-CRM – integracje źródeł leadów"
+    "proofLabel": "B-CRM – integracje źródeł leadów",
+    "faq": [
+      {
+        "q": "Czy integracja CRM z ERP lub sklepem wymaga wymiany systemu?",
+        "a": "Nie zawsze. Najpierw sprawdzamy API i eksporty istniejących systemów, zakres danych oraz odpowiedzialność za aktualność rekordów. Integracja powinna mieć logi, deduplikację i możliwość ponowienia nieudanej operacji."
+      },
+      {
+        "q": "Czy można połączyć sklep z Allegro, BaseLinkerem, WooCommerce, hurtownią lub InPost?",
+        "a": "Można przeanalizować taki projekt, o ile wybrane platformy udostępniają potrzebne endpointy, uprawnienia i dokumentację. Przed wyceną określamy, czy chodzi o zamówienia, statusy, produkty, ceny, stany czy przesyłki. Nie deklaruję gotowego połączenia z każdą platformą."
+      },
+      {
+        "q": "Jak przygotować zlecenie na integrację API?",
+        "a": "Podaj nazwy systemów, oczekiwany przepływ danych, częstotliwość synchronizacji i przykład rekordu bez danych osobowych. Ustalimy sposób uwierzytelniania, środowisko testowe, limity i obsługę awarii."
+      }
+    ],
+    "updatedAt": "2026-12-10"
   },
   "widocznosc-w-ai": {
     "title": "Widoczność firmy w ChatGPT i wyszukiwarkach AI",
@@ -308,7 +438,18 @@ export const commercialServiceDetails: Record<string, CommercialServiceDetail> =
     "decision": "Optymalizacja widoczności AI nie zastępuje zwykłego SEO. Najpierw potrzebne są dostępne, wiarygodne strony i podstawowe informacje o firmie.",
     "caution": "Nie ma sposobu na zagwarantowanie rekomendacji w ChatGPT, Gemini lub Perplexity; testy i wyniki trzeba rozdzielać od obietnic marketingowych.",
     "proofUrl": "/uslugi",
-    "proofLabel": "Przegląd oferty i sposobu współpracy"
+    "proofLabel": "Przegląd oferty i sposobu współpracy",
+    "faq": [
+      {
+        "q": "Na czym polega pozycjonowanie firmy lub marki w AI?",
+        "a": "To porządkowanie publicznych, wiarygodnych informacji o firmie, jej ofercie i udokumentowanych realizacjach, tak aby systemy wyszukiwania mogły je odczytać i zacytować. Podstawą pozostają dostępność strony, użyteczna treść i reputacja, nie specjalna lista słów kluczowych."
+      },
+      {
+        "q": "Czy można zagwarantować rekomendację w ChatGPT albo Gemini?",
+        "a": "Nie. Można sprawdzić dostęp robotów, indeksację, jakość źródeł i konkretne pytania, na które marka ma odpowiadać. Obecność w wynikach oraz wybór cytowanych źródeł należą do danego systemu."
+      }
+    ],
+    "updatedAt": "2026-12-10"
   },
   "mvp-dla-startupow": {
     "title": "MVP dla startupu – aplikacja od pomysłu do testów",
@@ -329,6 +470,100 @@ export const commercialServiceDetails: Record<string, CommercialServiceDetail> =
     "caution": "Bezpieczeństwo izolacji danych, płatności, limity i polityka retencji należy uwzględnić przed komercyjnym uruchomieniem.",
     "proofUrl": "/case-studies/b-crm",
     "proofLabel": "B-CRM – przykład aplikacji biznesowej, nie gotowej platformy SaaS"
+  },
+  "program-do-ofertowania": {
+    "title": "Program do ofertowania i wycen dla firmy",
+    "category": "CRM i sprzedaż",
+    "problem": "Handlowcy składają oferty w Excelu, kopiują starsze dokumenty, ręcznie liczą rabaty i wysyłają różne wersje cennika. Wewnętrzny program do ofertowania pozwala ujednolicić reguły, przygotować ofertę i zachować historię zmian.",
+    "scenario": "Przykład dla instalatora klimatyzacji lub fotowoltaiki: pracownik wybiera urządzenie, moc, akcesoria, robociznę i koszty dodatkowe. System oblicza wartość według zatwierdzonych reguł, pozwala zweryfikować rabat, zapisuje ofertę w historii klienta i może przygotować dokument PDF. Podobny proces można zaprojektować dla okien, mebli, usług budowlanych lub innych branż, jeśli firma posiada własny cennik i reguły.",
+    "decision": "Najpierw rozdzielamy kalkulator wyceny dla klienta na stronie od wewnętrznego programu dla handlowców. Wewnętrzny system ma sens, jeśli oferty powstają regularnie i potrzebujesz aktualnych danych, ról, numeracji i zatwierdzeń. Jeżeli wystarcza gotowy program branżowy, warto rozważyć jego konfigurację zamiast tworzenia własnego.",
+    "caution": "To nie gotowy program kosztorysowy ani księgowy. Reguły wyceny, VAT, rabaty, treść ofert i wymagane dokumenty muszą zostać zaakceptowane przez firmę. Integracje z systemami zewnętrznymi i specjalistyczne normy wymagają oddzielnej weryfikacji.",
+    "proofUrl": "/case-studies/starcars",
+    "proofLabel": "StarCars – pokrewne doświadczenie z kalkulatorem kosztów",
+    "updatedAt": "2026-12-10",
+    "related": [
+      "kalkulator-wyceny-na-strone",
+      "wdrozenie-crm",
+      "integracje-api"
+    ],
+    "offer": {
+      "intro": "Projektuję dedykowane programy do ofertowania dla zespołów sprzedaży, które chcą ograniczyć ręczne liczenie cen, kopiowanie ofert i rozbieżności w dokumentach.",
+      "scope": [
+        "Mapa cennika, parametrów, rabatów, uprawnień i przykładowych ofert",
+        "Formularz ofertowania z walidacją i zatwierdzonymi regułami wyceny",
+        "Historia wersji, numery ofert, statusy i role pracowników",
+        "Eksport dokumentu PDF i powiązanie z klientem lub CRM w uzgodnionym zakresie",
+        "Testy obliczeń na reprezentatywnych przypadkach, instrukcja i plan utrzymania"
+      ],
+      "check": [
+        "Jak dzisiaj handlowcy przygotowują ofertę?",
+        "Czy wycena ma uwzględniać różne stawki, materiały i robociznę?",
+        "Kto zarządza cennikiem i zatwierdza rabaty?",
+        "Czy trzeba zintegrować istniejący CRM lub magazyn?"
+      ],
+      "result": "Uzgodniony proces ofertowania z poprawnie obliczonymi wartościami, kontrolą wersji i testowaną ścieżką przekazania dokumentu."
+    },
+    "faq": [
+      {
+        "q": "Czy można stworzyć program do ofertowania klimatyzacji, okien lub instalacji fotowoltaicznych?",
+        "a": "Tak, jako projekt dopasowany do zatwierdzonych reguł sprzedaży, cennika i wymagań branży. Najpierw analizujemy przykładowe wyceny, a nie deklarujemy uniwersalnej gotowej aplikacji."
+      },
+      {
+        "q": "Czy system do ofertowania może generować oferty PDF?",
+        "a": "Można przewidzieć taki moduł, z szablonem dokumentu, numerem oferty, danymi klienta i pozycjami. Przed wdrożeniem sprawdzamy format, zasady przetwarzania danych i zgodność wyników."
+      },
+      {
+        "q": "Czy program do wycen budowlanych lub mebli na wymiar zastąpi gotowy kosztorys?",
+        "a": "Nie zawsze. Jeśli potrzebne są specjalistyczne normy, biblioteki i aktualizowane katalogi, może być lepszy gotowy produkt. Dedykowany panel ma sens przy własnych, udokumentowanych regułach i integracji z procesem sprzedaży."
+      }
+    ]
+  },
+  "konfiguracja-pomiaru-konwersji": {
+    "title": "Konfiguracja GA4, GTM i pomiaru konwersji",
+    "category": "Reklamy i analityka",
+    "problem": "Kampania generuje kliknięcia, ale Google Ads lub Meta Ads nie pokazują poprawnie zgłoszeń. Formularz może wysyłać podwójne zdarzenia albo rejestrować kliknięcie przycisku jako sukces, mimo że wiadomość nie dotarła.",
+    "scenario": "Zaczynamy od mapy ścieżki klienta: wejście, formularz, potwierdzony zapis leada i dalszy etap w CRM. Sprawdzamy istniejące tagi Google Tag Manager, GA4 oraz dostępne integracje Google Ads i Meta Pixel. Ustalamy jedno źródło danego zdarzenia, warunki wyzwolenia i testujemy sukces, błąd oraz odmowę zgody. Jeżeli potrzebna jest integracja serwerowa lub Enhanced Conversions, najpierw ustalamy warunki techniczne i podstawę prawną.",
+    "decision": "Konfiguracja pomiaru ma sens przed zwiększaniem budżetu reklamowego. Sam audyt kampanii nie naprawi nieprawidłowo zliczanych zgłoszeń. W małej firmie wystarczy zacząć od jednego potwierdzonego zdarzenia odpowiadającego realnemu kontaktowi.",
+    "caution": "Nie gwarantuję pełnego przypisania każdej konwersji do reklamy. Ograniczenia zgód, przeglądarek i modeli atrybucji powodują różnice między systemami. Nie wyłączam mechanizmów prywatności ani nie przesyłam danych osobowych do analityki wbrew wymaganiom.",
+    "proofUrl": "/case-studies/re-energy-meta-ads",
+    "proofLabel": "Re-Energy – doświadczenie z kampaniami leadowymi, nie potwierdzenie wszystkich integracji pomiarowych",
+    "updatedAt": "2026-12-10",
+    "related": [
+      "audyt-google-ads",
+      "landing-page",
+      "integracje-api"
+    ],
+    "offer": {
+      "intro": "Pomagam zdiagnozować i skonfigurować pomiar faktycznych zapytań ze strony: GA4, Google Tag Manager, konwersje Google Ads i zdarzenia Meta po ustaleniu uprawnień i zakresu.",
+      "scope": [
+        "Inwentaryzacja tagów, identyfikatorów i istniejących zdarzeń",
+        "Ustalenie konwersji biznesowej, np. potwierdzonego zapisu formularza",
+        "Weryfikacja Consent Mode i działania przy odmowie zgody",
+        "Konfiguracja uzgodnionych wyzwalaczy oraz testy duplikatów, błędów i sukcesu",
+        "Dokumentacja zdarzeń i wyników, plan weryfikacji w GA4 oraz kontach reklamowych"
+      ],
+      "check": [
+        "Które działanie ma oznaczać pozyskanie leada?",
+        "Czy na stronie działa już Google Tag Manager, GA4 lub Meta Pixel?",
+        "Czy formularz ma stan potwierdzonego zapisu i czy można go przetestować?",
+        "Czy istnieje poprawnie działający mechanizm zarządzania zgodami?"
+      ],
+      "result": "Przetestowana konfiguracja określonych zdarzeń i dokumentacja pomiaru; ostateczne wyniki należy zweryfikować w systemach analitycznych po ich przetworzeniu."
+    },
+    "faq": [
+      {
+        "q": "Co to jest Google Tag Manager (GTM) i kiedy jest potrzebna konfiguracja?",
+        "a": "GTM pomaga zarządzać tagami i regułami ich uruchamiania. Warto sprawdzić konfigurację, gdy śledzenie formularzy nie działa, zdarzenia powielają się lub po zmianach strony dane nie trafiają do właściwego konta."
+      },
+      {
+        "q": "Czym jest Meta Pixel i jak sprawdzić jego ID?",
+        "a": "Meta Pixel służy do pomiaru działań na stronie dla narzędzi Meta. Identyfikator właściwego źródła danych sprawdzamy w uprawnionym koncie i porównujemy z konfiguracją strony, bez zakładania, że każdy znaleziony tag jest poprawny."
+      },
+      {
+        "q": "Czy możesz naprawić nieprawidłowe konwersje Google Ads?",
+        "a": "Możemy zacząć od sprawdzenia powiązań kont, wyzwalaczy i rzeczywistego sukcesu formularza. Zmiany wykonujemy po ustaleniu zakresu i testach, bez obiecywania identycznych liczb we wszystkich narzędziach."
+      }
+    ]
   }
 };
 
