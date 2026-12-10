@@ -31,7 +31,7 @@ export function HomeStudio() {
       <div className={styles.heroCopy}>
         <div>
           <p className={styles.eyebrow} data-build="fade">{c.signature}</p>
-          <h1 id="hero-title" data-build>{c.title.map(line => <span key={line}>{line}</span>)}</h1>
+          <h1 id="hero-title" data-build="own">{c.title.map(line => <span key={line}>{line}</span>)}</h1>
         </div>
         <p className={styles.intro} data-build>{c.intro}</p>
         <div className={styles.actions}>
