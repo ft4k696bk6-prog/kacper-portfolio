@@ -34,3 +34,10 @@ These rules apply to ChatGPT, Codex, other AI agents and human contributors. Rea
 ## 5. Ownership of work
 - Think through related consequences yourself before declaring a feature complete. Do not ask the site owner to remind you of language parity, sitemap, internal links, basic SEO, or conversion tracking.
 - Document all relevant changes and remaining limitations plainly. A future contributor must use this file and docs/RELEASE-CHECKLIST.md.
+
+## 6. Mandatory desktop AND mobile visual QA
+- For every user-facing change, open the real built preview (not just source or a mockup) in desktop 1440×900 and mobile 390×844; also check 320px, tablet and landscape when the change affects layout. Check both PL/EN and normal/reduced motion when relevant.
+- Capture the affected sections before/after; verify image bounds, typography, clipping, horizontal overflow, touch/keyboard interactions, live links and collisions during motion. For the home hero, keep the face/portrait clear of the Cardevo artwork and confirm separation from StarCars and B-CRM.
+- The Cardevo project book uses a real clean website screenshot inside the same bounded preview as other projects, not the transparent artwork. Keep the compact text spine; show the official logo in Selected collaborations. Cardevo transparent Wallet art belongs only in the hero slot between StarCars and B-CRM, using the existing drift, dimming and glimmer; avoid overlap with the portrait.
+- Cookie/privacy prompts must not obscure portfolio screenshots. Dismiss optional cookies in a test browser or crop to the relevant real content; never disable production consent or imply consent on behalf of visitors.
+- Record screenshots, viewport, build/commit, browser and results; report untested items and actual measured performance. A missing preview or failed visual check is not a pass and blocks release. Do not start a paid preview service or deploy to production just to test.

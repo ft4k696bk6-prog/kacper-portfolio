@@ -9,6 +9,7 @@ const clients = [
   { name:"Jalapeno Kebab", detail:"Niemce", url:"https://www.instagram.com/jalapeno_kebab/", logo:"/images/brands/jalapeno.jpg" },
   { name:"Re-energy System", detail:"OZE", url:"https://re-energysystem.pl/", logo:"/images/brands/re-energy.png" },
   { name:"StarCars", detail:"USA / Canada", url:"https://star-cars.us", logo:"/images/brands/starcars.svg" },
+  { name:"Cardevo", detail:"Apple Wallet / Google Wallet", url:"https://cardevo.pl/", logo:"/images/brands/cardevo.svg" },
   { name:"Gentlemen Barber Shop", detail:"Warszawa", url:null, logo:"/images/brands/gentlemen.webp" },
   { name:"Majka Szado Walter", detail:"Rzeszów", url:null, logo:"/images/brands/msw.svg" },
 ];
