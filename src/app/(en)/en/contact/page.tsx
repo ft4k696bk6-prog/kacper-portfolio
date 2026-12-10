@@ -15,7 +15,7 @@ export default async function EnglishContact({searchParams}:{searchParams:Promis
  <h1 className="mt-4 max-w-4xl text-4xl font-semibold md:text-6xl">Tell me what you want to build or improve.</h1>
  <p className="mt-6 max-w-3xl text-lg leading-8 text-white/75">Websites, custom CRM, Google Ads, Facebook and Instagram campaigns or automation – a few sentences are enough to start. I’ll review your requirements and discuss the next practical step.</p>
  <div className="mt-12 grid items-start gap-8 lg:grid-cols-[1.15fr_.85fr]">
-   <section id="zapytanie" className="scroll-mt-24"><LeadContactForm english initialService={params.service||""} workflow={findAutomationKind(params.proces)}/></section>
+   <section id="zapytanie" className="scroll-mt-24"><LeadContactForm english autoOpen initialService={params.service||""} workflow={findAutomationKind(params.proces)}/></section>
    <div className="space-y-7">
     <div id="booking" className="scroll-mt-24 rounded-2xl border border-white/15 p-6"><h2 className="text-xl font-semibold">Prefer a call?</h2><p className="mt-3 mb-5 text-sm leading-7 text-white/65">Choose an available time to discuss your project.</p><BookingCalendar copy={en.contact.booking} locale="en-US" emptyMessage="No slots available at the moment. Please use the contact form or email instead."/></div>
     <div className="rounded-2xl border border-white/15 p-6"><h2 className="text-xl font-semibold">Direct contact</h2><ContactReveal plain copy={en.contact.reveal}/></div>

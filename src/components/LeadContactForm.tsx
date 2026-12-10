@@ -1,142 +1,212 @@
 "use client";
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import type { AutomationKind } from '@/content/automation-routes';
+import { trackLeadEvent } from '@/lib/lead-analytics';
+import './lead-contact-dialog.css';
+type Workflow = AutomationKind;
+function captureAnalytics(_id: string, workflow?: Workflow) { trackLeadEvent('generate_lead', {lead_type:'guided_phone', ...(workflow ? {workflow} : {})}) }
+function startAnalytics() {}
+function failAnalytics() {}
+function attributionData() { return null }
 
-import Link from "next/link";
-import { trackLeadEvent } from "@/lib/lead-analytics";
-import type { AutomationKind } from "@/content/automation-routes";
-import { useRef, useState, type FormEvent } from "react";
-import { CheckCircle2, Loader2, Send } from "lucide-react";
-
-const options=[
- ["","Wybierz temat"],
- ["Pozyskiwanie klientów","Pozyskiwanie klientów"],
- ["Pakiety usług","Pakiety usług"],
- ["Reklamy Google Ads","Reklamy Google Ads"],
- ["Reklamy Facebook i Instagram","Reklamy Facebook i Instagram"],
- ["Strona internetowa lub sklep","Strona internetowa lub sklep"],
- ["CRM i aplikacja","CRM i aplikacja"],
- ["AI i automatyzacja","AI i automatyzacja"],
- ["Marketing i reklamy","Marketing i reklamy"],
- ["Rozwój biznesu","Rozwój biznesu"],
- ["Inne / jeszcze nie wiem","Inne / jeszcze nie wiem"]
-] as const;
-const englishOptions:Record<string,string> = {
- "":"Choose a topic",
- "Pozyskiwanie klientów":"Customer acquisition",
- "Pakiety usług":"Service packages",
- "Reklamy Google Ads":"Google Ads campaigns",
- "Reklamy Facebook i Instagram":"Facebook and Instagram Ads",
- "Strona internetowa lub sklep":"Business website or online shop",
- "CRM i aplikacja":"CRM and web application",
- "AI i automatyzacja":"AI and automation",
- "Marketing i reklamy":"Marketing and advertising",
- "Rozwój biznesu":"Business development",
- "Inne / jeszcze nie wiem":"Other / not sure yet"
+const BRAND = 'bernecki.dev';
+const OPEN_EVENT = 'bernecki:open-contact';
+const HASH = '#contact';
+const ENDPOINT = '/api/contact/send?guided=1';
+const SERVICES = [
+ {id:'website',pl:'Potrzebuję strony lub sklepu',en:'I need a website or shop',desc:'Strona, landing page, sklep.'},
+ {id:'crm',pl:'Chcę uporządkować klientów i leady',en:'I need a better CRM',desc:'CRM, sprzedaż, aplikacja dla zespołu.'},
+ {id:'ai',pl:'Chcę zautomatyzować pracę',en:'I want to automate work',desc:'AI, integracje i mniej ręcznych zadań.'},
+ {id:'ads',pl:'Chcę pozyskiwać więcej klientów',en:'I want more customers',desc:'Reklamy, marketing i pozyskiwanie leadów.'},
+ {id:'business',pl:'Chcę rozwinąć firmę',en:'I want to grow my business',desc:'Strategia, konsultacja lub wdrożenie.'},
+ {id:'other',pl:'Mam inny pomysł / problem',en:'I have another idea or problem',desc:'Ustalimy, co będzie miało sens.'},
+];
+const englishOptions:Record<string,string> = {'Strona internetowa lub sklep':'Website or online shop','CRM i aplikacja':'CRM and web application','AI i automatyzacja':'AI and automation','Marketing i reklamy':'Marketing and advertising','Pozyskiwanie klientów':'Customer acquisition','Rozwój biznesu':'Business development','Pakiety usług':'Service packages','Reklamy Google Ads':'Google Ads','Reklamy Facebook i Instagram':'Facebook and Instagram Ads'};
+const serviceNames:Record<string,string>={website:'Strona internetowa lub sklep',crm:'CRM i aplikacja',ai:'AI i automatyzacja',ads:'Pozyskiwanie klientów',business:'Rozwój biznesu',other:'Inne / jeszcze nie wiem'};
+function categories(service:string): string[][] {
+ const groups:Record<string,string[][]> = {
+ website:[['Nowa strona WWW','New website'],['Landing page','Landing page'],['Sklep internetowy','Online shop'],['Poprawa obecnej strony','Improve existing site']],
+ crm:[['Leady i sprzedaż','Leads and sales'],['CRM dla zespołu','Team CRM'],['Aplikacja / panel','App or dashboard'],['Integracja z narzędziami','Tool integrations']],
+ ai:[['Jedna skrzynka wiadomości','Unified inbox'],['AI i obsługa klientów','AI customer support'],['Automatyzacja procesów','Process automation'],['Integracje API','API integrations']],
+ ads:[['Google Ads','Google Ads'],['Facebook / Instagram Ads','Facebook / Instagram Ads'],['Lepsza konwersja strony','Improve site conversion'],['Pozyskiwanie leadów','Lead generation']],
+ business:[['Audyt i plan działania','Audit and action plan'],['Wsparcie wdrożeń','Implementation support'],['Marketing i sprzedaż','Marketing and sales'],['Rozwój produktu','Product development']],
+ };
+ const key=service.startsWith('custom:')?Object.keys(serviceNames).find(k=>serviceNames[k]===service.slice(7))||'':service;
+ return [...(groups[key]||[['Nowy projekt','New project'],['Usprawnienie obecnego rozwiązania','Improve an existing solution'],['Konsultacja','Consultation']]),['Inny temat','Other topic'],['Jeszcze nie wiem','Not sure yet']];
+}
+function serviceValue(s:string){return s.startsWith('custom:')?s.slice(7):serviceNames[s]||s}
+function categoryValue(s:string,service:string){return categories(service).find(x=>x[0]===s||x[1]===s)?.[0]||s}
+function benefit(s:string,en:boolean) {
+ const pl:Record<string,string>={website:'Omówimy, jaka strona ma dla Ciebie sens i jak zacząć.',crm:'Ustalimy, gdzie uciekają kontakty i co można uporządkować.',ai:'Sprawdzimy, które powtarzalne zadania można zautomatyzować.',ads:'Omówimy, jak zdobywać klientów i nie tracić budżetu.',business:'Ustalimy najbliższy krok, który może pomóc Twojej firmie.'};
+ const eng:Record<string,string>={website:'We will discuss what kind of website makes sense.',crm:'We will identify where leads are lost and what to improve.',ai:'We will discuss which repetitive tasks can be automated.',ads:'We will discuss customer acquisition and your budget.',business:'We will find a practical next step for your business.'};
+ return (en?eng:pl)[s]||(en?'I will call to discuss your enquiry.':'Oddzwonię i omówimy Twój temat.');
+}
+const copy={
+ pl:{title:'Co chcesz usprawnić w swojej firmie?',intro:'Wybierz temat. Nie musisz znać technicznych szczegółów.',phone:'Na jaki numer mam oddzwonić?',third:'Doprecyzujmy, czego potrzebujesz.',thirdIntro:'Wybierz zakres. Dodatkowe informacje są opcjonalne.',name:'Jak masz na imię?',detail:'Co chcesz zrobić? Możesz dopisać szczegóły.',placeholder:'np. chcę połączyć leady z Facebooka i CRM',cta:'Dalej — zapisz numer',consent:'Klikając „Dalej”, prosisz Kacpra Berneckiego o kontakt telefoniczny w sprawie wybranego tematu. Zapiszę numer już teraz.',privacy:'Polityka prywatności',done:'Zapisz szczegóły',skip:'Pomiń — wystarczy mój numer',saved:'Numer zapisany. Oddzwonię.',success:'Dziękuję. Szczegóły zapisane.',close:'Wróć do strony',back:'Wstecz',reset:'Zacznij od nowa',error:'Nie udało się potwierdzić zapisu. Spróbuj ponownie.',phoneError:'Wpisz poprawny numer telefonu (9–15 cyfr).',nameError:'Imię powinno mieć co najmniej 2 znaki.',saving:'Zapisujemy…',optional:'opcjonalnie',launcher:'Porozmawiajmy o Twoim projekcie',launcherBody:'Wybierz problem, który chcesz rozwiązać. Zostaw numer — oddzwonię.',catRequired:'Wybierz kategorię lub „Jeszcze nie wiem”.'},
+ en:{title:'What would you like to improve?',intro:'Choose a topic. No technical brief needed.',phone:'What number should I call you on?',third:'Let’s narrow down what you need.',thirdIntro:'Select a scope. Additional details are optional.',name:'What is your name?',detail:'Tell me anything else about your project.',placeholder:'e.g. connect Facebook leads to our CRM',cta:'Next — save my number',consent:'By clicking Next you request a callback from Kacper Bernecki about this topic. Your number is saved now.',privacy:'Privacy policy',done:'Save details',skip:'Skip — my number is enough',saved:'Number saved. I will call you.',success:'Thanks. Your details have been saved.',close:'Back to website',back:'Back',reset:'Start over',error:'Unable to confirm the save. Please try again.',phoneError:'Enter a valid phone number (9–15 digits).',nameError:'Enter at least two characters.',saving:'Saving…',optional:'optional',launcher:'Let’s discuss your project',launcherBody:'Choose a problem to solve and leave your number. I will call you.',catRequired:'Choose a scope or Not sure yet.'}
 };
-type Status="idle"|"sending"|"success"|"notice"|"error";
+type OpenOptions={context?:string;source?:string};
+type Props={initialService?:string;initialMessage?:string;english?:boolean;buildCrew?:boolean;workflow?:Workflow;autoOpen?:boolean;globalTrigger?:boolean;standalone?:boolean};
+type Phase='capture'|'category'|'details';
 type Proof={nonce:string;expiresAt:number;signature:string;difficulty:number;solution:number};
-
-async function getBotProof():Promise<Proof>{
- const r=await fetch("/api/contact/send?challenge=1",{cache:"no-store"});
- if(!r.ok)throw Error("challenge_unavailable");
- const value=(await r.json()) as Partial<Proof>;
- if(typeof value.nonce!=="string"||!/^[a-f0-9]{32}$/.test(value.nonce)||
-    typeof value.expiresAt!=="number"||typeof value.signature!=="string"||
-    !/^[a-f0-9]{64}$/.test(value.signature)||value.difficulty!==14)throw Error("challenge_invalid");
- const encoder=new TextEncoder();
+type Session={requestId:string;editToken:string;startedAt:number};
+const newSession=():Session=>({requestId:crypto.randomUUID(),editToken:Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join(''),startedAt:Date.now()});
+async function proof():Promise<Proof>{
+ const r=await fetch(ENDPOINT+'&challenge=1',{cache:'no-store'});
+ if(!r.ok)throw Error('challenge_unavailable');
+ const v=await r.json() as Partial<Proof>;
+ if(typeof v.nonce!=='string'||!/^[a-f0-9]{32}$/.test(v.nonce)||typeof v.expiresAt!=='number'||typeof v.signature!=='string'||!/^[a-f0-9]{64}$/.test(v.signature)||v.difficulty!==14)throw Error('challenge_invalid');
+ const enc=new TextEncoder();
  for(let solution=0;solution<=500000;solution++){
-  const digest=new Uint8Array(await crypto.subtle.digest("SHA-256",encoder.encode(value.nonce+":"+solution)));
-  if(digest[0]===0&&(digest[1]&0xfc)===0){
-   return {nonce:value.nonce,expiresAt:value.expiresAt,signature:value.signature,difficulty:14,solution};
-  }
+  const d=new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(v.nonce+':'+solution)));
+  if(d[0]===0&&(d[1]&0xfc)===0)return {...v,solution} as Proof;
  }
- throw Error("challenge_failed");
+ throw Error('challenge_failed');
+}
+async function post(phase:Phase,session:Session,payload:Record<string,unknown>){
+ const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({phase,requestId:session.requestId,editToken:session.editToken,...payload})});
+ const data=await r.json().catch(()=>null);
+ if(!r.ok||data?.ok!==true||data?.saved!==true)throw Error('not_saved');
+ return data;
+}
+function GuidedDialog({initialService='',initialMessage='',english=false,buildCrew=false,workflow,autoOpen=false,globalTrigger=false,standalone=false}:Props){
+ const t=copy[english?'en':'pl'];
+ const [open,setOpen]=useState(false),[step,setStep]=useState<1|2|3|4>(1);
+ const [service,setService]=useState(''),[phone,setPhone]=useState(''),[category,setCategory]=useState(''),[name,setName]=useState(''),[detail,setDetail]=useState('');
+ const [context,setContext]=useState(initialMessage.slice(0,1800)),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const [captured,setCaptured]=useState(false),[categorySaved,setCategorySaved]=useState(false);
+ const dialog=useRef<HTMLDialogElement>(null),heading=useRef<HTMLHeadingElement>(null),returnFocus=useRef<HTMLElement|null>(null);
+ const session=useRef<Session|null>(null),lock=useRef(false),capturedRef=useRef(false),activeContext=useRef(initialMessage),started=useRef(false);
+ const titleId=useId();
+ const requested=initialService.trim().slice(0,100);
+ const currentLabel=service.startsWith('custom:')?(english?englishOptions[service.slice(7)]||service.slice(7):service.slice(7)):(SERVICES.find(s=>s.id===service)?.[english?'en':'pl']||'');
+ function reset(nextContext=initialMessage){
+  session.current=newSession();capturedRef.current=false;started.current=false;activeContext.current=nextContext;
+  setCaptured(false);setCategorySaved(false);setStep(1);setService('');setPhone('');setCategory('');setName('');setDetail('');setContext(nextContext.slice(0,1800));setError('');
+ }
+ function show(options:OpenOptions={}){
+  if(lock.current)return;
+  if(!session.current||step===4)reset(options.context||initialMessage);
+  if(options.context&&options.context!==activeContext.current){
+   reset(options.context);
+   
+  }
+  if(!started.current){started.current=true;startAnalytics();}
+  if(document.activeElement instanceof HTMLElement)returnFocus.current=document.activeElement;
+  setOpen(true);
+ }
+ useEffect(()=>{
+  if(!autoOpen)return;
+  if(location.hash==='#kalendarz'||location.hash==='#booking')return;
+  show();
+ // Auto-open is only a route-entry action, not an update to the current request.
+ // eslint-disable-next-line react-hooks/exhaustive-deps
+ },[autoOpen]);
+ useEffect(()=>{
+  if(!globalTrigger)return;
+  const handler=(event:Event)=>show((event as CustomEvent<OpenOptions>).detail||{});
+  window.addEventListener(OPEN_EVENT,handler);
+  const click=(event:MouseEvent)=>{
+   if(!standalone||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||!(event.target instanceof Element))return;
+   const a=event.target.closest('a[href]');if(!(a instanceof HTMLAnchorElement)||(a.target&&a.target!=='_self'))return;
+   const u=new URL(a.href,location.href);
+   if(u.origin===location.origin&&u.hash===HASH){event.preventDefault();show();}
+  };
+  const hashChange=()=>{if(standalone&&location.hash===HASH)show()};
+  document.addEventListener('click',click);window.addEventListener('hashchange',hashChange);
+  if(standalone&&location.hash===HASH&&!dialog.current?.open&&!session.current)show();
+  return()=>{window.removeEventListener(OPEN_EVENT,handler);document.removeEventListener('click',click);window.removeEventListener('hashchange',hashChange);};
+ // The event listener uses the current step and current session.
+ // eslint-disable-next-line react-hooks/exhaustive-deps
+ },[globalTrigger,standalone,step,initialService,initialMessage]);
+ useEffect(()=>{if(open&&dialog.current&&!dialog.current.open)dialog.current.showModal()},[open]);
+ useEffect(()=>{if(open)heading.current?.focus({preventScroll:true})},[open,step]);
+ function close(){if(!lock.current)dialog.current?.close()}
+ function closed(){
+  setOpen(false);
+  if(standalone&&location.hash===HASH)history.replaceState(history.state,'',location.pathname+location.search);
+  if(step===4)reset();
+  requestAnimationFrame(()=>{if(returnFocus.current?.isConnected)returnFocus.current.focus()});
+ }
+ function choose(s:string){setService(s);setStep(2);setError('')}
+ function payload(s:string){return {service:serviceValue(service),category:categoryValue(s,service),context}}
+ async function capture(event:FormEvent<HTMLFormElement>){
+  event.preventDefault();
+  if(lock.current||capturedRef.current||!service)return;
+  const n=phone.trim(),digits=n.replace(/\D/g,'');
+  if(!/^[+0-9()\s-]+$/.test(n)||digits.length<9||digits.length>15){setError(t.phoneError);return;}
+  const website=String(new FormData(event.currentTarget).get('website')||'');
+  const current=session.current||(session.current=newSession());
+  lock.current=true;setBusy(true);setError('');
+  try{
+   const remaining=1300-(Date.now()-current.startedAt);
+   if(remaining>0)await new Promise(r=>setTimeout(r,remaining));
+   const botProof=await proof();
+   await post('capture',current,{service:serviceValue(service),phone:n,context,website,privacy:true,elapsedMs:Date.now()-current.startedAt,botProof,referrer:document.referrer,attribution:attributionData()});
+   capturedRef.current=true;setCaptured(true);setPhone('');setStep(3);
+   captureAnalytics(current.requestId,workflow);
+
+  }catch{setError(t.error);failAnalytics()}
+  finally{lock.current=false;setBusy(false)}
+ }
+ async function pickCategory(s:string){
+  if(lock.current||!session.current||!capturedRef.current)return;
+  setCategory(s);setCategorySaved(false);setError('');lock.current=true;setBusy(true);
+  try{await post('category',session.current,payload(s));setCategorySaved(true)}
+  catch{setError(t.error)}
+  finally{lock.current=false;setBusy(false)}
+ }
+ async function finish(event:FormEvent<HTMLFormElement>){
+  event.preventDefault();
+  if(lock.current||!session.current||!capturedRef.current)return;
+  if(!category){setError(t.catRequired);return}
+  if(name.trim()&&name.trim().length<2){setError(t.nameError);return}
+  lock.current=true;setBusy(true);setError('');
+  try{
+   await post('details',session.current,{...payload(category),name:name.trim(),detail:detail.trim()});
+   setName('');setDetail('');setStep(4);
+  }catch{setError(t.error)}
+  finally{lock.current=false;setBusy(false)}
+ }
+ return <>
+ {!standalone&&<div className="sc-quote-launcher" data-build={buildCrew?'fade':undefined}>
+  <p className="sc-quote-kicker">{BRAND}</p><h2>{t.launcher}</h2><p>{t.launcherBody}</p>
+  <button type="button" className="sc-quote-primary" onClick={()=>show()}>{english?'Choose a topic':'Wybierz temat i poproś o kontakt'} <span aria-hidden="true">↗</span></button>
+ </div>}
+ <dialog ref={dialog} className="sc-quote-dialog" aria-labelledby={titleId} onClose={closed} onCancel={e=>{if(lock.current)e.preventDefault()}}>
+  <div className="sc-quote-inner">
+   <header className="sc-quote-top"><span className="sc-quote-kicker"><span aria-hidden="true"/>{BRAND}</span><button type="button" className="sc-quote-close" aria-label={english?'Close':'Zamknij okno'} onClick={close} disabled={busy}>×</button></header>
+   {step!==4&&<div className="sc-quote-progress" aria-label={(english?'Step ':'Krok ')+step+'/3'}><div className="sc-quote-progress-bars" aria-hidden="true">{[1,2,3].map(n=><span key={n} data-active={n<=step}/>)}</div><span>{step} / 3</span></div>}
+   {step===1&&<div key="need" className="sc-quote-step"><h2 id={titleId} ref={heading} tabIndex={-1}>{t.title}</h2><p>{t.intro}</p><div className="sc-quote-options">
+    {requested&&<button type="button" className="sc-quote-option" onClick={()=>choose('custom:'+requested)}><span><strong>{english?englishOptions[requested]||requested:requested}</strong><small>{english?'Selected service':'Wybrana usługa'}</small></span><span aria-hidden="true">↗</span></button>}
+    {SERVICES.map(s=><button type="button" key={s.id} className="sc-quote-option" onClick={()=>choose(s.id)}><span><strong>{english?s.en:s.pl}</strong>{!english&&<small>{s.desc}</small>}</span><span aria-hidden="true">↗</span></button>)}
+   </div></div>}
+   {step===2&&<div key="phone" className="sc-quote-step"><div className="sc-quote-summary">✓ {currentLabel}</div><h2 id={titleId} ref={heading} tabIndex={-1}>{t.phone}</h2><p>{benefit(service,english)}</p>
+    <form className="sc-quote-form" onSubmit={e=>void capture(e)}>
+     <input name="website" type="text" tabIndex={-1} autoComplete="off" className="sc-quote-honey" aria-hidden="true"/>
+     <label className="sc-quote-field"><span>{english?'Phone number':'Numer telefonu'}</span><input type="tel" inputMode="tel" autoComplete="tel" name="phone" required maxLength={40} placeholder={english?'+48 500 000 000':'500 000 000'} value={phone} onChange={e=>setPhone(e.target.value)} disabled={busy}/></label>
+     <p className="sc-quote-privacy">{t.consent} <a href={english?'/en/privacy':'/polityka-prywatnosci'} target="_blank" rel="noopener noreferrer">{t.privacy}</a>.</p>
+     {error&&<p role="alert" className="sc-quote-error">{error}</p>}
+     <button type="submit" className="sc-quote-primary" disabled={busy}>{busy?t.saving:t.cta}<span aria-hidden="true">↗</span></button>
+    </form>
+   </div>}
+   {step===3&&<div key="details" className="sc-quote-step">
+    <div role="status" className="sc-quote-summary">✓ {t.saved}</div><h2 id={titleId} ref={heading} tabIndex={-1}>{t.third}</h2><p>{t.thirdIntro}</p>
+    <div className="sc-quote-vehicle-grid">{categories(service).map(([pl,en])=><button type="button" className="sc-quote-vehicle" key={pl} aria-pressed={category===pl} disabled={busy} onClick={()=>void pickCategory(pl)}>{english?en:pl}{category===pl&&categorySaved&&<span aria-hidden="true">✓</span>}</button>)}</div>
+    <form className="sc-quote-form" onSubmit={e=>void finish(e)}>
+     <label className="sc-quote-field"><span>{t.name} <small>({t.optional})</small></span><input name="name" autoComplete="given-name" maxLength={90} value={name} onChange={e=>setName(e.target.value)} disabled={busy}/></label>
+     <label className="sc-quote-field"><span>{t.detail} <small>({t.optional})</small></span><input name="details" maxLength={500} placeholder={t.placeholder} value={detail} onChange={e=>setDetail(e.target.value)} disabled={busy}/></label>
+     {error&&<p role="alert" className="sc-quote-error">{error}</p>}
+     <button type="submit" className="sc-quote-primary" disabled={busy||!category}>{busy?t.saving:t.done}<span aria-hidden="true">↗</span></button>
+    </form>
+    <button type="button" className="sc-quote-skip" disabled={busy} onClick={close}>{t.skip}</button>
+   </div>}
+   {step===4&&<div className="sc-quote-success" role="status"><span className="sc-quote-check" aria-hidden="true">✓</span><h2 id={titleId} ref={heading} tabIndex={-1}>{t.success}</h2><p>{t.saved}</p><button type="button" className="sc-quote-primary" onClick={close}>{t.close} <span aria-hidden="true">↗</span></button></div>}
+   {step===2&&!captured&&<footer className="sc-quote-bottom"><button type="button" onClick={()=>{setError('');setStep(1)}} disabled={busy}>← {t.back}</button></footer>}
+  </div>
+ </dialog>
+ </>;
 }
 
-export function LeadContactForm({initialService="",initialMessage="",english=false,buildCrew=false,workflow}:{initialService?:string;initialMessage?:string;english?:boolean;buildCrew?:boolean;workflow?:AutomationKind}){
- const [name,setName]=useState(""),[email,setEmail]=useState(""),[company,setCompany]=useState("");
- const normalizedInitialService=initialService.trim();
- // Preserve the precise service selected from a commercial landing page, not only predefined categories.
- const customService=normalizedInitialService && !options.some(([value])=>value===normalizedInitialService)
-  ? normalizedInitialService : "";
- const [service,setService]=useState(normalizedInitialService);
- const [message,setMessage]=useState(initialMessage),[website,setWebsite]=useState("");
- const [readPolicy,setReadPolicy]=useState(false);
- const [status,setStatus]=useState<Status>("idle"),[feedback,setFeedback]=useState("");
- const mountedAt=useRef(Date.now());
- const sending = useRef(false);
- const buildEffect = buildCrew ? "fade" : undefined;
- const field="w-full min-w-0 rounded-xl border border-white/20 bg-[#111] px-4 py-3.5 text-sm text-white outline-none transition placeholder:text-white/40 focus:border-white/70";
- async function submit(event:FormEvent<HTMLFormElement>){
-  event.preventDefault();
-  if (sending.current || !readPolicy || message.trim().length < 12) return;
-  sending.current = true;
-  setStatus("sending");setFeedback("");
-  try{
-   const botProof=await getBotProof();
-   const r=await fetch("/api/contact/send",{
-    method:"POST",headers:{"content-type":"application/json"},
-    body:JSON.stringify({
-     name,email,company,service:service||"Nie określono",message,website,
-     privacy:readPolicy,requestId:crypto.randomUUID(),
-     elapsedMs:Date.now()-mountedAt.current,botProof
-    })
-   });
-   const data=(await r.json().catch(()=>null)) as {ok?:boolean;saved?:boolean;notification?:string}|null;
-   if(!r.ok||data?.ok!==true||data?.saved!==true)throw Error("delivery_failed");
-   const notified=data.notification==="sent";
-   setStatus(notified?"success":"notice");
-   setFeedback(notified
-    ?(english?"Your enquiry has been saved and delivered. Thank you.":"Zgłoszenie zapisane i powiadomienie wysłane. Dziękuję.")
-    :(english?"Your enquiry has been saved. Email notification is not confirmed; you may also book a call below.":"Zgłoszenie zostało zapisane. Powiadomienie e-mail nie jest potwierdzone — możesz też umówić rozmowę poniżej."));
-   setMessage("");
-   trackLeadEvent("generate_lead", { lead_type: "contact_form", ...(workflow ? { workflow } : {}) });
-  }catch{
-   setStatus("error");
-   setFeedback(english?"Unable to save your message. Please try again or book a conversation.":"Nie udało się zapisać zgłoszenia. Spróbuj ponownie lub umów rozmowę.");
-  } finally {
-   sending.current = false;
-  }
- }
- return <div className="rounded-2xl border border-white/15 bg-white/[0.025] p-5 sm:p-7">
-  <div className="mb-6" data-build={buildEffect}>
-   <p className="text-xs uppercase tracking-[0.16em] text-white/55">{english?"Project enquiry":"Zapytanie ofertowe"}</p>
-   <h2 className="mt-2 text-2xl font-semibold text-white">{english?"Tell me what you need":"Napisz, co chcesz zrobić"}</h2>
-   <p className="mt-2 text-sm leading-6 text-white/65">{english?"A short description is enough. No technical brief needed.":"Wystarczy kilka zdań. Nie musisz znać technicznych szczegółów."}</p>
-  </div>
-  <form onSubmit={submit} className="grid gap-4">
-   <div className="grid gap-4 sm:grid-cols-2">
-    <label className="grid gap-2 text-sm text-white/85" data-build={buildEffect}>{english?"Your name":"Imię i nazwisko"}
-     <input className={field} name="name" autoComplete="name" value={name} onChange={e=>setName(e.target.value)} maxLength={90} required/>
-    </label>
-    <label className="grid gap-2 text-sm text-white/85" data-build={buildEffect}>E-mail
-     <input className={field} name="email" type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} maxLength={160} required/>
-    </label>
-   </div>
-   <div className="grid gap-4 sm:grid-cols-2">
-    <label className="grid gap-2 text-sm text-white/85" data-build={buildEffect}>{english?"Company (optional)":"Firma (opcjonalnie)"}
-     <input className={field} name="company" autoComplete="organization" value={company} onChange={e=>setCompany(e.target.value)} maxLength={100}/>
-    </label>
-    <label className="grid gap-2 text-sm text-white/85" data-build={buildEffect}>{english?"Project type":"Czego potrzebujesz?"}
-     <select className={field} name="service" value={service} onChange={e=>setService(e.target.value)}>
-      {customService && <option value={customService}>{customService}</option>}
-      {options.map(([value,label])=><option key={value} value={value}>{english?englishOptions[value]||label:label}</option>)}
-     </select>
-    </label>
-   </div>
-   <label className="grid gap-2 text-sm text-white/85" data-build={buildEffect}>{english?"Describe your project":"Opisz swój pomysł lub problem"}
-    <textarea className={field+" min-h-36 resize-y"} name="message" value={message} onChange={e=>setMessage(e.target.value)} minLength={12} maxLength={3000} required placeholder={english?"What would you like to build or improve?":"Co chcesz zbudować lub usprawnić? Jakich narzędzi używasz?"}/>
-   </label>
-   <div className="absolute -left-[10000px]" aria-hidden="true"><label>Website <input name="website" value={website} onChange={e=>setWebsite(e.target.value)} autoComplete="off" tabIndex={-1}/></label></div>
-   <label className="flex items-start gap-3 text-xs leading-6 text-white/70">
-    <input type="checkbox" name="privacy" checked={readPolicy} onChange={e=>setReadPolicy(e.target.checked)} required className="mt-1 h-4 w-4 shrink-0 accent-white"/>
-    <span>{english?"I have read the ":"Zapoznałem(-am) się z "}<Link href={english?"/en/privacy":"/polityka-prywatnosci"} className="font-medium text-white underline underline-offset-4">{english?"privacy policy":"polityką prywatności"}</Link>. {english?"My data will only be used to handle this enquiry.":"Dane zostaną wykorzystane do obsługi tego zapytania."}</span>
-   </label>
-   <p className="text-xs leading-5 text-white/50">{english?"Please do not send passwords, API keys or sensitive information.":"Nie przesyłaj haseł, kluczy API ani wrażliwych informacji."}</p>
-   {feedback&&<p role={status==="error"?"alert":"status"} className="rounded-lg border border-white/25 p-3 text-sm leading-6 text-white/85">{feedback}</p>}
-   <button type="submit" data-build={buildEffect} disabled={status==="sending"||!readPolicy} className="brand-action inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-6 py-3.5 font-semibold text-black disabled:cursor-not-allowed disabled:opacity-50">
-    {status==="sending"?<Loader2 size={17} className="animate-spin"/>:status==="success"||status==="notice"?<CheckCircle2 size={17}/>:<Send size={17}/>}
-    {status==="sending"?(english?"Sending...":"Wysyłanie..."):(english?"Send enquiry":"Wyślij zapytanie")}
-   </button>
-  </form>
- </div>;
-}
+
+export function LeadContactForm(props:Props){return <GuidedDialog {...props}/>}

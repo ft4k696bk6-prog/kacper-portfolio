@@ -12,7 +12,7 @@ const sections=[
   "Where an enquiry concerns cooperation with another business, the responsibilities for processing personal data will be explained before that cooperation begins."
  ]},
  {title:"2. Data collected and its purposes",paragraphs:[
-  "The contact form collects your name, email address, optional company name, selected service and enquiry. This information is used to receive and respond to your message and to prepare an offer or discuss cooperation.",
+  "For a callback enquiry, we save your phone number and selected topic when you request a call, before you optionally add your name and project details. Other contact forms may also include email and company name. This information is used to receive and respond to your message and to prepare an offer or discuss cooperation.",
   "Depending on the enquiry, processing is based on taking steps at your request before entering into a contract (GDPR Article 6(1)(b)) or the controller’s legitimate interests in managing correspondence and preventing abuse (Article 6(1)(f)).",
   "Providing data is voluntary, but without a way to reply it may not be possible to handle your enquiry."
  ]},

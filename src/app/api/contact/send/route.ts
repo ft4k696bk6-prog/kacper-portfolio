@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 const EDGE_URL="https://ymbemfwhggxvbdyishxt.supabase.co/functions/v1/portfolio-contact";
 
+const GUIDED_URL="https://ymbemfwhggxvbdyishxt.supabase.co/functions/v1/guided-contact";
+const productionOrigins=new Set(["https://bernecki.dev","https://www.bernecki.dev"]);
 function validOrigin(request:NextRequest){
  const o=request.headers.get("origin");
  if(!o)return true; // GET from browsers can omit Origin.
@@ -11,10 +13,11 @@ function validOrigin(request:NextRequest){
  }catch{return false}
 }
 async function forward(request:NextRequest,method:"GET"|"POST",body?:string){
- if(!validOrigin(request))return NextResponse.json({ok:false,error:"forbidden"},{status:403});
+ const guided=request.nextUrl.searchParams.get("guided")==="1";
+ if(!validOrigin(request)||(guided&&method==="POST"&&!productionOrigins.has(request.headers.get("origin")||"")))return NextResponse.json({ok:false,error:"forbidden"},{status:403});
  try{
-  const upstream=await fetch(EDGE_URL,{
-   method,cache:"no-store",signal:AbortSignal.timeout(18000),
+  const upstream=await fetch(guided?GUIDED_URL:EDGE_URL,{
+   method,cache:"no-store",signal:AbortSignal.timeout(30000),
    headers:{
     "content-type":"application/json",
     "origin":"https://bernecki.dev",
