@@ -249,3 +249,62 @@
 @media(min-width:1024px){
  .tileStarCars{top:13%}
 }
+
+/* Cardevo: a transparent cutout in the free left-hand slot, not a fourth
+   opaque website tile. Container-relative insets reserve the full heights
+   of StarCars/B-CRM plus a safety margin for their tilt and drift. */
+.heroScene {container-type:inline-size}
+.tileCardevo {
+ position:absolute;z-index:3;left:0;width:28%;
+ top:calc(5% + 37cqw / 1.6 + 60px);
+ bottom:calc(1% + 42cqw / 1.6 + 60px);
+ display:grid;place-items:center start;min-height:0;
+ container-type:size;border-radius:8px;
+}
+.tileCardevo:focus-visible {outline:2px solid #dedede;outline-offset:3px}
+.cardevoArtwork {
+ position:relative;display:block;width:min(100%, 172cqh);aspect-ratio:1.72;
+ transform:perspective(700px) rotateY(-7deg) rotateZ(-2deg);
+ transform-origin:center;filter:drop-shadow(0 8px 16px #0009);
+}
+.cardevoCutout {
+ position:absolute;inset:0 auto auto -67.2%;width:177.5%;aspect-ratio:3;
+ clip-path:polygon(37.94% 32.18%, 38.21% 29.83%, 38.95% 28.73%, 54.33% 21.69%, 55.11% 21.82%, 55.29% 22.38%, 55.29% 14.09%, 55.62% 9.94%, 56.40% 7.18%, 57.27% 5.52%, 58.52% 4.42%, 73.07% 4.42%, 74.31% 5.25%, 75.41% 7.32%, 76.15% 10.22%, 76.61% 14.92%, 76.70% 23.62%, 77.26% 22.24%, 78.08% 21.69%, 93.00% 28.31%, 93.92% 29.42%, 94.34% 31.63%, 94.24% 33.84%, 91.67% 88.95%, 91.34% 91.02%, 90.75% 91.99%, 89.78% 92.27%, 76.66% 86.33%, 76.61% 88.26%, 76.15% 91.57%, 75.28% 94.20%, 74.17% 95.58%, 73.07% 96.27%, 58.89% 96.27%, 57.55% 95.44%, 56.49% 93.92%, 55.71% 90.75%, 55.29% 87.15%, 41.76% 92.40%, 41.11% 91.99%, 40.70% 90.88%, 40.42% 88.12%, 38.03% 34.12%);
+}
+.cardevoCutout img {display:block;width:100%;height:100%;object-fit:contain;filter:brightness(.79) saturate(.87)}
+.tileCardevo:is(:hover,:focus-visible) .cardevoCutout img {filter:brightness(.92) saturate(.95)}
+@media(prefers-reduced-motion:no-preference) {
+ .cardevoArtwork {animation:heroDriftStar 12s ease-in-out -2s infinite}
+ .cardevoCutout::after {
+  content:"";position:absolute;inset:0 auto 0 0;width:35%;pointer-events:none;
+  background:linear-gradient(105deg,transparent 10%,#ffffff25 49%,transparent 85%);
+  translate:-380% 0;animation:sitePreviewGlimmer 11s ease-in-out -5s infinite;
+ }
+ .tileCardevo:is(:hover,:focus-visible,:active) .cardevoArtwork,
+ .tileCardevo:is(:hover,:focus-visible,:active) .cardevoCutout::after {animation-play-state:paused}
+}
+@media(min-width:1024px) {
+ .tileStarCars {top:5%}
+ .tileCrm {width:42%}
+}
+@media(min-width:768px) and (max-width:1023px) {
+ .tileStarCars {top:9%}
+ .tileCrm {width:42%}
+ .tileCardevo {width:30%;top:calc(9% + 37cqw / 1.6 + 48px);bottom:calc(2% + 42cqw / 1.6 + 48px)}
+}
+@media(max-width:767px) {
+ .heroScene {max-width:480px;align-self:center;height:clamp(470px,136vw,620px)}
+ .tileStarCars {left:-2%;top:15%;width:45%}
+ .tileIsto {left:auto;right:-2%;top:22%;width:35%}
+ .tileCardevo {left:0;width:31%;top:calc(15% + 45cqw / 1.6 + 48px);bottom:calc(1% + 53cqw / 1.6 + 48px)}
+}
+@media(max-width:767px) and (orientation:landscape) and (max-height:500px) {
+ .heroScene {height:360px;max-width:none}
+ .tileStarCars {left:0;top:7%;width:39%}
+ .tileIsto {left:auto;right:0;top:44%;width:30%}
+ .tileCrm {width:45%;bottom:0}
+ .tileCardevo {width:30%;top:calc(7% + 39cqw / 1.6 + 42px);bottom:calc(45cqw / 1.6 + 42px)}
+}
+@media(prefers-reduced-motion:reduce) {
+ .cardevoArtwork,.cardevoCutout::after {animation:none!important}
+}

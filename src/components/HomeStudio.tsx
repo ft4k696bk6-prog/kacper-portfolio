@@ -6,6 +6,7 @@ import { ArrowUpRight, ArrowRight, Github, Linkedin, BookOpen, BrainCircuit, New
 import { localizedToolboxPath, localizedToolPath } from "@/lib/toolbox-en";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { homepageCopy } from "@/content/homepage-copy";
+import { cardevoCasePath } from "@/i18n/cardevo-case";
 import { ClientMarquee } from "./ClientMarquee";
 import { ClientTestimonials } from "./ClientTestimonials";
 import { FractionalLeadershipTeaser } from "./FractionalLeadershipTeaser";
@@ -45,22 +46,29 @@ export function HomeStudio() {
       </div>
       <div className={styles.heroScene}>
         <div className={styles.portraitLight} aria-hidden="true"/>
-        <div className={styles.portrait} data-build>
+        <div className={styles.portrait} data-portfolio-portrait data-build>
           <Image src="/images/profile-3-cutout.png" alt={c.portrait} width={1000} height={1280} priority sizes="(min-width:1024px) 560px, (min-width:768px) 44vw, 75vw"/>
         </div>
-        <Link data-build="none" href={lang === "en" ? "/en/case-studies" : "/case-studies/starcars"} className={tileClasses.starCars} aria-label={lang === "pl" ? "Zobacz projekt StarCars" : "View StarCars project"}>
+        <Link data-build="none" href={lang === "en" ? "/en/case-studies" : "/case-studies/starcars"} className={tileClasses.starCars} data-portfolio-tile="starcars" aria-label={lang === "pl" ? "Zobacz projekt StarCars" : "View StarCars project"}>
           <div className={styles.tileVisual}>
             <Image src="/images/projects/starcars-live-current.jpg" alt={lang === "pl" ? "Zrzut prawdziwej strony StarCars" : "Screenshot of the actual StarCars website"} width={640} height={400} sizes="(min-width:1024px) 330px, (min-width:768px) 23vw, 46vw" loading="eager"/>
           </div>
           <div className={styles.tileCaption}><strong>StarCars</strong><ArrowUpRight size={16}/></div>
         </Link>
-        <Link data-build="none" href={lang === "en" ? "/en/projects/isto-kebab-strona" : "/realizacje/isto-kebab-strona"} className={tileClasses.isto} aria-label={lang === "pl" ? "Zobacz projekt Isto Kebab" : "View Isto Kebab project"}>
+        <Link data-build="none" href={lang === "en" ? "/en/projects/isto-kebab-strona" : "/realizacje/isto-kebab-strona"} className={tileClasses.isto} data-portfolio-tile="isto" aria-label={lang === "pl" ? "Zobacz projekt Isto Kebab" : "View Isto Kebab project"}>
           <div className={styles.tileVisual}>
             <Image src="/images/projects/isto-live-nov08.jpg" alt={lang === "pl" ? "Zrzut prawdziwej strony Isto Kebab" : "Screenshot of the actual Isto Kebab website"} width={640} height={400} sizes="(min-width:1024px) 260px, (min-width:768px) 22vw, 36vw" loading="eager"/>
           </div>
           <div className={styles.tileCaption}><strong>Isto Kebab</strong><ArrowUpRight size={16}/></div>
         </Link>
-        <Link data-build="none" href={lang === "en" ? "/en/case-studies" : "/case-studies/b-crm"} className={tileClasses.crm} aria-label={lang === "pl" ? "Zobacz projekt B-CRM" : "View B-CRM project"}>
+        <Link data-build="none" href={cardevoCasePath[lang]} className={styles.tileCardevo} data-portfolio-tile="cardevo" aria-label={lang === "pl" ? "Zobacz projekt Cardevo" : "View Cardevo project"}>
+          <div className={styles.cardevoArtwork} data-portfolio-art="cardevo">
+            <div className={styles.cardevoCutout}>
+              <Image src="/images/projects/cardevo-wallet-art.webp" alt="" width={2172} height={724} sizes="(min-width:1024px) 350px, 240px" draggable={false} loading="eager"/>
+            </div>
+          </div>
+        </Link>
+        <Link data-build="none" href={lang === "en" ? "/en/case-studies" : "/case-studies/b-crm"} className={tileClasses.crm} data-portfolio-tile="crm" aria-label={lang === "pl" ? "Zobacz projekt B-CRM" : "View B-CRM project"}>
           <div className={styles.tileVisual}>
             <Image src="/images/projects/bcrm-admin-dashboard.jpg" alt={lang === "pl" ? "Zrzut rzeczywistego panelu B-CRM" : "Screenshot of the real B-CRM dashboard"} width={640} height={400} sizes="(min-width:1024px) 450px, (min-width:768px) 36vw, 62vw" loading="eager"/>
           </div>

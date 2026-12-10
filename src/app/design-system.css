@@ -185,29 +185,3 @@ a.surface-card:hover { border-color: var(--brand-accent); background: var(--surf
     font-size: max(16px, 1em) !important;
   }
 }
-
-/* Cardevo only: transparent Wallet artwork in the existing project accordion. */
-.image-books:has(.project-book[data-cover-artwork="cardevo"][data-active="true"]) {
-  margin-top: 2px;
-  padding-top: 14px;
-}
-.image-books .project-book[data-cover-artwork="cardevo"][data-active="true"] { overflow: visible; }
-.project-book[data-cover-artwork="cardevo"] .project-book-preview {
-  overflow: visible;
-  background: transparent;
-  pointer-events: none;
-}
-.cardevo-wallet-cover { position:absolute; top:-1px; right:3%; width:min(79%, 470px); aspect-ratio:1.72; }
-.cardevo-wallet-cover img {
-  position:absolute; display:block; width:177.5%; max-width:none; height:auto; inset:0 auto auto -67.2%;
-  clip-path:polygon(37.94% 32.18%, 38.21% 29.83%, 38.95% 28.73%, 54.33% 21.69%, 55.11% 21.82%, 55.29% 22.38%, 55.29% 14.09%, 55.62% 9.94%, 56.40% 7.18%, 57.27% 5.52%, 58.52% 4.42%, 73.07% 4.42%, 74.31% 5.25%, 75.41% 7.32%, 76.15% 10.22%, 76.61% 14.92%, 76.70% 23.62%, 77.26% 22.24%, 78.08% 21.69%, 93.00% 28.31%, 93.92% 29.42%, 94.34% 31.63%, 94.24% 33.84%, 91.67% 88.95%, 91.34% 91.02%, 90.75% 91.99%, 89.78% 92.27%, 76.66% 86.33%, 76.61% 88.26%, 76.15% 91.57%, 75.28% 94.20%, 74.17% 95.58%, 73.07% 96.27%, 58.89% 96.27%, 57.55% 95.44%, 56.49% 93.92%, 55.71% 90.75%, 55.29% 87.15%, 41.76% 92.40%, 41.11% 91.99%, 40.70% 90.88%, 40.42% 88.12%, 38.03% 34.12%);
-}
-@media (max-width:767px) {
-  .cardevo-wallet-cover { right:0; width:84%; }
-}
-
-/* Only the Cardevo cover in the existing home project book. */
-.portfolio-content .project-book[data-cover-artwork="cardevo"] .cardevo-wallet-cover { top:-105px; }
-@media (max-width:767px) {
-  .portfolio-content .project-book[data-cover-artwork="cardevo"] .cardevo-wallet-cover { top:-91px; }
-}
