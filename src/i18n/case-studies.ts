@@ -1,3 +1,5 @@
+import { cardevoEn, cardevoPl } from "./cardevo-case";
+
 export type CaseStudyItem = {
   slug: string;
   title: string;
@@ -61,6 +63,7 @@ export const enCaseStudies: CaseStudiesContent = {
     limitations: "Project scope",
   },
   items: [
+    cardevoEn,
     {
       slug: "b-crm",
       title: "B-CRM DEMO — CRM for lead handling and sales operations",
@@ -613,6 +616,7 @@ export const plCaseStudies: CaseStudiesContent = {
     limitations: "Zakres projektu",
   },
   items: [
+    cardevoPl,
     {
       slug: "b-crm",
       title: "B-CRM DEMO — CRM do obsługi leadów i pracy sprzedażowo-operacyjnej",

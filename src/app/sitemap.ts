@@ -1,5 +1,6 @@
 import automationGuidesEn from "../content/automation-guides.en.json";
 import { automationAlternates, automationRoutes, type AutomationKind } from "../content/automation-routes";
+import { growthOfferPath, growthOffers } from "../content/business-growth-offers";
 import type { MetadataRoute } from "next";
 import { ukSalesPages, ukAlternates, ukPath } from "../content/uk-sales";
 import { toolboxItems } from "../lib/toolbox";
@@ -25,6 +26,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
   ];
 
   const entries: MetadataRoute.Sitemap = [
+    ...growthOffers.flatMap(offer => {
+      const pl = siteUrl + growthOfferPath(offer, "pl");
+      const en = siteUrl + growthOfferPath(offer, "en");
+      return [pl, en].map(url => ({
+        url,
+        lastModified: new Date("2026-12-10"),
+        changeFrequency: "monthly" as const,
+        alternates: { languages: { "pl-PL": pl, en } },
+      }));
+    }),
     ...(Object.keys(automationRoutes) as AutomationKind[]).flatMap(kind =>
       Object.values(automationRoutes[kind]).map(path => ({
         url: siteUrl + path,
@@ -134,6 +145,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
         {url:en,changeFrequency:"monthly" as const,priority:0.9,alternates:{languages:{"pl-PL":pl,en}}}
       ];
     }),
+    ...["/case-studies/cardevo","/en/case-studies/cardevo"].map((path) => ({
+      url: siteUrl + path,
+      changeFrequency:"monthly" as const,
+      priority:0.9,
+      alternates:{languages:{"pl-PL":siteUrl+"/case-studies/cardevo",en:siteUrl+"/en/case-studies/cardevo"}},
+    })),
     ...caseStudySlugs.map((slug) => ({
       url: `${siteUrl}/case-studies/${slug}`,
       changeFrequency: "monthly",

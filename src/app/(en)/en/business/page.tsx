@@ -9,5 +9,5 @@ export const metadata: Metadata={
 };
 
 export default function EnglishBusinessPage(){
-  return <BusinessDevelopment/>;
+  return <BusinessDevelopment lang="en"/>;
 }

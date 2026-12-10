@@ -16,7 +16,7 @@ export default function EnglishCaseStudiesIndex(){
    {name:"B-AI – inbox and workflow automation",url:"https://bernecki.dev/en/case-studies/b-ai"},
    {name:"Re-Energy System — Meta Ads",url:"https://bernecki.dev/en/case-studies/re-energy-meta-ads"},
    ...projects.map(([slug,item])=>({name:item.title,url:`https://bernecki.dev/en/projects/${slug}`})),
-   ...enCaseStudies.items.map(item=>({name:item.title,url:`https://bernecki.dev/case-studies/${item.slug}`}))
+   ...enCaseStudies.items.map(item=>({name:item.title,url:item.slug==="cardevo"?"https://bernecki.dev/en/case-studies/cardevo":`https://bernecki.dev/case-studies/${item.slug}`}))
   ].map((item,i)=>({"@type":"ListItem",position:i+1,...item}))}};
  return <main lang="en" className="site-page editorial-page mx-auto max-w-6xl px-5 pb-24 pt-36 md:px-8">
   <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(structured).replace(/</g,"\\u003c")}}/>
@@ -39,7 +39,7 @@ export default function EnglishCaseStudiesIndex(){
    <p className="mt-4 leading-7 text-white/70">{item.summary}</p>
   </Link>)}</div>
   <h2 className="mt-16 text-2xl">Applications and product case studies</h2>
-  <div className="mt-6 grid gap-4 md:grid-cols-2">{enCaseStudies.items.map(item=><Link key={item.slug} href={`/case-studies/${item.slug}`} className="surface-card rounded-xl border border-white/15 p-6 transition hover:border-white/50">
+  <div className="mt-6 grid gap-4 md:grid-cols-2">{enCaseStudies.items.map(item=><Link key={item.slug} href={item.slug==="cardevo"?"/en/case-studies/cardevo":`/case-studies/${item.slug}`} className="surface-card rounded-xl border border-white/15 p-6 transition hover:border-white/50">
    <h3 className="text-xl">{item.title}</h3><p className="mt-3 text-sm leading-7 text-white/70">{item.summary}</p>
   </Link>)}</div>
   <div className="mt-14 flex flex-wrap gap-5"><Link href="/#contact" className="brand-action rounded-lg px-6 py-4 text-black">Discuss your project</Link><Link href="/case-studies" className="py-4 underline underline-offset-4">Polish version</Link></div>

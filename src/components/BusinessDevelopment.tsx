@@ -1,9 +1,7 @@
-"use client";
-
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, ArrowRight, ClipboardList, Boxes, MonitorSmartphone, ChartNoAxesCombined, ShieldCheck } from "lucide-react";
-import { useLanguage } from "@/contexts/LanguageContext";
+import { growthOfferPath, growthOffers, type GrowthLanguage } from "@/content/business-growth-offers";
 
 const content={
   pl:{
@@ -67,10 +65,10 @@ const content={
 } as const;
 
 const examples=[
-  {image:"/images/projects/reenergy-website-live.jpg",name:"Re-Energy System",href:"/case-studies/re-energy-meta-ads",detail:"Strona · marketing · CRM"},
-  {image:"/images/projects/starcars-live-current.jpg",name:"StarCars",href:"/case-studies/starcars",detail:"Oferta · import · kalkulacja"},
-  {image:"/images/projects/isto-live-nov08.jpg",name:"Isto Kebab",href:"/realizacje/isto-kebab-strona",detail:"Strona · menu · zamówienia"},
-  {image:"/images/projects/motomizer-live.jpg",name:"Motomizer",href:"/case-studies/motomizer",detail:"Produkt · marka · e-commerce"}
+  {image:"/images/projects/reenergy-website-live.jpg",name:"Re-Energy System",href:{pl:"/case-studies/re-energy-meta-ads",en:"/en/case-studies/re-energy-meta-ads"},detail:{pl:"Strona · marketing · CRM",en:"Website · marketing · CRM"}},
+  {image:"/images/projects/starcars-live-current.jpg",name:"StarCars",href:{pl:"/case-studies/starcars",en:"/en/projects/starcars-filmy-social-media"},detail:{pl:"Oferta · import · kalkulacja",en:"Video · social media · car imports"}},
+  {image:"/images/projects/isto-live-nov08.jpg",name:"Isto Kebab",href:{pl:"/realizacje/isto-kebab-strona",en:"/en/projects/isto-kebab-strona"},detail:{pl:"Strona · menu · zamówienia",en:"Website · menu · orders"}},
+  {image:"/images/projects/motomizer-live.jpg",name:"Motomizer",href:{pl:"/case-studies/motomizer",en:"/en/projects/motomizer-marka"},detail:{pl:"Produkt · marka · e-commerce",en:"Product · brand · e-commerce"}}
 ];
 const guides=[
   {slug:"zwrot-vat-8-23-przyklad-50000",pl:"Zwrot VAT 8% i 23% na przykładzie 50 000 zł",en:"8% vs 23% VAT refund: PLN 50,000"},
@@ -84,9 +82,9 @@ const guides=[
   {slug:"od-pomyslu-do-firmy-pierwsze-kroki",pl:"Od pomysłu do firmy — pierwsze kroki",en:"From idea to business — first steps"}
 ];
 
-export function BusinessDevelopment(){
-  const {lang}=useLanguage();
+export function BusinessDevelopment({lang}:{lang:GrowthLanguage}){
   const c=content[lang];
+  const contact=lang==="pl"?"/kontakt?usluga=Rozw%C3%B3j%20biznesu":"/en/contact?service=Rozw%C3%B3j%20biznesu";
   return <main className="site-page bg-[#080808] text-white">
     <section className="relative isolate overflow-hidden px-5 pb-20 pt-36 md:px-8 md:pb-24 md:pt-44">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_70%_65%_at_83%_30%,rgba(255,255,255,.045),transparent_75%)]"/>
@@ -95,8 +93,8 @@ export function BusinessDevelopment(){
           <p className="text-xs font-medium uppercase tracking-[.2em] text-white/55">{c.eyebrow}</p>
           <h1 className="mt-6 max-w-4xl text-4xl font-medium leading-[1.06] tracking-[-.05em] md:text-6xl lg:text-[66px]">{c.title}</h1>
           <p className="mt-7 max-w-2xl text-base leading-8 text-white/70 md:text-lg">{c.intro}</p>
-          <div className="mt-9 flex flex-wrap gap-3"><Link href="/kontakt?usluga=Rozw%C3%B3j%20biznesu" className="brand-action inline-flex items-center gap-2 rounded-lg px-5 py-3 font-medium text-black">{c.cta}<ArrowUpRight size={17}/></Link>
-            <Link href="/#projects" className="inline-flex items-center gap-2 rounded-lg border border-white/25 px-5 py-3 text-white hover:border-white/60">{c.other}<ArrowRight size={17}/></Link></div>
+          <div className="mt-9 flex flex-wrap gap-3"><Link href={contact} className="brand-action inline-flex items-center gap-2 rounded-lg px-5 py-3 font-medium text-black">{c.cta}<ArrowUpRight size={17}/></Link>
+            <Link href={lang==="pl"?"/#projects":"/en#projects"} className="inline-flex items-center gap-2 rounded-lg border border-white/25 px-5 py-3 text-white hover:border-white/60">{c.other}<ArrowRight size={17}/></Link></div>
         </div>
         <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-white/10 bg-[#151515]">
           <Image src="/images/projects/bcrm-admin-dashboard.jpg" alt={lang==="pl"?"Rzeczywisty projekt panelu B-CRM":"B-CRM dashboard project"} fill sizes="(min-width:1024px) 38vw, 90vw" className="object-cover object-left-top opacity-90"/>
@@ -105,22 +103,29 @@ export function BusinessDevelopment(){
         </div>
       </div>
     </section>
+    <section className="border-t border-white/10 px-5 py-16 md:px-8"><div className="mx-auto max-w-7xl">
+      <h2 className="text-3xl font-medium tracking-tight md:text-5xl">{lang==="pl"?"Marka, wprowadzenie produktu i wsparcie właściciela":"Brand, product launch and support for owners"}</h2>
+      <div className="mt-8 grid gap-4 md:grid-cols-3">{growthOffers.map(offer=><Link key={offer.id} href={growthOfferPath(offer,lang)} className="rounded-2xl border border-white/15 bg-white/[.025] p-6 hover:border-white/50 focus-visible:outline focus-visible:outline-2">
+        <h3 className="flex items-start justify-between gap-3 text-xl font-semibold">{offer[lang].title}<ArrowUpRight size={17} aria-hidden="true" className="mt-1 shrink-0"/></h3>
+        <p className="mt-4 leading-7 text-white/75">{offer[lang].description}</p>
+      </Link>)}</div>
+    </div></section>
     <section className="border-t border-white/10 px-5 py-20 md:px-8"><div className="mx-auto max-w-7xl">
       <h2 className="text-3xl font-medium tracking-tight md:text-5xl">{c.scope}</h2>
       <div className="mt-10 grid gap-4 md:grid-cols-2">{c.cards.map(card=><div key={card.title} className="rounded-2xl border border-white/15 bg-white/[.025] p-7">
         <card.Icon size={24} className="text-[#d6d6d6]"/><h3 className="mt-5 text-2xl">{card.title}</h3><p className="mt-4 max-w-xl leading-7 text-white/70">{card.text}</p>
       </div>)}</div>
     </div></section>
-    <section className="border-t border-white/10 px-5 py-16 md:px-8"><div className="mx-auto max-w-7xl rounded-2xl border border-white/15 bg-white/[.025] p-7 md:p-10"><h2 className="text-2xl font-medium md:text-3xl">{lang==="pl"?"Automatyzacje i AI w praktyce":"Practical AI and automation"}</h2><p className="mt-4 max-w-3xl leading-8 text-white/70">{lang==="pl"?"Chcesz analizować marże, uporządkować obsługę klientów lub zautomatyzować przepływ zamówień? Najpierw sprawdzamy dane i proces, a dopiero potem dobieramy narzędzie AI.":"Want to analyse margins, improve support or automate order handling? Start with the data and process, then select an AI tool where it brings value."}</p><Link href="/wdrozenia-ai-dla-firm" className="mt-6 inline-flex items-center gap-2 font-medium underline underline-offset-4">{lang==="pl"?"Poznaj ofertę wdrożeń AI":"Explore AI implementations"} <ArrowRight size={17}/></Link></div></section>
+    <section className="border-t border-white/10 px-5 py-16 md:px-8"><div className="mx-auto max-w-7xl rounded-2xl border border-white/15 bg-white/[.025] p-7 md:p-10"><h2 className="text-2xl font-medium md:text-3xl">{lang==="pl"?"Automatyzacje i AI w praktyce":"Practical AI and automation"}</h2><p className="mt-4 max-w-3xl leading-8 text-white/70">{lang==="pl"?"Chcesz analizować marże, uporządkować obsługę klientów lub zautomatyzować przepływ zamówień? Najpierw sprawdzamy dane i proces, a dopiero potem dobieramy narzędzie AI.":"Want to analyse margins, improve support or automate order handling? Start with the data and process, then select an AI tool where it brings value."}</p><Link href={lang==="pl"?"/wdrozenia-ai-dla-firm":"/en/services/ai-implementation"} className="mt-6 inline-flex items-center gap-2 font-medium underline underline-offset-4">{lang==="pl"?"Poznaj ofertę wdrożeń AI":"Explore AI implementations"} <ArrowRight size={17}/></Link></div></section>
     <section className="border-t border-white/10 px-5 py-20 md:px-8"><div className="mx-auto max-w-7xl">
       <h2 className="max-w-3xl text-3xl font-medium tracking-tight md:text-5xl">{c.processTitle}</h2>
       <div className="mt-10 grid gap-8 md:grid-cols-3">{c.process.map(([n,title,text])=><div key={n} className="border-t border-white/20 pt-6"><span className="text-sm text-[#d6d6d6]">{n}</span><h3 className="mt-5 text-xl">{title}</h3><p className="mt-3 leading-7 text-white/70">{text}</p></div>)}</div>
     </div></section>
     <section className="border-t border-white/10 px-5 py-20 md:px-8"><div className="mx-auto max-w-7xl">
       <h2 className="text-3xl font-medium tracking-tight md:text-5xl">{c.examples}</h2><p className="mt-4 max-w-2xl leading-7 text-white/70">{c.examplesIntro}</p>
-      <div className="mt-9 grid gap-5 md:grid-cols-2 xl:grid-cols-4">{examples.map(item=><Link key={item.name} href={item.href} className="group overflow-hidden rounded-xl border border-white/15 bg-[#151515] hover:border-white/45">
+      <div className="mt-9 grid gap-5 md:grid-cols-2 xl:grid-cols-4">{examples.map(item=><Link key={item.name} href={item.href[lang]} className="group overflow-hidden rounded-xl border border-white/15 bg-[#151515] hover:border-white/45">
         <div className="relative aspect-[16/10] overflow-hidden"><Image src={item.image} alt={item.name} fill sizes="(min-width:768px) 30vw, 90vw" className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.035]"/></div>
-        <div className="p-5"><h3 className="flex items-center justify-between text-xl">{item.name}<ArrowUpRight size={17}/></h3><p className="mt-2 text-sm text-white/65">{item.detail}</p></div></Link>)}</div>
+        <div className="p-5"><h3 className="flex items-center justify-between text-xl">{item.name}<ArrowUpRight size={17}/></h3><p className="mt-2 text-sm text-white/65">{item.detail[lang]}</p></div></Link>)}</div>
     </div></section>
     <section className="border-t border-white/10 px-5 py-20 md:px-8"><div className="mx-auto max-w-7xl">
       <div className="flex items-start gap-4"><ShieldCheck size={26} className="mt-1 shrink-0 text-[#d6d6d6]"/><div className="max-w-4xl">
@@ -134,7 +139,7 @@ export function BusinessDevelopment(){
     </div></section>
     <section className="border-t border-white/10 px-5 pb-24 pt-20 md:px-8"><div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 md:flex-row md:items-center">
       <div><h2 className="text-3xl font-medium tracking-tight md:text-5xl">{c.finalTitle}</h2><p className="mt-4 max-w-2xl leading-7 text-white/70">{c.finalText}</p></div>
-      <Link href="/kontakt?usluga=Rozw%C3%B3j%20biznesu" className="brand-action inline-flex shrink-0 items-center gap-2 rounded-lg px-6 py-4 text-black">{c.cta}<ArrowUpRight size={18}/></Link>
+      <Link href={contact} className="brand-action inline-flex shrink-0 items-center gap-2 rounded-lg px-6 py-4 text-black">{c.cta}<ArrowUpRight size={18}/></Link>
     </div></section>
   </main>;
 }

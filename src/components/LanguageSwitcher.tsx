@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { CalendarDays, ChevronDown, Cookie, Mail, SkipForward } from "lucide-react";
 import { motion } from "framer-motion";
+import { cardevoCasePath } from "@/i18n/cardevo-case";
+import { growthLanguageRoutes } from "@/content/business-growth-routes";
 import { automationRoutes } from "@/content/automation-routes";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { englishToolboxItems, englishToolPath, localizedToolboxPath } from "@/lib/toolbox-en";
@@ -40,7 +42,9 @@ export function LanguageSwitcher() {
   const bilingualRoutes: Record<string,string> = {
     "/": "/en",
     "/case-studies": "/en/case-studies",
+    "/case-studies/cardevo": "/en/case-studies/cardevo",
     ...automationTranslations,
+    ...growthLanguageRoutes,
     "/blog": "/en/blog",
     "/rozwoj-biznesu": "/en/business",
     "/case-studies/re-energy-meta-ads": "/en/case-studies/re-energy-meta-ads",
@@ -107,6 +111,13 @@ export function LanguageSwitcher() {
     return null;
   };
   const switchLanguage = (next: "pl"|"en") => {
+    // Cardevo studies sit under two root layouts; use the explicit URL between them.
+    const current=window.location.pathname.replace(/\/$/,"");
+    if (current===cardevoCasePath.pl || current===cardevoCasePath.en) {
+      if (current!==cardevoCasePath[next]) window.location.assign(cardevoCasePath[next]);
+      else setLang(next);
+      return;
+    }
     const path = guideLanguagePath(next);
     // Do not show Polish content with an English-language toggle on a route without translation.
     if (path && path !== pathname) { setLang(next); router.push(path); return; }
@@ -118,8 +129,8 @@ export function LanguageSwitcher() {
   };
   useEffect(() => {
     if ((pathname.startsWith("/en/") || pathname==="/en") && lang !== "en") setLang("en");
-    if ((pathname.startsWith("/narzedzia") || pathname.startsWith("/poradniki") || pathname.startsWith("/blog") || pathname.startsWith("/realizacje/") || pathname in automationTranslations ||
-      ["/case-studies","/case-studies/re-energy-meta-ads","/reklamy-meta-ads-dla-firm",
+    if ((pathname.startsWith("/narzedzia") || pathname.startsWith("/poradniki") || pathname.startsWith("/blog") || pathname.startsWith("/realizacje/") || pathname in automationTranslations || pathname in growthLanguageRoutes ||
+      ["/case-studies","/case-studies/cardevo","/case-studies/re-energy-meta-ads","/reklamy-meta-ads-dla-firm",
        "/tworzenie-stron-internetowych","/crm-i-aplikacje-webowe","/marketing-i-reklamy","/rozwoj-biznesu","/cennik","/pakiety","/reklamy-online","/pozyskiwanie-klientow","/kontakt","/automatyzacja-leadow-i-sprzedazy"].includes(pathname)) &&
        lang !== "pl") setLang("pl");
   }, [pathname, lang, setLang]);

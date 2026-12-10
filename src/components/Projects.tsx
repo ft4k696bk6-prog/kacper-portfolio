@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { cardevoCasePath } from "@/i18n/cardevo-case";
 import { realizations } from "@/content/realizations";
 import { InteractiveImageAccordion } from "@/components/ui/interactive-image-accordion";
 
@@ -40,7 +41,7 @@ const realizationPreviews: Record<string, { pl: [string, string]; en: [string, s
 };
 
 function ProjectMark({title}:{title:string}) {
- const logo=/Isto Kebab/i.test(title)?"/images/brands/isto-kebab.svg":/Jalapeno/.test(title)?"/images/brands/jalapeno.jpg":/Re-energy/i.test(title)?"/images/brands/re-energy.png":/StarCars/.test(title)?"/images/brands/starcars.svg":/Gentlemen/.test(title)?"/images/brands/gentlemen.webp":null;
+ const logo=title==="Cardevo"?"/images/brands/cardevo.svg":/Isto Kebab/i.test(title)?"/images/brands/isto-kebab.svg":/Jalapeno/.test(title)?"/images/brands/jalapeno.jpg":/Re-energy/i.test(title)?"/images/brands/re-energy.png":/StarCars/.test(title)?"/images/brands/starcars.svg":/Gentlemen/.test(title)?"/images/brands/gentlemen.webp":null;
  if(logo)return <span className={"book-brand-logo "+(/Jalapeno/.test(title)?"book-jalapeno":"")}><Image src={logo} alt="" width={180} height={60}/></span>;
  if(/Motomizer/.test(title))return <span className="book-wordmark">MOTOMIZER</span>;
  const name=/Berni/.test(title)?"BERNI RUSH":/Unreal/.test(title)?"UNREAL ENGINE":/B-Code/.test(title)?"B-CODE":/CRM/.test(title)?"B-CRM":/BeatMarket/.test(title)?"BeatMarket":/leasing/i.test(title)?"LEASING":/MacBook/.test(title)?"KB / INTERACTIVE":"KB / PORTFOLIO";
@@ -49,15 +50,17 @@ function ProjectMark({title}:{title:string}) {
 export function Projects(){
  const {t,lang}=useLanguage();const [active,setActive]=useState("");const [filter,setFilter]=useState("Wszystko");
  const categories:Record<string,string>=lang==="pl"?{}:{"Wszystko":"All","Strony":"Websites","CRM i aplikacje":"CRM & apps","Marketing":"Marketing","Autorskie i eksperymenty":"Personal & experimental"};
+ const cardevoPath=cardevoCasePath[lang];
  const items=[
+ {title:"Cardevo",description:lang==="pl"?"Wejście produktu na rynek: ścieżka od kodu QR do karty w telefonie.":"Taking a loyalty product to market, from QR scan to a card in Wallet.",image:"/images/projects/cardevo-website-r2.jpg",href:cardevoPath,category:"CRM i aplikacje",demo:"https://cardevo.pl/"},
  ...t.projects.items.map(p=>({title:p.title,description:previewDescriptions[p.caseStudyUrl]?.[lang]??p.description,image:p.caseStudyUrl==="/case-studies/starcars"?"/images/projects/starcars-live-current.jpg":p.caseStudyUrl==="/case-studies/portfolio"?"/images/projects/portfolio-current-20261108.jpg":p.image.src,href:p.caseStudyUrl,category:/CRM|BeatMarket/.test(p.title)?"CRM i aplikacje":/Berni|Unreal|Portfolio/.test(p.title)?"Autorskie i eksperymenty":"Strony",demo:p.demoUrl})),
  ...realizations.map(p=>{
    const cover=realizationCovers[p.slug];
    const preview=realizationPreviews[p.slug]?.[lang];
    return {title:preview?.[0]??p.title,description:preview?.[1]??p.summary,image:cover?.image?.startsWith("https://")?cover.image:"/images/projects/"+(cover?.image??p.slug+"-chapter.jpg"),imageAlt:cover?.alt??"Zrzut strony z opisem realizacji: "+p.title,href:cover?.href??"/realizacje/"+p.slug,category:p.category,demo:""};
  })
- ].map(p=>({...p,previewMotion:(p.href==="/case-studies/starcars"||p.href==="/realizacje/isto-kebab-strona"?"site":undefined) as "site"|undefined,logoOnly:true,mark:<ProjectMark title={p.title}/>,editorial:p.href==="/realizacje/b-code"?{heading:lang==="pl"?"B-Code / narzędzie AI":"B-Code / AI tool",detail:lang==="pl"?"Integracja modeli AI o różnych rolach.":"AI models with different roles, connected in one app."}:p.category==="Marketing"?{heading:/StarCars/.test(p.title)?(lang==="pl"?"Film. Montaż.\nSocial media.":"Video. Editing.\nSocial media."):/Motomizer/.test(p.title)?(lang==="pl"?"Produkt. Marka.\nKomunikacja.":"Product. Brand.\nCommunication."):(lang==="pl"?"Treści. Kampanie.\nKomunikacja.":"Content. Campaigns.\nCommunication."),detail:p.description}:undefined})).sort((a,b)=>{
-   const order:Record<string,number>={"/case-studies/starcars":0,"/realizacje/isto-kebab-strona":1,"/case-studies/b-crm":2,"/case-studies/motomizer":3};
+ ].map(p=>({...p,previewMotion:(p.href==="/case-studies/starcars"||p.href==="/realizacje/isto-kebab-strona"?"site":undefined) as "site"|undefined,coverArtwork:(p.href===cardevoPath?"cardevo":undefined) as "cardevo"|undefined,logoOnly:true,mark:<ProjectMark title={p.title}/>,editorial:p.href==="/realizacje/b-code"?{heading:lang==="pl"?"B-Code / narzędzie AI":"B-Code / AI tool",detail:lang==="pl"?"Integracja modeli AI o różnych rolach.":"AI models with different roles, connected in one app."}:p.category==="Marketing"?{heading:/StarCars/.test(p.title)?(lang==="pl"?"Film. Montaż.\nSocial media.":"Video. Editing.\nSocial media."):/Motomizer/.test(p.title)?(lang==="pl"?"Produkt. Marka.\nKomunikacja.":"Product. Brand.\nCommunication."):(lang==="pl"?"Treści. Kampanie.\nKomunikacja.":"Content. Campaigns.\nCommunication."),detail:p.description}:undefined})).sort((a,b)=>{
+   const order:Record<string,number>={"/case-studies/starcars":0,"/realizacje/isto-kebab-strona":1,"/case-studies/b-crm":2,[cardevoPath]:2.1,"/case-studies/motomizer":3};
    return (order[a.href]??3)-(order[b.href]??3);
  });
  const filtered=items.filter(p=>filter==="Wszystko"||p.category===filter);

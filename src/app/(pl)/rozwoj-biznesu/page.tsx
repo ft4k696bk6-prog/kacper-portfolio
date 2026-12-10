@@ -14,5 +14,5 @@ export const metadata:Metadata={
 };
 
 export default function BusinessDevelopmentPage(){
-  return <BusinessDevelopment/>;
+  return <BusinessDevelopment lang="pl"/>;
 }

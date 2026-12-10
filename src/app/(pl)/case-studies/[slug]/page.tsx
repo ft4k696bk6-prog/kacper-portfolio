@@ -35,6 +35,7 @@ export async function generateMetadata({
     title: { absolute: seoTitle(`${study.title} – realizacja`) },
     description: seoDescription(study.summary, "Zakres wdrożenia, funkcje, technologie i efekty projektu."),
     alternates: {
+      ...(study.slug === "cardevo" ? {languages:{"pl-PL":"/case-studies/cardevo",en:"/en/case-studies/cardevo"}} : {}),
       canonical: `${siteUrl}/case-studies/${study.slug}`,
     },
     twitter: {

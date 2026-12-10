@@ -42,7 +42,7 @@ export function CaseStudyPage({ slug, relatedServices }: CaseStudyPageProps) {
     return (
       <main className="site-page min-h-screen bg-[var(--brand-black)] px-5 py-32 text-white md:px-8">
         <div className="mx-auto max-w-4xl">
-          <BackLink label={t.caseStudies.projectsBackLabel} />
+          <BackLink label={t.caseStudies.projectsBackLabel} href={slug==="cardevo"&&lang==="en"?"/en#projects":undefined} />
           <h1 className="mt-10 text-4xl md:text-5xl">{t.caseStudies.notFoundTitle}</h1>
           <p className="mt-4 text-white">{t.caseStudies.notFoundDescription}</p>
         </div>
@@ -53,7 +53,7 @@ export function CaseStudyPage({ slug, relatedServices }: CaseStudyPageProps) {
   return (
     <main className="site-page min-h-screen bg-[var(--brand-black)] px-5 py-28 text-white md:px-8">
       <div className="mx-auto max-w-6xl">
-        <BackLink label={t.caseStudies.projectsBackLabel} />
+        <BackLink label={t.caseStudies.projectsBackLabel} href={slug==="cardevo"&&lang==="en"?"/en#projects":undefined} />
 
         <section className="py-12">
           <p className="brand-eyebrow text-sm uppercase tracking-[0.28em] text-white">
@@ -76,6 +76,13 @@ export function CaseStudyPage({ slug, relatedServices }: CaseStudyPageProps) {
               >
                 <ExternalLink className="h-4 w-4" />
                 {study.liveLabel || t.caseStudies.liveDemoLabel}
+              </a>
+            )}
+            {slug === "cardevo" && (
+              <a href="https://app.cardevo.pl/zapis/01a24d66-1bde-7ea0-85b0-82b301283afa" target="_blank" rel="noopener noreferrer"
+                className="glass-action inline-flex items-center gap-2 rounded-md border border-white/15 px-5 py-3 text-sm text-white transition-colors hover:border-[var(--brand-accent)]">
+                <ExternalLink className="h-4 w-4" aria-hidden="true"/>
+                {lang === "pl" ? "Zobacz działające demo" : "Try the live demo"}
               </a>
             )}
             {study.repoUrl && (
@@ -198,19 +205,19 @@ export function CaseStudyPage({ slug, relatedServices }: CaseStudyPageProps) {
         )}
 
         <div className="mt-8">
-          <BackLink label={t.caseStudies.projectsBackLabel} />
+          <BackLink label={t.caseStudies.projectsBackLabel} href={slug==="cardevo"&&lang==="en"?"/en#projects":undefined} />
         </div>
       </div>
     </main>
   );
 }
 
-function BackLink({ label }: { label: string }) {
+function BackLink({ label, href = "/#projects" }: { label: string; href?: string }) {
   return (
     <button
       type="button"
       onClick={() => {
-        window.location.assign("/#projects");
+        window.location.assign(href);
       }}
       className="brand-outline inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm transition-all hover:-translate-y-0.5"
     >
