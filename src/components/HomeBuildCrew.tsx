@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { RotateCcw } from "lucide-react";
+import { playHeroScramble } from "@/lib/hero-scramble";
 
 declare global {
   interface Window {
@@ -19,12 +20,15 @@ export function HomeBuildCrew({ lang }: { lang: "pl" | "en" }) {
     let frame = 0;
     const initialPath = location.pathname;
     let started = false;
+    let opening = false;
+    let cancelOpening = () => {};
     const sync = () => {
       const armed = root.dataset.homeIntro === "armed";
+      if (!armed) cancelOpening();
       setPlaying(armed || Boolean(window.BuildCrew?.isRunning()));
       setAvailable(!reduced.matches && typeof Element.prototype.animate === "function");
     };
-    const stop = () => { window.dispatchEvent(new Event("homecrew:skip")); };
+    const stop = () => { cancelOpening(); window.dispatchEvent(new Event("homecrew:skip")); };
     const start = () => {
       const crew = window.BuildCrew;
       if (!crew || root.dataset.homeIntro !== "armed") { sync(); return; }
@@ -33,11 +37,26 @@ export function HomeBuildCrew({ lang }: { lang: "pl" | "en" }) {
         sync();
         return;
       }
-      root.dataset.homeIntro = "running";
-      crew.start();
-      started = crew.isRunning();
-      if (!started) stop();
-      sync();
+      if (opening) return;
+      opening = true;
+      const beginCrew = () => {
+        if (root.dataset.homeIntro !== "armed" || reduced.matches) {
+          stop();
+          sync();
+          return;
+        }
+        root.dataset.homeIntro = "running";
+        crew.start();
+        started = crew.isRunning();
+        if (!started) stop();
+        sync();
+      };
+      const heading = document.getElementById("hero-title");
+      if (!heading || document.hidden) { beginCrew(); return; }
+      // Reveal the headline once, before the existing crew builds the rest.
+      heading.dataset.heroIntroVisible = "";
+      crew.show(heading);
+      cancelOpening = playHeroScramble(heading, beginCrew);
     };
     const schedule = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(start); };
     const preference = () => { if (reduced.matches) stop(); sync(); };
@@ -54,6 +73,7 @@ export function HomeBuildCrew({ lang }: { lang: "pl" | "en" }) {
 
     return () => {
       cancelAnimationFrame(frame);
+      cancelOpening();
       stateChanges.disconnect();
       window.removeEventListener("homecrew:loaded", schedule);
       window.removeEventListener("buildcrew:done", sync);
