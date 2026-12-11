@@ -17,6 +17,7 @@ import { OfferCards } from "./OfferCards";
 import { commercialServiceDetails } from "@/content/commercial-services";
 import styles from "./HomeStudio.module.css";
 import { HomeBuildCrew } from "./HomeBuildCrew";
+import { TechnicalProfile } from "./TechnicalProfile";
 
 const tileClasses = {
   starCars: [styles.heroTile, styles.tileStarCars].join(" "),
@@ -190,6 +191,10 @@ export function HomeStudio() {
         <p className={styles.location}>{c.location}</p><div className={styles.textLinks}><a href={t.contact.github} target="_blank" rel="noopener noreferrer"><Github size={15}/>GitHub</a><a href={t.contact.linkedin} target="_blank" rel="noopener noreferrer"><Linkedin size={15}/>LinkedIn</a></div>
       </div>
       <div className={styles.calendar}><LeadContactForm english={lang === "en"} buildCrew globalTrigger/><Link href={lang==="en"?"/en/contact":"/kontakt"} data-build="fade" className="mt-5 inline-flex items-center gap-2 text-sm text-white/85 underline underline-offset-4">{lang === "pl" ? "Wolisz umówić rozmowę w kalendarzu?" : "Prefer to book a call?"} <ArrowRight size={16}/></Link></div>
+    </section>
+    <section id="technical-profile" className={styles.section} aria-labelledby="technical-profile-heading">
+      <h2 id="technical-profile-heading">{lang === "en" ? "Technical profile" : "Profil techniczny"}</h2>
+      <TechnicalProfile lang={lang}/>
     </section>
   </main>;
 }
