@@ -12,7 +12,7 @@ const sections=[
   "Jeżeli kontakt dotyczy konkretnej współpracy realizowanej przez inną firmę, zakres odpowiedzialności za dane zostanie wyjaśniony przed jej rozpoczęciem."
  ]},
  {title:"2. Jakie dane i w jakim celu?",paragraphs:[
-  "Formularz kontaktowy zbiera imię i nazwisko, adres e-mail, opcjonalną nazwę firmy, wybraną usługę i treść zapytania. Służą one wyłącznie do odbioru i obsługi wiadomości, przygotowania odpowiedzi lub propozycji współpracy.",
+  "W zapytaniu telefonicznym zapisujemy numer telefonu i wybrany temat w momencie, gdy prosisz o oddzwonienie, jeszcze przed opcjonalnym uzupełnieniem imienia i szczegółów. Dotychczasowe formularze mogą również zawierać adres e-mail i nazwę firmy. Służą one wyłącznie do odbioru i obsługi wiadomości, przygotowania odpowiedzi lub propozycji współpracy.",
   "Podstawą przetwarzania jest podejmowanie działań na żądanie osoby przed zawarciem umowy (art. 6 ust. 1 lit. b RODO) albo prawnie uzasadniony interes administratora w obsłudze korespondencji i zabezpieczeniu przed nadużyciami (art. 6 ust. 1 lit. f RODO), zależnie od charakteru zgłoszenia.",
   "Podanie danych jest dobrowolne, lecz bez danych do odpowiedzi może nie być możliwe obsłużenie zapytania."
  ]},

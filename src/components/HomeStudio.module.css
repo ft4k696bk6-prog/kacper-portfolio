@@ -308,3 +308,32 @@
 @media(prefers-reduced-motion:reduce) {
  .cardevoArtwork,.cardevoCutout::after {animation:none!important}
 }
+
+
+/* Larger Wallet cutout; keep the other three tiles and portrait intact. */
+.tileCardevo{left:1%;width:50%;top:calc(5% + 37cqw / 1.6 + 45px);bottom:calc(1% + 42cqw / 1.6 + 45px);z-index:4}
+.cardevoArtwork{width:min(100%,150cqh);transform:perspective(850px) rotateY(-12deg) rotateX(5deg) rotateZ(-6deg);filter:drop-shadow(0 13px 16px #000b) drop-shadow(0 0 12px #ffffff26)}
+.cardevoCutout img{filter:brightness(.94) saturate(.98)}
+.tileCardevo:is(:hover,:focus-visible) .cardevoCutout img{filter:brightness(1.05) saturate(1)}
+@media(prefers-reduced-motion:no-preference){
+ .cardevoArtwork{animation:walletFloat 7.5s cubic-bezier(.45,.05,.55,.95) -2s infinite}
+ .cardevoCutout::after{inset:0 auto 0 30%;width:19%;background:linear-gradient(107deg,transparent 5%,#ffffff18 35%,#ffffff65 50%,#ffffff18 65%,transparent 95%);mix-blend-mode:screen;animation:walletSheen 8s ease-in-out -2.2s infinite;translate:-120% 0}
+}
+@keyframes walletFloat{0%,100%{translate:0 1px}50%{translate:0 -8px}}
+@keyframes walletSheen{0%,28%{translate:-120% 0;opacity:0}32%{opacity:1}55%{translate:390% 0;opacity:1}60%,100%{translate:390% 0;opacity:0}}
+@media(min-width:768px) and (max-width:1023px){.tileCardevo{width:49%;top:calc(9% + 37cqw / 1.6 + 38px);bottom:calc(2% + 42cqw / 1.6 + 38px)}}
+@media(max-width:767px) and (orientation:portrait){
+ .heroScene{height:clamp(535px,154vw,690px);margin-top:-35px}
+ .tileStarCars{top:10%;left:0;width:45%}
+ .tileIsto{top:17%;right:0;width:35%}
+ .tileCardevo{left:1%;width:56%;top:calc(10% + 45cqw / 1.6 + 40px);bottom:calc(1% + 53cqw / 1.6 + 40px)}
+ .cardevoArtwork{width:min(100%,150cqh);transform:perspective(700px) rotateY(-9deg) rotateX(4deg) rotateZ(-6deg)}
+}
+@media(max-width:767px) and (orientation:landscape) and (max-height:500px){.heroScene{height:370px}.tileCardevo{width:48%;top:calc(7% + 39cqw / 1.6 + 36px);bottom:calc(45cqw / 1.6 + 36px)}}
+@media(prefers-reduced-motion:reduce){.cardevoArtwork,.cardevoCutout::after{animation:none!important}}
+
+/* Exact five-card fan from the project screenshot, clipped to its silhouette. */
+.cardevoArtwork{aspect-ratio:1230 / 612}
+.cardevoCutout{inset:0 auto auto -11.06%;width:121.95%;aspect-ratio:1500 / 913;transform:translateY(-29.68%);clip-path:polygon(9.1% 46%,9.5% 44.6%,18.5% 43.5%,18.1% 36%,18.5% 34.1%,19.5% 33.3%,36% 32.8%,36% 31.7%,36.7% 30.3%,38% 29.7%,62.3% 29.7%,63.5% 30.5%,64.1% 31.8%,80.9% 31.8%,82% 32.9%,82.2% 34.5%,81.7% 43%,90.3% 43.8%,91.1% 45%,91.2% 46.5%,87% 94.2%,86.1% 95.9%,79.2% 93.4%,78.8% 95%,77.5% 95.3%,64% 91.1%,38% 91.1%,22.5% 96.6%,21.5% 96%,20.8% 93.1%,14.3% 96.4%,13.4% 95.8%)}
+.cardevoCutout img{filter:none}
+.cardevoArtwork{width:min(100%,165cqh)}

@@ -106,7 +106,13 @@ export function CaseStudyPage({ slug, relatedServices }: CaseStudyPageProps) {
               study.images.length > 1 ? "lg:grid-cols-2" : "",
             ].join(" ")}
           >
-            {study.images.map((image, index) => (
+            {study.images.map((image, index) => image.src === "/images/projects/cardevo-coffee-wallet.jpg" ? (
+              <div key={image.src} className="cardevo-coffee-display">
+                <div className="cardevo-coffee-crop">
+                  <Image src={image.src} alt={image.alt} width={1120} height={1341} sizes="(min-width:1024px) 510px, 100vw" className="cardevo-coffee-image"/>
+                </div>
+              </div>
+            ) : (
               <div
                 key={image.src}
                 className={[

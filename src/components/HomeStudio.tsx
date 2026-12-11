@@ -36,7 +36,7 @@ export function HomeStudio() {
         </div>
         <p className={styles.intro} data-build>{c.intro}</p>
         <div className={styles.actions}>
-          <a className={styles.primary} href="#contact" data-build>{c.call}<ArrowUpRight size={18}/></a>
+          <a className={styles.primary} href="#contact" data-build onClick={event=>{event.preventDefault();window.dispatchEvent(new Event("bernecki:open-contact"))}}>{c.call}<ArrowUpRight size={18}/></a>
           <a className={styles.secondary} href="#projects" data-build>{c.projects}<ArrowUpRight size={18}/></a>
           <Link className={styles.secondary} href={lang === "en" ? "/en/services/websites" : "/tworzenie-stron-internetowych"} data-build>
             {lang === "pl" ? "Strony i landing page" : "Websites and landing pages"}<ArrowUpRight size={18}/>
@@ -64,7 +64,7 @@ export function HomeStudio() {
         <Link data-build="none" href={cardevoCasePath[lang]} className={styles.tileCardevo} data-portfolio-tile="cardevo" aria-label={lang === "pl" ? "Zobacz projekt Cardevo" : "View Cardevo project"}>
           <div className={styles.cardevoArtwork} data-portfolio-art="cardevo">
             <div className={styles.cardevoCutout}>
-              <Image src="/images/projects/cardevo-wallet-art.webp" alt="" width={2172} height={724} sizes="(min-width:1024px) 350px, 240px" draggable={false} loading="eager"/>
+              <Image src="/images/projects/cardevo-website-r2.jpg" alt="" width={1500} height={913} sizes="(min-width:1024px) 350px, 240px" draggable={false} loading="eager"/>
             </div>
           </div>
         </Link>
@@ -189,7 +189,7 @@ export function HomeStudio() {
         <ContactReveal plain copy={{...t.contact.reveal,phoneButton:c.phone,emailButton:c.email}}/>
         <p className={styles.location}>{c.location}</p><div className={styles.textLinks}><a href={t.contact.github} target="_blank" rel="noopener noreferrer"><Github size={15}/>GitHub</a><a href={t.contact.linkedin} target="_blank" rel="noopener noreferrer"><Linkedin size={15}/>LinkedIn</a></div>
       </div>
-      <div className={styles.calendar}><LeadContactForm english={lang === "en"} buildCrew/><Link href={lang==="en"?"/en/contact":"/kontakt"} data-build="fade" className="mt-5 inline-flex items-center gap-2 text-sm text-white/85 underline underline-offset-4">{lang === "pl" ? "Wolisz umówić rozmowę w kalendarzu?" : "Prefer to book a call?"} <ArrowRight size={16}/></Link></div>
+      <div className={styles.calendar}><LeadContactForm english={lang === "en"} buildCrew globalTrigger/><Link href={lang==="en"?"/en/contact":"/kontakt"} data-build="fade" className="mt-5 inline-flex items-center gap-2 text-sm text-white/85 underline underline-offset-4">{lang === "pl" ? "Wolisz umówić rozmowę w kalendarzu?" : "Prefer to book a call?"} <ArrowRight size={16}/></Link></div>
     </section>
   </main>;
 }
