@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { ArrowRight, ArrowLeft, X, Check, Loader2 } from 'lucide-react';
 import type { AutomationKind } from '@/content/automation-routes';
 import { trackLeadEvent } from '@/lib/lead-analytics';
 import './lead-contact-dialog.css';
@@ -71,6 +73,8 @@ async function post(phase:Phase,session:Session,payload:Record<string,unknown>){
 }
 function GuidedDialog({initialService='',initialMessage='',english=false,buildCrew=false,workflow,autoOpen=false,globalTrigger=false,standalone=false}:Props){
  const t=copy[english?'en':'pl'];
+ const reduced=useReducedMotion();
+ const direction=useRef(1);
  const [open,setOpen]=useState(false),[step,setStep]=useState<1|2|3|4>(1);
  const [service,setService]=useState(''),[phone,setPhone]=useState(''),[category,setCategory]=useState(''),[name,setName]=useState(''),[detail,setDetail]=useState('');
  const [context,setContext]=useState(initialMessage.slice(0,1800)),[busy,setBusy]=useState(false),[error,setError]=useState('');
@@ -120,7 +124,7 @@ function GuidedDialog({initialService='',initialMessage='',english=false,buildCr
  // eslint-disable-next-line react-hooks/exhaustive-deps
  },[globalTrigger,standalone,step,initialService,initialMessage]);
  useEffect(()=>{if(open&&dialog.current&&!dialog.current.open)dialog.current.showModal()},[open]);
- useEffect(()=>{if(open)heading.current?.focus({preventScroll:true})},[open,step]);
+ useEffect(()=>{if(open){if(dialog.current)dialog.current.scrollTop=0;heading.current?.focus({preventScroll:true})}},[open,step]);
  function close(){if(!lock.current)dialog.current?.close()}
  function closed(){
   setOpen(false);
@@ -128,7 +132,7 @@ function GuidedDialog({initialService='',initialMessage='',english=false,buildCr
   if(step===4)reset();
   requestAnimationFrame(()=>{if(returnFocus.current?.isConnected)returnFocus.current.focus()});
  }
- function choose(s:string){setService(s);setStep(2);setError('')}
+ function choose(s:string){direction.current=1;setService(s);setStep(2);setError('')}
  function payload(s:string){return {service:serviceValue(service),category:categoryValue(s,service),context}}
  async function capture(event:FormEvent<HTMLFormElement>){
   event.preventDefault();
@@ -143,7 +147,7 @@ function GuidedDialog({initialService='',initialMessage='',english=false,buildCr
    if(remaining>0)await new Promise(r=>setTimeout(r,remaining));
    const botProof=await proof();
    await post('capture',current,{service:serviceValue(service),phone:n,context,website,privacy:true,elapsedMs:Date.now()-current.startedAt,botProof,referrer:document.referrer,attribution:attributionData()});
-   capturedRef.current=true;setCaptured(true);setPhone('');setStep(3);
+   capturedRef.current=true;setCaptured(true);setPhone('');direction.current=1;setStep(3);
    captureAnalytics(current.requestId,workflow);
 
   }catch{setError(t.error);failAnalytics()}
@@ -164,46 +168,48 @@ function GuidedDialog({initialService='',initialMessage='',english=false,buildCr
   lock.current=true;setBusy(true);setError('');
   try{
    await post('details',session.current,{...payload(category),name:name.trim(),detail:detail.trim()});
-   setName('');setDetail('');setStep(4);
+   setName('');setDetail('');direction.current=1;setStep(4);
   }catch{setError(t.error)}
   finally{lock.current=false;setBusy(false)}
  }
  return <>
  {!standalone&&<div className="sc-quote-launcher" data-build={buildCrew?'fade':undefined}>
   <p className="sc-quote-kicker">{BRAND}</p><h2>{t.launcher}</h2><p>{t.launcherBody}</p>
-  <button type="button" className="sc-quote-primary" onClick={()=>show()}>{english?'Choose a topic':'Wybierz temat i poproś o kontakt'} <span aria-hidden="true">↗</span></button>
+  <button type="button" className="sc-quote-primary" onClick={()=>show()}>{english?'Choose a topic':'Wybierz temat i poproś o kontakt'} <ArrowRight size={17} aria-hidden="true"/></button>
  </div>}
  <dialog ref={dialog} className="sc-quote-dialog" aria-labelledby={titleId} onClose={closed} onCancel={e=>{if(lock.current)e.preventDefault()}}>
-  <div className="sc-quote-inner">
-   <header className="sc-quote-top"><span className="sc-quote-kicker"><span aria-hidden="true"/>{BRAND}</span><button type="button" className="sc-quote-close" aria-label={english?'Close':'Zamknij okno'} onClick={close} disabled={busy}>×</button></header>
-   {step!==4&&<div className="sc-quote-progress" aria-label={(english?'Step ':'Krok ')+step+'/3'}><div className="sc-quote-progress-bars" aria-hidden="true">{[1,2,3].map(n=><span key={n} data-active={n<=step}/>)}</div><span>{step} / 3</span></div>}
+  <motion.div className="sc-quote-inner" initial={false} animate={open?{opacity:1,y:0,scale:1}:{opacity:0,y:reduced?0:12,scale:reduced?1:.985}} transition={{duration:reduced?0:.26,ease:[.16,1,.3,1]}}>
+   <header className="sc-quote-top"><span className="sc-quote-kicker"><span className="sc-quote-monogram" aria-hidden="true">KB</span>{BRAND}</span><button type="button" className="sc-quote-close" aria-label={english?'Close':'Zamknij okno'} onClick={close} disabled={busy}><X size={19} strokeWidth={1.6} aria-hidden="true"/></button></header>
+   {step!==4&&<div className="sc-quote-progress"><span className="sc-quote-count">{english?'STEP':'KROK'} 0{step} <span>/ 03</span></span><span>{(english?['Your goal','Your phone','Details']:['Twój cel','Kontakt','Szczegóły'])[step-1]}</span><div className="sc-quote-progress-bars" role="progressbar" aria-label={english?'Progress':'Postęp'} aria-valuemin={0} aria-valuemax={3} aria-valuenow={step}><motion.span initial={false} animate={{width:(step/3*100)+'%'}} transition={{duration:reduced?0:.32,ease:[.16,1,.3,1]}}/></div></div>}
+   <motion.div key={step} className="sc-quote-stage" initial={{opacity:reduced?1:0,x:reduced?0:direction.current*15}} animate={{opacity:1,x:0}} transition={{duration:reduced?0:.26,ease:[.16,1,.3,1]}}>
    {step===1&&<div key="need" className="sc-quote-step"><h2 id={titleId} ref={heading} tabIndex={-1}>{t.title}</h2><p>{t.intro}</p><div className="sc-quote-options">
-    {requested&&<button type="button" className="sc-quote-option" onClick={()=>choose('custom:'+requested)}><span><strong>{english?englishOptions[requested]||requested:requested}</strong><small>{english?'Selected service':'Wybrana usługa'}</small></span><span aria-hidden="true">↗</span></button>}
-    {SERVICES.map(s=><button type="button" key={s.id} className="sc-quote-option" onClick={()=>choose(s.id)}><span><strong>{english?s.en:s.pl}</strong>{!english&&<small>{s.desc}</small>}</span><span aria-hidden="true">↗</span></button>)}
+    {requested&&<motion.button type="button" className="sc-quote-option sc-quote-requested" whileTap={reduced?undefined:{scale:.98}} onClick={()=>choose('custom:'+requested)}><span><strong>{english?englishOptions[requested]||requested:requested}</strong><small>{english?'Selected service':'Wybrana usługa'}</small></span></motion.button>}
+    {SERVICES.map((s,i)=><motion.button type="button" key={s.id} className="sc-quote-option" whileHover={reduced?undefined:{y:-2}} whileTap={reduced?undefined:{scale:.98}} transition={{type:"spring",stiffness:420,damping:28}} onClick={()=>choose(s.id)}><span className="sc-quote-index" aria-hidden="true">0{i+1}</span><span><strong>{english?s.en:s.pl}</strong>{!english&&<small>{s.desc}</small>}</span></motion.button>)}
    </div></div>}
-   {step===2&&<div key="phone" className="sc-quote-step"><div className="sc-quote-summary">✓ {currentLabel}</div><h2 id={titleId} ref={heading} tabIndex={-1}>{t.phone}</h2><p>{benefit(service,english)}</p>
+   {step===2&&<div key="phone" className="sc-quote-step"><div className="sc-quote-summary"><Check size={15} aria-hidden="true"/> {currentLabel}</div><h2 id={titleId} ref={heading} tabIndex={-1}>{t.phone}</h2><p>{benefit(service,english)}</p>
     <form className="sc-quote-form" onSubmit={e=>void capture(e)}>
      <input name="website" type="text" tabIndex={-1} autoComplete="off" className="sc-quote-honey" aria-hidden="true"/>
      <label className="sc-quote-field"><span>{english?'Phone number':'Numer telefonu'}</span><input type="tel" inputMode="tel" autoComplete="tel" name="phone" required maxLength={40} placeholder={english?'+48 500 000 000':'500 000 000'} value={phone} onChange={e=>setPhone(e.target.value)} disabled={busy}/></label>
      <p className="sc-quote-privacy">{t.consent} <a href={english?'/en/privacy':'/polityka-prywatnosci'} target="_blank" rel="noopener noreferrer">{t.privacy}</a>.</p>
      {error&&<p role="alert" className="sc-quote-error">{error}</p>}
-     <button type="submit" className="sc-quote-primary" disabled={busy}>{busy?t.saving:t.cta}<span aria-hidden="true">↗</span></button>
+     <button type="submit" className="sc-quote-primary" disabled={busy}>{busy?t.saving:t.cta}{busy?<Loader2 className="sc-quote-spinner" size={17} aria-hidden="true"/>:<ArrowRight size={17} aria-hidden="true"/>}</button>
     </form>
    </div>}
    {step===3&&<div key="details" className="sc-quote-step">
-    <div role="status" className="sc-quote-summary">✓ {t.saved}</div><h2 id={titleId} ref={heading} tabIndex={-1}>{t.third}</h2><p>{t.thirdIntro}</p>
-    <div className="sc-quote-vehicle-grid">{categories(service).map(([pl,en])=><button type="button" className="sc-quote-vehicle" key={pl} aria-pressed={category===pl} disabled={busy} onClick={()=>void pickCategory(pl)}>{english?en:pl}{category===pl&&categorySaved&&<span aria-hidden="true">✓</span>}</button>)}</div>
+    <div role="status" className="sc-quote-summary sc-quote-saved"><Check size={17} aria-hidden="true"/> {t.saved}</div><h2 id={titleId} ref={heading} tabIndex={-1}>{t.third}</h2><p>{t.thirdIntro}</p>
+    <div className="sc-quote-vehicle-grid">{categories(service).map(([pl,en])=><button type="button" className="sc-quote-vehicle" key={pl} aria-pressed={category===pl} disabled={busy} onClick={()=>void pickCategory(pl)}>{english?en:pl}{category===pl&&categorySaved&&<Check size={15} aria-hidden="true"/>}</button>)}</div>
     <form className="sc-quote-form" onSubmit={e=>void finish(e)}>
      <label className="sc-quote-field"><span>{t.name} <small>({t.optional})</small></span><input name="name" autoComplete="given-name" maxLength={90} value={name} onChange={e=>setName(e.target.value)} disabled={busy}/></label>
      <label className="sc-quote-field"><span>{t.detail} <small>({t.optional})</small></span><input name="details" maxLength={500} placeholder={t.placeholder} value={detail} onChange={e=>setDetail(e.target.value)} disabled={busy}/></label>
      {error&&<p role="alert" className="sc-quote-error">{error}</p>}
-     <button type="submit" className="sc-quote-primary" disabled={busy||!category}>{busy?t.saving:t.done}<span aria-hidden="true">↗</span></button>
+     <button type="submit" className="sc-quote-primary" disabled={busy||!category}>{busy?t.saving:t.done}{busy?<Loader2 className="sc-quote-spinner" size={17} aria-hidden="true"/>:<ArrowRight size={17} aria-hidden="true"/>}</button>
     </form>
     <button type="button" className="sc-quote-skip" disabled={busy} onClick={close}>{t.skip}</button>
    </div>}
-   {step===4&&<div className="sc-quote-success" role="status"><span className="sc-quote-check" aria-hidden="true">✓</span><h2 id={titleId} ref={heading} tabIndex={-1}>{t.success}</h2><p>{t.saved}</p><button type="button" className="sc-quote-primary" onClick={close}>{t.close} <span aria-hidden="true">↗</span></button></div>}
-   {step===2&&!captured&&<footer className="sc-quote-bottom"><button type="button" onClick={()=>{setError('');setStep(1)}} disabled={busy}>← {t.back}</button></footer>}
-  </div>
+   {step===4&&<div className="sc-quote-success" role="status"><span className="sc-quote-check" aria-hidden="true"><Check size={26}/></span><h2 id={titleId} ref={heading} tabIndex={-1}>{t.success}</h2><p>{t.saved}</p><button type="button" className="sc-quote-primary" onClick={close}>{t.close} <ArrowRight size={17} aria-hidden="true"/></button></div>}
+   </motion.div>
+   {step===2&&!captured&&<footer className="sc-quote-bottom"><button type="button" onClick={()=>{direction.current=-1;setError('');setStep(1)}} disabled={busy}><ArrowLeft size={15} aria-hidden="true"/> {t.back}</button></footer>}
+  </motion.div>
  </dialog>
  </>;
 }

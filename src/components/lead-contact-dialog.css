@@ -91,3 +91,54 @@ html:has(.sc-quote-dialog[open]) { overflow: hidden; overscroll-behavior: none; 
 .sc-quote-launcher h2 { font-size:clamp(24px,4vw,34px); line-height:1.13; font-weight:650; letter-spacing:-.04em; }
 .sc-quote-launcher p:not(.sc-quote-kicker) { color:var(--text-secondary,#ccc); font-size:15px; line-height:1.6; }
 @media(max-width:600px){.sc-quote-dialog{width:100%;border-radius:18px 18px 0 0}}
+
+
+/* Compact silver onboarding: no emoji, animated steps, real SVG controls. */
+.sc-quote-dialog{width:min(calc(100% - 32px),592px);max-height:calc(100dvh - 40px);margin:auto;border:1px solid #ffffff2e;border-radius:22px;background:linear-gradient(155deg,#1c1c1c,#111 42%);box-shadow:0 28px 100px #000b,inset 0 1px 0 #ffffff12;color-scheme:dark;animation:none!important}
+.sc-quote-dialog::backdrop{background:#000b;backdrop-filter:blur(9px)}
+.sc-quote-inner{padding:clamp(20px,4vw,32px);min-width:0}
+.sc-quote-kicker{font-size:12px;letter-spacing:.045em;font-weight:600;gap:10px}
+.sc-quote-kicker>.sc-quote-monogram{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border:1px solid #fff3;border-radius:8px;background:transparent;color:#eee;font-size:11px;font-weight:500;letter-spacing:-.03em}
+.sc-quote-close{display:grid;place-items:center;transition:background .18s,border-color .18s}
+.sc-quote-close:hover{background:#fff1;border-color:#fff5}
+.sc-quote-progress{display:grid;grid-template-columns:1fr auto;gap:9px;margin:20px 0 22px}
+.sc-quote-count{font-size:10px;letter-spacing:.14em;font-weight:650;font-variant-numeric:tabular-nums;color:#e6e6e6}
+.sc-quote-count>span{color:#888}
+.sc-quote-progress-bars{grid-column:1/-1;display:block;position:relative;overflow:hidden;height:3px;border-radius:4px;background:#ffffff17}
+.sc-quote-progress-bars>span{position:absolute;height:100%;left:0;top:0;background:linear-gradient(90deg,#858585,#f4f4f4);border-radius:4px}
+.sc-quote-stage{min-width:0}
+.sc-quote-step{animation:none!important}
+.sc-quote-step h2,.sc-quote-success h2{font-size:clamp(26px,5.5vw,36px);font-weight:620;line-height:1.12;text-wrap:balance}
+.sc-quote-step p,.sc-quote-success p{font-size:14px}
+.sc-quote-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:3px}
+.sc-quote-option{min-width:0;min-height:110px;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:9px;padding:13px;border-radius:12px;background:linear-gradient(155deg,#222,#171717);transition:background .2s,border-color .2s,box-shadow .2s}
+.sc-quote-option>.sc-quote-index{font-variant-numeric:tabular-nums;font-size:10px;letter-spacing:.1em;color:#969696;font-weight:500}
+.sc-quote-option>span:last-child{display:block;min-width:0;width:100%;font-size:inherit;color:inherit}
+.sc-quote-option strong{font-size:15px;font-weight:600;line-height:1.25;letter-spacing:-.015em;overflow-wrap:anywhere}
+.sc-quote-option small{font-size:11px;line-height:1.4;color:#b1b1b1;font-weight:400}
+.sc-quote-option:is(:hover,:focus-visible){background:linear-gradient(155deg,#2c2c2c,#1c1c1c);border-color:#ffffff73;box-shadow:0 5px 16px #0005,inset 0 1px 0 #ffffff10}
+.sc-quote-requested{grid-column:1/-1;min-height:62px}
+.sc-quote-summary{border:1px solid #ffffff20;border-radius:7px;justify-self:start;max-width:100%;padding:7px 10px}
+.sc-quote-saved{font-weight:600;background:#ffffff08}
+.sc-quote-summary svg,.sc-quote-primary svg,.sc-quote-vehicle svg{flex-shrink:0}
+.sc-quote-field input{min-width:0;background:#0d0d0d;transition:border-color .2s,box-shadow .2s}
+.sc-quote-field input[type=tel]{font-size:23px;letter-spacing:.035em;font-variant-numeric:tabular-nums;min-height:62px}
+.sc-quote-field input:focus{border-color:#cfcfcf;box-shadow:0 0 0 3px #ffffff12}
+.sc-quote-primary{background:linear-gradient(108deg,#bcbcbc,#efefef 54%,#d1d1d1);color:#141414;font-size:14px;min-height:52px;border:1px solid #fff6;transition:box-shadow .2s,filter .2s}
+.sc-quote-primary:not(:disabled):hover{filter:brightness(1.09);box-shadow:0 4px 18px #fff2}
+.sc-quote-bottom button{display:inline-flex;align-items:center;gap:7px}
+.sc-quote-spinner{animation:sc-quote-spin .8s linear infinite}
+@keyframes sc-quote-spin{to{transform:rotate(360deg)}}
+@media(max-width:600px){
+ .sc-quote-dialog{width:calc(100% - 20px);max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 24px);margin:auto auto max(10px,env(safe-area-inset-bottom,0px));border-radius:18px;border-bottom:1px solid #ffffff2e}
+ .sc-quote-inner{padding:17px}
+ .sc-quote-progress{margin:13px 0 16px}
+ .sc-quote-step{gap:11px}
+ .sc-quote-options{gap:7px}
+ .sc-quote-option{min-height:100px;padding:10px;gap:7px}
+ .sc-quote-option strong{font-size:14px}
+ .sc-quote-option small{font-size:11px}
+ .sc-quote-requested{min-height:58px}
+}
+@media(max-width:355px){.sc-quote-inner{padding:13px}.sc-quote-option{min-height:105px;padding:9px}.sc-quote-option strong{font-size:13px}.sc-quote-step h2{font-size:24px}}
+@media(prefers-reduced-motion:reduce){.sc-quote-dialog *{animation:none!important;transition:none!important}}
