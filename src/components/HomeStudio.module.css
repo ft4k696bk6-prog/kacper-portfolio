@@ -331,3 +331,9 @@
 }
 @media(max-width:767px) and (orientation:landscape) and (max-height:500px){.heroScene{height:370px}.tileCardevo{width:48%;top:calc(7% + 39cqw / 1.6 + 36px);bottom:calc(45cqw / 1.6 + 36px)}}
 @media(prefers-reduced-motion:reduce){.cardevoArtwork,.cardevoCutout::after{animation:none!important}}
+
+/* Exact five-card fan from the project screenshot, clipped to its silhouette. */
+.cardevoArtwork{aspect-ratio:1230 / 612}
+.cardevoCutout{inset:0 auto auto -11.06%;width:121.95%;aspect-ratio:1500 / 913;transform:translateY(-29.68%);clip-path:polygon(9.1% 46%,9.5% 44.6%,18.5% 43.5%,18.1% 36%,18.5% 34.1%,19.5% 33.3%,36% 32.8%,36% 31.7%,36.7% 30.3%,38% 29.7%,62.3% 29.7%,63.5% 30.5%,64.1% 31.8%,80.9% 31.8%,82% 32.9%,82.2% 34.5%,81.7% 43%,90.3% 43.8%,91.1% 45%,91.2% 46.5%,87% 94.2%,86.1% 95.9%,79.2% 93.4%,78.8% 95%,77.5% 95.3%,64% 91.1%,38% 91.1%,22.5% 96.6%,21.5% 96%,20.8% 93.1%,14.3% 96.4%,13.4% 95.8%)}
+.cardevoCutout img{filter:none}
+.cardevoArtwork{width:min(100%,165cqh)}

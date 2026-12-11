@@ -64,7 +64,7 @@ export function HomeStudio() {
         <Link data-build="none" href={cardevoCasePath[lang]} className={styles.tileCardevo} data-portfolio-tile="cardevo" aria-label={lang === "pl" ? "Zobacz projekt Cardevo" : "View Cardevo project"}>
           <div className={styles.cardevoArtwork} data-portfolio-art="cardevo">
             <div className={styles.cardevoCutout}>
-              <Image src="/images/projects/cardevo-wallet-art.webp" alt="" width={2172} height={724} sizes="(min-width:1024px) 350px, 240px" draggable={false} loading="eager"/>
+              <Image src="/images/projects/cardevo-website-r2.jpg" alt="" width={1500} height={913} sizes="(min-width:1024px) 350px, 240px" draggable={false} loading="eager"/>
             </div>
           </div>
         </Link>
