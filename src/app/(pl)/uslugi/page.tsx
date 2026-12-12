@@ -4,7 +4,7 @@ import { serviceCities } from "@/lib/service-cities";
 import { commercialServiceDetails, commercialServiceSlugs } from "@/content/commercial-services";
 
 export const metadata: Metadata = {
-  title: "Strony internetowe, CRM, marketing i AI — obsługa firm w całej Polsce",
+  title: "Strony WWW, CRM, marketing i AI dla firm w całej Polsce",
   description: "Usługi tworzenia stron internetowych, CRM, aplikacji, marketingu i automatyzacji AI dla firm z całej Polski. Przegląd obsługiwanych miast i sposobu współpracy.",
   alternates: { canonical: "https://bernecki.dev/uslugi" },
 };

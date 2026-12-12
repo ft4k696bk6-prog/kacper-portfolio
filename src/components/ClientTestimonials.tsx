@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { projectLink } from "@/content/project-links";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -81,13 +82,13 @@ export function ClientTestimonials() {
   return (
     <section id="opinie" aria-labelledby="testimonials-title" className="border-b border-white/10 bg-[var(--brand-black)] px-5 py-16 md:px-8 md:py-20">
       <div className="mx-auto max-w-7xl">
-        <p className="text-xs uppercase tracking-[.18em] text-white/60">
+        <h2 id="testimonials-title" data-section-label className="text-xs font-normal uppercase tracking-[.18em] text-white/60">
           {pl ? "Referencje" : "Testimonials"}
-        </p>
+        </h2>
         <div className="mt-4 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <h2 id="testimonials-title" data-build className="max-w-2xl text-3xl leading-tight tracking-tight text-white md:text-5xl">
+          <p data-section-intro data-build className="font-medium max-w-2xl text-3xl leading-tight tracking-tight text-white md:text-5xl">
             {pl ? "Co mówią firmy, z którymi pracuję." : "What the businesses I work with say."}
-          </h2>
+          </p>
         </div>
         <div className="mt-9 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {testimonials.map((item) => (
@@ -102,7 +103,7 @@ export function ClientTestimonials() {
                 <div className="min-w-0">
                   <p className="text-base font-semibold text-white">{item.company}</p>
                   <Link href={item.href} className="mt-2 inline-flex min-h-9 items-center gap-1.5 text-sm text-white/75 underline-offset-4 transition hover:text-white hover:underline">
-                    {pl ? "Zobacz realizację" : "Explore the project"}
+                    {projectLink(item.href, item.company, lang)}
                     <ArrowUpRight aria-hidden="true" size={15} />
                   </Link>
                 </div>

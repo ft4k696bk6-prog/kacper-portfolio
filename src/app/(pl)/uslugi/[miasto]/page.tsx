@@ -55,10 +55,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const city = getServiceCity(miasto);
   if (!city) return {};
   const title = `Strony, CRM, marketing i AI dla firm – ${city.name}`;
+  const brandedTitle = seoTitle(title);
   const description = `Strony internetowe, CRM, aplikacje i reklamy Meta Ads dla firm ${city.from}. Współpraca zdalna w całej Polsce. Indywidualna wycena.`;
   const url = `${base}/uslugi/${city.slug}`;
   return {
-    title: { absolute: seoTitle(title) },
+    title: { absolute: brandedTitle.length < 60 ? brandedTitle : title },
     description,
     alternates: { canonical: url },
     openGraph: { title, description, url, locale: "pl_PL", type: "website" },

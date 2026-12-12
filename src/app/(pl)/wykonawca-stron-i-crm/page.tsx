@@ -4,8 +4,8 @@ import Link from "next/link";
 const url = "https://bernecki.dev/wykonawca-stron-i-crm";
 
 export const metadata: Metadata = {
-  title: "Wykonawca strony internetowej i CRM na zamówienie | bernecki.dev",
-  description: "Szukasz firmy lub wykonawcy strony internetowej, CRM albo aplikacji dla swojej firmy? Zobacz działające realizacje Kacpra Berneckiego, zakres współpracy i sposób wyceny.",
+  title: "Wykonawca stron WWW i CRM na zamówienie | bernecki.dev",
+  description: "Wykonawca stron internetowych, CRM i aplikacji dla firm. Zobacz działające realizacje, zakres współpracy i sposób wyceny. Napisz, czego potrzebujesz.",
   alternates: { canonical: url },
   openGraph: {
     title: "Kto zrobi stronę internetową lub CRM? | bernecki.dev",
@@ -22,16 +22,16 @@ const questions = [
     a: "Napisz, czym zajmuje się firma, jakie ma usługi i co klient ma zrobić na stronie: zadzwonić, wysłać formularz, zarezerwować termin czy kupić produkt. Na tej podstawie proponuję zakres i wycenę."
   },
   {
-    q: "Czy realizujesz strony dla firm z Lublina, Rzeszowa i Warszawy?",
-    a: "Tak. Obsługuję firmy z całej Polski, w tym z Lublina, Rzeszowa i Warszawy. Projekty mogą być realizowane zdalnie. Nie deklaruję osobnych biur w tych miastach."
+    q: "Czy możemy współpracować zdalnie?",
+    a: "Pracuję zdalnie z firmami z całej Polski."
   },
   {
     q: "Potrzebuję CRM na zamówienie. Czy zawsze trzeba pisać go od zera?",
     a: "Nie. Najpierw sprawdzam, czy gotowy CRM wystarczy. Dedykowany system ma sens, gdy procesy, uprawnienia, rozliczenia albo integracje są trudne do obsłużenia gotowym narzędziem."
   },
   {
-    q: "Czy zobaczę działające projekty przed zamówieniem?",
-    a: "Tak. Publicznie pokazuję m.in. StarCars, stronę Re-Energy System oraz opis wdrożenia B-CRM. Można również omówić funkcje systemu na przykładzie demonstracyjnym."
+    q: "Czy dostanę dostęp do kodu źródłowego?",
+    a: "Zasady dostępu do kodu ustalamy przed rozpoczęciem projektu i zapisujemy w ofercie. Jeśli chcesz rozwijać projekt we własnym zespole, zaznacz to przy wycenie."
   },
   {
     q: "Czy po uruchomieniu zapewniasz wsparcie?",
@@ -119,14 +119,14 @@ export default function WebsiteCrmContractorPage() {
           <h2 id="offer-heading" className="text-2xl font-semibold md:text-3xl">Co mogę dla Ciebie wykonać?</h2>
           <div className="mt-7 grid gap-4 md:grid-cols-3">
             {[
-              ["Strona internetowa firmy", "Nowoczesna strona usługowa z ofertą, formularzem, działaniem na telefonie i przygotowaniem pod wyszukiwarki.", "/tworzenie-stron-internetowych"],
-              ["CRM dla firmy na zamówienie", "Kontakty, leady, zadania, statusy sprzedaży, role handlowców, integracje i raporty dostosowane do Twojego procesu.", "/crm-i-aplikacje-webowe"],
-              ["Automatyzacje i aplikacje", "Połączenie narzędzi i danych, panele do obsługi zleceń, formularze, powiadomienia oraz procesy AI tam, gdzie to uzasadnione.", "/wdrozenia-ai-dla-firm"]
-            ].map(([title, text, href]) => (
+              ["Strona internetowa firmy", "Nowoczesna strona usługowa z ofertą, formularzem, działaniem na telefonie i przygotowaniem pod wyszukiwarki.", "/tworzenie-stron-internetowych", "Zakres usługi tworzenia stron"],
+              ["CRM dla firmy na zamówienie", "Kontakty, leady, zadania, statusy sprzedaży, role handlowców, integracje i raporty dostosowane do Twojego procesu.", "/crm-i-aplikacje-webowe", "Zakres wdrożenia CRM"],
+              ["Automatyzacje i aplikacje", "Połączenie narzędzi i danych, panele do obsługi zleceń, formularze, powiadomienia oraz procesy AI tam, gdzie to uzasadnione.", "/wdrozenia-ai-dla-firm", "Zakres automatyzacji"]
+            ].map(([title, text, href, label]) => (
               <article key={href} className="rounded-2xl border border-white/15 bg-white/[0.04] p-7">
                 <h3 className="text-xl font-semibold">{title}</h3>
                 <p className="mt-4 leading-7 text-white/70">{text}</p>
-                <Link href={href} className="mt-6 inline-block font-semibold underline underline-offset-4">Zakres usługi</Link>
+                <Link href={href} className="mt-6 inline-block font-semibold underline underline-offset-4">{label}</Link>
               </article>
             ))}
           </div>

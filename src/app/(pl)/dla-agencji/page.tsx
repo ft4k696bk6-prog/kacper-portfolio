@@ -3,8 +3,8 @@ import Link from "next/link";
 
 const url = "https://bernecki.dev/dla-agencji";
 export const metadata: Metadata = {
-  title: "Podwykonawca stron WWW, CRM i aplikacji dla agencji | bernecki.dev",
-  description: "Szukasz wykonawcy stron internetowych, CRM lub aplikacji webowych do projektu klienta? Współpraca projektowa i white-label z Kacprem Berneckim. Przykłady realizacji i kontakt.",
+  title: "Podwykonawca stron i CRM dla agencji | bernecki.dev",
+  description: "Podwykonawca stron, CRM i aplikacji dla agencji marketingowych i software house'ów. White-label, NDA, płatny pilotaż i przykłady realizacji.",
   alternates: { canonical: url },
   openGraph: { title: "Współpraca z agencjami: web development, CRM i automatyzacje", url, type: "website", locale: "pl_PL" }
 };
@@ -12,7 +12,7 @@ const capabilities = [
   ["Strony i landing page", "Wdrożenia stron firmowych, rozbudowa istniejących witryn, responsywność i integracja formularzy."],
   ["CRM i panele biznesowe", "Leady, uprawnienia, obieg zadań, dashboardy, raportowanie oraz integracje API."],
   ["Frontend i integracje", "React, Next.js, TypeScript, interfejsy aplikacji i połączenia z usługami zewnętrznymi."],
-  ["Automatyzacje", "Integracja formularzy, poczty, CRM i procesów sprzedaży; AI tam, gdzie ma jasne zastosowanie."],
+  ["Automatyzacje", "Łączę formularze, pocztę i CRM. AI może na przykład rozdzielić zapytania z formularza na prośby o wycenę i zgłoszenia serwisowe."],
   ["Kalkulatory i konfiguratory", "Moduły wyceny oraz konfiguratory parametrów produktu, również jako element istniejącej strony klienta."],
   ["Przejęcie istniejącego kodu", "Diagnoza niedokończonych aplikacji, usuwanie uzgodnionych błędów, testy i dokumentacja zmian przed przekazaniem projektu."]
 ];
@@ -46,11 +46,11 @@ export default function ForAgenciesPage() {
         <section className="mt-12 border-t border-white/15 pt-10">
           <h2 className="text-2xl font-semibold">Konkretny zakres podwykonawstwa</h2>
           <p className="mt-4 max-w-3xl leading-7 text-white/75">Możemy rozpocząć od jednego zadania, audytu lub modułu, a następnie ustalić powtarzalny zakres wsparcia. Integracje wymagające dodatkowych uprawnień lub narzędzi wyceniam po weryfikacji.</p>
-          <div className="mt-5 flex flex-wrap gap-3">
-            <Link href="/oferta/kalkulator-wyceny-na-strone" className="rounded-full border border-white/25 px-5 py-3 hover:bg-white/10">Kalkulator wyceny</Link>
-            <Link href="/oferta/dokonczenie-aplikacji" className="rounded-full border border-white/25 px-5 py-3 hover:bg-white/10">Dokończenie aplikacji</Link>
-            <Link href="/oferta/integracje-api" className="rounded-full border border-white/25 px-5 py-3 hover:bg-white/10">Integracje API</Link>
-          </div>
+          <ul className="mt-5 flex flex-wrap gap-3">
+            <li><Link href="/oferta/kalkulator-wyceny-na-strone" className="inline-block rounded-full border border-white/25 px-5 py-3 hover:bg-white/10">Kalkulator wyceny</Link></li>{" "}
+            <li><Link href="/oferta/dokonczenie-aplikacji" className="inline-block rounded-full border border-white/25 px-5 py-3 hover:bg-white/10">Dokończenie aplikacji</Link></li>{" "}
+            <li><Link href="/oferta/integracje-api" className="inline-block rounded-full border border-white/25 px-5 py-3 hover:bg-white/10">Integracje API</Link></li>
+          </ul>
         </section>
 
         <section className="mt-20 border-t border-white/15 pt-14">

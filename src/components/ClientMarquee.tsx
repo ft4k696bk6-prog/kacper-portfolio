@@ -5,7 +5,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { wrapMarqueePosition } from "@/lib/marquee";
 const clients = [
   { name:"Isto Kebab", detail:"Jabłonka", url:"https://isto.bernecki.dev", logo:"/images/brands/isto-kebab.svg" },
-  { name:"Motomizer", detail:"motomizer.pl", url:"https://motomizer.pl", logo:null },
+  { name:"Motomizer", detail:"motomizer.pl", url:"https://motomizer.pl", logo:"/images/brands/motomizer.svg" },
   { name:"Jalapeno Kebab", detail:"Niemce", url:"https://www.instagram.com/jalapeno_kebab/", logo:"/images/brands/jalapeno.jpg" },
   { name:"Re-energy System", detail:"OZE", url:"https://re-energysystem.pl/", logo:"/images/brands/re-energy.png" },
   { name:"StarCars", detail:"USA / Canada", url:"https://star-cars.us", logo:"/images/brands/starcars.svg" },
@@ -104,8 +104,8 @@ export function ClientMarquee(){
    <div ref={trackRef} className="client-loop-track">{[0,1,2].map(copy=>
     <div key={copy} className="client-loop-copy" aria-hidden={copy!==1?true:undefined}>
      {clients.map(client=>{
-      const inner=client.logo?<Image src={client.logo} alt={client.name} width={240} height={client.name==="Jalapeno Kebab"?240:80} draggable={false} className={client.name==="Jalapeno Kebab"?"client-jalapeno-logo":"client-loop-logo"}/>:<span className="motomizer-wordmark">MOTOMIZER</span>;
-      return client.url?<a key={client.name} draggable={false} className="client-wordmark" href={client.url} target="_blank" rel="noopener noreferrer" tabIndex={copy===1?0:-1} aria-label={client.name}>{inner}</a>:<div key={client.name} className="client-wordmark">{inner}</div>;
+      const inner=<Image src={client.logo} alt={copy===1?client.name:""} width={240} height={client.name==="Jalapeno Kebab"?240:80} draggable={false} className={client.name==="Jalapeno Kebab"?"client-jalapeno-logo":"client-loop-logo"}/>;
+      return client.url?<a key={client.name} draggable={false} className="client-wordmark" href={client.url} target="_blank" rel="noopener noreferrer" tabIndex={copy===1?0:-1} aria-label={copy===1?client.name:undefined}>{inner}</a>:<div key={client.name} className="client-wordmark">{inner}</div>;
      })}
     </div>
    )}</div>

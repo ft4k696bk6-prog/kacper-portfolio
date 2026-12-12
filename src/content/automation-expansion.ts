@@ -23,7 +23,7 @@ export const expansionContent = {
       ],
     },
     en: {
-      title: "AI implementation for businesses and AI agents | Kacper Bernecki",
+      title: "AI implementation and AI agents for businesses",
       h1: "AI implementation for businesses",
       desc: "Business AI implementation and support by Kacper Bernecki. Internal knowledge assistants, supervised agents, enquiry handling and CRM integration.",
       intro: "If one workflow takes up too much of your team's time, we can start there. I'm Kacper Bernecki, an entrepreneur and automation developer in Poland. I connect the tools you use and test the workflow with the people who will run it.",
@@ -80,7 +80,7 @@ export const expansionContent = {
   },
   booking: {
     pl: {
-      title: "Automatyzacja rezerwacji i wizyt | Kalendarz, wiadomości i przypomnienia",
+      title: "Automatyzacja rezerwacji i wizyt: kalendarz i przypomnienia",
       h1: "Automatyzacja rezerwacji i umawiania wizyt",
       desc: "Łączę rezerwacje z kalendarzem, wiadomościami i CRM. Potwierdzenia, zmiany terminu i przypomnienia dla firm usługowych.",
       intro: "Klient pyta o termin wieczorem, a rano kilka osób odpisuje mu osobno. Łączę formularz lub obsługiwany kanał z kalendarzem firmy, żeby rezerwacja miała jeden status i właściciela.",
