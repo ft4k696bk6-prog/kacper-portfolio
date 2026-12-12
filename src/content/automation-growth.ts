@@ -14,7 +14,7 @@ export const automationContent: Record<AutomationKind, Record<AutomationLanguage
   ...expansionContent,
   "inbox": {
     "pl": {
-      "title": "Integracja wiadomości dla firm – Instagram, Messenger, WhatsApp i e-mail",
+      "title": "Integracja wiadomości – Instagram, Messenger i WhatsApp",
       "h1": "Wspólna skrzynka wiadomości firmowych",
       "desc": "Wdrożenie wspólnej skrzynki firmowej, integracja wiadomości z social media i e-maila, kwalifikacja leadów oraz odpowiedzi AI z kontrolą pracownika.",
       "intro": "Klient pisze na Instagramie, kolejny na Messengerze, a trzeci wysyła e-mail. Zamiast sprawdzać pięć aplikacji, zespół obsługuje wspólną kolejkę spraw. Konfiguruję integracje, reguły i asystenta AI odpowiednio do Twojej firmy.",
@@ -60,7 +60,7 @@ export const automationContent: Record<AutomationKind, Record<AutomationLanguage
       ]
     },
     "en": {
-      "title": "Unified business inbox – Instagram, Messenger, WhatsApp and email",
+      "title": "Unified inbox for Instagram, Messenger, WhatsApp and email",
       "h1": "A shared inbox for business messages",
       "desc": "Unified inbox setup, social and email integrations, lead qualification and AI-assisted replies with human review.",
       "intro": "Customers contact you across social media and email. I configure a shared work queue, account integrations and AI-assisted workflows tailored to your business.",
@@ -108,7 +108,7 @@ export const automationContent: Record<AutomationKind, Record<AutomationLanguage
   },
   "process": {
     "pl": {
-      "title": "Automatyzacja procesów biznesowych – integracje API i AI dla firm",
+      "title": "Automatyzacja procesów biznesowych: integracje API i AI",
       "h1": "Automatyzacja procesów biznesowych",
       "desc": "Projektowanie i wdrażanie automatyzacji dla małych i średnich firm: przepływ danych, dokumenty, zadania, CRM, raporty i AI.",
       "intro": "Jeżeli codziennie kopiujesz dane, sprawdzasz kilka paneli, przekazujesz zadania pracownikom lub pilnujesz terminów ręcznie, możemy ograniczyć te powtarzalne czynności. Najpierw porządkuję proces, potem wdrażam technologię.",
@@ -122,7 +122,7 @@ export const automationContent: Record<AutomationKind, Record<AutomationLanguage
           "System może porządkować dokumenty, wyciągać uzgodnione pola, przygotowywać zestawienia i sygnalizować brakujące dane. Kwoty, terminy i decyzje o skutkach finansowych wymagają odpowiedniej walidacji."
         ],
         [
-          "Agenci AI tam, gdzie rzeczywiście pomagają",
+          "Agenci AI: gdzie pomagają, a gdzie wystarczą zwykłe reguły",
           "Reguły wystarczą do wielu procesów. AI dokładam do klasyfikacji tekstu, streszczeń, wyszukiwania wiedzy i propozycji działań. Operacje o dużym ryzyku pozostają zatwierdzane przez człowieka."
         ],
         [
@@ -158,7 +158,7 @@ export const automationContent: Record<AutomationKind, Record<AutomationLanguage
       ]
     },
     "en": {
-      "title": "Business process automation – API integrations and AI for companies",
+      "title": "Business process automation with APIs and AI",
       "h1": "Business process automation",
       "desc": "Workflow automation for small and medium-sized businesses: documents, CRM, data, tasks, reporting and AI.",
       "intro": "If your team repeatedly copies data, checks dashboards or assigns tasks manually, we can reduce those repetitive steps. I map the process before choosing the technology.",
@@ -172,7 +172,7 @@ export const automationContent: Record<AutomationKind, Record<AutomationLanguage
           "Extract agreed fields, organise documents, prepare reports and flag missing information. Financially consequential outputs require validation."
         ],
         [
-          "AI where it actually helps",
+          "When to use AI agents and when simple rules are enough",
           "Use deterministic rules for predictable tasks and AI for classification, summaries and suggestions. High-risk actions stay subject to human approval."
         ],
         [
@@ -210,7 +210,7 @@ export const automationContent: Record<AutomationKind, Record<AutomationLanguage
   },
   "case": {
     "pl": {
-      "title": "B-AI – case study automatyzacji wiadomości, social media i zadań w firmie",
+      "title": "B-AI – automatyzacja wiadomości i zadań w firmie",
       "h1": "B-AI: od kilku narzędzi do jednego procesu",
       "desc": "Case study własnego projektu Kacpra Berneckiego: wiadomości, szkice odpowiedzi, przygotowywanie i akceptowanie postów, integracje i kontrolowane automatyzacje.",
       "intro": "B-AI porządkuje wiadomości, publikacje i zadania w moich czterech markach. Sprawdź, jak zgłoszenie staje się zadaniem w CRM, a gotowy film trafia do kolejki publikacji.",
@@ -304,7 +304,7 @@ export const automationContent: Record<AutomationKind, Record<AutomationLanguage
   },
   "social": {
     "pl": {
-      "title": "Automatyzacja social media – publikowanie postów na Facebooku i Instagramie z AI",
+      "title": "Automatyzacja social media z AI – Facebook i Instagram",
       "h1": "Automatyzacja publikacji w social media",
       "desc": "Wdrażam automatyzację social media: własne zdjęcia i filmy, ręczne posty lub treści z AI, kontrola jakości, akceptacja i harmonogram publikacji.",
       "intro": "Masz gotowy film albo zdjęcie? Nie musisz powtarzać tych samych czynności w aplikacjach Facebooka, Instagrama i innych sieci. Wdrażam wspólny proces przygotowania postów i publikacji: sam tworzysz materiał, zlecasz AI dopracowanie opisu albo zaczynasz od polecenia. Ty kontrolujesz, co pojawia się na profilach.",
@@ -362,7 +362,7 @@ export const automationContent: Record<AutomationKind, Record<AutomationLanguage
       ]
     },
     "en": {
-      "title": "Social media automation – publish Facebook and Instagram posts with AI",
+      "title": "Social media automation for Facebook and Instagram with AI",
       "h1": "Social media publishing automation",
       "desc": "Social media automation setup: own photos and videos, manual posts or AI-assisted content, human approval and scheduling.",
       "intro": "Already have a video or photo? Avoid repeating the same work in every social app. I configure a shared workflow for creating and publishing posts: write your own, ask AI to refine a caption, or start with a brief. You remain in control of what goes live.",

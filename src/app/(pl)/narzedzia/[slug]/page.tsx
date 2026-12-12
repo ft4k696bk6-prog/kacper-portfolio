@@ -20,6 +20,7 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
  const title = t.title.length > 43 ? t.title : t.title+" | bernecki.dev";
  const seoDescription = t.mode==="pdf"
   ? "Darmowy edytor PDF online. Dodaj tekst, zdjęcia i podpisy, obracaj i porządkuj strony. Bez rejestracji, logowania i karty kredytowej."
+  : slug === "generator-uuid" ? "Wygeneruj 5 losowych identyfikatorów UUID v4 w przeglądarce. Skorzystaj z darmowego generatora bez rejestracji."
   : t.description.length <= 140 ? t.description+" Bez rejestracji." : t.description;
  return {title,description:seoDescription,alternates:{canonical:url,languages:{"pl-PL":url,en:"https://bernecki.dev"+englishToolPath(slug)}},
   openGraph:{title,description:seoDescription,url,type:"website"}};

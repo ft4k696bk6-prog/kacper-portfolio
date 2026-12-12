@@ -263,7 +263,6 @@
 .client-marquee::-webkit-scrollbar{display:none}
 .client-wordmark{display:flex;flex:0 0 240px;height:90px;align-items:center;justify-content:center;padding:10px 22px;border-right:1px solid rgba(255,255,255,.1);background:#080808;user-select:none}
 .client-wordmark img{-webkit-user-drag:none}
-.motomizer-wordmark{color:#fff;font-family:Arial,sans-serif;letter-spacing:.17em;font-weight:800;font-size:18px}
 @media(max-width:767px){.client-wordmark{flex-basis:190px;height:78px}}
 /* Compact accessible project accordion instead of tall repeated cards. */
 .project-accordion{display:flex;align-items:stretch;gap:9px;height:440px;width:100%;overflow-x:auto;scrollbar-width:none}

@@ -125,10 +125,10 @@ export function AutomationGrowthPage({ kind, lang, demos }: { kind: AutomationKi
         {demos && <section id="demo" className="scroll-mt-24 space-y-12 border-b border-white/15 py-12 md:py-16">{demos}</section>}
 
         <section id="zastosowania" className="scroll-mt-24 border-b border-white/15 py-12 md:py-16">
-          <h2 className="text-3xl font-semibold">{en ? "How it works in practice" : "Jak to wygląda w praktyce"}</h2>
+          <h2 className="text-3xl font-semibold">{kind === "booking" ? page.sections[0][0] : en ? "How it works in practice" : "Jak to wygląda w praktyce"}</h2>
           <div className="mt-6 grid gap-4 md:grid-cols-2">
-            {page.sections.map(([title, body]) => <article key={title} className="rounded-xl border border-white/15 bg-white/[.025] p-5 md:p-7">
-              <h3 className="text-xl font-semibold">{title}</h3>
+            {page.sections.map(([title, body], index) => <article key={title} className="rounded-xl border border-white/15 bg-white/[.025] p-5 md:p-7">
+              <h3 className="text-xl font-semibold">{kind === "booking" && index === 0 ? (en ? "Choosing and confirming a slot" : "Wybór i potwierdzenie terminu") : title}</h3>
               <p className="mt-3 leading-7 text-white/75">{body}</p>
             </article>)}
           </div>
@@ -144,6 +144,13 @@ export function AutomationGrowthPage({ kind, lang, demos }: { kind: AutomationKi
 
         <section className="py-12 md:py-16">
           <h2 className="text-3xl font-semibold">{en ? "Related services and projects" : "Powiązane usługi i realizacje"}</h2>
+          {kind === "booking" && (
+            <p className="mt-4 max-w-3xl leading-7 text-white/75">
+              {en
+                ? "For example, a customer moves an appointment from Tuesday to Thursday. The calendar frees up the Tuesday slot and the customer gets a reminder for Thursday only."
+                : "Przykład z kalendarza wizyt. Klient przekłada wizytę z wtorku na czwartek. Wtorkowy termin wraca do puli wolnych miejsc, a klient dostaje przypomnienie tylko o czwartkowej wizycie."}
+            </p>
+          )}
           <div className="mt-6 grid gap-3 md:grid-cols-2">
             {[
               ...related[kind].map((item) => [automationRoutes[item][lang], automationContent[item][lang].h1]),
