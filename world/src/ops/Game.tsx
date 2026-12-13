@@ -1,3 +1,4 @@
+import { experiencePath } from '../routes'
 import { useEffect, useRef, useState, lazy, Suspense } from 'react'
 import {
   ArrowRight,
@@ -519,7 +520,7 @@ function Operations() {
           >
             <Settings />
           </button>
-          <a className="worldlink" href="/world/" aria-label={t('Wróć do świata', 'Back to world')}>
+          <a className="worldlink" href={experiencePath} aria-label={t('Wróć do świata', 'Back to world')}>
             <ArrowLeft size={17} />
             <span>{t('Wróć do świata', 'Back to world')}</span>
           </a>

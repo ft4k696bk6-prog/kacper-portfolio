@@ -32,7 +32,19 @@ const scene = async name => {
   await page.waitForSelector('html[data-scene="'+name+'"]', {state:'attached'})
   await page.waitForSelector('.bw-portal', {state:'detached'})
   assert.equal(await page.locator('.bw-recovery').count(),0)
+  assert.equal(await page.evaluate(()=>window.stamp),107)
   console.log(Date.now(),name,page.url(),await page.title(),await page.locator('canvas').count())
+}
+const mission = async () => {
+  await scene('final')
+  await page.waitForSelector('.fc[data-mode=connect]')
+  assert.equal(new URL(page.url()).pathname,'/final/')
+  assert.equal(await page.locator('dialog[open]').count(),0)
+}
+const focusDistrict = async label => {
+  await click('.fc-foot [data-nav="0"]')
+  await click('dialog[open] .fc-list > button:has-text("'+label+'")')
+  await page.waitForSelector('.fc[data-mode=inspect]')
 }
 const geometry = () => page.evaluate(() => ['.site-nav','.actions','[data-portfolio-portrait]','.heroScene'].map(s=>document.querySelector(s).getBoundingClientRect().toJSON()))
 try {
@@ -65,42 +77,55 @@ try {
   assert.match(await page.locator('.fc-brow').innerText(),/07.*Systems United/is)
   await shot('experience')
   await click('.fc-command [data-main]')
-  await page.waitForSelector('.fc[data-mode=connect]')
+  await mission()
   await shot('mission')
-  await click(mobile ? '.fc-brand' : '.fc-home')
-  await scene('hub')
-  assert.equal(await page.evaluate(()=>window.stamp),107)
+  // Back from a focused district should recenter the same mission.
+  await focusDistrict('B-CRM')
   await page.goBack()
-  await scene('final')
-  await page.waitForSelector('.fc[data-mode=connect]')
+  await mission()
   await page.goForward()
-  await scene('hub')
-  await page.waitForTimeout(900)
+  await page.waitForSelector('.fc[data-mode=inspect]')
+  await click(mobile ? 'button.fc-brand' : 'button.fc-home')
+  await mission()
   await shot('hub')
-  for(const [name,path] of [['ops','b-crm'],['card','cardevo'],['star','starcars'],['grid','re-energy'],['orch','b-ai'],['museum','museum'],['final','final'],['technical','technical'],['express','express']]) {
-    if(!await page.locator('.atlas').count()) await click('.mapbtn')
-    await click('.atlas nav [data-destination="/'+path+'/"]')
+  for(const [name,path,district] of [
+    ['ops','b-crm','B-CRM'], ['card','cardevo','Cardevo'], ['star','starcars','StarCars'],
+    ['grid','re-energy','Re-Energy'], ['orch','b-ai','B-AI'], ['museum','museum','Muzeum'],
+    ['technical','technical'], ['express','express'],
+  ]) {
+    if(district) {
+      await focusDistrict(district)
+      await click('.fc-command [data-main]')
+      await click('dialog[open] a.fc-main[href="/'+path+'/"]')
+    } else {
+      await click('.fc-foot [data-nav="0"]')
+      await click('dialog[open] a[href="/'+path+'/"]')
+    }
     if(name==='ops' && process.env.SLOW) {
       await page.waitForSelector('.bw-portal[data-phase=slow]')
       await shot('slow')
     }
     await scene(name)
+    assert.equal(new URL(page.url()).pathname,'/'+path+'/')
     await page.waitForTimeout(420)
     await shot(name)
     if(name==='ops'){
       await page.goBack()
-      await scene('hub')
+      await mission()
       await page.goForward()
       await scene('ops')
     }
-    const back = page.locator('a[href="/world/"]:visible').first()
-    if(await back.count()) await back.click()
-    else { console.log('back via browser'); await page.goBack() }
-    await scene('hub')
-    assert.equal(await page.evaluate(()=>window.stamp),107)
+    await click('a[href="/final/"]:visible')
+    await mission()
     if(process.env.SHORT) break
   }
   await shot('return')
+  // A chapter round trip must not leave the focus, chapter or old hub in the stack.
+  await page.goBack()
+  await scene('portfolio')
+  assert.equal(new URL(page.url()).pathname,'/engineering/')
+  await page.goForward()
+  await mission()
   assert.deepEqual(errors,[])
   console.log('models',requests.filter(r=>r.endsWith('.glb')))
 } finally { await browser.close() }

@@ -1,4 +1,4 @@
-import { freePlay } from './fixture.mjs'
+import { freePlay, openFromCore } from './fixture.mjs'
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 const browser = await chromium.launch({
@@ -102,9 +102,7 @@ try {
     await page.locator('dialog select').first().selectOption('EN')
     await press('dialog .opicon')
     await press('.worldlink')
-    await loc('.game').waitFor()
-    await press('.mapbtn')
-    await press('.atlas nav button:nth-child(3)')
+    await openFromCore(page, 'B-CRM', 'b-crm')
     await loc('.task').waitFor()
     assert.equal(await loc('html').getAttribute('lang'), 'en')
     console.log('PASS return to world and back', mobile)

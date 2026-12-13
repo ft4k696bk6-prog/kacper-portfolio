@@ -1,3 +1,4 @@
+import { experiencePath } from '../routes'
 import { useState, type ReactNode } from 'react'
 import {
   ChevronRight,
@@ -339,7 +340,7 @@ export default function Drawer({ u }: { u: Session }) {
   )
   const worlds = (
     <div className="oa-grid">
-      <a href="/world/">
+      <a href={experiencePath}>
         Bernecki World
       </a>
       <a href="/b-crm/">
@@ -354,7 +355,7 @@ export default function Drawer({ u }: { u: Session }) {
       <a href="/re-energy/">
         Re-Energy
       </a>
-      <a href="/world/#portfolio">
+      <a href={en ? '/en' : '/'}>
         Portfolio
       </a>
     </div>

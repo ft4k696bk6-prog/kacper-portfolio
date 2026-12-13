@@ -51,7 +51,7 @@ import '@fontsource/ibm-plex-mono/latin-500.css'
 import '@fontsource/ibm-plex-mono/latin-ext-500.css'
 import './district.css'
 import { isAudioEnabled, tone, toggleAudio } from '../sound'
-import { canPrefetch, travel } from '../routes'
+import { canPrefetch, travel, experiencePath } from '../routes'
 import { read, write } from '../data'
 import { seq } from '../ops/shared'
 import { createGame, reduce, type Game, type Wallet, type Program } from './engine'
@@ -422,10 +422,10 @@ function App() {
           </label>
         )}
         <div className="cd-pair">
-          <a href="/world/">Bernecki World</a>
+          <a href={experiencePath}>Bernecki World</a>
           <a href="/b-crm/">B-CRM</a>
         </div>
-        <a className="cd-out" href="/world/#portfolio">
+        <a className="cd-out" href={en ? '/en' : '/'}>
           {t('Portfolio Kacpra', 'Kacper’s portfolio')}
         </a>
         <button onClick={reset}>
@@ -730,7 +730,7 @@ function App() {
       <div className="cd-env" />
       <div className="cd-shade" />
       <header className="cd-head">
-        <a className="cd-brand" aria-label="Bernecki World" href="/world/">
+        <a className="cd-brand" aria-label="Bernecki World" href={experiencePath}>
           <img src="/mark.svg" alt="" />
           <span>
             BERNECKI <b>WORLD</b>
@@ -767,7 +767,7 @@ function App() {
           <button aria-label={t('Ustawienia', 'Settings')} onClick={settings}>
             <Settings />
           </button>
-          <a className="cd-home" href="/world/" aria-label="Bernecki World">
+          <a className="cd-home" href={experiencePath} aria-label="Bernecki World">
             <ArrowLeft />
             {t('Wróć do świata', 'Back to world')}
           </a>

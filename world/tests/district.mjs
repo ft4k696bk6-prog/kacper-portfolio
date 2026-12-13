@@ -1,5 +1,5 @@
 import { chromium } from 'playwright'
-import { playURL } from './fixture.mjs'
+import { playURL, openFromCore } from './fixture.mjs'
 import assert from 'node:assert/strict'
 const errors = []
 const browser = await chromium.launch({
@@ -24,10 +24,7 @@ try {
   await p.goto(base + '/b-crm/')
   await p.locator('.pilot-act').waitFor()
   await link('.worldlink')
-  await p.locator('dialog.portfolio[open]').waitFor()
-  await p.keyboard.press('Escape')
-  await link('button.mapbtn')
-  await link('.atlas nav button:nth-child(2)')
+  await openFromCore(p, 'Cardevo', 'cardevo')
   await p.waitForURL('**/cardevo/')
   await link('.cd-marker')
   console.log('B-CRM → World → Cardevo')
@@ -53,7 +50,11 @@ try {
   await p.goto(preview)
   await p.locator('.cd-pass h2').waitFor()
   assert.equal(await p.locator('.cd-pass h2').innerText(), 'Mała czarna')
+  await p.evaluate(() => { window.passDocument = document })
   await link('.cd-pass a')
+  await p.locator('.cd-cta').waitFor()
+  assert.equal(new URL(p.url()).pathname, '/cardevo/')
+  assert(await p.evaluate(() => document === window.passDocument))
   await step()
   await step()
   assert.equal((await game()).customers[0].wallet, 'apple')
@@ -105,8 +106,8 @@ try {
   await link('.cd-tools button[aria-label="Ustawienia"]')
   await p.locator('dialog select').first().selectOption('EN')
   await link('.cd-nav button:last-child')
-  await link('a[href="/world/#portfolio"]')
-  await p.locator('dialog.portfolio[open]').waitFor()
+  await link('a.cd-out[href="/en"]')
+  await p.locator('html[lang="en"] .perspectives').waitFor({ timeout: 30000 })
   await p.goto(base + '/cardevo/')
   assert.equal(await p.locator('.cd-cta').textContent(), 'Serve next visit')
   await link('.cd-nav button:nth-child(2)')

@@ -1,3 +1,4 @@
+import { experiencePath } from '../routes'
 import { lazy, Suspense } from 'react'
 import {
   AudioLines,
@@ -71,7 +72,7 @@ function App() {
       data-lab={subView}
     >
       <header className="cd-head">
-        <a className="cd-brand" aria-label="Bernecki World" href="/world/">
+        <a className="cd-brand" aria-label="Bernecki World" href={experiencePath}>
           <img src="/mark.svg" alt="" />
           <span>
             BERNECKI <b>WORLD</b>
@@ -100,7 +101,7 @@ function App() {
           <button aria-label={t('Ustawienia', 'Settings')} onClick={() => open('settings')}>
             <Settings />
           </button>
-          <a className="cd-home" href="/world/">
+          <a className="cd-home" href={experiencePath}>
             <ArrowLeft />
             {t('Wróć do świata', 'Back to world')}
           </a>

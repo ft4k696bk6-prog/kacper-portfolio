@@ -1,5 +1,5 @@
 import { chromium, webkit } from 'playwright'
-import { playURL } from './fixture.mjs'
+import { playURL, openFromCore } from './fixture.mjs'
 import assert from 'node:assert/strict'
 const web = !!process.env.WEBKIT,
   browser = web
@@ -60,15 +60,11 @@ try {
     await page.keyboard.press('Home')
   }
   await hit('.cd-nav button:first-child')
-  await hit('dialog a[href$="/world/"]')
-  await page.locator('.game').waitFor({ state: 'attached', timeout: 35000 })
-  await page.locator('dialog[open], #viewport canvas').first().waitFor({ state: 'attached' })
-  if (await page.locator('dialog[open]').count()) await hit('dialog[open] .modalhead button')
-  await hit('.mapbtn')
-  await hit('.atlas button:has-text("B-AI")')
+  await hit('dialog a[href$="/final/"]')
+  await openFromCore(page, 'B-AI', 'b-ai')
   await page.waitForSelector('.oa-actions .oa-main', { timeout: 35000 })
   assert.match(await page.locator('.oa-actions .oa-main').textContent(), /Add CRM/)
-  console.log('Settings, EN, project, MCP, map, world round-trip, saved team OK')
+  console.log('Settings, EN, project, MCP, map, Final Core round-trip, saved team OK')
   assert.deepEqual(issues, [])
 } catch (e) {
   console.log(issues)

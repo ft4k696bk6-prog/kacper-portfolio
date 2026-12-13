@@ -1,3 +1,4 @@
+import { experiencePath } from '../routes'
 import {
   ArrowRight,
   Check,
@@ -72,7 +73,7 @@ export default function Drawer({ u }: { u: Session }) {
   )
   const access = (
     <div className="eg-gridlinks">
-      <a href="/world/">
+      <a href={experiencePath}>
         Bernecki World
       </a>
       <a href="/b-crm/">

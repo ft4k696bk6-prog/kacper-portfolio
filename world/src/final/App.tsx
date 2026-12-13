@@ -31,6 +31,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { read, write } from '../data'
+import { route as sceneAt } from '../routes'
 import { tx, findProject } from '../museum/registry'
 import {
   type Action,
@@ -75,7 +76,10 @@ function load() {
     return stored
   return { game: createGame(), started: false, tech: [] }
 }
-function App() {
+function focusedDistrict() {
+  return sites.find(site => site.id === history.state?.bwDistrict)?.id ?? null
+}
+function App({ returning = false }: { returning?: boolean }) {
   const [initial] = useState(load),
     [g, setGame] = useState(initial.game),
     [seen, track] = useState(initial.tech),
@@ -85,13 +89,13 @@ function App() {
     [motion, animate] = useState(!read('still', matchMedia('(prefers-reduced-motion: reduce)').matches)),
     [volume, level] = useState(read('final.volume', 0.48)),
     [sound, mute] = useState(false)
-  const [intro, opening] = useState(landing && motion),
+  const [intro, opening] = useState(landing && motion && !returning && !history.state?.bwDistrict),
     [movie, film] = useState(-1),
     [xray, vision] = useState(false),
     [secret, easter] = useState(false)
   const [panel, sheet] = useState<Panel | null>(null),
-    [focus, look] = useState<District | null>(null),
-    [target, setTarget] = useState<District>('b-crm'),
+    [focus, look] = useState(focusedDistrict),
+    [target, setTarget] = useState<District>(focus ?? 'b-crm'),
     [job, inspect] = useState(''),
     [module, setMod] = useState<Module>('queue')
   const [reset, resetTo] = useState(0),
@@ -117,6 +121,7 @@ function App() {
     play('open')
   }
   function center() {
+    if (history.state?.bwDistrict) history.back()
     look(null)
     scale(1)
     resetTo((a) => a + 1)
@@ -138,7 +143,16 @@ function App() {
     level(v)
     if (on) play('open')
   }
+  function returnToCore() {
+    close()
+    vision(false)
+    center()
+  }
   function visit(id: District) {
+    // One temporary step for inspecting a district. Moving between pins
+    // replaces that step, and opening a chapter consumes it in beginVisit.
+    const action = history.state?.bwDistrict ? 'replaceState' : 'pushState'
+    history[action]({ ...history.state, bwDistrict: id }, '')
     setTarget(id)
     look(id)
     follow('')
@@ -147,6 +161,24 @@ function App() {
     easter(false)
     play('pulse')
   }
+  useEffect(() => {
+    function restoreDistrict() {
+      if (sceneAt(location.pathname)?.scene !== 'final') return
+      const next = focusedDistrict()
+      if (next === focus) return
+      close()
+      look(next)
+      if (next) setTarget(next)
+      vision(false)
+      scale(1)
+      follow('')
+      easter(false)
+      opening(false)
+      resetTo(a => a + 1)
+    }
+    window.addEventListener('popstate', restoreDistrict)
+    return () => window.removeEventListener('popstate', restoreDistrict)
+  }, [focus])
   function pick(id: District | 'core') {
     opening(false)
     if (id === 'core') {
@@ -428,6 +460,12 @@ function App() {
       {icon}
     </button>
   )
+  const inspecting = !!(focus || xray || pathJob || secret)
+  const Home = inspecting ? 'button' : 'a'
+  const homeProps = inspecting
+    ? { onClick: returnToCore }
+    : { href: path(en ? '/en' : '/'), 'data-return-projects': '' }
+  const homeLabel = inspecting ? t('Wróć do centrali~Back to core') : t('Wróć na stronę~Back to portfolio')
   const nav = [
     [Map, 'Mapa świata~World map', 'Mapa~Map', () => open('map')],
     [Layers3, 'Moduły~Modules', 'Moduły~Modules', () => open('network')],
@@ -542,12 +580,12 @@ function App() {
       ) : (
         <>
           <header className="fc-head">
-            <a className="fc-brand" aria-label="Bernecki World" href={path('/world/')}>
+            <Home className="fc-brand" aria-label={homeLabel} {...homeProps}>
               <img src="/mark.svg" alt="" />
               <span>
                 BERNECKI <b>WORLD</b>
               </span>
-            </a>
+            </Home>
             <i />
             <button className="fc-mark" onClick={() => open('map')}>
               <Orbit /> Final Core
@@ -565,10 +603,10 @@ function App() {
                 sound ? 'on' : '',
               )}
               {iconButton(t('Ustawienia~Settings'), <Settings2 />, () => open('settings'))}
-              <a className="fc-home" href={path('/world/')}>
+              <Home className="fc-home" {...homeProps}>
                 <Compass />
-                {t('Wróć do świata~Back to world')}
-              </a>
+                {homeLabel}
+              </Home>
             </div>
           </header>
           <main className="fc-command" key={xray ? 'vision' : idle ? 'hero' : display}>
@@ -774,6 +812,7 @@ function App() {
                 review,
                 seen,
                 replay,
+                returnToCore,
                 remember,
               }}
               xray={(s) => {

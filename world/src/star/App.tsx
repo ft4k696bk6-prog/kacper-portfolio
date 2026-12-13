@@ -37,7 +37,7 @@ import '@fontsource/ibm-plex-mono/latin-500.css'
 import '@fontsource/ibm-plex-mono/latin-ext-500.css'
 import '../card/district.css'
 import { isAudioEnabled, tone, toggleAudio } from '../sound'
-import { travel } from '../routes'
+import { travel, experiencePath } from '../routes'
 import { read, write } from '../data'
 import {
   createGame,
@@ -328,7 +328,7 @@ function App() {
         </p>
         <ModelCredit en={en} />
         <button onClick={() => go('dev')}>Developer Vision</button>
-        <a href="/world/#portfolio" className="cd-out">
+        <a href={en ? '/en' : '/'} className="cd-out">
           Portfolio · Kacper Bernecki
         </a>
       </>,
@@ -366,7 +366,7 @@ function App() {
         {map && (
           <>
             <div className="cd-pair">
-              <a href="/world/">World</a>
+              <a href={experiencePath}>World</a>
               <a href="/b-crm/">B-CRM</a>
               <a href="/cardevo/">Cardevo</a>
             </div>
@@ -491,7 +491,7 @@ function App() {
           <RotateCcw />
           {t('Resetuj StarCars', 'Reset StarCars')}
         </button>
-        <a className="cd-out" href="/world/#portfolio">
+        <a className="cd-out" href={en ? '/en' : '/'}>
           Portfolio
         </a>
       </>,
@@ -901,7 +901,7 @@ function App() {
       <div className="cd-env" />
       <div className="cd-shade" />
       <header className="cd-head">
-        <a className="cd-brand" aria-label="Bernecki World" href="/world/">
+        <a className="cd-brand" aria-label="Bernecki World" href={experiencePath}>
           <img src="/mark.svg" alt="" />
           <span>
             BERNECKI <b>WORLD</b>
@@ -938,7 +938,7 @@ function App() {
           <button aria-label={t('Ustawienia', 'Settings')} onClick={settings}>
             <Settings />
           </button>
-          <a className="cd-home" href="/world/" aria-label="Bernecki World">
+          <a className="cd-home" href={experiencePath} aria-label="Bernecki World">
             <ArrowLeft />
             {t('Wróć do świata', 'Back to world')}
           </a>

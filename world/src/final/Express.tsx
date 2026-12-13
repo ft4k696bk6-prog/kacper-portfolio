@@ -1,3 +1,4 @@
+import { experiencePath } from '../routes'
 import { SocialLinks } from '../perspective/SocialLinks'
 import { useEffect, useRef, useState, type MouseEvent, type CSSProperties } from 'react'
 import {
@@ -134,7 +135,7 @@ function Express() {
   return (
     <div className="rx" style={bg} data-view={profile ? 'author' : 'case'}>
       <header className="rx-head">
-        <a className="rx-brand" href={route('/world/')} aria-label="Bernecki World">
+        <a className="rx-brand" href={route(experiencePath)} aria-label="Bernecki World">
           <img width={36} height={28} src="/mark.svg" alt="" />
           <span>
             BERNECKI <b>WORLD</b>

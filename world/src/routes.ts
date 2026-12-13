@@ -1,5 +1,4 @@
-// The Experience tab opens the same chapter as the original Final Core release.
-// /world/ remains the in-game hub and has its own history entry.
+// All districts return to The Final Core. Keep /world/ for old bookmarks and the original atlas.
 export const experiencePath = '/final/'
 export const districtPaths = ['/core/', '/cardevo/', '/b-crm/', '/starcars/', '/re-energy/', '/b-ai/', '/lab/']
 export const scenes = {

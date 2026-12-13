@@ -79,7 +79,7 @@ export async function pageAt(url:URL):Promise<PageData>{
   return {...base,meta:homeMeta(en,engineering,caseId)}
 }
 
-type Entry = { id:string; back?:string; under?:string }
+type Entry = { id:string; back?:string; under?:string; fromCore?:boolean }
 const pages = new Map<string, View>()
 type Position = { x: number; y: number; reading?: ReadingPosition }
 const positions = new Map<string, Position>()
@@ -89,7 +89,7 @@ const key = () => Math.random().toString(36).slice(2)
 let current:Entry
 export function startHistory(view?:View) {
   history.scrollRestoration='manual'
-  current={id:key()}
+  current={id:key(),fromCore:history.state?.bw?.fromCore}
   history.replaceState({...history.state,bw:current},'')
   if(view) pages.set(current.id,view)
   const save = () => { if(current)positions.set(current.id,{x:scrollX,y:scrollY}) }
@@ -106,8 +106,11 @@ export function beginVisit(url:URL,push:boolean,isPanel:boolean){
   if(push) {
     const replace=!!current.under
     const back=replace?current.under:current.id
-    current={id:key(),back,under:isPanel?back:undefined}
-    if(replace)history.replaceState({bw:current},'',url)
+    const fromCore=sceneRoute(location.pathname)?.scene==='final'
+    current={id:key(),back,under:isPanel?back:undefined,fromCore}
+    // Turning a focused district into a full chapter consumes its transient
+    // map entry. Its parent is still the centered Final Core.
+    if(replace || (fromCore && history.state?.bwDistrict))history.replaceState({bw:current},'',url)
     else history.pushState({bw:current},'',url)
   } else {
     current=history.state?.bw || {id:key()}

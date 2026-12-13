@@ -1,3 +1,5 @@
+import { experiencePath } from '../routes.ts'
+
 // Both editions use the same editorial relationships. Destinations can have
 // different slugs and one language must never fall back to the other.
 const kinds = {
@@ -42,7 +44,7 @@ const support: Destination = ['service', '/oferta/automatyzacja-obslugi-klienta'
 const product: Destination = ['service', '/rozwoj-biznesu/wprowadzenie-produktu-na-rynek', '/en/business/product-launch', 'Wprowadzenie produktu na rynek', 'Launching a product']
 const branding: Destination = ['service', '/rozwoj-biznesu/strategia-marki', '/en/business/brand-strategy', 'Strategia marki', 'Brand strategy']
 const aiBudget: Destination = ['guide', '/poradnik/koszt-wdrozenia-ai', '/en/insights/ai-implementation-cost', 'Ile kosztuje wdrożenie AI?', 'How much does AI implementation cost?']
-const world: Destination = ['game', '/world/', '/world/', 'Odkryj rozdziały Bernecki World', 'Explore the chapters of Bernecki World']
+const world: Destination = ['game', experiencePath, experiencePath, 'Odkryj rozdziały Bernecki World', 'Explore the chapters of Bernecki World']
 
 const bcrm = study('b-crm', 'Obsługa leadów w wersji demo B-CRM', 'Managing leads in the B-CRM demo')
 const bai = study('b-ai', 'B-AI łączy wiadomości, zadania i publikacje', 'How B-AI connects messages, tasks and publishing')

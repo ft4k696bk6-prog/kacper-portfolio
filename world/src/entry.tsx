@@ -2,7 +2,7 @@ import { createRoot, hydrateRoot } from 'react-dom/client'
 import { Component, Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { load, watchIntent, prepareBackdrop } from './loaders'
 import { chapterMeta } from './perspective/chapters'
-import { titles, type Route } from './routes'
+import { experiencePath, titles, type Route } from './routes'
 import { route, pageAt, homeMeta, beginVisit, startHistory, visit, fromProjects, panelAt, restorePosition, type View } from './perspective/navigation'
 import { read, write } from './data'
 import { resumeAmbient, suspendAmbient } from './sound'
@@ -76,7 +76,7 @@ function Recovery() {
   return <div className="bw-recovery" role="alert">
     <strong>{pl ? 'Nie udało się otworzyć widoku.' : 'This view could not load.'}</strong>
     <a href={location.href} data-retry>{pl ? 'Spróbuj ponownie' : 'Try again'}</a>
-    <a href="/world/">World Hub</a>
+    <a href={experiencePath}>World Hub</a>
   </div>
 }
 class Boundary extends Component<{ children: ReactNode }> {
@@ -123,7 +123,7 @@ function ExperienceShell({ initial }: { initial: Screen }) {
   }, [screen, initial])
 
   useEffect(() => {
-    if (screen.scene !== 'hub' && screen.scene !== 'portfolio') return
+    if (screen.scene !== 'hub' && screen.scene !== 'final' && screen.scene !== 'portfolio') return
     const events = new AbortController()
     watchIntent(events.signal)
     return () => events.abort()
@@ -134,7 +134,10 @@ function ExperienceShell({ initial }: { initial: Screen }) {
       const next = route(url.pathname)
       if (!next) return
       const current = mounted.current
-      const same = current.scene === next.scene && !restart
+      // The standalone pass preview and the playable district share a
+      // bundle, but navigating between them switches the root component.
+      const switchPass = current.scene === 'card' && current.key !== next.key
+      const same = current.scene === next.scene && !switchPass && !restart
       if (push && !restart && url.href === location.href) {
         if (url.hash)document.getElementById(url.hash.slice(1))?.scrollIntoView()
         return
@@ -220,6 +223,12 @@ function ExperienceShell({ initial }: { initial: Screen }) {
       }
       if (url.origin !== location.origin || !route(url.pathname) || (mounted.current.scene!=='portfolio' && url.pathname === location.pathname && url.hash)) return
       event.preventDefault()
+      // A direct link has no known parent. Only pop when the preceding entry
+      // really is the core, so Back from the map doesn't bounce into the chapter.
+      if (mounted.current.scene !== 'portfolio' && url.pathname === experiencePath && !url.search && !url.hash && history.state?.bw?.fromCore) {
+        history.back()
+        return
+      }
       void go(url, true)
     }, { signal })
     window.addEventListener('world:travel', e => {
@@ -233,7 +242,7 @@ function ExperienceShell({ initial }: { initial: Screen }) {
   const { Page, engineering, en } = screen
   const pl = read('pl', true)
   return <>
-    <Boundary key={screen.version}><Suspense><Page engineering={engineering} en={en} transitioned={screen.version !== 0} view={screen.view}/></Suspense></Boundary>
+    <Boundary key={screen.version}><Suspense><Page engineering={engineering} en={en} transitioned={screen.version !== 0} returning={screen.push === false} view={screen.view}/></Suspense></Boundary>
     {portal && <div className="bw-portal" data-phase={portal.phase} data-flight={portal.flight} data-static={portal.still} role="status">
       <div className="bw-ring"><i/><i/><i/></div>
       <span>{portal.label}</span>

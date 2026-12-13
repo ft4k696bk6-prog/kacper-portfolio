@@ -4,6 +4,7 @@ import { Activity, useEffect, useState, lazy, Suspense, memo } from 'react'
 import '../../business/styles.css'
 import { NavigationProvider } from '../../business/registry'
 import { LanguageProvider } from '@/contexts/LanguageContext'
+import { cvDownload } from '@/lib/cv-download'
 import { SiteFooter as Footer } from '@/components/SiteFooter'
 import { AnalyticsConsent } from '@/components/AnalyticsConsent'
 import OriginalBusiness from '@/components/BusinessHome'
@@ -166,7 +167,7 @@ function Home({ engineering, en }: Perspective) {
                 <span data-decode className="wide-action">{en ? 'View projects' : engineering ? 'Zobacz projekty' : 'Zobacz realizacje'}</span>
                 <span data-decode className="small-action">{en ? 'Projects' : engineering ? 'Projekty' : 'Realizacje'}</span>
               </a>
-              <a className="secondary" href={engineering?'/kacper-bernecki-cv.pdf':'#cennik'} download={engineering||undefined} data-build="">
+              <a className="secondary" {...(engineering ? cvDownload(en) : { href: '#cennik' })} data-build="">
                 <span data-decode className="wide-action">{engineering ? (en ? 'Download CV' : 'Pobierz CV') : en ? 'See pricing' : 'Sprawdź ceny'}</span>
                 <span data-decode className="small-action">{engineering ? (en ? 'Get CV' : 'Pobierz CV') : en ? 'Pricing' : 'Cennik'}</span>
               </a>

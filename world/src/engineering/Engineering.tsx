@@ -1,5 +1,7 @@
+import { experiencePath } from '../routes'
 import { useLayoutEffect, useRef, useState, type MouseEvent } from 'react'
 import { Box, FileText, FlaskConical, Mail, MapPin, ShieldCheck } from 'lucide-react'
+import { cvDownload } from '@/lib/cv-download'
 import { SocialLinks, BookingCTA, profileURLs } from '../perspective/SocialLinks'
 import { Cover } from './Cover'
 import { caseStudies, type Case } from './projects'
@@ -48,8 +50,7 @@ function Profile({ en }: Props) {
           <a
             className="eng-button"
             data-track="cv"
-            href="/kacper-bernecki-cv.pdf"
-            download="Kacper-Bernecki-CV.pdf"
+            {...cvDownload(en)}
           >
             <FileText size={17} aria-hidden />
             {en ? 'Download CV' : 'Pobierz CV'}
@@ -176,7 +177,7 @@ function Studies({ en, list }: Listing) {
         ))}
       </div>
       <p className="eng-explore">
-        <a className="eng-link" href="/world/">{en ? 'Explore Bernecki World' : 'Mapa Bernecki World'}</a>
+        <a className="eng-link" href={experiencePath}>{en ? 'Explore Bernecki World' : 'Mapa Bernecki World'}</a>
         <a className="eng-link" href="/technical/">{en ? 'Technologies by project' : 'Technologie w projektach'}</a>
       </p>
       <Architecture en={en} list={list} />
