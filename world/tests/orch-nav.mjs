@@ -1,5 +1,5 @@
 import { chromium, webkit } from 'playwright'
-import { playURL } from './fixture.mjs'
+import { playURL, openFromCore } from './fixture.mjs'
 import assert from 'node:assert/strict'
 const web = !!process.env.WEBKIT,
   browser = web
@@ -61,11 +61,7 @@ try {
   }
   await hit('.cd-nav button:first-child')
   await hit('dialog a[href$="/final/"]')
-  await page.locator('.fc[data-mode=hero]').waitFor({ timeout: 35000 })
-  await hit('.fc-foot [data-nav="0"]')
-  await hit('dialog[open] .fc-list > button:has-text("B-AI")')
-  await hit('.fc[data-mode=inspect] [data-main]')
-  await hit('dialog[open] a.fc-main[href$="/b-ai/"]')
+  await openFromCore(page, 'B-AI', 'b-ai')
   await page.waitForSelector('.oa-actions .oa-main', { timeout: 35000 })
   assert.match(await page.locator('.oa-actions .oa-main').textContent(), /Add CRM/)
   console.log('Settings, EN, project, MCP, map, Final Core round-trip, saved team OK')

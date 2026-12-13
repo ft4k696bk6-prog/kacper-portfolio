@@ -1,5 +1,5 @@
 import { chromium } from 'playwright'
-import { playURL } from './fixture.mjs'
+import { playURL, openFromCore } from './fixture.mjs'
 import assert from 'node:assert/strict'
 import { createGame, reduce, total } from '../src/star/engine.ts'
 const b = await chromium.launch({
@@ -93,10 +93,7 @@ try {
   await q('.sc-logo').waitFor()
   await tap('Close')
   await q('.cd-brand').tap()
-  await q('dialog.portfolio').waitFor()
-  await p.keyboard.press('Escape')
-  await q('button.mapbtn').tap()
-  await p.locator('.atlas nav button').nth(3).tap()
+  await openFromCore(p, 'StarCars', 'starcars')
   await q('.star .cd-cta').waitFor()
   assert.deepEqual(errors, [])
   console.log(

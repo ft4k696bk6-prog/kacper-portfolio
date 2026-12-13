@@ -31,3 +31,11 @@ export async function freePlay(page) {
   })
   return playURL(page)
 }
+
+// Use the same map, district detail and chapter link available to players.
+export async function openFromCore(page, name, slug) {
+  await page.locator('.fc-foot [data-nav="0"]').click()
+  await page.locator('dialog[open] .fc-list > button').filter({ hasText: name }).click()
+  await page.locator('.fc[data-mode=inspect] [data-main]').click()
+  await page.locator('dialog[open] a.fc-main[href$="/' + slug + '/"]').click()
+}

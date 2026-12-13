@@ -134,7 +134,10 @@ function ExperienceShell({ initial }: { initial: Screen }) {
       const next = route(url.pathname)
       if (!next) return
       const current = mounted.current
-      const same = current.scene === next.scene && !restart
+      // The standalone pass preview and the playable district share a
+      // bundle, but navigating between them switches the root component.
+      const switchPass = current.scene === 'card' && current.key !== next.key
+      const same = current.scene === next.scene && !switchPass && !restart
       if (push && !restart && url.href === location.href) {
         if (url.hash)document.getElementById(url.hash.slice(1))?.scrollIntoView()
         return
