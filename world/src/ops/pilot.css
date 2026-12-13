@@ -1,0 +1,1386 @@
+/* The stage owns the space between the mission strip and the thumb controls. */
+.ops.pilot {
+  --gutter: clamp(22px, 3vw, 74px);
+  --bottom: env(safe-area-inset-bottom, 0px);
+  --top-safe: env(safe-area-inset-top, 0px);
+  --head: clamp(62px, 8.5vh, 80px);
+  height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'head' 'mission' 'scene' 'dock';
+  grid-template-rows: calc(var(--head) + var(--top-safe)) auto minmax(0, 1fr) auto;
+  --mid: 48%;
+  --photo: max(100vw, 146dvh);
+}
+.pilot-hud {
+  display: contents;
+}
+.pilot .opbar {
+  grid-area: head;
+  height: 100%;
+  padding-top: var(--top-safe);
+  padding-inline: var(--gutter);
+}
+.pilot .photograph {
+  mask-image: linear-gradient(transparent, black 9%, black 78%, transparent);
+}
+.pilot .falloff {
+  background:
+    linear-gradient(180deg, #05090bc9, transparent 30%, transparent 60%, #030607c7 84%, #05090b 99%),
+    radial-gradient(ellipse at 2% 20%, #02070882, transparent 34%);
+}
+.at-work .photograph,
+.atlas-view .photograph {
+  scale: 1.26;
+  filter: blur(8px) brightness(0.42);
+}
+.at-work .falloff,
+.atlas-view .falloff {
+  background: radial-gradient(ellipse at 50% 40%, transparent 14%, #04090ccf 78%);
+}
+.pilot-line {
+  grid-area: mission;
+  display: flex;
+  position: relative;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: clamp(14px, 3.1vh, 32px) var(--gutter) 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.pilot-line button {
+  pointer-events: auto;
+}
+.pilot-mission {
+  display: grid;
+  min-width: 245px;
+  gap: 7px;
+  justify-items: start;
+  text-align: left;
+  filter: drop-shadow(0 1px 5px #0008);
+}
+.pilot-counter {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  font: 500 12px var(--mono);
+  letter-spacing: 0.115em;
+  text-transform: uppercase;
+  gap: 7px;
+  color: var(--lime);
+}
+.pilot-counter i {
+  font-style: normal;
+  color: #acbdc1;
+}
+.pilot-counter b {
+  margin-left: auto;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: #e5efee;
+}
+.pilot-mission strong {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  letter-spacing: -0.04em;
+  font-size: clamp(22px, 1.8vw, 30px);
+  line-height: 1.22;
+  font-weight: 600;
+}
+.pilot-track {
+  width: 100%;
+  height: 3px;
+  background: #d9ecf238;
+  border-radius: 4px;
+  overflow: hidden;
+  margin-top: 3px;
+}
+.pilot-track > span {
+  display: block;
+  height: 100%;
+  background: var(--lime);
+  transition: width 0.42s ease-in-out;
+}
+.pilot-time {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 500 12px var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0 12px;
+  min-height: 44px;
+  background: #070f13b8;
+  border: 1px solid #ffffff36;
+  border-radius: 8px;
+  backdrop-filter: blur(11px);
+}
+.pilot-time i {
+  width: 6px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--lime);
+  box-shadow: 0 0 11px #d4ff7382;
+}
+.pilot-time b {
+  border-left: 1px solid var(--line);
+  font-weight: 500;
+  padding-left: 12px;
+}
+.pilot-time svg {
+  color: #b4c1c6;
+}
+.pilot .screen {
+  z-index: 0;
+}
+.pilot:not(.in-room) .screen,
+.pilot-field {
+  grid-area: scene;
+  position: relative;
+  inset: auto;
+  translate: none;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  min-width: 0;
+  min-height: 0;
+}
+.pilot-field {
+  pointer-events: none;
+  z-index: 1;
+}
+.pilot-field button {
+  pointer-events: auto;
+}
+.pilot.in-room .pilot-field {
+  position: absolute;
+  grid-area: auto;
+  inset: 0;
+}
+.pin-integrations {
+  left: 32%;
+  top: calc(var(--mid) - var(--photo) * 0.087);
+}
+.pin-team {
+  left: 69%;
+  top: calc(var(--mid) - var(--photo) * 0.087);
+}
+.pin-inbox {
+  left: 14%;
+  top: calc(var(--mid) + var(--photo) * 0.062);
+}
+.pin-offers {
+  left: 86%;
+  top: calc(var(--mid) + var(--photo) * 0.062);
+}
+.pin-flow {
+  left: 50%;
+  top: calc(var(--mid) + var(--photo) * 0.128);
+}
+.quiet-tools button,
+.inbound {
+  position: absolute;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+}
+.quiet-tools button {
+  border: 1px solid #e6f4fa55;
+  border-radius: 50%;
+  background: #070e12c9;
+  width: 44px;
+  height: 44px;
+  color: #cfdee0;
+  box-shadow: 0 4px 20px #0006;
+  transition:
+    opacity 0.2s,
+    color 0.2s,
+    border-color 0.2s;
+}
+.quiet-tools button:hover,
+.quiet-tools button:focus-visible {
+  border-color: var(--lime);
+  color: var(--lime);
+}
+.quiet-tools button span {
+  position: absolute;
+  bottom: calc(100% + 9px);
+  padding: 7px 12px;
+  border-radius: 6px;
+  white-space: nowrap;
+  background: #04090df5;
+  font-size: 14px;
+  opacity: 0;
+  pointer-events: none;
+}
+.quiet-tools button:hover span,
+.quiet-tools button:focus-visible span {
+  opacity: 1;
+}
+.inbound {
+  translate: -50% -10%;
+  min-height: 84px;
+  animation: mark-in 0.44s ease both;
+  align-content: start;
+}
+.inbound span {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 48px;
+  border-radius: 10px;
+  background: #0d1712ed;
+  padding: 0 15px;
+  border: 1px solid var(--lime);
+  box-shadow:
+    0 6px 26px #0009,
+    0 0 24px #b6ff5120;
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 600;
+  color: #f5fff0;
+}
+.inbound:hover span {
+  background: #263416;
+}
+.inbound svg {
+  color: var(--lime);
+}
+.inbound b {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  background: var(--lime);
+  color: #182208;
+  font-size: 12px;
+  border-radius: 6px;
+}
+.inbound:after {
+  content: '';
+  position: absolute;
+  top: 48px;
+  width: 1px;
+  height: 29px;
+  background: var(--lime);
+}
+.inbound i {
+  position: absolute;
+  top: 77px;
+  translate: 0 -50%;
+  height: 14px;
+  width: 14px;
+  background: var(--lime);
+  outline: 1px solid var(--lime);
+  border-radius: 50%;
+  border: 3px solid #203408;
+}
+.inbound i:after,
+#op-beacon i:after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1px solid var(--lime);
+  animation: ping-cue 2s ease-out infinite;
+}
+@keyframes ping-cue {
+  0% {
+    scale: 0.95;
+    opacity: 1;
+  }
+  90%,
+  100% {
+    opacity: 0;
+    scale: 2.1;
+  }
+}
+@keyframes mark-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+#op-beacon {
+  visibility: hidden;
+  position: absolute;
+  translate: -50% -50%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  touch-action: manipulation;
+}
+#op-beacon i,
+#op-beacon span,
+#op-beacon > svg {
+  grid-area: 1/1;
+}
+#op-beacon i {
+  position: relative;
+  width: 29px;
+  height: 29px;
+  border: 2px solid #e1ff9d;
+  background: var(--lime);
+  box-shadow:
+    0 2px 6px #000b,
+    0 0 17px #c6ff4355;
+  border-radius: 50%;
+}
+#op-beacon i:after {
+  inset: -4px;
+  animation: ping-cue 1.8s ease-out infinite;
+}
+#op-beacon:hover i {
+  background: white;
+}
+#op-beacon span,
+#op-beacon > svg {
+  position: relative;
+  color: #162305;
+  z-index: 1;
+}
+#op-beacon span svg {
+  stroke-width: 2.2;
+}
+#op-beacon > svg,
+#op-beacon[data-edge='true'] span {
+  display: none;
+}
+#op-beacon[data-edge='true'] > svg {
+  display: block;
+  rotate: var(--bearing);
+}
+.pilot-status {
+  position: absolute;
+  top: -35px;
+  left: 50%;
+  translate: -50% 0;
+  display: grid;
+  place-items: center;
+  max-width: 90%;
+  width: max-content;
+  font-size: 14px;
+  min-height: 44px;
+}
+.pilot-status button,
+.pilot-status span,
+.back-room {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 510;
+  border-radius: 9px;
+  background: #0b1418d9;
+  padding: 0 14px;
+  min-height: 44px;
+  border: 1px solid #ffffff21;
+}
+.pilot-status span {
+  color: var(--lime);
+  background: #172311f5;
+  min-height: 37px;
+  animation: mark-in 0.25s ease;
+}
+.pilot-status [data-error='true'] {
+  color: #ffcb98;
+  background: #2c1f17;
+}
+.pilot-camera {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  right: var(--gutter);
+  top: 50%;
+  translate: 0 -50%;
+  border: 1px solid #c9e6f338;
+  background: #060b0fd4;
+  border-radius: 10px;
+  pointer-events: auto;
+}
+.pilot-camera button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+.pilot-camera button:nth-child(2) {
+  border-block: 1px solid var(--line);
+}
+.pilot-2d {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  padding: 20px;
+  display: grid;
+  place-items: center;
+  gap: 16px;
+  color: var(--lime);
+}
+.pilot-2d span {
+  font-size: 14px;
+  color: #e5eff1;
+}
+.pilot .floor-links {
+  position: absolute;
+  inset: 0;
+}
+.floor-pin {
+  display: flex;
+  position: absolute;
+  visibility: hidden;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  min-height: 44px;
+  translate: -50% -100%;
+  background: #080f14e6;
+  border: 1px solid #c9e6f340;
+  border-radius: 8px;
+  white-space: nowrap;
+  font-size: 14px;
+}
+.floor-pin:hover {
+  border-color: var(--lime);
+}
+.back-room {
+  position: absolute;
+  top: 5%;
+  left: var(--gutter);
+  font-size: 14px;
+}
+.pilot .floor-links.plain {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: center;
+  gap: 8px;
+  margin: 0 auto;
+  width: min(90%, 420px);
+}
+.plain .floor-pin {
+  position: relative;
+  translate: none;
+  visibility: visible;
+  justify-content: center;
+  white-space: normal;
+}
+.pilot-dock {
+  grid-area: dock;
+  position: relative;
+  align-self: end;
+  padding: 14px var(--gutter) max(28px, calc(18px + var(--bottom)));
+  background: linear-gradient(transparent, #060a0ed4 50%, #06090cfa 100%);
+  pointer-events: none;
+}
+.pilot-dock button {
+  pointer-events: auto;
+}
+.pilot-task {
+  margin: 0 auto;
+  width: min(440px, 44vw);
+  position: relative;
+  text-align: center;
+  z-index: 1;
+}
+.pilot-copy {
+  text-shadow: 0 1px 7px #0009;
+  animation: mark-in 0.3s ease-out;
+}
+.pilot-copy h1 {
+  font-size: clamp(24px, 2.1vw, 34px);
+  line-height: 1.2;
+  font-weight: 610;
+  letter-spacing: -0.043em;
+}
+.pilot-copy p {
+  font-size: 16px;
+  line-height: 1.46;
+  color: #d4dde2;
+  letter-spacing: -0.01em;
+  margin: 7px auto 0;
+  text-wrap: pretty;
+}
+.pilot-client,
+.quote-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin: 0 auto;
+  min-height: 40px;
+  font-size: 15px;
+  font-weight: 560;
+  color: #acedef;
+}
+.pilot-client small {
+  font-size: 14px;
+  color: #bacace;
+}
+.quote-more {
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.quote-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 8px;
+}
+.quote-line span {
+  color: #c1ced3;
+  font-size: 14px;
+}
+.quote-line strong {
+  font-weight: 590;
+  font-size: 18px;
+}
+.quote-line del {
+  color: #ffba87;
+}
+.pilot-actions {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+  margin-top: 18px;
+}
+.pilot-act,
+.pilot-hint {
+  border-radius: 11px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  display: flex;
+  gap: 11px;
+  justify-content: center;
+  align-items: center;
+  min-height: 56px;
+}
+.pilot-act {
+  background: var(--lime);
+  color: #111605;
+  flex: 1;
+  font-size: 17px;
+  box-shadow:
+    0 2px 0 #e4ff99 inset,
+    0 0 33px #b8fe380b;
+}
+.pilot-act:hover,
+.pilot-act:focus-visible {
+  background: #daff84;
+  color: #131805;
+}
+.pilot-act:active {
+  scale: 0.975;
+  background: #abdf36;
+}
+.pilot-hint {
+  min-width: 56px;
+  border: 1px solid #aeb9c151;
+  background: #0d151bba;
+}
+.pilot-nav {
+  position: absolute;
+  left: var(--gutter);
+  bottom: max(28px, calc(18px + var(--bottom)));
+  right: var(--gutter);
+  display: flex;
+  gap: 8px;
+}
+.pilot-nav button {
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: #d4dde1;
+  font-weight: 520;
+  font-size: 14px;
+  padding: 0 16px;
+}
+.pilot-nav svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.7;
+}
+.pilot-nav button[aria-pressed='true'],
+.pilot-nav button:hover {
+  color: var(--lime);
+}
+.pilot-nav .p-panel {
+  margin-left: auto;
+}
+.pilot-return {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--lime);
+  text-align: left;
+  background: #c6ff430a;
+  padding: 0 20px;
+  min-height: 48px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 550;
+  flex-shrink: 0;
+}
+.pilot-return span {
+  margin-left: auto;
+}
+.ops .decision-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 15px;
+  min-height: 57px;
+  background: #161f26;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  text-align: left;
+  font-weight: 570;
+  margin-top: 9px;
+}
+.ops .decision-option:hover {
+  border-color: var(--lime);
+}
+.decision-option small {
+  display: block;
+  font-weight: 400;
+  font-size: 14px;
+  margin-top: 4px;
+  color: #c7d3d9;
+}
+.decisions > strong {
+  font-size: 15px;
+  color: #acedef;
+}
+.ops-win .guide-toggle {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+}
+dialog[data-sheet] h3 {
+  font-size: 16px;
+}
+@media (max-width: 1300px) {
+  .pilot-nav button {
+    font-size: 13px;
+    flex-direction: column;
+    min-width: 67px;
+    padding: 0 9px;
+    gap: 5px;
+  }
+  .pilot-nav {
+    gap: 4px;
+  }
+}
+@media (max-width: 950px) {
+  .pilot-nav button {
+    min-width: 54px;
+    padding-inline: 5px;
+    font-size: 12px;
+  }
+  .pilot-nav {
+    gap: 1px;
+  }
+  .pilot-line {
+    padding-top: 13px;
+  }
+  .pilot-mission {
+    min-width: 190px;
+  }
+  .pilot-mission strong {
+    font-size: 19px;
+  }
+  .pilot-task {
+    width: min(380px, 41vw);
+  }
+  .pilot-act {
+    font-size: 15px;
+  }
+}
+@media (orientation: portrait), (max-width: 720px) and (min-height: 550px) {
+  .ops.pilot {
+    --gutter: clamp(16px, 4.7vw, 32px);
+    --head: 60px;
+    --photo: min(255vw, 117dvh);
+    --mid: calc(44% + var(--top-safe) * 0.5);
+  }
+  .ops.pilot .opbar,
+  .ops.in-tools .opbar {
+    padding-inline: var(--gutter, 16px);
+  }
+  .ops.pilot .optools,
+  .ops.in-tools .optools {
+    gap: 2px;
+  }
+  .ops .optools .opicon,
+  .ops .optools .worldlink,
+  .ops .optools .dv-switch {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .ops.pilot .worldlink,
+  .ops.in-tools .worldlink {
+    border: 0;
+  }
+  .pilot .photograph {
+    mask-image: linear-gradient(transparent, black 10%, black 82%, transparent);
+  }
+  .pilot.in-room .falloff {
+    background: linear-gradient(#050c10ab, #02090d9c 16%, transparent 33%, transparent 58%, #070b0e 83%);
+  }
+  .pilot-line {
+    padding-top: 12px;
+    align-items: flex-start;
+  }
+  .pilot-mission {
+    min-width: min(53vw, 220px);
+    gap: 5px;
+  }
+  .pilot-counter {
+    font-size: 11px;
+    gap: 6px;
+  }
+  .pilot-mission strong {
+    gap: 6px;
+    font-size: clamp(18px, 4.8vw, 22px);
+  }
+  .pilot-time {
+    gap: 7px;
+    min-height: 44px;
+    padding: 0 10px;
+    font-size: 0;
+    letter-spacing: 0;
+    border-radius: 9px;
+  }
+  .pilot-time b {
+    border: 0;
+    padding-left: 0;
+    font-size: 13px;
+    margin-left: -4px;
+  }
+  .pilot-track {
+    margin-top: 4px;
+  }
+  .pilot-dock {
+    padding: 5px var(--gutter) 0;
+    background: linear-gradient(transparent, #070c0f 61%);
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .pilot-task {
+    width: min(100%, 520px);
+  }
+  .pilot-nav {
+    position: relative;
+    inset: auto;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0;
+    border-top: 1px solid var(--line);
+    margin: 16px calc(-1 * var(--gutter)) 0;
+    padding: 5px 6px calc(5px + var(--bottom));
+    background: #0b1014f0;
+  }
+  .pilot-nav button {
+    min-width: 0;
+    font-size: 12px;
+    gap: 5px;
+    flex-direction: column;
+    min-height: 54px;
+    padding: 0;
+  }
+  .pilot-nav .p-panel {
+    margin-left: 0;
+  }
+  .pilot-nav svg {
+    width: 21px;
+    height: 21px;
+  }
+  .pilot-task h1 {
+    font-size: clamp(22px, 6.6vw, 27px);
+    text-wrap: balance;
+  }
+  .pilot-task p {
+    font-size: 15px;
+    line-height: 1.42;
+    max-width: 430px;
+  }
+  .pilot-task .pilot-actions {
+    margin-top: 16px;
+  }
+  .pilot-act {
+    font-size: 16px;
+    min-height: 54px;
+    gap: 9px;
+  }
+  .pilot-hint {
+    min-width: 52px;
+  }
+  .pilot-client,
+  .quote-more {
+    min-height: 44px;
+    font-size: 14px;
+  }
+  .pilot-client small {
+    font-size: 13px;
+  }
+  .inbound span {
+    font-size: 14px;
+  }
+  .pilot.in-room .inbound {
+    top: calc(var(--mid) + var(--photo) * 0.043);
+    left: 50%;
+  }
+  .quiet-tools {
+    display: none;
+  }
+  .pilot:not(.in-room) .screen,
+  .pilot:not(.in-room) .pilot-field {
+    margin: 0;
+    height: 100%;
+  }
+  .pilot-status {
+    top: 4px;
+    font-size: 13px;
+    max-width: calc(100% - 102px);
+    text-align: center;
+    line-height: 1.25;
+  }
+  .pilot-status span,
+  .pilot-status button {
+    padding: 5px 10px;
+    gap: 6px;
+  }
+  .pilot-camera {
+    right: var(--gutter);
+    top: 4px;
+    translate: none;
+    border: 0;
+  }
+  .pilot-camera button:first-child,
+  .pilot-camera button:last-child {
+    display: none;
+  }
+  .pilot-camera button:nth-child(2) {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+  .floor-pin {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    justify-content: center;
+  }
+  .floor-links:not(.plain) .floor-pin span {
+    display: none;
+  }
+  .back-room {
+    top: 4px;
+  }
+  .plain .floor-pin {
+    width: 100%;
+    text-align: left;
+  }
+  .pilot-2d {
+    top: 53%;
+  }
+  .ops.dialog-open .opbar {
+    opacity: 0.6;
+  }
+  .ops dialog {
+    margin: auto 0 0;
+    width: 100vw;
+    max-width: none;
+    max-height: calc(98dvh - env(safe-area-inset-top, 0px));
+    border-radius: 22px 22px 0 0;
+    border-bottom: 0;
+  }
+  .ops dialog[open] {
+    animation: lift-dialog 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .ops dialog::backdrop {
+    background: #01050796;
+    backdrop-filter: blur(4px);
+  }
+  .ops dialog section {
+    padding: 12px 20px max(calc(18px + env(safe-area-inset-bottom, 0px)), 24px);
+  }
+  .ops dialog .modaltitle {
+    margin-bottom: 6px;
+  }
+  .ops dialog .modaltitle h2 {
+    font-size: 22px;
+  }
+  .ops dialog section:before {
+    content: '';
+    display: block;
+    width: 40px;
+    height: 4px;
+    border-radius: 4px;
+    background: #546169;
+    margin: 0 auto 6px;
+  }
+  .ops dialog .decision-option {
+    min-height: 57px;
+  }
+  .ops dialog p {
+    font-size: 15px;
+  }
+  .in-tools .opdrawer .stationbar .station {
+    min-height: 48px;
+  }
+  .in-tools .stationbar .station span {
+    font-size: 10px;
+  }
+  .in-tools .stationbar .station[data-panel='logs'] span {
+    font-size: 0;
+  }
+  .in-tools .guide-status {
+    display: none;
+  }
+  .in-tools .opdrawer input,
+  .in-tools .opdrawer select,
+  .ops dialog select {
+    font-size: 16px;
+  }
+  .ops.in-tools {
+    --head: calc(60px + env(safe-area-inset-top, 0px));
+  }
+  .in-tools .opbar {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  .ops.in-tools .pilot-return {
+    min-height: 44px;
+  }
+  .ops.in-tools.fallback .grow {
+    display: none;
+  }
+  @keyframes lift-dialog {
+    from {
+      transform: translateY(45%);
+      opacity: 0.2;
+    }
+  }
+}
+@media (min-width: 610px) and (orientation: portrait) {
+  .ops.pilot {
+    --head: 72px;
+    --photo: 129dvh;
+    --mid: 46%;
+  }
+  .pilot-mission {
+    width: 265px;
+  }
+  .pilot-mission strong {
+    font-size: 24px;
+  }
+  .pilot-line {
+    padding-top: 24px;
+  }
+  .pilot-nav {
+    padding: 12px 6vw;
+  }
+  .pilot-nav button {
+    font-size: 14px;
+    gap: 9px;
+  }
+  .pilot-nav svg {
+    width: 24px;
+    height: 24px;
+  }
+  .pilot-task {
+    width: min(490px, 80vw);
+  }
+  .ops.pilot .pilot-actions {
+    margin-top: 22px;
+  }
+  .ops.pilot .pilot-act {
+    font-size: 17px;
+  }
+  .ops dialog {
+    max-width: 560px;
+    margin: auto;
+    border-radius: 18px;
+  }
+  .pilot-camera button:first-child,
+  .pilot-camera button:last-child {
+    display: grid;
+  }
+  .inbound span {
+    font-size: 16px;
+  }
+}
+@media (max-height: 749px) and (orientation: portrait) {
+  .ops.pilot {
+    --head: 53px;
+    --photo: min(231vw, 104dvh);
+    --mid: 43%;
+  }
+  .pilot-line {
+    padding-top: 8px;
+  }
+  .pilot-nav {
+    padding-block: 3px calc(3px + var(--bottom));
+    margin-top: 10px;
+  }
+  .pilot-task h1 {
+    font-size: 21px;
+  }
+  .pilot-task p {
+    font-size: 14px;
+    line-height: 1.36;
+    margin-top: 4px;
+  }
+  .pilot-task .pilot-actions {
+    margin-top: 10px;
+  }
+  .pilot-act,
+  .pilot-hint {
+    min-height: 49px;
+  }
+  .pilot-status {
+    top: 2px;
+  }
+  .pilot .pilot-client,
+  .pilot .quote-more {
+    min-height: 40px;
+  }
+  .pilot .inbound span {
+    min-height: 44px;
+  }
+  .inbound:after {
+    top: 44px;
+    height: 23px;
+  }
+  .inbound i {
+    top: 67px;
+  }
+}
+@media (orientation: landscape) and (max-height: 610px) {
+  .ops.pilot {
+    --gutter: max(12px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+    --head: 49px;
+    --mid: 57%;
+    --photo: 100vw;
+    grid-template-areas: 'head head' 'mission dock' 'scene dock';
+    grid-template-columns: minmax(0, 1fr) clamp(275px, 37vw, 370px);
+  }
+  .pilot.in-room .photograph,
+  .pilot.in-room .screen {
+    left: 31%;
+  }
+  .pilot.in-room .inbound {
+    left: 31%;
+    top: calc(var(--mid) + var(--photo) * 0.028);
+  }
+  .pilot.in-room .quiet-tools,
+  .pilot-time {
+    display: none;
+  }
+  .pilot-dock {
+    height: 100%;
+    justify-content: center;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: linear-gradient(90deg, transparent, #070d12eb 15%);
+    padding: 4px var(--gutter) max(6px, var(--bottom)) 10px;
+  }
+  .pilot .pilot-nav {
+    position: relative;
+    inset: auto;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    margin: 0;
+    gap: 0;
+  }
+  .pilot .pilot-nav button {
+    min-width: 0;
+    padding: 0;
+    flex-direction: column;
+    min-height: 47px;
+    font-size: 11px;
+    gap: 3px;
+    margin: 0;
+  }
+  .pilot-task {
+    width: 100%;
+  }
+  .pilot-actions {
+    margin-top: 9px;
+    gap: 5px;
+  }
+  .pilot-act,
+  .pilot-hint {
+    font-size: 14px;
+    min-height: 45px;
+  }
+  .pilot-hint {
+    min-width: 44px;
+  }
+  .pilot-task h1 {
+    font-size: 19px;
+  }
+  .pilot-task p {
+    font-size: 14px;
+    line-height: 1.35;
+    margin-top: 5px;
+  }
+  .pilot-task .pilot-client,
+  .pilot-task .quote-more {
+    min-height: 34px;
+    font-size: 13px;
+  }
+  .pilot-task .pilot-client small {
+    font-size: 12px;
+  }
+  .pilot-line {
+    padding-top: 7px;
+  }
+  .pilot-mission {
+    gap: 2px;
+    min-width: 0;
+    width: 170px;
+  }
+  .pilot-mission strong {
+    font-size: 16px;
+    gap: 4px;
+  }
+  .pilot-track {
+    margin-top: 3px;
+  }
+  .pilot-counter {
+    font-size: 10px;
+  }
+  .pilot-status {
+    top: -46px;
+    left: auto;
+    right: 4px;
+    translate: none;
+    max-width: calc(100% - 188px);
+    font-size: 12px;
+  }
+  .pilot-status button,
+  .pilot-status span {
+    padding: 4px 6px;
+    min-height: 40px;
+    line-height: 1.2;
+  }
+  .pilot-camera {
+    top: 9px;
+    translate: none;
+    right: 5px;
+  }
+  .pilot-camera button:first-child,
+  .pilot-camera button:last-child {
+    display: none;
+  }
+  .pilot-camera button:nth-child(2) {
+    border: 1px solid var(--line);
+    border-radius: 9px;
+  }
+  .floor-links:not(.plain) span {
+    display: none;
+  }
+  .back-room {
+    top: 6px;
+    left: 8px;
+    padding: 0 9px;
+  }
+  .floor-pin {
+    width: 42px;
+    height: 42px;
+    min-height: 42px;
+  }
+  .plain .floor-pin {
+    width: 100%;
+  }
+  .ops dialog[data-sheet='decision'] {
+    width: min(94vw, 630px);
+    max-height: 96dvh;
+  }
+  .ops dialog[data-sheet='decision'] section {
+    padding: 9px 16px 16px;
+  }
+  .ops .decisions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 5px;
+  }
+  .ops .decisions > strong,
+  .ops .decisions > p {
+    grid-column: 1/-1;
+  }
+  .ops .decisions > p {
+    margin: 4px 0 8px;
+  }
+  .ops .decision-option {
+    font-size: 14px;
+    padding: 9px 10px;
+    overflow-wrap: anywhere;
+  }
+  .in-tools .pilot-return {
+    min-height: 40px;
+  }
+}
+/* Fade the plinth into the dock while keeping printed screens fully sharp. */
+.at-work .screen canvas {
+  mask-image: linear-gradient(to top, transparent, #000 15%, #000 100%);
+}
+.pilot-status span {
+  overflow-wrap: anywhere;
+}
+@media (orientation: portrait), (max-width: 720px) and (min-height: 550px) {
+  .pilot-status:has(span) {
+    width: auto;
+    left: var(--gutter);
+    right: calc(var(--gutter) + 52px);
+    translate: none;
+    max-width: none;
+    justify-items: start;
+  }
+  .pilot-status span {
+    justify-content: center;
+    text-align: left;
+  }
+  .floor-links:not(.plain) .floor-pin {
+    height: auto;
+    min-width: 44px;
+    width: auto;
+    min-height: 44px;
+    flex-direction: column;
+    padding: 5px 8px;
+    gap: 3px;
+  }
+  .floor-links:not(.plain) .floor-pin span {
+    font-size: 12px;
+    display: block;
+  }
+}
+.estimate-name,
+.estimate-price,
+.estimate-items > div,
+.estimate-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.estimate-name {
+  font-weight: 550;
+  color: #a6e3ed;
+}
+.estimate-name span,
+.estimate-items small,
+.estimate-items del {
+  color: #bdcbd3;
+  font-size: 14px;
+  font-weight: 400;
+}
+.estimate-items {
+  margin: 12px 0 16px;
+  max-height: 36dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.estimate-items > div {
+  border-bottom: 1px solid var(--line);
+  min-height: 60px;
+  padding: 8px 0;
+  overflow-wrap: anywhere;
+}
+.estimate-items b {
+  text-align: right;
+  font-size: 15px;
+  font-weight: 550;
+  min-width: 80px;
+}
+.estimate-items del,
+.estimate-items small {
+  display: block;
+  margin-top: 3px;
+}
+.estimate-price strong {
+  font-size: 20px;
+}
+.estimate-buttons {
+  margin-top: 22px;
+  gap: 8px;
+}
+.estimate-buttons button {
+  font-size: 15px;
+  min-height: 50px;
+  border-radius: 9px;
+  padding: 0 15px;
+  border: 1px solid var(--line);
+}
+.estimate-accept {
+  background: var(--lime);
+  font-weight: 650;
+  color: #101900;
+  flex: 1;
+}
+.estimate-accept:hover {
+  background: #d9ff7d;
+  color: #101900;
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .ops dialog[data-sheet='estimate'] {
+    height: max-content;
+    max-height: 96dvh;
+  }
+  .ops dialog[data-sheet='estimate'] section {
+    padding: 7px 16px 14px;
+  }
+  .ops dialog[data-sheet='estimate'] .modaltitle {
+    margin: 0 0 4px;
+  }
+  .estimate-items {
+    max-height: calc(96dvh - 200px);
+    margin: 8px 0;
+  }
+  .estimate-items > div {
+    min-height: 0;
+    padding: 4px 0;
+  }
+  .estimate-buttons {
+    margin-top: 10px;
+  }
+}
+@media (min-width: 951px) and (orientation: landscape) and (min-height: 611px) {
+  .inbound.pin-integrations {
+    left: 24.5%;
+    top: calc(var(--mid) - var(--photo) * 0.132);
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .ops dialog[data-sheet='won'] section {
+    padding: 10px 18px 15px;
+  }
+  .ops dialog[data-sheet='won'] .ops-win > svg,
+  .ops dialog[data-sheet='won'] .ops-win h3 {
+    display: none;
+  }
+  .ops dialog[data-sheet='won'] .modaltitle {
+    margin-bottom: 0;
+  }
+  .ops .ops-win .guide-toggle,
+  .ops .ops-win .restart-won {
+    min-height: 44px;
+    margin: 0;
+  }
+  .ops dialog[data-sheet='won'] .ops-win p {
+    margin: 5px 0;
+  }
+  .ops dialog[data-sheet='won'] .ops-advance {
+    margin-top: 8px;
+  }
+}

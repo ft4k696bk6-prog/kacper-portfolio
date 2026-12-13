@@ -43,7 +43,7 @@ export default function PricingPage() {
           <p className="mt-4 text-3xl font-semibold text-white">{o.price} <span className="text-sm font-normal text-white/60">netto · {o.unit}</span></p>
           <p className="mt-4 leading-7 text-white/75">{o.text}</p>
           <ul className="mt-5 list-disc space-y-2 pl-5 text-sm leading-6 text-white/65">{o.notes.map(n=><li key={n}>{n}</li>)}</ul>
-          <div className="mt-7 flex flex-wrap gap-4"><Link href={o.link} className="underline underline-offset-4">Zobacz zakres usługi</Link><Link href="/kontakt" className="font-semibold underline underline-offset-4">Zapytaj o wycenę</Link></div>
+          <div className="mt-7 flex flex-wrap gap-4"><Link href={o.link} className="underline underline-offset-4">Zobacz zakres usługi</Link><Link href={"/kontakt?usluga="+encodeURIComponent(o.name)} className="font-semibold underline underline-offset-4">Zapytaj o wycenę</Link></div>
         </article>)}
       </section>
       <section className="mt-20 rounded-2xl border border-white/20 bg-white/[0.035] p-7 md:p-10">

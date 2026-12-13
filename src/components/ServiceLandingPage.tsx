@@ -1,13 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import {
-  ArrowRight,
-  Check,
-  Code2,
-  MessageCircle,
-  ShieldCheck,
-  Sparkles,
-} from "lucide-react";
+import { Check, Code2, MessageCircle, ShieldCheck, Sparkles } from "lucide-react";
 
 type ServiceLandingPageProps = {
   kind: "websites" | "apps" | "marketing";
@@ -179,13 +172,13 @@ export function ServiceLandingPage({ kind }: ServiceLandingPageProps) {
               href={contactHref}
               className="brand-action glass-action inline-flex items-center justify-center gap-2 rounded-md  px-6 py-3 text-black transition hover:-translate-y-0.5"
             >
-              Porozmawiajmy o projekcie <ArrowRight className="h-4 w-4" />
+              Porozmawiajmy o projekcie
             </Link>
             <Link
               href={page.proofHref}
               className="glass-action inline-flex items-center justify-center gap-2 rounded-md border border-white/15 px-6 py-3 text-white transition hover:border-[var(--brand-accent)] hover:text-white"
             >
-              {page.proof} <ArrowRight className="h-4 w-4" />
+              {page.proof}
             </Link>
           </div>
         </div>
@@ -198,8 +191,8 @@ export function ServiceLandingPage({ kind }: ServiceLandingPageProps) {
             <h2 className="mt-4 max-w-3xl text-3xl text-white md:text-4xl">Kampanie, które przez około 2 lata są źródłem zapytań dla firmy OZE.</h2>
             <p className="mt-5 max-w-3xl leading-8 text-white/75">Współpraca z Re-Energy System obejmuje około 2 lata kampanii Meta Ads, 90 837 zł budżetu reklamowego i wsparcie procesu sprzedaży. W 17 kampaniach nastawionych na zapytania pozyskano 2 331 kontaktów przy średnim koszcie 29,79 zł. Firma osiągnęła w tym okresie 6 mln zł obrotu.</p>
             <div className="mt-6 flex flex-wrap gap-4">
-              <Link href="/case-studies/re-energy-meta-ads" className="inline-flex items-center gap-2 rounded-lg brand-outline px-5 py-3 text-white">Zobacz pełne case study <ArrowRight className="h-4 w-4" /></Link>
-              <Link href="/reklamy-meta-ads-dla-firm" className="inline-flex items-center gap-2 px-5 py-3 text-white/80">Jak prowadzę kampanie Meta Ads <ArrowRight className="h-4 w-4" /></Link>
+              <Link href="/case-studies/re-energy-meta-ads" className="inline-flex items-center gap-2 rounded-lg brand-outline px-5 py-3 text-white">Zobacz pełne case study</Link>
+              <Link href="/reklamy-meta-ads-dla-firm" className="inline-flex items-center gap-2 px-5 py-3 text-white/80">Jak prowadzę kampanie Meta Ads</Link>
             </div>
           </div>
         </section>
@@ -231,12 +224,12 @@ export function ServiceLandingPage({ kind }: ServiceLandingPageProps) {
             <Link href="/crm-dla-firm-handlowych" className="group rounded-xl border border-white/15 bg-white/[0.035] p-6 transition hover:border-white/40">
               <h2 className="text-xl font-semibold">CRM dla zespołu handlowego</h2>
               <p className="mt-3 leading-7 text-white/70">Leady, role, zadania i etapy sprzedaży w jednym procesie.</p>
-              <span className="mt-5 inline-flex items-center gap-2 text-sm underline underline-offset-4">Zobacz ofertę <ArrowRight className="h-4 w-4" aria-hidden="true"/></span>
+              <span className="mt-5 inline-flex items-center gap-2 text-sm underline underline-offset-4">Zobacz ofertę</span>
             </Link>
             <Link href="/automatyzacja-leadow-i-sprzedazy" className="group rounded-xl border border-white/15 bg-white/[0.035] p-6 transition hover:border-white/40">
               <h2 className="text-xl font-semibold">Automatyzacja leadów i sprzedaży</h2>
               <p className="mt-3 leading-7 text-white/70">Połącz reklamę, formularz, CRM i kontakt handlowca.</p>
-              <span className="mt-5 inline-flex items-center gap-2 text-sm underline underline-offset-4">Zobacz ofertę <ArrowRight className="h-4 w-4" aria-hidden="true"/></span>
+              <span className="mt-5 inline-flex items-center gap-2 text-sm underline underline-offset-4">Zobacz ofertę</span>
             </Link>
           </div>
         </section>
@@ -352,7 +345,6 @@ export function ServiceLandingPage({ kind }: ServiceLandingPageProps) {
               />
               <p className="flex items-center justify-between p-5 text-white">
                 {example.name}
-                <ArrowRight className="h-4 w-4" />
               </p>
             </Link>
           ))}
@@ -382,9 +374,9 @@ export function ServiceLandingPage({ kind }: ServiceLandingPageProps) {
               pokazuję istniejące rozwiązanie i zakres, który można dopasować do procesów firmy.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
-              <Link href="/case-studies/b-crm" className="rounded-lg border border-white/30 px-5 py-3 text-sm text-white hover:border-white/60">Zobacz case study B-CRM <ArrowRight className="ml-2 inline h-4 w-4"/></Link>
-              <Link href="/b-crm-case-study" className="rounded-lg border border-white/30 px-5 py-3 text-sm text-white hover:border-white/60">Opis wdrożenia CRM <ArrowRight className="ml-2 inline h-4 w-4"/></Link>
-              <Link href="/crm-dla-firm-handlowych" className="rounded-lg border border-white/30 px-5 py-3 text-sm text-white hover:border-white/60">CRM dla zespołów handlowych <ArrowRight className="ml-2 inline h-4 w-4"/></Link>
+              <Link href="/case-studies/b-crm" className="rounded-lg border border-white/30 px-5 py-3 text-sm text-white hover:border-white/60">Zobacz case study B-CRM</Link>
+              <Link href="/b-crm-case-study" className="rounded-lg border border-white/30 px-5 py-3 text-sm text-white hover:border-white/60">Opis wdrożenia CRM</Link>
+              <Link href="/crm-dla-firm-handlowych" className="rounded-lg border border-white/30 px-5 py-3 text-sm text-white hover:border-white/60">CRM dla zespołów handlowych</Link>
             </div>
           </div>
         </section>
@@ -417,7 +409,7 @@ export function ServiceLandingPage({ kind }: ServiceLandingPageProps) {
             </div>
           </div>
           <Link href={kind === "websites" ? "/materialy/brief-strony" : "/materialy/brief-crm"} className="mt-7 inline-flex rounded-lg border border-white/25 px-5 py-3 text-sm text-white hover:border-white/60">
-            {kind === "websites" ? "Otwórz checklistę przed wyceną strony" : "Otwórz checklistę przed wdrożeniem CRM"} <ArrowRight className="ml-2 h-4 w-4"/>
+            {kind === "websites" ? "Otwórz checklistę przed wyceną strony" : "Otwórz checklistę przed wdrożeniem CRM"}
           </Link>
         </section>
       )}
@@ -434,7 +426,7 @@ export function ServiceLandingPage({ kind }: ServiceLandingPageProps) {
               ["CRM dedykowany czy gotowy?", "crm-na-zamowienie-czy-gotowy"],
               ["Jak połączyć Facebook Lead Ads z CRM?", "facebook-lead-ads-integracja-z-crm"],
               ["AI w CRM — co realnie automatyzować?", "ai-w-crm-automatyzacja-leadow"],
-            ]).map(([label,slug])=><Link key={slug} href={`/poradniki/${slug}`} className="rounded-lg border border-white/15 p-4 text-sm text-white/80 hover:border-white/50">{label} <ArrowRight className="ml-1 inline h-4 w-4"/></Link>)}
+            ]).map(([label,slug])=><Link key={slug} href={`/poradniki/${slug}`} className="rounded-lg border border-white/15 p-4 text-sm text-white/80 hover:border-white/50">{label}</Link>)}
           </div>
         </section>
       )}
@@ -455,7 +447,7 @@ export function ServiceLandingPage({ kind }: ServiceLandingPageProps) {
             href={contactHref}
             className="brand-action glass-action inline-flex items-center gap-2 rounded-md  px-6 py-3 text-black transition hover:-translate-y-0.5"
           >
-            Opisz, czego potrzebujesz <ArrowRight className="h-4 w-4" />
+            Opisz, czego potrzebujesz
           </Link>
         </div>
       </section>
@@ -495,7 +487,7 @@ export function ServiceLandingPage({ kind }: ServiceLandingPageProps) {
             {title:"CRM dla zespołu handlowego",body:"W pierwszej kolejności ustalamy etapy sprzedaży, odpowiedzialność za kontakt i zakres widoczności danych. Dopiero później wybieramy dodatkowe moduły oraz automatyzacje.",href:"/crm-dla-firm-handlowych",label:"CRM dla firm handlowych"},
             {title:"Automatyzacja obsługi leadów",body:"Formularz lub reklama może tworzyć kontakt, przypisywać opiekuna i uruchamiać przypomnienie. Przed uruchomieniem sprawdzamy duplikaty, nieudane operacje oraz możliwość ponowienia.",href:"/automatyzacja-leadow-i-sprzedazy",label:"Automatyzacja leadów i sprzedaży"},
             {title:"AI w obsłudze klienta",body:"Jeżeli firma ma aktualną bazę wiedzy, chatbot może zbierać zgłoszenia i przekazywać trudniejsze sprawy pracownikowi. Weryfikacja odpowiedzi i uprawnienia pozostają częścią wdrożenia.",href:"/oferta/chatbot-ai-dla-firm",label:"Chatbot AI dla firm"}
-          ]).map(item=><article key={item.href} className="rounded-xl border border-white/15 p-6"><h3 className="text-xl font-semibold">{item.title}</h3><p className="mt-3 leading-7 text-white/70">{item.body}</p><Link href={item.href} className="mt-5 inline-flex items-center gap-2 underline underline-offset-4">{item.label}<ArrowRight size={15}/></Link></article>)}
+          ]).map(item=><article key={item.href} className="rounded-xl border border-white/15 p-6"><h3 className="text-xl font-semibold">{item.title}</h3><p className="mt-3 leading-7 text-white/70">{item.body}</p><Link href={item.href} className="mt-5 inline-flex items-center gap-2 underline underline-offset-4">{item.label}</Link></article>)}
         </div>
       </section>}
       <section className="mx-auto max-w-6xl px-5 pb-20 pt-6 md:px-8">
@@ -504,8 +496,8 @@ export function ServiceLandingPage({ kind }: ServiceLandingPageProps) {
           <h2 className="mt-3 text-xl font-semibold">Poradniki są osobno od oferty</h2>
           <p className="mt-3 max-w-2xl text-sm leading-7 text-white/65">Jeśli chcesz rozwiązać problem samodzielnie, zobacz instrukcje. Jeśli szukasz wykonawcy, skorzystaj z formularza.</p>
           <div className="mt-5 flex flex-wrap gap-3">
-            <Link href="/poradniki" className="inline-flex items-center gap-2 rounded-lg border border-white/25 px-4 py-3 text-sm text-white">Przejdź do poradników <ArrowRight size={15}/></Link>
-            <Link href={contactHref} className="brand-action inline-flex items-center gap-2 rounded-lg px-4 py-3 text-sm font-semibold text-black">Zapytaj o wycenę <ArrowRight size={15}/></Link>
+            <Link href="/poradniki" className="inline-flex items-center gap-2 rounded-lg border border-white/25 px-4 py-3 text-sm text-white">Przejdź do poradników</Link>
+            <Link href={contactHref} className="brand-action inline-flex items-center gap-2 rounded-lg px-4 py-3 text-sm font-semibold text-black">Zapytaj o wycenę</Link>
           </div>
         </div>
       </section>

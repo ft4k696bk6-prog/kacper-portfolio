@@ -1,8 +1,9 @@
 "use client";
+import { actionClass, contactPath, useProductionHost } from "./PreviewServices";
 
 import { FormEvent, useEffect, useState } from "react";
 import { Turnstile } from "@marsidev/react-turnstile";
-import { ArrowLeft, CalendarDays, Check, Clock3, Loader2 } from "lucide-react";
+import { CalendarDays, Check, Clock3, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
 import {
   DEFAULT_BOOKING_TIME_ZONE,
@@ -46,9 +47,19 @@ type BookingCalendarProps = {
   locale: "pl-PL" | "en-US";
   emptyMessage?: string;
   topic?: string;
+  service?: string;
 };
 
-export function BookingCalendar({ copy, locale, emptyMessage, topic }: BookingCalendarProps) {
+export function BookingCalendar(props: BookingCalendarProps) {
+  if (useProductionHost()) return <LiveCalendar {...props} />;
+  const en = props.locale === "en-US";
+  return <a className={actionClass} href={contactPath(en, { service: props.service, booking: true })}>
+    <CalendarDays size={18} aria-hidden />
+    {en ? "Book a call" : "Umów rozmowę"}
+  </a>;
+}
+
+function LiveCalendar({ copy, locale, emptyMessage, topic }: BookingCalendarProps) {
   const [days, setDays] = useState<AvailableBookingDay[]>([]);
   const [selectedDate, setSelectedDate] = useState("");
   const [selectedSlot, setSelectedSlot] = useState<Slot | null>(null);
@@ -273,7 +284,6 @@ export function BookingCalendar({ copy, locale, emptyMessage, topic }: BookingCa
                 onClick={backToDays}
                 className="glass-action inline-flex items-center gap-2 rounded-md border border-white/10 bg-[var(--brand-black)] px-3 py-2 text-sm text-white transition-colors hover:border-[var(--brand-accent)] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-accent)]"
               >
-                <ArrowLeft className="h-4 w-4 text-white" />
                 {copy.backToDaysLabel}
               </button>
             </div>

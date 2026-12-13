@@ -1,8 +1,10 @@
 "use client";
+import { useProductionHost } from "./PreviewServices";
+import { ToolServiceLink } from "./ToolServiceLink";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, AlertTriangle, ClipboardCopy, Download, Globe2, LoaderCircle, X } from "lucide-react";
+import { AlertTriangle, ClipboardCopy, Download, Globe2, LoaderCircle, X } from "lucide-react";
 
 type Severity="critical"|"warning"|"info";
 type Issue={id:string;severity:Severity;category:string;title:string;detail:string;fix:string;page?:string};
@@ -69,6 +71,11 @@ function plainReport(report:Report) {
  ].join("\n");
 }
 export function FullWebsiteAuditRunner(){
+ if (!useProductionHost()) return <ToolServiceLink slug="audyt-strony" en={false}/>;
+ return <LiveAudit/>;
+}
+
+function LiveAudit() {
  const [url,setUrl]=useState("");
  useEffect(()=>{
   const fromQuery=new URLSearchParams(window.location.search).get("url");
@@ -117,7 +124,7 @@ export function FullWebsiteAuditRunner(){
        className="min-h-14 w-full rounded-xl border border-white/25 bg-[#090909] py-4 pl-12 pr-4 text-sm text-white outline-none placeholder:text-white/35 focus:border-white/70"/>
     </div>
     <button type="submit" disabled={busy} className="brand-action inline-flex min-h-14 items-center justify-center gap-2 rounded-xl px-6 py-4 text-sm font-semibold disabled:opacity-60">
-     {busy?<LoaderCircle size={19} className="animate-spin"/>:<ArrowRight size={19}/>}
+     {busy && <LoaderCircle size={19} className="animate-spin"/>}
      {busy?"Analizuję witrynę…":"Uruchom pełny audyt"}
     </button>
    </div>
@@ -187,7 +194,7 @@ export function FullWebsiteAuditRunner(){
    </div>
    <div className="flex flex-wrap items-center justify-between gap-5 rounded-xl border border-white/25 bg-[#121212] p-6 md:p-8">
     <div><h3 className="text-xl font-medium">Chcesz usunąć wykryte problemy?</h3><p className="mt-2 max-w-xl text-sm leading-6 text-white/65">Mogę sprawdzić szczegóły i wycenić konkretne poprawki — raport możesz dołączyć do zgłoszenia.</p></div>
-    <Link href="/kontakt" className="brand-action inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-5 text-sm font-medium">Zapytaj o poprawki <ArrowRight size={16}/></Link>
+    <Link href="/kontakt" className="brand-action inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-5 text-sm font-medium">Zapytaj o poprawki</Link>
    </div>
      </section>
     </div>

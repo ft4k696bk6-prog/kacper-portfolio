@@ -1,0 +1,116 @@
+/* Section anchors already reserve space for the fixed header. */
+html:has(.portfolio-home:not([hidden])) {scroll-padding-top:0}
+.portfolio-home {overflow-x:clip}
+.view-theme {
+  --accent: #e5c586;
+  --accent-ink: #21190e;
+  --tint: #d3ac621e;
+  --accent-line: #d8b27465;
+  --offset: calc(99px + env(safe-area-inset-top));
+}
+.view-theme[data-mode=engineering] {
+  --accent: #568aff;
+  --accent-ink: #f7fbff;
+  --tint: #114dff30;
+  --accent-line: #3068fb99;
+}
+.view-theme .studio [id] {scroll-margin-top:var(--offset)}
+.view-theme .studio section#home {scroll-margin-top:0}
+.view-theme .eyebrow,
+.view-theme .book-eyebrow,
+.view-theme .book-category,
+.view-theme .brand-mark,
+.view-theme .hero h1 > .copy-line + .copy-line,
+.view-theme #collaborations h2 {color:var(--accent)}
+.view-theme .brand-mark {border-color:var(--accent-line);background:var(--tint)}
+.view-theme .perspectives [aria-current=page],
+.view-theme .book-filters button[aria-pressed=true],
+.view-theme .bernecki-contact .cp-option[aria-pressed=true] {
+  color:var(--accent); background:var(--tint);box-shadow:inset 0 0 0 1px var(--accent-line);
+  border-color:transparent;
+}
+.view-theme .perspectives a:hover, .view-theme .secondary:hover,
+.view-theme .project-book-links a:hover {color:var(--accent);border-color:var(--accent-line)}
+.view-theme .hero .primary,.view-theme .header-mail {background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.view-theme .hero .primary:hover,.view-theme .header-mail:hover,.view-theme .book-call:hover {filter:brightness(1.09)}
+.view-theme .studio :is(a,button,summary):focus-visible {outline-color:var(--accent)}
+.view-theme .heroTile:hover,.view-theme .book-filters button:hover {border-color:var(--accent)}
+.view-theme .project-book[data-active=true] {border-color:var(--accent-line)}
+.view-theme .editorial-cover {border-color:var(--accent)}
+.view-theme .hero .actions {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.view-theme .hero .actions a {padding-inline:6px;line-height:1.26;text-align:center}
+.view-theme .hero .actions a:last-child {grid-column:auto}
+@container (max-width:435px) {
+  .view-theme .hero .actions {grid-template-columns:1fr 1fr}
+  .view-theme .hero .actions a:last-child {grid-column:span 2}
+}
+.view-theme .book-call, .view-theme .bernecki-contact button.book-call {
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  min-height:50px;padding:12px 18px;font:600 15px/1.3 Geist,Arial,sans-serif;
+  background:var(--accent);color:var(--accent-ink);text-decoration:none;
+  border-radius:9px;border:1px solid #fff3;white-space:nowrap;letter-spacing:-.015em;
+  box-shadow:inset 0 1px 0 #ffffff35,0 5px 25px var(--tint);
+}
+.view-theme .book-call svg {flex:none}
+.view-theme .book-call span {
+  border-left:1px solid currentColor;padding-left:10px;font-weight:500;
+  font-size:12px;opacity:.73;letter-spacing:normal;
+}
+.view-theme .brand-links {display:inline-flex;align-items:center;gap:8px;vertical-align:middle}
+.view-theme .brand-links a {
+  display:inline-grid;place-items:center;min-width:44px;width:44px;height:44px;
+  padding:0;border:1px solid #ffffff26;border-radius:11px;color:#ebebeb;background:#ffffff06;
+}
+.view-theme .brand-links a:hover, .view-theme .brand-links a:focus-visible {
+  border-color:var(--accent-line);color:var(--accent);background:var(--tint);
+}
+.view-theme .brand-links svg {fill:currentColor;stroke:none;display:block}
+.view-theme .bernecki-contact .brand-links {justify-self:center}
+.view-theme .directory {display:grid;gap:18px}
+.directory h2 {font-size:25px;line-height:1.3;font-weight:560;letter-spacing:-.04em;color:var(--accent)}
+.directory-sections a {
+  display:flex;align-items:center;font-size:15px;line-height:1.3;letter-spacing:-.015em;
+  padding:12px 0;min-height:44px;border-top:1px solid #ffffff1a;
+}
+.directory-sections a:last-child {border-bottom:1px solid #ffffff1a}
+.directory-extra {display:flex;flex-wrap:wrap;gap:20px;font-size:14px;color:#bdbdbd}
+.directory-extra a {padding-block:6px}
+.directory .brand-links {justify-self:center}
+.directory-sections a:is(:hover,:focus-visible),.directory-extra a:hover,
+.compact-footer :is(a,button):hover {color:var(--accent)}
+.compact-footer {
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+  padding:24px 0 max(40px,env(safe-area-inset-bottom));gap:4px 20px;
+  border-top:1px solid #ffffff21;width:min(1280px,calc(100% - 80px));margin:auto;
+  font-size:14px;color:#bebebe;
+}
+.compact-footer nav {display:flex;flex-wrap:wrap;gap:0 24px}
+.compact-footer :is(a,button) {display:inline-flex;align-items:center;min-height:44px}
+.compact-footer .footer-mail {color:#ebebeb;font-weight:500}
+@media (max-width:767px){
+  .view-theme {--offset:calc(123px + env(safe-area-inset-top))}
+  .compact-footer {width:calc(100% - 40px);padding:16px 0 calc(74px + env(safe-area-inset-bottom));font-size:13px}
+  .compact-footer nav {gap:0 16px}
+  .directory {gap:14px}
+  .view-theme #projects {padding-block:42px}
+  .book-shelf .book-filters {margin:20px 0 12px}
+}
+@media (max-width:359px){
+  .view-theme .book-call, .view-theme .bernecki-contact button.book-call {font-size:14px;gap:7px;padding-inline:10px}
+  .compact-footer nav {gap:0 12px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .view-theme .brand-links a,.view-theme .book-call,.view-theme .header-mail,
+  .view-theme .brand-mark,.view-theme .book-filters button,.view-theme .hero .primary {
+    transition:background-color .22s,border-color .22s,color .22s,filter .18s,transform .18s;
+  }
+  .view-theme .hero h1>.copy-line+.copy-line,.view-theme .eyebrow {transition:color .25s}
+  .view-theme .brand-links a:hover,.view-theme .book-call:hover {transform:translateY(-2px)}
+}
+
+.compact-footer .footer-uk {
+  font-size:13px;
+  color:#bdbdbd;
+  text-decoration:underline;
+  text-underline-offset:.25em;
+}

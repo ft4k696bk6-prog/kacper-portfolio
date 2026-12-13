@@ -1,7 +1,9 @@
 "use client";
+import { useProductionHost } from "./PreviewServices";
+import { ToolServiceLink } from "./ToolServiceLink";
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { ArrowRight, ClipboardCopy, Download, LoaderCircle, Globe2, X } from "lucide-react";
+import { ClipboardCopy, Download, LoaderCircle, Globe2, X } from "lucide-react";
 
 type Issue={id:string;severity:"critical"|"warning"|"info";category:string;title:string;detail:string;fix:string;page?:string};
 type Page={url:string;status:number;ttfb:number;sizeKb:number;html:{title:string;headings:{level:number;text:string}[];imagesMissingAlt:number}};
@@ -48,6 +50,11 @@ const limitations=[
 ];
 function download(data:string,name:string,type:string){const u=URL.createObjectURL(new Blob([data],{type}));const link=document.createElement("a");link.href=u;link.download=name;link.click();URL.revokeObjectURL(u);}
 export function EnglishFullWebsiteAuditRunner() {
+ if (!useProductionHost()) return <ToolServiceLink slug="audyt-strony" en={true}/>;
+ return <LiveAudit/>;
+}
+
+function LiveAudit() {
  const [url,setUrl]=useState("");
  useEffect(()=>{
   const fromQuery=new URLSearchParams(window.location.search).get("url");
@@ -92,7 +99,7 @@ export function EnglishFullWebsiteAuditRunner() {
    <label htmlFor="en-audit-url" className="mt-7 block text-sm font-medium">Your website address</label>
    <div className="mt-2 flex flex-col gap-3 md:flex-row"><div className="relative min-w-0 flex-1"><Globe2 size={19} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/45"/>
     <input id="en-audit-url" required value={url} onChange={e=>setUrl(e.target.value)} placeholder="https://yourwebsite.com" autoComplete="url" className="min-h-14 w-full rounded-xl border border-white/25 bg-[#090909] py-4 pl-12 pr-4 text-sm outline-none focus:border-white/70"/>
-   </div><button disabled={busy} className="brand-action inline-flex min-h-14 items-center justify-center gap-2 rounded-xl px-6 py-4 text-sm font-semibold disabled:opacity-60" type="submit">{busy?<LoaderCircle size={18} className="animate-spin"/>:<ArrowRight size={18}/>} {busy?"Running audit...":"Audit my website"}</button></div>
+   </div><button disabled={busy} className="brand-action inline-flex min-h-14 items-center justify-center gap-2 rounded-xl px-6 py-4 text-sm font-semibold disabled:opacity-60" type="submit">{busy && <LoaderCircle size={18} className="animate-spin"/>} {busy?"Running audit...":"Audit my website"}</button></div>
    {busy&&<p role="status" className="mt-4 text-sm text-white/65">Scanning public pages and technical settings...</p>}
    {error&&<p role="alert" className="mt-4 rounded-xl border border-rose-400/30 p-4 text-sm text-rose-200">{error}</p>}
    <p className="mt-4 text-xs leading-6 text-white/45">No account required. Limited to a sample of seven public pages; not a full SEO or accessibility audit.</p>
@@ -145,7 +152,7 @@ export function EnglishFullWebsiteAuditRunner() {
     ["Missing alt attributes",String(audit.summary.imagesMissingAlt)]
    ].map(([name,value])=><div key={name} className="min-w-0 rounded-xl border border-white/15 bg-[#111111] p-5"><p className="text-xs text-white/55">{name}</p><p className="mt-2 break-words text-sm font-medium">{value}</p></div>)}</div>}
    <div className="rounded-xl border border-white/15 p-5"><h3 className="text-sm font-medium">Important limitations</h3>{limitations.map(v=><p key={v} className="mt-2 text-xs leading-6 text-white/55">{v}</p>)}</div>
-   <div className="flex flex-wrap items-center justify-between gap-5 rounded-xl border border-white/25 bg-[#121212] p-6"><div><h3 className="text-xl font-medium">Want these issues fixed?</h3><p className="mt-2 text-sm text-white/65">I can review the findings and suggest practical next steps.</p></div><Link href="/kontakt" className="brand-action inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-5 text-sm">Discuss the fixes <ArrowRight size={16}/></Link></div>
+   <div className="flex flex-wrap items-center justify-between gap-5 rounded-xl border border-white/25 bg-[#121212] p-6"><div><h3 className="text-xl font-medium">Want these issues fixed?</h3><p className="mt-2 text-sm text-white/65">I can review the findings and suggest practical next steps.</p></div><Link href="/kontakt" className="brand-action inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-5 text-sm">Discuss the fixes</Link></div>
      </section>
     </div>
    </div>

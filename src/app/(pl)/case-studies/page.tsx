@@ -48,12 +48,12 @@ export default function CaseStudiesIndex() {
         i które rozwiązania mogą przydać się w Twojej firmie.
       </p>
       <Link href={cardevoCasePath.pl} className="surface-card mt-12 block rounded-2xl border border-white/25 bg-white/[0.04] p-7 transition hover:border-white/60 md:p-10"><p className="text-xs uppercase tracking-widest text-white/65">Produkt i wejście na rynek</p><h2 className="mt-4 text-3xl">{cardevoPl.title}</h2><p className="mt-4 max-w-3xl leading-7 text-white/75">{cardevoPl.summary}</p><span className="mt-5 inline-block text-sm underline underline-offset-4">Zobacz realizację</span></Link>
-      <Link href="/case-studies/b-ai" className="surface-card mt-12 block rounded-2xl border border-white/25 bg-white/[0.04] p-7 transition hover:border-white/60 md:p-10"><p className="text-xs uppercase tracking-widest text-white/65">Projekt własny · Automatyzacja AI</p><h2 className="mt-4 text-3xl">B-AI – wiadomości i zadania w jednym procesie</h2><p className="mt-4 max-w-3xl leading-7 text-white/75">Zobacz udokumentowany zakres projektu i dwie interaktywne symulacje: wspólną skrzynkę oraz przygotowanie i akceptację publikacji.</p><span className="mt-5 inline-block text-sm underline underline-offset-4">Case study i demo →</span></Link>
+      <Link href="/case-studies/b-ai" className="surface-card mt-12 block rounded-2xl border border-white/25 bg-white/[0.04] p-7 transition hover:border-white/60 md:p-10"><p className="text-xs uppercase tracking-widest text-white/65">Projekt własny · Automatyzacja AI</p><h2 className="mt-4 text-3xl">B-AI – wiadomości i zadania w jednym procesie</h2><p className="mt-4 max-w-3xl leading-7 text-white/75">Zobacz udokumentowany zakres projektu i dwie interaktywne symulacje: wspólną skrzynkę oraz przygotowanie i akceptację publikacji.</p><span className="mt-5 inline-block text-sm underline underline-offset-4">Case study i demo</span></Link>
       <Link href="/case-studies/re-energy-meta-ads" className="surface-card mt-12 block rounded-2xl border border-white/25 bg-white/[0.04] p-7 transition hover:border-white/60 md:p-10">
         <p className="text-xs uppercase tracking-[0.2em] text-white/65">Nowe case study · Meta Ads / OZE</p>
         <h2 className="mt-3 text-3xl text-white md:text-4xl">Re-Energy System — kampanie leadowe napędzające sprzedaż</h2>
         <p className="mt-4 max-w-3xl leading-8 text-white/75">Przez około 2 lata kampanie Meta Ads wspierały pozyskiwanie klientów dla Re-Energy System. W 17 kampaniach leadowych pozyskano 2 331 kontaktów przy średnim koszcie 29,79 zł. Zobacz, jak połączyłem reklamy z obsługą zapytań.</p>
-        <span className="mt-6 inline-block text-sm text-white underline underline-offset-4">Przeczytaj case study →</span>
+        <span className="mt-6 inline-block text-sm text-white underline underline-offset-4">Przeczytaj case study</span>
       </Link>
       <div className="mt-12 grid gap-6 md:grid-cols-2">
         {realizations.map(p=><Link key={p.slug} href={`/realizacje/${p.slug}`} className="surface-card rounded-2xl border border-white/15 p-6"><p className="text-xs text-[var(--brand-accent)]">{p.category}</p><h2 className="mt-4 text-2xl">{p.title}</h2><p className="mt-4 leading-7 text-white/70">{p.summary}</p></Link>)}
@@ -84,7 +84,7 @@ export default function CaseStudiesIndex() {
         href="/#contact"
         className="mt-12 inline-flex rounded-xl brand-action px-6 py-4 text-black"
       >
-        Porozmawiajmy o Twoim projekcie →
+        Porozmawiajmy o Twoim projekcie
       </Link>
     </main>
   );

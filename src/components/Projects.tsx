@@ -21,9 +21,7 @@ const previewDescriptions: Record<string, { pl: string; en: string }> = {
  "/case-studies/motomizer": {pl:"Strona produktu z wyborem wariantów i interaktywną prezentacją funkcji.",en:"A product website with variant selection and interactive feature previews."},
  "/case-studies/starcars": {pl:"Import aut z USA i Kanady: oferta, kalkulator kosztów i kontakt.",en:"US and Canadian car imports: services, a cost calculator and contact."},
  "/case-studies/beatmarket": {pl:"Marketplace muzyczny z odsłuchem beatów i wyborem licencji.",en:"A music marketplace with beat previews and licensing options."},
- "/case-studies/interactive-portfolio": {pl:"Interaktywny pulpit z projektami, oknami aplikacji i mini grami.",en:"An interactive desktop with projects, app windows and mini games."},
  "/case-studies/berni-rush": {pl:"Grywalny prototyp areny 3D w przeglądarce.",en:"A playable 3D arena prototype in the browser."},
- "/case-studies/portfolio": {pl:"Moje projekty, doświadczenie i kontakt w jednym miejscu.",en:"My projects, experience and contact details in one place."},
  "/case-studies/unreal-gameplay-prototype": {pl:"Prototyp gry w Unreal Engine 5: jazda, misje i eksploracja.",en:"An Unreal Engine 5 prototype with driving, missions and exploration."},
  "/case-studies/kalkulator-leasingu": {pl:"Kalkulator leasingu z podsumowaniem kosztów i formularzem zapytania.",en:"A leasing calculator with a cost summary and enquiry form."},
 };
@@ -45,7 +43,7 @@ function ProjectMark({title}:{title:string}) {
  const logo=/Isto Kebab/i.test(title)?"/images/brands/isto-kebab.svg":/Jalapeno/.test(title)?"/images/brands/jalapeno.jpg":/Re-energy/i.test(title)?"/images/brands/re-energy.png":/StarCars/.test(title)?"/images/brands/starcars.svg":/Gentlemen/.test(title)?"/images/brands/gentlemen.webp":null;
  if(logo)return <span className={"book-brand-logo "+(/Jalapeno/.test(title)?"book-jalapeno":"")}><Image src={logo} alt="" width={180} height={60}/></span>;
  if(/Motomizer/.test(title))return <span className="book-wordmark">MOTOMIZER</span>;
- const name=/Berni/.test(title)?"BERNI RUSH":/Unreal/.test(title)?"UNREAL ENGINE":/B-Code/.test(title)?"B-CODE":/CRM/.test(title)?"B-CRM":/BeatMarket/.test(title)?"BeatMarket":/leasing/i.test(title)?"LEASING":/MacBook/.test(title)?"KB / INTERACTIVE":"KB / PORTFOLIO";
+ const name=/Berni/.test(title)?"BERNI RUSH":/Unreal/.test(title)?"UNREAL ENGINE":/B-Code/.test(title)?"B-CODE":/CRM/.test(title)?"B-CRM":/BeatMarket/.test(title)?"BeatMarket":/leasing/i.test(title)?"LEASING":/The Final Core/i.test(title)?"BERNECKI WORLD · 07":"KB / AI";
  return <span className="book-wordmark">{name}</span>;
 }
 export function Projects(){
@@ -54,7 +52,7 @@ export function Projects(){
  const cardevoPath=cardevoCasePath[lang];
  const items=[
  {title:"Cardevo",description:lang==="pl"?"Wejście produktu na rynek: ścieżka od kodu QR do karty w telefonie.":"Taking a loyalty product to market, from QR scan to a card in Wallet.",image:"/images/projects/cardevo-website-r2.jpg",imageAlt:lang==="pl"?"Zrzut strony Cardevo — cyfrowe karty lojalnościowe":"Screenshot of Cardevo’s digital loyalty cards website",href:cardevoPath,category:"CRM i aplikacje",demo:"https://cardevo.pl/"},
- ...t.projects.items.map(p=>({title:p.title,description:previewDescriptions[p.caseStudyUrl]?.[lang]??p.description,image:p.caseStudyUrl==="/case-studies/starcars"?"/images/projects/starcars-live-current.jpg":p.caseStudyUrl==="/case-studies/portfolio"?"/images/projects/portfolio-current-20261108.jpg":p.image.src,href:p.caseStudyUrl,category:/CRM|BeatMarket/.test(p.title)?"CRM i aplikacje":/Berni|Unreal|Portfolio/.test(p.title)?"Autorskie i eksperymenty":"Strony",demo:p.demoUrl})),
+ ...t.projects.items.map(p=>({title:p.title,description:previewDescriptions[p.caseStudyUrl]?.[lang]??p.description,image:p.caseStudyUrl==="/case-studies/starcars"?"/images/projects/starcars-live-current.jpg":p.image.src,href:p.caseStudyUrl,category:/CRM|BeatMarket/.test(p.title)?"CRM i aplikacje":/Berni|Unreal|The Final Core|bernecki\.dev/.test(p.title)?"Autorskie i eksperymenty":"Strony",demo:p.demoUrl})),
  ...realizations.map(p=>{
    const cover=realizationCovers[p.slug];
    const preview=realizationPreviews[p.slug]?.[lang];

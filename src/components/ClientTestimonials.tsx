@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { projectLink } from "@/content/project-links";
 import Image from "next/image";
-import { ArrowUpRight } from "lucide-react";
+import { useRef, useState } from "react";
+import { projectURL } from "@world/perspective/projectData";
+import styles from "./BusinessHome.module.css";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 type Testimonial = {
@@ -78,53 +80,45 @@ const clientLogos: Record<string, string> = {
 export function ClientTestimonials() {
   const { lang } = useLanguage();
   const pl = lang === "pl";
+  const list = useRef<HTMLDivElement>(null);
+  const [selected, setSelected] = useState(0);
+
+  function slideWidth() {
+    const row = list.current;
+    return row ? row.children[1].getBoundingClientRect().left - row.children[0].getBoundingClientRect().left : 0;
+  }
 
   return (
-    <section id="opinie" aria-labelledby="testimonials-title" className="border-b border-white/10 bg-[var(--brand-black)] px-5 py-16 md:px-8 md:py-20">
-      <div className="mx-auto max-w-7xl">
-        <h2 id="testimonials-title" data-section-label className="text-xs font-normal uppercase tracking-[.18em] text-white/60">
-          {pl ? "Referencje" : "Testimonials"}
-        </h2>
-        <div className="mt-4 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <p data-section-intro data-build className="font-medium max-w-2xl text-3xl leading-tight tracking-tight text-white md:text-5xl">
-            {pl ? "Co mówią firmy, z którymi pracuję." : "What the businesses I work with say."}
-          </p>
-        </div>
-        <div className="mt-9 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-          {testimonials.map((item) => (
-            <article key={item.company + item.projectPl} data-build className="flex min-w-0 flex-col justify-between rounded-2xl border border-white/15 bg-white/[.025] p-6 transition-colors hover:border-white/30 md:p-7">
-              <div>
-                <p className="text-xs uppercase tracking-[.13em] text-white/55">{pl ? item.projectPl : item.projectEn}</p>
-                <blockquote className="mt-5 text-[15px] leading-[1.85] text-white/85">
-                  <p>„{pl ? item.quotePl : item.quoteEn}”</p>
-                </blockquote>
-              </div>
-              <div className="mt-7 flex items-center justify-between gap-4 border-t border-white/10 pt-5">
-                <div className="min-w-0">
-                  <p className="text-base font-semibold text-white">{item.company}</p>
-                  <Link href={item.href} className="mt-2 inline-flex min-h-9 items-center gap-1.5 text-sm text-white/75 underline-offset-4 transition hover:text-white hover:underline">
-                    {projectLink(item.href, item.company, lang)}
-                    <ArrowUpRight aria-hidden="true" size={15} />
-                  </Link>
-                </div>
-                <div className="flex h-14 w-[104px] shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[.035] px-3 py-2 sm:w-[116px]" aria-hidden="true">
-                  {(item.logo ?? clientLogos[item.company]) ? (
-                    <Image
-                      src={item.logo ?? clientLogos[item.company]}
-                      alt=""
-                      width={116}
-                      height={48}
-                      sizes="116px"
-                      className="h-full w-full object-contain"
-                    />
-                  ) : (
-                    <span className="text-[10px] font-bold tracking-[.12em] text-white/85">MOTOMIZER</span>
-                  )}
-                </div>
-              </div>
+    <section id="opinie" aria-labelledby="testimonials-title" className={styles.section}>
+      <h2 id="testimonials-title">{pl ? "Opinie klientów" : "Client testimonials"}</h2>
+      <div className={styles.reviews} ref={list} onScroll={event => {
+        const width = slideWidth();
+        if (width > 0) setSelected(Math.round(event.currentTarget.scrollLeft / width));
+      }}>
+        {testimonials.map(item => {
+          const logo = item.logo ?? clientLogos[item.company];
+          return (
+            <article key={item.projectPl} className={styles.review}>
+              <p>{pl ? item.projectPl : item.projectEn}</p>
+              <blockquote>{pl ? `„${item.quotePl}”` : `“${item.quoteEn}”`}</blockquote>
+              <Link href={projectURL(item.href, !pl)} aria-label={projectLink(item.href, item.company, lang)}>
+                {item.company}
+                <span aria-hidden>
+                  {logo
+                    ? <Image src={logo} alt="" width={100} height={40} sizes="100px"/>
+                    : "MOTOMIZER"}
+                </span>
+              </Link>
             </article>
-          ))}
-        </div>
+          );
+        })}
+      </div>
+      <div className={styles.pager} role="group" aria-label={pl ? "Wybierz opinię" : "Choose a testimonial"}>
+        {testimonials.map((item, i) => (
+          <button key={item.projectPl} type="button" aria-pressed={i === selected}
+            aria-label={`${item.company} · ${pl ? item.projectPl : item.projectEn}`}
+            onClick={() => list.current?.scrollTo({ left: slideWidth() * i })}/>
+        ))}
       </div>
     </section>
   );

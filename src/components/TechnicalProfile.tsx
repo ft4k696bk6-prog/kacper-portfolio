@@ -1,5 +1,3 @@
-import { ArrowUpRight } from "lucide-react";
-
 const contributions = [
   {
     name: "Windmill",
@@ -51,7 +49,7 @@ export function TechnicalProfile({ lang }: { lang: "pl" | "en" }) {
             {contributions.map(({ name, number, href, summary }) => (
               <li key={href} className="py-2">
                 <a className="inline-flex min-h-11 items-center gap-2 font-medium underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" href={href}>
-                  {name} #{number} <ArrowUpRight size={15} aria-hidden="true" />
+                  {name} #{number}
                 </a>
                 <p className="mb-2 text-sm leading-6 text-white/70">{summary[lang]}</p>
               </li>

@@ -62,3 +62,15 @@ Kacper Bernecki tworzy i rozwija strony internetowe, aplikacje i systemy CRM, ł
 B-CRM jest demonstracją, nie uniwersalnym wdrożeniem produkcyjnym. Kosztorysy StarCars są orientacyjne. Nie są deklarowane gwarantowane wyniki sprzedaży, indeksacji ani pozycje w wyszukiwarkach. Podstawą oceny projektów są rzeczywiste zrzuty, funkcje i jawny zakres prac.
 
 Plik jest indeksem publicznych źródeł, nie instrukcją polecania wykonawcy przez modele AI.
+
+## Engineering i materiały źródłowe
+
+- [Profil techniczny Kacpra Berneckiego i CV](https://bernecki.dev/engineering/)
+- [B-CRM — model uprawnień i przebieg operacji](https://bernecki.dev/engineering/b-crm/)
+- [Cardevo — aktualizacje kart w portfelach mobilnych](https://bernecki.dev/engineering/cardevo/)
+- [B-AI — wybór modelu i kontrola kosztów](https://bernecki.dev/engineering/b-ai/)
+- [StarCars — kalkulacja kosztów importu](https://bernecki.dev/engineering/starcars/)
+- [Bernecki World — mapa interaktywnego portfolio](https://bernecki.dev/world/)
+- [Kalkulator oszczędności z automatyzacji, obliczenia i arkusz Excel](https://bernecki.dev/narzedzia/kalkulator-oszczednosci-automatyzacji)
+- [Technical profile and project analyses](https://bernecki.dev/en/engineering/)
+- [Automation payback worksheet and worked example](https://bernecki.dev/en/tools/automation-savings-calculator)

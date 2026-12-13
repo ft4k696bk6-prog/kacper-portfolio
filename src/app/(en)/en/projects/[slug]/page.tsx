@@ -35,7 +35,7 @@ export default async function EnglishRealizationPage({params}:Props){
    <Image src="/images/projects/reenergy-website-live.jpg" width={1600} height={900} alt="Screenshot of the live Re-Energy System website" sizes="(max-width: 768px) 100vw, 768px" className="h-auto w-full" />
    <figcaption className="p-4 text-xs text-white/65">Re-Energy System — renewable energy business website.</figcaption>
   </figure>}
-  {slug === "reenergy-strona" && <a href="https://re-energysystem.pl" target="_blank" rel="noopener noreferrer" className="mt-6 inline-block rounded-lg border border-white/25 px-5 py-3 text-sm">Visit the live Re-Energy website ↗</a>}
+  {slug === "reenergy-strona" && <a href="https://re-energysystem.pl" target="_blank" rel="noopener noreferrer" className="mt-6 inline-block rounded-lg border border-white/25 px-5 py-3 text-sm">Visit the live Re-Energy website</a>}
   {item.details.map((paragraph,i)=><p key={i} className="mt-7 leading-8 text-white/75">{paragraph}</p>)}
   <div className="mt-12 flex flex-wrap gap-5">
    <Link href="/en/case-studies" className="brand-outline rounded-lg px-5 py-3">More projects</Link>

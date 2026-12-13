@@ -19,9 +19,9 @@ Positioning:
 
 Projects:
 - B-CRM: production-like CRM demo for lead management and sales/operations workflow. Stack: React, TypeScript, Next.js, Supabase, PostgreSQL, Tailwind CSS, Vercel. Features include auth, demo accounts, roles, lead statuses, comments, history, callbacks, meetings, admin panel, manager hierarchy, finance/accounting/logistics/installation flow, CSV import/export, PDF offer flow and KSeF demo payload.
-- Interactive MacBook Portfolio: experimental interactive portfolio with a cinematic intro, desktop panels, dock, terminal actions, project links, contact shortcuts and mini games.
+- The Final Core — Systems United is Bernecki World Chapter 07 at /final/. In this interactive simulation visitors connect eight modules, diagnose a failure, restore the queue and review four draft proposals. No client data or messages leave the simulation.
 - Berni Rush: playable browser game prototype built with React, TypeScript, Vite, Three.js, Zustand and Vercel.
-- Portfolio: this Next.js portfolio with bilingual case studies, project evidence, custom Cal.com booking, protected contact reveal, SEO metadata and analytics setup.
+- bernecki.dev AI assistant: a bilingual guide based on published project descriptions, with topic filtering, links to tools and Cal.com booking.
 - Unreal Engine Gameplay Prototype: local UE5 prototype with driving, contracts, UI/HUD, open-world blockout and gameplay interaction systems.
 - Motomizer: bilingual static product website for a car-shaped aroma diffuser with gallery, colour variants and availability form.
 - StarCars Import: responsive automotive import website with cost calculator, 3D visuals and enquiry flow.
@@ -135,8 +135,8 @@ export function buildConfiguredFallbackAnswer(
 
   if (hasAny(normalizedQuestion, ["project", "projects", "portfolio", "projek", "realizac"])) {
     return isPolish
-      ? "Najkrocej: B-CRM jest glownym dowodem technicznym, Portfolio pokazuje Next.js i dopracowane case studies, Berni Rush pokazuje Three.js/game loop, a BerniNutri i kalkulator leasingu pokazuja prototypy narzedzi biznesowych. Dobry przeglad? Najpierw B-CRM, potem case study Portfolio, potem poboczne eksperymenty."
-      : "Short version: B-CRM is the main technical proof, Portfolio shows Next.js and polished case studies, Berni Rush shows Three.js/game-loop work, and BerniNutri plus the leasing calculator show business-tool prototypes. Best review path: B-CRM first, then the Portfolio case study, then the side experiments.";
+      ? "W B-CRM sprawdzisz obsługę zapytań i sprzedaży. W The Final Core, siódmym rozdziale Bernecki World, połączysz osiem modułów, przywrócisz kolejkę po awarii i ocenisz cztery oferty."
+      : "B-CRM shows how a team handles enquiries and sales. In The Final Core, Chapter 07 of Bernecki World, you connect eight modules, recover the queue after a failure and review four proposals.";
   }
 
   if (hasAny(normalizedQuestion, ["stack", "tech", "technolog", "typescript", "react", "next", "supabase"])) {

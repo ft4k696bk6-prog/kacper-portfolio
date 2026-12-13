@@ -1,0 +1,24 @@
+.payback {
+  margin-top:42px; padding:clamp(18px,3vw,36px);
+  display:grid; grid-template-columns:1.13fr 1fr; gap:24px 6%;
+  background:linear-gradient(120deg,#17150f,#101012 76%);
+  border:1px solid var(--accent-line); border-radius:16px;
+}
+.payback .kicker {text-transform:uppercase;letter-spacing:.14em;color:var(--accent);font-size:11px;margin:0}
+.payback h2 {margin-top:12px;font-size:clamp(24px,3vw,34px);line-height:1.12;letter-spacing:-.03em}
+.payback p,.payback dt {color:#bfbfbe;line-height:1.58;font-size:15px;margin-top:12px}
+.payback dl {align-self:center}
+.payback dt {margin:0;font-size:13px}
+.payback dl div + div {margin-top:14px;padding-top:14px;border-top:1px solid #ffffff24}
+.payback dd {font-size:clamp(17px,2vw,20px);font-weight:550;margin-top:6px;line-height:1.45;font-variant-numeric:tabular-nums}
+.payback dl div:last-child dd {color:var(--accent)}
+.controls {grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px}
+.controls :is(button,a) {display:inline-flex;align-items:center;justify-content:center;gap:9px;border-radius:9px;padding:12px 18px;font:550 14px/1.35 Geist,Arial,sans-serif;min-height:46px}
+.controls a {background:var(--accent);color:var(--accent-ink)}
+.controls button {border:1px solid #ffffff42;cursor:pointer}
+.controls :is(button,a):hover {box-shadow:0 0 0 1px var(--accent)}
+.controls textarea {flex:1 0 100%;min-height:7em;background:#111;padding:12px}
+@media (max-width:767px) {
+  .payback {grid-template-columns:100%;margin-top:26px}
+  .controls :is(button,a) {flex:1 0 100%}
+}

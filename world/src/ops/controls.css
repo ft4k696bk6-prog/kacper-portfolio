@@ -1,0 +1,564 @@
+.opx {
+  --opx-line: #ffffff21;
+  --opx-muted: #a8b4c2;
+  --opx-warn: #ffbf78;
+  --opx-fill: #a3bfd609;
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+  color: #f2f6fa;
+  font:
+    normal 14px/1.45 'Inter Variable',
+    sans-serif;
+  letter-spacing: normal;
+  text-transform: none;
+  overflow-wrap: anywhere;
+  container-type: inline-size;
+}
+.opx *,
+.opx *::before,
+.opx *::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.opx h3,
+.opx p,
+.opx article,
+.opx section {
+  margin: 0;
+}
+.opx h3,
+.opx-row,
+.opx-item,
+.opx-stepper,
+.opx-score,
+.opx-owner,
+.opx-quote,
+.opx-task,
+.opx-fault strong,
+.opx-done,
+.opx-meter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.opx h3 {
+  font-size: 15px;
+  font-weight: 580;
+  letter-spacing: -0.025em;
+}
+.opx h3:not(:first-child) {
+  margin-top: 6px;
+  border-top: 1px solid var(--opx-line);
+  padding-top: 20px;
+}
+.opx b,
+.opx strong {
+  font-weight: 560;
+}
+.opx p {
+  font-size: 13px;
+  color: #c1cdd7;
+  line-height: 1.5;
+}
+.opx h3 + p {
+  margin-top: -6px;
+}
+.opx small,
+.opx code,
+.opx-score,
+.opx-quote b,
+.opx-owner,
+.opx-item span,
+.opx output {
+  font: 500 11px/1.45 var(--mono);
+  color: var(--opx-muted);
+  letter-spacing: 0.01em;
+}
+.opx small {
+  display: block;
+}
+.opx h3 small,
+.opx h3 output,
+.opx-score small {
+  color: var(--lime);
+}
+.opx h3 output {
+  font-size: 15px;
+}
+.opx svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.opx button,
+.opx :is(select, input) {
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.3;
+  color: inherit;
+  background: #080c11;
+  border: 1px solid var(--opx-line);
+  border-radius: 7px;
+  min-height: 44px;
+  padding: 10px;
+  accent-color: var(--lime);
+  transition:
+    color 0.16s,
+    background-color 0.16s,
+    border-color 0.16s;
+}
+.opx button {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  background: var(--opx-fill);
+  font-size: 13px;
+  font-weight: 550;
+}
+.opx :is(select, input) {
+  width: 100%;
+  color: #fff;
+  margin: 0;
+  color-scheme: dark;
+}
+.opx select {
+  cursor: pointer;
+}
+.opx :is(button, input, select):focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: -2px;
+}
+.opx button:disabled {
+  opacity: 0.46;
+  cursor: not-allowed;
+}
+.opx button.opx-main {
+  background: var(--lime);
+  color: #0a1103;
+  border-color: transparent;
+  font-weight: 620;
+}
+.opx button.opx-link {
+  gap: 5px;
+  background: transparent;
+  justify-content: start;
+  border: 0;
+  padding: 0;
+  color: var(--lime);
+}
+.opx :is(button:enabled, select):active {
+  filter: brightness(0.87);
+}
+.opx [data-tone='warn'] {
+  color: var(--opx-warn);
+}
+.opx [data-tone='ok'] {
+  color: var(--lime);
+}
+.opx-field {
+  font-size: 12px;
+  color: var(--opx-muted);
+  display: grid;
+  gap: 6px;
+}
+.opx-row .opx-field {
+  flex: 1;
+}
+.opx-row:has(.opx-field) {
+  align-items: end;
+}
+.opx-row .opx-main {
+  flex: 1;
+}
+.opx-sheet,
+.opx-letter,
+.opx-card,
+.opx-fault,
+.opx-done {
+  border-radius: 8px;
+  border: 1px solid var(--opx-line);
+  background: var(--opx-fill);
+}
+.opx-letter,
+.opx-card,
+.opx-fault,
+.opx-raw {
+  padding: 13px;
+  display: grid;
+  gap: 9px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.opx-sheet {
+  overflow: hidden;
+}
+.opx-fault {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--opx-warn);
+  background: #ff992208;
+  border-color: #ffae633f;
+}
+.opx-fault strong {
+  align-items: start;
+  justify-content: start;
+}
+.opx-fault button {
+  margin: -4px 0 -7px;
+}
+.opx-fault + .opx-fault {
+  margin-top: -5px;
+}
+.opx :is(.opx-source, .opx-mail) {
+  display: grid;
+  width: 100%;
+  border: none;
+  border-radius: 0;
+  align-items: center;
+  grid-template-columns: 19px 1fr auto auto;
+  gap: 10px;
+  min-height: 59px;
+  padding: 10px 12px;
+  text-align: left;
+  background: transparent;
+}
+.opx .opx-mail {
+  grid-template-columns: 19px 1fr auto;
+}
+.opx-sheet > * + *:not(.opx-raw *) {
+  border-top: 1px solid var(--opx-line);
+}
+.opx .opx-source > svg,
+.opx .opx-mail > svg {
+  color: var(--opx-muted);
+}
+.opx .opx-source[aria-pressed='true'] > svg,
+.opx .opx-mail[aria-pressed='true'] > svg {
+  color: var(--lime);
+}
+.opx-mail b,
+.opx-source b {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font: 500 11px/1.4 var(--mono);
+}
+.opx-mail b svg {
+  width: 13px;
+  height: 13px;
+}
+.opx-source b {
+  color: var(--lime);
+}
+.opx-source[aria-pressed='true'] b {
+  color: var(--opx-muted);
+}
+.opx .opx-mail[aria-pressed='true'] {
+  background: #c6ff430a;
+  box-shadow: inset 2px 0 var(--lime);
+}
+.opx .opx-source i,
+.opx [role='switch'] i {
+  display: block;
+  width: 33px;
+  height: 19px;
+  border-radius: 20px;
+  position: relative;
+  background-color: #495465;
+  flex: none;
+}
+.opx .opx-source i:after,
+.opx [role='switch'] i:after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #fff;
+}
+.opx .opx-source[aria-pressed='true'] i,
+.opx [aria-checked='true'] i {
+  background-color: var(--lime);
+}
+.opx .opx-source[aria-pressed='true'] i:after,
+.opx [aria-checked='true'] i:after {
+  left: 17px;
+  background-color: #091005;
+}
+.opx-raw > div {
+  display: grid;
+  grid-template-columns: 70px 1fr;
+  gap: 8px;
+  font: 12px/1.5 var(--mono);
+  align-items: baseline;
+}
+.opx-raw > div[data-active='true'] code {
+  color: var(--lime);
+}
+.opx-raw > div[data-active='true'] code::after {
+  content: ' →';
+}
+.opx-rack {
+  display: grid;
+  gap: 6px;
+  padding-left: 1px;
+}
+.opx-port {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  grid-template-columns: 26px 18px minmax(0, 0.84fr) 17px minmax(0, 1.3fr);
+  align-items: center;
+  min-height: 44px;
+  font-size: 13px;
+}
+.opx-port > small:first-child {
+  text-align: center;
+  height: 26px;
+  line-height: 24px;
+  border: 1px solid var(--opx-line);
+  border-radius: 50%;
+}
+.opx-port > small:last-child {
+  grid-column: 4 / -1;
+  justify-self: end;
+}
+.opx-port:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: calc(50% + 13px);
+  bottom: -16px;
+  left: 12px;
+  border-left: 1px dashed var(--opx-line);
+}
+.opx-port[data-state='ok']::after {
+  border-left: 1px solid #c6ff4370;
+}
+.opx-port[data-state='ok'] :is(svg:last-of-type, small) {
+  color: var(--lime);
+}
+.opx-port[data-state='warn'] :is(svg:last-of-type, select, small) {
+  color: var(--opx-warn);
+}
+.opx-port[data-state='empty'] select {
+  color: var(--opx-muted);
+  border-style: dashed;
+}
+.opx-port select {
+  font-size: 13px;
+  padding-inline: 8px;
+}
+.opx-gauge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 11px var(--mono);
+  color: var(--opx-muted);
+}
+.opx-gauge span {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.opx-gauge input {
+  padding: 0;
+  cursor: pointer;
+}
+.opx-score {
+  padding-top: 8px;
+  margin-top: -6px;
+  border-top: 1px solid var(--opx-line);
+}
+.opx-score b {
+  color: #eef4fa;
+  flex: 1;
+}
+.opx-task {
+  justify-content: start;
+}
+.opx-task > svg {
+  color: var(--lime);
+}
+.opx-task b {
+  font-size: 13px;
+}
+.opx-owner {
+  justify-content: start;
+  padding-top: 9px;
+  border-top: 1px solid var(--opx-line);
+}
+.opx-owner span {
+  margin-left: auto;
+  color: #f3f5f8;
+}
+.opx-person {
+  padding: 9px 13px 12px;
+  display: grid;
+  gap: 6px;
+}
+.opx-person [role='switch'] {
+  padding: 4px 0 4px 6px;
+  font-size: 12px;
+  border: none;
+  background: none;
+}
+.opx-stepper {
+  gap: 0;
+  border: 1px solid var(--opx-line);
+  border-radius: 7px;
+  overflow: hidden;
+}
+.opx-stepper output {
+  display: block;
+  min-width: 44px;
+  text-align: center;
+  color: #fff;
+}
+.opx-stepper button {
+  border: none;
+  border-radius: 0;
+}
+.opx-meter {
+  flex: 1;
+  gap: 4px;
+}
+.opx-meter i {
+  flex: 1;
+  background: #ffffff1c;
+  height: 5px;
+  border-radius: 2px;
+}
+.opx-meter i[data-fill='true'] {
+  background: var(--lime);
+}
+.opx-meter[data-busy='true'] i[data-fill='true'] {
+  background: var(--opx-warn);
+}
+.opx-done {
+  padding: 11px 12px;
+  justify-content: start;
+  color: var(--lime);
+  background: #c6ff4308;
+}
+.opx-quote b {
+  display: block;
+  font-size: 15px;
+  margin-top: 3px;
+  color: white;
+}
+.opx-quote div:last-child {
+  text-align: right;
+}
+.opx-quote div:first-child b {
+  color: var(--lime);
+}
+.opx-item span {
+  flex-shrink: 0;
+}
+@media (hover: hover) {
+  .opx button:not(:disabled):hover,
+  .opx select:hover {
+    border-color: var(--lime);
+    background-color: #c6ff4310;
+  }
+  .opx button.opx-main:not(:disabled):hover {
+    background-color: #dcff8c;
+  }
+}
+@media (pointer: coarse) {
+  .opx input,
+  .opx select {
+    font-size: 16px;
+  }
+  .opx-port {
+    grid-template-columns: 26px 18px minmax(0, 1fr) 17px minmax(0, 1.6fr);
+  }
+}
+@container (max-width: 349px) {
+  .opx-port {
+    gap: 6px;
+    grid-template-columns: 26px minmax(0, 0.81fr) 17px minmax(0, 1.55fr);
+  }
+  .opx-port > svg:first-of-type {
+    display: none;
+  }
+  .opx-port > small:last-child {
+    grid-column: 3 / -1;
+  }
+  .opx :is(.opx-source, .opx-mail) {
+    gap: 7px;
+    padding-inline: 9px;
+  }
+  .opx .opx-source b {
+    font-size: 10px;
+  }
+  .opx .opx-source span {
+    font-size: 12px;
+  }
+  .opx-person {
+    padding-inline: 10px;
+  }
+  .opx-row {
+    gap: 7px;
+  }
+}
+.opx-print {
+  display: none;
+}
+@media print {
+  html:has(.opx-print),
+  body:has(.opx-print) {
+    background: white !important;
+    color: #12151b !important;
+    height: auto !important;
+    overflow: visible !important;
+    position: static !important;
+    color-scheme: light;
+  }
+  body:has(.opx-print) > :not(.opx-print) {
+    display: none !important;
+  }
+  .opx-print {
+    display: block;
+    font:
+      11pt/1.5 'Inter Variable',
+      sans-serif;
+    padding: 8mm;
+  }
+  .opx-print > div {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 2px solid;
+    padding-bottom: 8pt;
+  }
+  .opx-print h1 {
+    margin: 20pt 0 4pt;
+    font-size: 22pt;
+  }
+  .opx-print table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 24pt 0;
+  }
+  .opx-print tr {
+    break-inside: avoid;
+  }
+  .opx-print th,
+  .opx-print td {
+    white-space: nowrap;
+    text-align: right;
+    border-bottom: 1px solid #ccc;
+    padding: 7pt;
+    font-size: 10pt;
+  }
+  .opx-print :is(th, td):first-child {
+    white-space: normal;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+}

@@ -1,6 +1,5 @@
 "use client";
 
-import { ArrowUpRight } from "lucide-react";
 
 type Props = {
   offer: string;
@@ -25,6 +24,6 @@ export function BusinessOfferCta({offer,label,placement,href,secondary=false}:Pr
     className={secondary
       ? "inline-flex items-center justify-center gap-2 rounded-lg border border-white/20 px-6 py-3.5 text-sm font-semibold text-white transition hover:border-white/50 hover:bg-white/10"
       : "brand-action inline-flex items-center justify-center gap-2 rounded-lg px-6 py-3.5 text-sm font-semibold text-black transition hover:opacity-85"}>
-    {label} <ArrowUpRight className="h-4 w-4" aria-hidden="true"/>
+    {label}
   </a>;
 }

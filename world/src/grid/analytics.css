@@ -1,0 +1,411 @@
+.ga {
+  --ga-line: 1px solid #ffffff25;
+  --ga-muted: #b5c2c9;
+  --ga-type: 'IBM Plex Mono', ui-monospace, monospace;
+  --ga-fill: #1c232a;
+  color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 10px;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+.ga :where(*, *::before, *::after) {
+  box-sizing: border-box;
+}
+.ga :is(p, dl, dd) {
+  margin: 0;
+}
+.ga svg {
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+.ga small,
+.ga .ga-note,
+.ga .ga-time,
+.ga .ga-detail p {
+  color: var(--ga-muted);
+  font-size: 13px;
+  font-weight: 440;
+  line-height: 1.45;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.ga :is(b, strong) {
+  font-weight: 620;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+.ga .ga-good {
+  color: var(--accent);
+}
+.ga .ga-warn {
+  color: #ffbf8f;
+}
+.ga :is(button, select, summary) {
+  font: inherit;
+  font-weight: 550;
+  padding: 0 12px;
+  min-width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+  border: var(--ga-line);
+  border-radius: 12px;
+  color: inherit;
+  background: var(--ga-fill);
+  margin: 0;
+  line-height: 1.25;
+}
+.ga :is(button, summary) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.ga :is(button, select, input, summary):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.ga :is(button, select, summary):active {
+  filter: brightness(0.88);
+}
+.ga select {
+  width: 100%;
+  font-size: 16px;
+  text-overflow: ellipsis;
+  color-scheme: dark;
+  max-width: 100%;
+}
+.ga button.ga-primary {
+  color: #0d1914;
+  border: 0;
+  background: var(--accent);
+  min-height: 48px;
+  font-size: 15px;
+  font-weight: 660;
+  width: 100%;
+  justify-content: space-between;
+  padding-inline: 16px;
+}
+.ga button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+.ga .ga-line,
+.ga .ga-time,
+.ga .ga-meter > div:first-child,
+.ga .ga-table > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 7px;
+}
+.ga .ga-line > button:first-child {
+  flex: 1;
+}
+.ga .ga-line > button + button {
+  flex: none;
+  padding-inline: 10px;
+}
+.ga .ga-telemetry,
+.ga .ga-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+.ga .ga-kpis {
+  grid-template-columns: 1.1fr 1fr;
+}
+.ga .ga-kpis > div,
+.ga .ga-telemetry > div {
+  min-width: 0;
+  display: grid;
+  align-content: space-between;
+  gap: 4px;
+  background: var(--ga-fill);
+  border-radius: 14px;
+  padding: 12px;
+}
+.ga .ga-kpis strong {
+  font-size: clamp(18px, 5.1vw, 25px);
+  line-height: 1.16;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+.ga .ga-telemetry b {
+  white-space: nowrap;
+  font-size: 15px;
+}
+.ga .ga-tabs {
+  display: flex;
+  border-radius: 14px;
+  background: #080d1299;
+  padding: 3px;
+  gap: 3px;
+}
+.ga .ga-tabs > button {
+  flex: 1;
+  border: 1px solid transparent;
+  color: var(--ga-muted);
+  background: transparent;
+  font-size: 13px;
+  font-weight: 580;
+  padding: 2px 6px;
+  min-width: 44px;
+  border-radius: 11px;
+}
+.ga .ga-tabs > button[aria-pressed='true'] {
+  background: #27332f;
+  border-color: color-mix(in srgb, var(--accent) 25%, transparent);
+  color: var(--accent);
+}
+.ga .ga-slider {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0 10px;
+  cursor: pointer;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.3;
+}
+.ga .ga-slider > b {
+  font: 500 13px/1.3 var(--ga-type);
+  color: var(--accent);
+  white-space: nowrap;
+}
+.ga .ga-slider input[type='range'] {
+  grid-column: 1/-1;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--accent);
+  background: transparent;
+  cursor: pointer;
+  border: 0;
+  color-scheme: dark;
+}
+.ga .ga-slider input[type='range']::-webkit-slider-thumb {
+  height: 20px;
+  width: 20px;
+}
+.ga .ga-table > div,
+.ga .ga-vs > div {
+  padding-block: 6px;
+  border-bottom: 1px solid #ffffff14;
+  font-size: 13px;
+}
+.ga .ga-table dt,
+.ga .ga-vs dt {
+  color: var(--ga-muted);
+}
+.ga dd {
+  font-weight: 550;
+  text-align: right;
+}
+.ga .ga-vs > div {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  gap: 3px;
+}
+.ga .ga-vs dd:last-child {
+  color: var(--accent);
+}
+.ga .ga-vs > div:first-child > * {
+  font-weight: 600;
+}
+.ga .ga-detail {
+  border-top: var(--ga-line);
+}
+.ga .ga-detail summary {
+  justify-content: space-between;
+  background: none;
+  color: var(--ga-muted);
+  list-style: none;
+  padding-inline: 0;
+  border: none;
+  font-size: 13px;
+}
+.ga .ga-detail summary::-webkit-details-marker {
+  display: none;
+}
+.ga .ga-detail[open] summary svg {
+  transform: rotate(180deg);
+}
+.ga .ga-detail > div {
+  display: grid;
+  gap: 8px;
+  padding-bottom: 8px;
+}
+.ga .ga-detail p.ga-log {
+  font: 400 12px/1.3 var(--ga-type);
+  color: #e1e9ed;
+}
+.ga .ga-meter > div:first-child {
+  font-size: 13px;
+  color: var(--ga-muted);
+}
+.ga .ga-meter > div:nth-child(2) {
+  height: 5px;
+  margin-top: 8px;
+  background: #ffffff20;
+  border-radius: 4px;
+}
+.ga .ga-meter i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: 4px;
+}
+.ga .ga-meter + .ga-meter i {
+  background: #96c9ff;
+}
+.ga .ga-chart {
+  border: var(--ga-line);
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #0b0f13;
+}
+.ga .ga-chart .ga-line > small {
+  font-size: 12px;
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+.ga .ga-chart svg[viewBox='0 0 285 95'] {
+  display: block;
+  width: 100%;
+  max-width: 380px;
+  margin: 4px auto;
+}
+.ga .ga-chart .ga-time {
+  font: 400 11px/1.3 var(--ga-type);
+  max-width: 380px;
+  margin: auto;
+}
+.ga .ga-chart .ga-line svg {
+  color: var(--accent);
+}
+.ga .ga-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.ga .ga-options button {
+  padding: 7px 10px;
+  text-align: left;
+  justify-content: flex-start;
+  font-size: 13px;
+  gap: 7px;
+}
+.ga .ga-options i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 17px;
+  height: 17px;
+  border-radius: 5px;
+  border: var(--ga-line);
+}
+.ga .ga-options button[aria-pressed='true'] {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+}
+.ga .ga-options button[aria-pressed='true'] i {
+  background: var(--accent);
+  color: #0d1914;
+}
+@media (hover: hover) {
+  .ga :is(button:enabled, summary, select):hover {
+    filter: brightness(1.13);
+    border-color: #ffffff60;
+  }
+}
+@media (max-width: 440px), (max-height: 730px) {
+  .ga {
+    gap: 7px;
+  }
+  .ga .ga-kpis > div,
+  .ga .ga-telemetry > div {
+    padding: 10px;
+  }
+  .ga .ga-kpis small,
+  .ga .ga-telemetry small {
+    font-size: 12px;
+  }
+  .ga .ga-telemetry b {
+    font-size: 13px;
+  }
+  .ga .ga-vs > div,
+  .ga .ga-table > div {
+    font-size: 12px;
+    padding-block: 5px;
+  }
+  .ga .ga-slider {
+    font-size: 13px;
+  }
+  .ga .ga-tabs > button {
+    padding-inline: 3px;
+  }
+}
+@media (max-width: 365px) {
+  .ga .ga-telemetry > div {
+    padding: 7px;
+  }
+  .ga .ga-telemetry b,
+  .ga .ga-tabs button {
+    font-size: 12px;
+  }
+  .ga .ga-options button {
+    padding: 6px;
+    gap: 5px;
+    font-size: 12px;
+  }
+}
+
+.ga .ga-plot {
+  position: relative;
+  max-width: 380px;
+  margin: auto;
+}
+.ga .ga-plot input[type='range'] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 44px;
+  opacity: 0;
+  margin: 0;
+  padding: 0;
+  cursor: crosshair;
+}
+.ga .ga-plot:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.ga .ga-trace {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 8px;
+  margin-top: 8px;
+  border-top: var(--ga-line);
+  gap: 5px;
+}
+.ga .ga-trace small {
+  font-size: 12px;
+}
+.ga .ga-trace button {
+  width: 44px;
+}
+.ga button.ga-primary {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  box-shadow: 0 6px 12px #080a0d4d;
+}

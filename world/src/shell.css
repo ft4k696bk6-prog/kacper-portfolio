@@ -1,0 +1,38 @@
+html { background:#06090e }
+.bw-portal, .bw-recovery {
+  position:fixed; inset:0; z-index:2147483646; display:grid; justify-items:center; align-content:center;
+  gap:20px; color:#f6fafc; background:#06090e; font:500 14px/1.35 'IBM Plex Mono',monospace;
+}
+.bw-portal {
+  isolation:isolate; overflow:hidden; background:radial-gradient(circle,#172b35 0%,#091118 32%,#06090e 68%);
+  animation:bw-enter .27s ease-in both;
+}
+.bw-portal[data-flight=true][data-phase=in] { animation-delay:.13s }
+.bw-portal[data-phase=out] { animation:bw-exit .28s ease-out both; pointer-events:none }
+.bw-portal[data-phase=covered],.bw-portal[data-phase=slow],.bw-portal[data-phase=error] { animation:none }
+.bw-portal > span { letter-spacing:.14em; text-transform:uppercase; font-size:12px; text-align:center }
+.bw-ring { position:relative; width:68px; height:68px; display:grid; place-items:center }
+.bw-ring i { position:absolute; inset:0; border-radius:50%; border:1px solid #caff4e88; animation:bw-orbit 1.4s ease-out infinite }
+.bw-ring i:nth-child(2) { animation-delay:-.7s }
+.bw-ring i:last-child { inset:27px; background:#caff4e; box-shadow:0 0 25px #caff4e9e; transform:rotate(45deg); border-radius:2px; animation:none }
+.bw-portal button, .bw-recovery a { border:1px solid #ffffff50; padding:12px 20px; border-radius:24px; color:white; background:#101a23; cursor:pointer; font:inherit }
+@keyframes bw-orbit { from { transform:scale(.3);opacity:1 } to { transform:scale(1.7);opacity:0 } }
+@keyframes bw-enter { from { opacity:0; transform:scale(1.15) } to { opacity:1; transform:scale(1) } }
+@keyframes bw-exit { to { opacity:0; transform:scale(1.18) } }
+.bw-portal[data-static=true], .bw-portal[data-static=true] i { animation:none !important }
+.bw-portal[data-static=true][data-phase=out] { display:none }
+
+/* The compact contact views in the World share the same brand marks. */
+:is(.rx, .mu, .pf, .tm-person, .tm-actions) a.profile-icon {
+  display:inline-flex; align-items:center; justify-content:center;
+  min-height:44px; min-width:44px; padding:0;
+}
+:is(.rx, .mu, .pf, .tm-person, .tm-actions) a.profile-icon svg {
+  display:block!important; width:auto!important; height:20px!important;
+  fill:currentColor; stroke:none; flex:none;
+}
+.rx .rx-bio .rx-contact, .tm-person nav:has(.profile-icon) {flex-wrap:wrap; gap:0 6px}
+@media (max-width:435px) {
+  .rx .rx-bio .rx-contact {justify-content:center; gap:2px 6px}
+  .rx .rx-bio .rx-contact .rx-primary {flex-basis:100%}
+}

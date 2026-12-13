@@ -1,6 +1,7 @@
 "use client";
+import { SocialLinks } from "@world/perspective/SocialLinks";
 import Image from "next/image";
-import { Github, Linkedin, MapPin } from "lucide-react";
+import { MapPin } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { BookingCalendar } from "@/components/BookingCalendar";
 import { ContactReveal } from "@/components/ContactReveal";
@@ -23,8 +24,7 @@ export function Contact() {
       </div>
       <div className="mt-8 flex flex-wrap justify-center gap-4 text-xs text-white/65">
         <span className="inline-flex items-center gap-1"><MapPin size={14}/>{t.contact.location}</span>
-        <a className="inline-flex items-center gap-1 hover:text-white" href={t.contact.github} target="_blank" rel="noopener noreferrer"><Github size={14}/>{t.contact.githubCta}</a>
-        <a className="inline-flex items-center gap-1 hover:text-white" href={t.contact.linkedin} target="_blank" rel="noopener noreferrer"><Linkedin size={14}/>{t.contact.linkedinCta}</a>
+        <SocialLinks en={lang === "en"} />
       </div>
       <p className="mt-10 border-t border-white/10 pt-6 text-xs text-white/50">{t.contact.copyright}</p>
     </div>

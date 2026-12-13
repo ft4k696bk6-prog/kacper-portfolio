@@ -23,14 +23,7 @@ export function LanguageProvider({ children, initialLang = "pl" }: { children: R
   const [lang, setLangState] = useState<Lang>(initialLang);
 
   useEffect(() => {
-    if(initialLang==="en")return; // Explicit /en/ pages must not flash Polish from stored preferences.
-    try {
-      if (localStorage.getItem(COOKIE_CONSENT_KEY) !== "accepted") return;
-      const stored = localStorage.getItem(LANGUAGE_STORAGE_KEY);
-      if (stored === "pl" || stored === "en") setLangState(stored);
-    } catch {
-      // The URL's language remains usable when storage is denied.
-    }
+    setLangState(initialLang)
   }, [initialLang]);
 
   const setLang = (next: Lang) => {

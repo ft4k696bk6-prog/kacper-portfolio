@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1000 800" preserveAspectRatio="none" fill="none">
+  <defs>
+    <linearGradient id="reflection" x2=".077" y2="1">
+      <stop stop-color="#117056" stop-opacity="0"/>
+      <stop offset=".35" stop-color="#138566" stop-opacity=".34"/>
+      <stop offset=".46" stop-color="#2eda9b" stop-opacity=".7"/>
+      <stop offset=".5" stop-color="#8ffcd1" stop-opacity=".88"/>
+      <stop offset=".55" stop-color="#299d76" stop-opacity=".57"/>
+      <stop offset=".62" stop-color="#064735" stop-opacity=".44"/>
+      <stop offset="1" stop-color="#031713" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="facet">
+      <stop stop-color="#02241e" stop-opacity=".65"/>
+      <stop offset=".26" stop-color="#011811" stop-opacity=".46"/>
+      <stop offset=".92" stop-color="#061e11" stop-opacity=".1"/>
+      <stop offset="1" stop-color="#010907" stop-opacity=".43"/>
+    </linearGradient>
+    <linearGradient id="rim" x2="0" y2="1">
+      <stop stop-color="#3cf3c9" stop-opacity="0"/>
+      <stop offset=".45" stop-color="#6fffd1" stop-opacity=".35"/>
+      <stop offset=".495" stop-color="#bfffdc" stop-opacity=".94"/>
+      <stop offset=".57" stop-color="#4ee5ae" stop-opacity=".15"/>
+      <stop offset="1" stop-color="#108272" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="aura">
+      <stop stop-color="#128163" stop-opacity=".8"/>
+      <stop offset=".55" stop-color="#0d503e" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#073c30" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Each rib repeats the same highlight at a different height. -->
+    <g id="flute">
+      <path d="M0-350h41v700H0Z" fill="url(#reflection)"/>
+      <path d="M0-350h41v700H0Z" fill="url(#facet)"/>
+      <path d="M39-350h1.8v700H39Z" fill="url(#rim)"/>
+    </g>
+    <g id="stack">
+      <use xlink:href="#flute"/>
+      <use xlink:href="#flute" x="41" y="-25"/>
+      <use xlink:href="#flute" x="82" y="-50"/>
+      <use xlink:href="#flute" x="123" y="-75"/>
+      <use xlink:href="#flute" x="164" y="-100"/>
+    </g>
+  </defs>
+  <ellipse cx="604" cy="296" rx="434" ry="365" fill="url(#aura)"/>
+  <g transform="skewX(-13)" opacity=".76">
+    <use xlink:href="#stack" x="82" y="604" opacity=".09"/>
+    <use xlink:href="#stack" x="287" y="479" opacity=".53"/>
+    <use xlink:href="#stack" x="492" y="354"/>
+    <use xlink:href="#stack" x="697" y="229"/>
+    <use xlink:href="#stack" x="902" y="104"/>
+  </g>
+</svg>

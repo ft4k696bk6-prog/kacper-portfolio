@@ -1,0 +1,514 @@
+.ml-panel {
+  --mint: #82f2d5;
+  --line: #ffffff26;
+  --smoke: #aab8bf;
+  --space: clamp(16px, 2.3vw, 38px);
+  position: absolute;
+  z-index: 5;
+  pointer-events: auto;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: min(44vw, 620px);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+  background: linear-gradient(170deg, #142023f7, #0d1316fb 70%);
+  color: #f6faf9;
+  border-right: 1px solid var(--line);
+  border-top: 1px solid var(--line);
+  box-shadow: 12px 0 42px #05090b4d;
+  text-align: left;
+  font:
+    450 15px/1.45 'Inter Variable',
+    sans-serif;
+}
+.ml-panel * {
+  box-sizing: border-box;
+}
+.ml-panel :where(input, textarea, select, button, summary) {
+  touch-action: manipulation;
+  min-height: 44px;
+  font: inherit;
+  color: inherit;
+}
+.ml-panel :is(input, textarea, select) {
+  border-radius: 8px;
+  display: block;
+  padding: 10px 12px;
+  width: 100%;
+  min-width: 0;
+  background: #060c0fa6;
+  border: 1px solid #ffffff36;
+  font-size: 16px;
+  accent-color: var(--mint);
+  line-height: 1.3;
+}
+.ml-panel :is(input, textarea)::placeholder {
+  color: var(--smoke);
+}
+.ml-panel button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 14px;
+  min-width: 44px;
+  min-height: 44px;
+  gap: 8px;
+  line-height: 1.25;
+  cursor: pointer;
+  color: inherit;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #ffffff06;
+  padding: 9px 12px;
+  font-weight: 570;
+  transition:
+    background 0.16s ease,
+    color 0.16s ease,
+    border-color 0.16s ease;
+}
+.ml-panel button:not(:disabled):hover {
+  background-color: #ffffff12;
+  border-color: #ffffff59;
+}
+.ml-panel button:disabled {
+  opacity: 0.52;
+  cursor: default;
+}
+.ml-panel button:active:not(:disabled) {
+  filter: brightness(0.91);
+}
+.ml-panel :is(button, input, textarea, select, summary):focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -3px;
+}
+.ml-panel input:focus-visible,
+.ml-panel textarea:focus-visible,
+.ml-panel select:focus-visible {
+  border-color: var(--mint);
+}
+.ml-panel button svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+.ml-panel button[aria-pressed='true']:not(.ml-switch) {
+  background-color: #82f2d515;
+  border-color: #82f2d565;
+  color: var(--mint);
+}
+.ml-panel summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 14px;
+}
+.ml-panel details {
+  border-top: 1px solid var(--line);
+}
+.ml-panel details + details {
+  margin-top: -10px;
+}
+.ml-panel summary::-webkit-details-marker {
+  display: none;
+}
+.ml-panel summary::after {
+  content: '+';
+  font: 500 18px var(--mono, monospace);
+  color: var(--mint);
+  margin-left: auto;
+}
+.ml-panel details[open] summary::after {
+  content: '−';
+}
+.ml-panel pre,
+.ml-panel p,
+.ml-panel h2 {
+  margin: 0;
+}
+.ml-panel p {
+  font-size: 14px;
+  color: #c3d0d5;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.ml-panel pre {
+  padding: 16px;
+  color: #b9f4e3;
+  background: #080e11;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: 500 13px/1.58 var(--mono, monospace);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 2;
+}
+.ml-panel code {
+  font: inherit;
+}
+.ml-panel :is(small, .ml-head span) {
+  font: 500 12px/1.45 var(--mono, monospace);
+  color: #abbbbe;
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+}
+.ml-panel .ml-head {
+  padding: 10px var(--space);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.ml-panel .ml-head h2 {
+  font-size: clamp(18px, 1.52vw, 25px);
+  letter-spacing: -0.04em;
+  font-weight: 560;
+}
+.ml-panel .ml-head span {
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 2px 6px;
+  font-size: 10px;
+  letter-spacing: 0.09em;
+  color: var(--mint);
+}
+.ml-panel .ml-head > svg {
+  color: var(--mint);
+  width: 20px;
+  flex-shrink: 0;
+}
+.ml-panel .ml-head > button {
+  margin-left: auto;
+  margin-right: -10px;
+  background: none;
+  border-color: transparent;
+}
+.ml-panel .ml-scroll {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  overscroll-behavior: contain;
+  gap: 14px;
+  padding: var(--space);
+  scrollbar-width: thin;
+  scrollbar-color: #84999955 transparent;
+}
+.ml-panel .ml-scroll > * {
+  flex-shrink: 0;
+  min-width: 0;
+  max-width: 100%;
+}
+.ml-panel .ml-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px var(--space);
+  border-top: 1px solid var(--line);
+}
+.ml-panel .ml-foot button {
+  height: 50px;
+}
+.ml-panel .ml-foot .ml-main {
+  flex: 1;
+  background: var(--mint);
+  font-size: 15px;
+  justify-content: space-between;
+  font-weight: 640;
+  letter-spacing: -0.015em;
+  color: #091715;
+  padding: 0 18px;
+}
+.ml-panel .ml-foot .ml-main:enabled:hover {
+  color: #05261d;
+  background: #affce8;
+}
+.ml-panel .ml-foot .ml-main:focus-visible {
+  outline-color: #184038;
+}
+.ml-panel .ml-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  background: #00000025;
+  border-radius: 11px;
+}
+.ml-panel .ml-tabs button {
+  font-size: 13px;
+  border: 1px solid transparent;
+  color: #bfd0d3;
+  background: none;
+  min-width: 0;
+  padding: 4px 2px;
+}
+.ml-label,
+.ml-range {
+  display: block;
+  font-size: 14px;
+  color: #d4dfe2;
+  min-width: 0;
+}
+.ml-select {
+  display: block;
+  position: relative;
+}
+.ml-select svg {
+  pointer-events: none;
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  color: var(--mint);
+}
+.ml-panel .ml-select select {
+  appearance: none;
+  padding-right: 36px;
+  text-overflow: ellipsis;
+  font-size: 16px;
+  cursor: pointer;
+  color: #f5fbfb;
+}
+.ml-panel .ml-select option {
+  background: #101618;
+  color: #fff;
+}
+.ml-panel .ml-link {
+  border-color: transparent;
+  background: none;
+  color: var(--smoke);
+  font-size: 13px;
+  font-weight: 470;
+}
+.ml-panel .ml-switch {
+  justify-content: space-between;
+}
+.ml-panel .ml-switch i {
+  width: 32px;
+  height: 18px;
+  background: #ffffff33;
+  padding: 3px;
+  border-radius: 50px;
+  flex-shrink: 0;
+}
+.ml-panel .ml-switch i::after {
+  content: '';
+  display: block;
+  width: 12px;
+  height: 12px;
+  background: #fff;
+  border-radius: 50%;
+}
+.ml-panel .ml-switch[aria-pressed='true'] i {
+  background: var(--mint);
+}
+.ml-panel .ml-switch[aria-pressed='true'] i::after {
+  background: #0d2520;
+  margin-left: auto;
+}
+.ml-range span {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  justify-content: space-between;
+}
+.ml-range b {
+  font: 500 14px/1.1 var(--mono, monospace);
+  color: var(--mint);
+}
+.ml-panel .ml-range input[type='range'] {
+  margin: 0;
+  min-height: 44px;
+  height: 44px;
+  cursor: ew-resize;
+  padding: 0;
+}
+.ml-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ml-row:empty {
+  display: none;
+}
+.ml-row > * {
+  flex: 1;
+}
+.ml-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(128px, 100%), 1fr));
+  gap: 10px;
+}
+.ml-pair.ml-perf {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.ml-panel .ml-stack {
+  display: grid;
+  gap: 8px;
+}
+.ml-panel .ml-stack button {
+  justify-content: space-between;
+}
+.ml-flag {
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  background: #ffbe7c14;
+  color: #ffcb98;
+  letter-spacing: -0.01em;
+  line-height: 1.36;
+  overflow-wrap: anywhere;
+}
+.ml-flag svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.ml-flag[data-ok='true'] {
+  background: #82f2d515;
+  color: var(--mint);
+}
+.ml-flag strong {
+  font-weight: 550;
+}
+.ml-trace {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  font: 500 12px var(--mono, monospace);
+}
+.ml-trace span + span::before {
+  content: '→';
+  padding-right: 7px;
+  color: var(--mint);
+}
+.ml-error {
+  color: #ffcb98;
+}
+.ml-ok {
+  color: var(--mint);
+}
+@media (max-width: 900px) and (orientation: portrait), (max-width: 660px) and (min-height: 550px) {
+  .ml-panel {
+    --space: 16px;
+    width: 100%;
+    top: auto;
+    bottom: 0;
+    height: 68%;
+    border-right: none;
+  }
+}
+@media (max-height: 820px), (max-width: 900px) {
+  .ml-panel .ml-head {
+    padding: 3px var(--space);
+    gap: 8px;
+  }
+  .ml-panel .ml-head h2 {
+    font-size: 18px;
+  }
+  .ml-panel .ml-foot {
+    padding: 10px var(--space);
+  }
+  .ml-panel .ml-foot button {
+    height: 46px;
+  }
+  .ml-panel .ml-scroll {
+    padding: 12px var(--space);
+    gap: 10px;
+  }
+  .ml-panel pre {
+    font-size: 12px;
+    padding: 12px;
+  }
+  .ml-panel p {
+    font-size: 13px;
+  }
+  .ml-panel .ml-perf {
+    gap: 4px 12px;
+  }
+  .ml-panel .ml-perf .ml-range span,
+  .ml-panel .ml-perf .ml-range b {
+    font-size: 12px;
+  }
+  .ml-panel .ml-perf .ml-switch {
+    padding: 7px;
+    font-size: 13px;
+  }
+}
+@media (max-height: 710px) {
+  .ml-panel {
+    --space: 13px;
+  }
+  .ml-panel .ml-scroll {
+    padding-block: 8px;
+    gap: 8px;
+  }
+  .ml-panel .ml-foot {
+    padding-block: 7px;
+  }
+  .ml-panel .ml-tabs {
+    border: none;
+    background: none;
+    padding: 0;
+  }
+  .ml-panel .ml-switch {
+    padding-block: 5px;
+  }
+  .ml-panel .ml-head {
+    padding-block: 1px;
+  }
+  .ml-panel .ml-flag {
+    padding: 9px 11px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 360px) {
+  .ml-panel .ml-head > svg {
+    display: none;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .ml-panel {
+    width: 52%;
+    height: 100%;
+  }
+  .ml-panel .ml-head h2 {
+    font-size: 16px;
+  }
+  .ml-panel .ml-head > svg {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ml-panel button {
+    transition: none;
+  }
+}
+
+.ml-panel .ml-code code {
+  color: #d8e6e9;
+  white-space: pre-wrap;
+  text-transform: none;
+  letter-spacing: 0;
+  font: inherit;
+}
+.ml-code .ml-comment {
+  color: #96acb7;
+}
+.ml-code .ml-kw {
+  color: #88f5da;
+}
+.ml-code .ml-num {
+  color: #b4bdff;
+}
+.ml-code .ml-str {
+  color: #f5c994;
+}
+.ml-panel .ml-scroll small {
+  text-transform: none;
+}

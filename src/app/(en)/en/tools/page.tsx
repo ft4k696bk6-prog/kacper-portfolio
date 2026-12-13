@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EnglishToolsDirectory } from "@/components/EnglishToolsDirectory";
-import { englishToolboxItems } from "@/lib/toolbox-en";
-import { visibleEnglishToolboxItems } from "@/lib/toolbox-visibility";
+import { toolListSchema } from "@/components/ToolDirectory";
 
 const root="https://bernecki.dev/en/tools";
 export const metadata:Metadata={
@@ -13,7 +12,7 @@ export const metadata:Metadata={
 };
 export default function EnglishToolsPage(){
  const data={"@context":"https://schema.org","@type":"CollectionPage",name:"Free online tools — bernecki.dev",url:root,inLanguage:"en",
- mainEntity:{"@type":"ItemList",itemListElement:[englishToolboxItems[0],...visibleEnglishToolboxItems].map((t,i)=>({"@type":"ListItem",position:i+1,name:t.title,url:root+"/"+t.englishSlug}))}};
+ mainEntity:toolListSchema("en")};
  return <main lang="en" className="site-page mx-auto max-w-7xl px-5 pb-24 pt-36 md:px-8">
   <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(data).replace(/</g,"\\u003c")}}/>
   <nav className="text-xs text-white/50" aria-label="Breadcrumbs"><Link href="/" className="underline underline-offset-4">Home</Link><span className="mx-2">/</span>Free tools</nav>

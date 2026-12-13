@@ -151,11 +151,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority:0.9,
       alternates:{languages:{"pl-PL":siteUrl+"/case-studies/cardevo",en:siteUrl+"/en/case-studies/cardevo"}},
     })),
-    ...caseStudySlugs.map((slug) => ({
-      url: `${siteUrl}/case-studies/${slug}`,
-      changeFrequency: "monthly",
-      priority: 0.9,
-    }) satisfies MetadataRoute.Sitemap[number]),
+    ...caseStudySlugs.flatMap(slug=>{
+      const pl=siteUrl+"/case-studies/"+slug, en=siteUrl+"/en/case-studies/"+slug
+      return [pl,en].map(url=>({url, changeFrequency:"monthly" as const, priority:0.9, alternates:{languages:{"pl-PL":pl,en}}}))
+    }),
   ];
   // One canonical <loc> per page. Several sources (translated services, realizations,
   // guides and standalone offers) can expose the same URL as the site grows.

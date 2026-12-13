@@ -1,7 +1,9 @@
 "use client";
+import { useProductionHost } from "./PreviewServices";
+import { ToolServiceLink, usesInspector } from "./ToolServiceLink";
 
 import { useState } from "react";
-import { ArrowRight, Check, ClipboardCopy, Download, FileUp, LoaderCircle, RotateCcw } from "lucide-react";
+import { Check, ClipboardCopy, Download, FileUp, LoaderCircle, RotateCcw } from "lucide-react";
 
 import { inputs, localRun, fromSite, calculateSha256 } from "@/lib/toolbox-engine";
 import type { Result, SiteReport } from "@/lib/toolbox-engine";
@@ -13,11 +15,14 @@ export function FreeToolRunner({mode,slug}:{mode:string;slug:string}){
  const [loading,setLoading]=useState(false);
  const [csv,setCsv]=useState("");
  const [filename,setFilename]=useState("");
+ const live=useProductionHost();
+ const remote=usesInspector(mode);
+ if(remote && !live) return <ToolServiceLink slug={slug} en={false}/>;
  const set=(key:string,value:string)=>{setValues(current=>({...current,[key]:value}));setResult(null);setError("");};
  const run=async(e:React.FormEvent<HTMLFormElement>)=>{
   e.preventDefault();setLoading(true);setError("");setResult(null);
   try{
-   if(["site","seo","meta","headings","og","ai","tls","dns","ttfb","redirects","headers","pixel","gtm","images"].includes(mode)){
+   if(remote){
     const response=await fetch("/api/tools/inspect",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url:values.url||"",mode}),signal:AbortSignal.timeout(20000)});
     const d=await response.json() as SiteReport&{error?:string};
     if(!response.ok)throw new Error(d.error||"Nie udało się sprawdzić strony.");
@@ -56,7 +61,7 @@ export function FreeToolRunner({mode,slug}:{mode:string;slug:string}){
    {mode==="uuid"&&<p className="text-sm leading-7 text-white/65">Wygeneruj pięć unikatowych identyfikatorów UUID v4. Nie wymagamy danych wejściowych.</p>}
    </div>
    <button disabled={loading} type="submit" className="brand-action mt-7 flex w-full min-h-12 items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-semibold disabled:opacity-60">
-     {loading?<LoaderCircle size={18} className="animate-spin"/>:<ArrowRight size={18}/>}
+     {loading && <LoaderCircle size={18} className="animate-spin"/>}
      {loading?"Trwa sprawdzanie...":mode==="uuid"?"Wygeneruj identyfikatory":"Sprawdź / oblicz za darmo"}
    </button>
    {error&&<p className="mt-4 rounded-xl border border-rose-400/30 bg-rose-400/5 p-3 text-sm leading-6 text-rose-200" role="alert">{error}</p>}

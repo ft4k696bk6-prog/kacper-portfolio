@@ -22,7 +22,7 @@ export default function WebsiteBrief() {
   return <main className="printable-brief site-page min-h-screen bg-[var(--brand-black)] px-5 pb-24 pt-32 text-white md:px-8 md:pt-40">
     <BriefPrintStyles />
     <div className="mx-auto max-w-4xl">
-      <Link href="/tworzenie-stron-internetowych" className="print:hidden text-sm text-white/65 underline">← Tworzenie stron internetowych</Link>
+      <Link href="/tworzenie-stron-internetowych" className="print:hidden text-sm text-white/65 underline">Tworzenie stron internetowych</Link>
       <p className="mt-9 text-xs uppercase tracking-[.2em] text-white/55">Bezpłatny materiał · bez zapisu na newsletter</p>
       <h1 className="mt-4 text-4xl font-semibold leading-tight md:text-5xl">Brief strony internetowej</h1>
       <p className="mt-5 max-w-3xl text-lg leading-8 text-white/70">Zaznacz, co już wiesz. Nie musisz mieć wszystkich odpowiedzi — ta lista pomaga uniknąć niepełnej wyceny i późniejszych kosztownych zmian.</p>

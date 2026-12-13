@@ -1,0 +1,149 @@
+.sc-atlantic {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid #ffffff24;
+  border-radius: 17px;
+  background: #050914;
+  color: #fff;
+  container-type: size;
+}
+.sc-atlantic canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+.sc-atlantic canvas:active {
+  cursor: grabbing;
+}
+.sc-atlantic canvas:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -3px;
+}
+.sc-atlantic:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, #050b1569, transparent 23%, transparent 73%, #02070e62);
+}
+.sc-shipping-tools {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  z-index: 2;
+}
+.sc-atlantic .sc-shipping-tools button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  min-width: 44px;
+  border-radius: 13px;
+  border: 1px solid #ffffff44;
+  background: #0e151fed;
+  color: #fff;
+  padding: 0 12px;
+  font:
+    570 14px 'Inter Variable',
+    sans-serif;
+  box-shadow: 0 6px 21px #0001;
+}
+.sc-atlantic .sc-shipping-tools button:first-of-type {
+  padding: 0;
+}
+.sc-atlantic .sc-shipping-tools button:hover {
+  background: #292c35;
+  border-color: #fff9;
+}
+.sc-port-label,
+.sc-location,
+.sc-port-id {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  line-height: 1.2;
+  color: white;
+  pointer-events: none;
+  font:
+    560 13px 'Inter Variable',
+    sans-serif;
+  white-space: nowrap;
+  letter-spacing: -0.02em;
+  background: #080d15e6;
+  border: 1px solid #a0bbcf5c;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px #0001;
+  padding: 6px 10px;
+}
+.sc-port-label {
+  transform: translateX(-50%);
+  background: #07101ced;
+}
+.sc-location {
+  top: 14px;
+  left: 13px;
+  max-width: calc(100% - 155px);
+  min-height: 34px;
+  white-space: normal;
+  flex-wrap: wrap;
+  column-gap: 7px;
+  row-gap: 2px;
+}
+.sc-location svg {
+  color: #ffbe77;
+}
+.sc-location em {
+  display: inline-block;
+  width: 3px;
+  height: 3px;
+  border-radius: 100%;
+  background: #ff4e3e;
+}
+.sc-port-id {
+  bottom: 12px;
+  left: 13px;
+  font:
+    500 12px 'IBM Plex Mono',
+    monospace;
+  letter-spacing: 0.065em;
+}
+@container (max-width:455px) {
+  .sc-location {
+    top: 11px;
+    left: 9px;
+    padding: 6px 9px;
+    min-height: 37px;
+    max-width: calc(100% - 146px);
+    font-size: 12px;
+  }
+  .sc-shipping-tools {
+    top: 8px;
+    right: 8px;
+  }
+  .sc-port-id {
+    left: 10px;
+    bottom: 9px;
+    font-size: 12px;
+  }
+  .sc-port-label {
+    font-size: 12px;
+    padding: 5px 8px;
+  }
+}
+@container (max-height:250px) {
+  .sc-port-id {
+    display: none;
+  }
+  .sc-location {
+    top: 8px;
+  }
+}

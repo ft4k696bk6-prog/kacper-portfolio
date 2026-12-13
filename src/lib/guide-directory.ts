@@ -104,19 +104,27 @@ export function guideCategory(guide: Pick<Guide, "slug" | "title" | "service">):
   return "inne";
 }
 
+const guidesBySlug = new Map<string, Guide>(allGuides.map(guide => [guide.slug, guide]))
+
 export function getGuide(slug: string) {
-  return allGuides.find((guide) => guide.slug === slug);
+  return guidesBySlug.get(slug);
 }
 
 export function getCategory(slug: string) {
   return guideCategories.find((category) => category.slug === slug);
 }
 
+// The corpus is immutable for a given build. Reuse classification and
+// tokenization across articles without caching the rendering of a page.
+const stopWords = new Set(["przez", "ktory", "ktora", "jakie", "dlaczego", "zrobic", "blad", "problem", "naprawic", "strona", "stronie", "sprawdz", "nie", "jest"]);
+const guideIndex = allGuides.map(guide => ({ guide, category: guideCategory(guide), words: keywords(guide) }))
+const categoryCounts = guideCategories.map(category => ({
+  ...category,
+  count: guideIndex.filter(item => item.category === category.slug).length,
+}))
+
 export function getGuideCounts() {
-  return guideCategories.map((category) => ({
-    ...category,
-    count: allGuides.filter((guide) => guideCategory(guide) === category.slug).length
-  }));
+  return categoryCounts;
 }
 
 export function listGuides(options: { category?: string; query?: string; page?: number } = {}) {
@@ -132,8 +140,6 @@ export function listGuides(options: { category?: string; query?: string; page?: 
   return { items: filtered.slice((page - 1) * GUIDE_PAGE_SIZE, page * GUIDE_PAGE_SIZE), total, page, pages };
 }
 
-const stopWords = new Set(["przez", "ktory", "ktora", "jakie", "dlaczego", "zrobic", "blad", "problem", "naprawic", "strona", "stronie", "sprawdz", "nie", "jest"]);
-
 function keywords(guide: Guide) {
   return new Set(normalizeGuideText(`${guide.slug} ${guide.title}`).split(" ").filter((word) => word.length > 3 && !stopWords.has(word)));
 }
@@ -143,10 +149,11 @@ export function getRelatedGuides(slug: string, limit = 10) {
   if (!current) return [];
   const currentKeywords = keywords(current);
   const currentCategory = guideCategory(current);
-  return allGuides.filter((guide) => guide.slug !== slug)
-    .map((guide) => {
-      const shared = [...keywords(guide)].filter((word) => currentKeywords.has(word)).length;
-      return { guide, score: (guideCategory(guide) === currentCategory ? 10 : 0) + shared };
+  return guideIndex.filter(({guide}) => guide.slug !== slug)
+    .map(({ guide, category, words }) => {
+      let shared = 0
+      for (const word of words) if (currentKeywords.has(word)) shared++
+      return { guide, score: (category === currentCategory ? 10 : 0) + shared };
     })
     .sort((a, b) => b.score - a.score || a.guide.title.localeCompare(b.guide.title, "pl"))
     .slice(0, Math.max(0, Math.min(16, limit)))

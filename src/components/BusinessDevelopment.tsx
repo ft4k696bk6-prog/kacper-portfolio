@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, ArrowRight, ClipboardList, Boxes, MonitorSmartphone, ChartNoAxesCombined, ShieldCheck } from "lucide-react";
+import { ClipboardList, Boxes, MonitorSmartphone, ChartNoAxesCombined, ShieldCheck } from "lucide-react";
 import { growthOfferPath, growthOffers, type GrowthLanguage } from "@/content/business-growth-offers";
 
 const content={
@@ -93,8 +93,8 @@ export function BusinessDevelopment({lang}:{lang:GrowthLanguage}){
           <p className="text-xs font-medium uppercase tracking-[.2em] text-white/55">{c.eyebrow}</p>
           <h1 className="mt-6 max-w-4xl text-4xl font-medium leading-[1.06] tracking-[-.05em] md:text-6xl lg:text-[66px]">{c.title}</h1>
           <p className="mt-7 max-w-2xl text-base leading-8 text-white/70 md:text-lg">{c.intro}</p>
-          <div className="mt-9 flex flex-wrap gap-3"><Link href={contact} className="brand-action inline-flex items-center gap-2 rounded-lg px-5 py-3 font-medium text-black">{c.cta}<ArrowUpRight size={17}/></Link>
-            <Link href={lang==="pl"?"/#projects":"/en#projects"} className="inline-flex items-center gap-2 rounded-lg border border-white/25 px-5 py-3 text-white hover:border-white/60">{c.other}<ArrowRight size={17}/></Link></div>
+          <div className="mt-9 flex flex-wrap gap-3"><Link href={contact} className="brand-action inline-flex items-center gap-2 rounded-lg px-5 py-3 font-medium text-black">{c.cta}</Link>
+            <Link href={lang==="pl"?"/#projects":"/en#projects"} className="inline-flex items-center gap-2 rounded-lg border border-white/25 px-5 py-3 text-white hover:border-white/60">{c.other}</Link></div>
         </div>
         <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-white/10 bg-[#151515]">
           <Image src="/images/projects/bcrm-admin-dashboard.jpg" alt={lang==="pl"?"Rzeczywisty projekt panelu B-CRM":"B-CRM dashboard project"} fill sizes="(min-width:1024px) 38vw, 90vw" className="object-cover object-left-top opacity-90"/>
@@ -106,7 +106,7 @@ export function BusinessDevelopment({lang}:{lang:GrowthLanguage}){
     <section className="border-t border-white/10 px-5 py-16 md:px-8"><div className="mx-auto max-w-7xl">
       <h2 className="text-3xl font-medium tracking-tight md:text-5xl">{lang==="pl"?"Marka, wprowadzenie produktu i wsparcie właściciela":"Brand, product launch and support for owners"}</h2>
       <div className="mt-8 grid gap-4 md:grid-cols-3">{growthOffers.map(offer=><Link key={offer.id} href={growthOfferPath(offer,lang)} className="rounded-2xl border border-white/15 bg-white/[.025] p-6 hover:border-white/50 focus-visible:outline focus-visible:outline-2">
-        <h3 className="flex items-start justify-between gap-3 text-xl font-semibold">{offer[lang].title}<ArrowUpRight size={17} aria-hidden="true" className="mt-1 shrink-0"/></h3>
+        <h3 className="flex items-start justify-between gap-3 text-xl font-semibold">{offer[lang].title}</h3>
         <p className="mt-4 leading-7 text-white/75">{offer[lang].description}</p>
       </Link>)}</div>
     </div></section>
@@ -116,7 +116,7 @@ export function BusinessDevelopment({lang}:{lang:GrowthLanguage}){
         <card.Icon size={24} className="text-[#d6d6d6]"/><h3 className="mt-5 text-2xl">{card.title}</h3><p className="mt-4 max-w-xl leading-7 text-white/70">{card.text}</p>
       </div>)}</div>
     </div></section>
-    <section className="border-t border-white/10 px-5 py-16 md:px-8"><div className="mx-auto max-w-7xl rounded-2xl border border-white/15 bg-white/[.025] p-7 md:p-10"><h2 className="text-2xl font-medium md:text-3xl">{lang==="pl"?"Automatyzacje i AI w praktyce":"Practical AI and automation"}</h2><p className="mt-4 max-w-3xl leading-8 text-white/70">{lang==="pl"?"Chcesz analizować marże, uporządkować obsługę klientów lub zautomatyzować przepływ zamówień? Najpierw sprawdzamy dane i proces, a dopiero potem dobieramy narzędzie AI.":"Want to analyse margins, improve support or automate order handling? Start with the data and process, then select an AI tool where it brings value."}</p><Link href={lang==="pl"?"/wdrozenia-ai-dla-firm":"/en/services/ai-implementation"} className="mt-6 inline-flex items-center gap-2 font-medium underline underline-offset-4">{lang==="pl"?"Poznaj ofertę wdrożeń AI":"Explore AI implementations"} <ArrowRight size={17}/></Link></div></section>
+    <section className="border-t border-white/10 px-5 py-16 md:px-8"><div className="mx-auto max-w-7xl rounded-2xl border border-white/15 bg-white/[.025] p-7 md:p-10"><h2 className="text-2xl font-medium md:text-3xl">{lang==="pl"?"Automatyzacje i AI w praktyce":"Practical AI and automation"}</h2><p className="mt-4 max-w-3xl leading-8 text-white/70">{lang==="pl"?"Chcesz analizować marże, uporządkować obsługę klientów lub zautomatyzować przepływ zamówień? Najpierw sprawdzamy dane i proces, a dopiero potem dobieramy narzędzie AI.":"Want to analyse margins, improve support or automate order handling? Start with the data and process, then select an AI tool where it brings value."}</p><Link href={lang==="pl"?"/wdrozenia-ai-dla-firm":"/en/services/ai-implementation"} className="mt-6 inline-flex items-center gap-2 font-medium underline underline-offset-4">{lang==="pl"?"Poznaj ofertę wdrożeń AI":"Explore AI implementations"}</Link></div></section>
     <section className="border-t border-white/10 px-5 py-20 md:px-8"><div className="mx-auto max-w-7xl">
       <h2 className="max-w-3xl text-3xl font-medium tracking-tight md:text-5xl">{c.processTitle}</h2>
       <div className="mt-10 grid gap-8 md:grid-cols-3">{c.process.map(([n,title,text])=><div key={n} className="border-t border-white/20 pt-6"><span className="text-sm text-[#d6d6d6]">{n}</span><h3 className="mt-5 text-xl">{title}</h3><p className="mt-3 leading-7 text-white/70">{text}</p></div>)}</div>
@@ -125,21 +125,21 @@ export function BusinessDevelopment({lang}:{lang:GrowthLanguage}){
       <h2 className="text-3xl font-medium tracking-tight md:text-5xl">{c.examples}</h2><p className="mt-4 max-w-2xl leading-7 text-white/70">{c.examplesIntro}</p>
       <div className="mt-9 grid gap-5 md:grid-cols-2 xl:grid-cols-4">{examples.map(item=><Link key={item.name} href={item.href[lang]} className="group overflow-hidden rounded-xl border border-white/15 bg-[#151515] hover:border-white/45">
         <div className="relative aspect-[16/10] overflow-hidden"><Image src={item.image} alt={item.name} fill sizes="(min-width:768px) 30vw, 90vw" className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.035]"/></div>
-        <div className="p-5"><h3 className="flex items-center justify-between text-xl">{item.name}<ArrowUpRight size={17}/></h3><p className="mt-2 text-sm text-white/65">{item.detail[lang]}</p></div></Link>)}</div>
+        <div className="p-5"><h3 className="flex items-center justify-between text-xl">{item.name}</h3><p className="mt-2 text-sm text-white/65">{item.detail[lang]}</p></div></Link>)}</div>
     </div></section>
     <section className="border-t border-white/10 px-5 py-20 md:px-8"><div className="mx-auto max-w-7xl">
       <div className="flex items-start gap-4"><ShieldCheck size={26} className="mt-1 shrink-0 text-[#d6d6d6]"/><div className="max-w-4xl">
         <h2 className="text-2xl font-medium md:text-3xl">{c.legalTitle}</h2><p className="mt-5 leading-8 text-white/75">{c.legalText}</p>
-        <a href="https://eli.sejm.gov.pl/eli/DU/2026/1274/ogl" target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex items-center gap-2 text-sm text-[#d6d6d6] underline underline-offset-4">{c.law}<ArrowUpRight size={14}/></a>
+        <a href="https://eli.sejm.gov.pl/eli/DU/2026/1274/ogl" target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex items-center gap-2 text-sm text-[#d6d6d6] underline underline-offset-4">{c.law}</a>
       </div></div>
     </div></section>
     <section className="border-t border-white/10 px-5 py-20 md:px-8"><div className="mx-auto max-w-7xl">
       <h2 className="text-3xl font-medium tracking-tight md:text-5xl">{c.guides}</h2><p className="mt-4 max-w-3xl leading-7 text-white/70">{c.guidesText}</p>
-      <div className="mt-8 grid gap-3 md:grid-cols-3">{guides.map(guide=><Link href={lang==="pl"?`/poradniki/${guide.slug}`:`/en/guides/${guide.slug}`} key={guide.slug} className="flex min-h-36 flex-col justify-between rounded-xl border border-white/15 bg-white/[.025] p-5 hover:border-white/45"><span className="leading-6">{guide[lang]}</span><ArrowUpRight size={18} className="mt-5 text-white/65"/></Link>)}</div>
+      <div className="mt-8 grid gap-3 md:grid-cols-3">{guides.map(guide=><Link href={lang==="pl"?`/poradniki/${guide.slug}`:`/en/guides/${guide.slug}`} key={guide.slug} className="flex min-h-36 flex-col justify-between rounded-xl border border-white/15 bg-white/[.025] p-5 hover:border-white/45"><span className="leading-6">{guide[lang]}</span></Link>)}</div>
     </div></section>
     <section className="border-t border-white/10 px-5 pb-24 pt-20 md:px-8"><div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 md:flex-row md:items-center">
       <div><h2 className="text-3xl font-medium tracking-tight md:text-5xl">{c.finalTitle}</h2><p className="mt-4 max-w-2xl leading-7 text-white/70">{c.finalText}</p></div>
-      <Link href={contact} className="brand-action inline-flex shrink-0 items-center gap-2 rounded-lg px-6 py-4 text-black">{c.cta}<ArrowUpRight size={18}/></Link>
+      <Link href={contact} className="brand-action inline-flex shrink-0 items-center gap-2 rounded-lg px-6 py-4 text-black">{c.cta}</Link>
     </div></section>
   </main>;
 }

@@ -30,7 +30,7 @@ export function UkrainianLanding({page}:{page:UkrainianSalesPage}){
     <p className="mt-9 max-w-4xl leading-8 text-white/75">{page.closing}</p>
    </section>
    <section className="mx-auto max-w-6xl px-5 pb-16"><h2 className="mb-6 text-2xl font-semibold">Інші послуги</h2><div className="flex flex-wrap gap-3">{popular.filter(p=>p.slug!==page.slug).map(p=><Link href={ukPath(p)} key={p.slug} className="rounded-lg border border-white/20 px-4 py-3 text-sm hover:border-white/60">{p.eyebrow}</Link>)}</div></section>
-   <section id="forma" className="mx-auto max-w-4xl scroll-mt-28 px-5 pb-24"><UkrainianLeadForm service={page.service}/></section>
+   <section id="forma" className="mx-auto max-w-4xl scroll-mt-28 px-5 pb-24"><UkrainianLeadForm service={page.service} path={ukPath(page)}/></section>
   </main>
   <footer className="border-t border-white/10 px-5 py-8 text-center text-xs text-white/60">© bernecki.dev · <Link href="/polityka-prywatnosci" lang="pl" className="underline">Політика конфіденційності (PL)</Link> · Послуги для компаній у Польщі</footer>
  </div>;

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { growthHubPath, growthOfferPath, growthOffers, type GrowthLanguage, type GrowthOffer } from "@/content/business-growth-offers";
 
 const site = "https://bernecki.dev";
@@ -46,7 +45,7 @@ export function BusinessGrowthOfferPage({ offer, lang }: { offer: GrowthOffer; l
         <p className="text-xs uppercase tracking-[.18em] text-white/65">{labels.hub}</p>
         <h1 className="mt-4 max-w-4xl text-4xl font-semibold leading-tight tracking-tight md:text-6xl">{item.title}</h1>
         <p className="mt-6 max-w-3xl text-lg leading-8 text-white/75">{item.lead}</p>
-        <Link href={labels.contact} className="brand-action mt-8 inline-flex min-h-12 items-center gap-2 rounded-lg px-5 py-3 font-semibold text-black">{labels.cta}<ArrowUpRight size={17} aria-hidden="true"/></Link>
+        <Link href={labels.contact} className="brand-action mt-8 inline-flex min-h-12 items-center gap-2 rounded-lg px-5 py-3 font-semibold text-black">{labels.cta}</Link>
         <p className="mt-4 text-sm text-white/65">{labels.region}</p>
       </header>
       <div className="grid gap-10 border-b border-white/15 py-14 md:grid-cols-2">
@@ -64,7 +63,7 @@ export function BusinessGrowthOfferPage({ offer, lang }: { offer: GrowthOffer; l
       <section className="py-14">
         <h2 className="text-3xl font-semibold tracking-tight">{labels.proof}</h2>
         <Link href={item.proof.href} className="mt-6 block rounded-xl border border-white/20 bg-white/[.04] p-6 hover:border-white/55 focus-visible:outline focus-visible:outline-2">
-          <h3 className="flex items-start gap-3 text-xl font-semibold">{item.proof.title}<ArrowUpRight size={17} aria-hidden="true" className="mt-1 shrink-0"/></h3>
+          <h3 className="flex items-start gap-3 text-xl font-semibold">{item.proof.title}</h3>
           <p className="mt-3 leading-7 text-white/75">{item.proof.note}</p>
         </Link>
       </section>
@@ -77,10 +76,10 @@ export function BusinessGrowthOfferPage({ offer, lang }: { offer: GrowthOffer; l
       <section className="py-14">
         <h2 className="text-3xl font-semibold tracking-tight">{labels.first}</h2>
         <p className="mt-5 max-w-3xl leading-8 text-white/75">{item.firstStep}</p>
-        <Link href={labels.contact} className="brand-action mt-7 inline-flex min-h-12 items-center gap-2 rounded-lg px-5 py-3 font-semibold text-black">{labels.cta}<ArrowUpRight size={17} aria-hidden="true"/></Link>
+        <Link href={labels.contact} className="brand-action mt-7 inline-flex min-h-12 items-center gap-2 rounded-lg px-5 py-3 font-semibold text-black">{labels.cta}</Link>
       </section>
       <nav aria-label={labels.related} className="flex flex-wrap gap-x-7 gap-y-3 border-t border-white/15 pt-8">
-        {growthOffers.filter(other => other.id !== offer.id).map(other => <Link key={other.id} href={growthOfferPath(other, lang)} className="inline-flex items-center gap-2 text-sm text-white/80 underline underline-offset-4">{other[lang].title}<ArrowRight size={15} aria-hidden="true"/></Link>)}
+        {growthOffers.filter(other => other.id !== offer.id).map(other => <Link key={other.id} href={growthOfferPath(other, lang)} className="inline-flex items-center gap-2 text-sm text-white/80 underline underline-offset-4">{other[lang].title}</Link>)}
       </nav>
     </div>
   </main>;

@@ -1,4 +1,7 @@
 "use client";
+import { actionClass, contactPath, useProductionHost } from "./PreviewServices";
+import { portfolioOrigin } from "@/content/automation-routes";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 import { DustReveal } from "@/components/DustReveal";
 import { trackContactInteraction } from "@/lib/lead-analytics";
@@ -23,9 +26,22 @@ type RevealState = "idle" | "checking" | "error";
 type ContactRevealProps = {
   copy: RevealCopy;
   plain?: boolean;
+  service?: string;
 };
 
-export function ContactReveal({ copy, plain = false }: ContactRevealProps) {
+export function ContactReveal(props: ContactRevealProps) {
+  const { lang } = useLanguage();
+  if (useProductionHost()) return <LiveContactReveal {...props} />;
+  // Direct contact sits beside the calendar. Its hash skips the live site's auto-opening quote dialog.
+  const en = lang === "en";
+  const href = portfolioOrigin + contactPath(en, { service: props.service, booking: true });
+  return <a className={actionClass} href={href} target="_blank" rel="noopener noreferrer">
+    <Phone size={17} aria-hidden />
+    {en ? "Phone and email on bernecki.dev" : "Telefon i e-mail na bernecki.dev"}
+  </a>;
+}
+
+function LiveContactReveal({ copy, plain = false }: ContactRevealProps) {
   const [activeTarget, setActiveTarget] = useState<RevealTarget | null>(null);
   const [humanCheckTarget, setHumanCheckTarget] = useState<RevealTarget | null>(null);
   const [revealed, setRevealed] = useState<Partial<Record<RevealTarget, string>>>({});

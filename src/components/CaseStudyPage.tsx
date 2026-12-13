@@ -1,10 +1,10 @@
 "use client";
 
+import { SocialLinks } from "@world/perspective/SocialLinks";
 import Image from "next/image";
 import Link from "next/link";
 import type { CaseStudyRelatedService } from "@/lib/case-study-related-services";
-import { ArrowLeft, ExternalLink, Github } from "lucide-react";
-import { useEffect, useMemo } from "react";
+import { useMemo } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { CaseStudyItem } from "@/i18n/case-studies";
 
@@ -27,22 +27,11 @@ export function CaseStudyPage({ slug, relatedServices }: CaseStudyPageProps) {
     [slug, t.caseStudies.items],
   );
 
-  useEffect(() => {
-    if (!study) return;
-
-    document.title = `${study.title} | Kacper Bernecki`;
-    const description =
-      document.querySelector<HTMLMetaElement>('meta[name="description"]') ||
-      document.head.appendChild(document.createElement("meta"));
-    description.name = "description";
-    description.content = study.summary;
-  }, [study]);
-
   if (!study) {
     return (
       <main className="site-page min-h-screen bg-[var(--brand-black)] px-5 py-32 text-white md:px-8">
         <div className="mx-auto max-w-4xl">
-          <BackLink label={t.caseStudies.projectsBackLabel} href={slug==="cardevo"&&lang==="en"?"/en#projects":undefined} />
+          <BackLink label={t.caseStudies.projectsBackLabel} href={lang==="en"?"/en#projects":undefined} />
           <h1 className="mt-10 text-4xl md:text-5xl">{t.caseStudies.notFoundTitle}</h1>
           <p className="mt-4 text-white">{t.caseStudies.notFoundDescription}</p>
         </div>
@@ -53,7 +42,7 @@ export function CaseStudyPage({ slug, relatedServices }: CaseStudyPageProps) {
   return (
     <main className="site-page min-h-screen bg-[var(--brand-black)] px-5 py-28 text-white md:px-8">
       <div className="mx-auto max-w-6xl">
-        <BackLink label={t.caseStudies.projectsBackLabel} href={slug==="cardevo"&&lang==="en"?"/en#projects":undefined} />
+        <BackLink label={t.caseStudies.projectsBackLabel} href={lang==="en"?"/en#projects":undefined} />
 
         <section className="py-12">
           <p className="brand-eyebrow text-sm uppercase tracking-[0.28em] text-white">
@@ -70,31 +59,21 @@ export function CaseStudyPage({ slug, relatedServices }: CaseStudyPageProps) {
             {study.liveUrl && (
               <a
                 href={study.liveUrl}
-                target="_blank"
+                target={study.liveUrl.startsWith("/") ? undefined : "_blank"}
                 rel="noopener noreferrer"
                 className="brand-action glass-action inline-flex items-center gap-2 rounded-md  px-5 py-3 text-sm text-black transition-all hover:-translate-y-0.5"
               >
-                <ExternalLink className="h-4 w-4" />
                 {study.liveLabel || t.caseStudies.liveDemoLabel}
               </a>
             )}
             {slug === "cardevo" && (
               <a href="https://app.cardevo.pl/zapis/01a24d66-1bde-7ea0-85b0-82b301283afa" target="_blank" rel="noopener noreferrer"
                 className="glass-action inline-flex items-center gap-2 rounded-md border border-white/15 px-5 py-3 text-sm text-white transition-colors hover:border-[var(--brand-accent)]">
-                <ExternalLink className="h-4 w-4" aria-hidden="true"/>
                 {lang === "pl" ? "Zobacz działające demo" : "Try the live demo"}
               </a>
             )}
             {study.repoUrl && (
-              <a
-                href={study.repoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="glass-action inline-flex items-center gap-2 rounded-md border border-white/15 px-5 py-3 text-sm text-white transition-colors hover:border-[var(--brand-accent)] hover:text-white"
-              >
-                <Github className="h-4 w-4" />
-                {t.caseStudies.repoLabel}
-              </a>
+              <SocialLinks en={lang === "en"} githubOnly={study.repoUrl} />
             )}
           </div>
         </section>
@@ -203,7 +182,7 @@ export function CaseStudyPage({ slug, relatedServices }: CaseStudyPageProps) {
                   href={service.href}
                   className="brand-outline rounded-md px-4 py-3 text-sm text-white transition hover:border-[var(--brand-accent)]"
                 >
-                  {service.title} →
+                  {service.title}
                 </Link>
               ))}
             </div>
@@ -211,7 +190,7 @@ export function CaseStudyPage({ slug, relatedServices }: CaseStudyPageProps) {
         )}
 
         <div className="mt-8">
-          <BackLink label={t.caseStudies.projectsBackLabel} href={slug==="cardevo"&&lang==="en"?"/en#projects":undefined} />
+          <BackLink label={t.caseStudies.projectsBackLabel} href={lang==="en"?"/en#projects":undefined} />
         </div>
       </div>
     </main>
@@ -220,16 +199,12 @@ export function CaseStudyPage({ slug, relatedServices }: CaseStudyPageProps) {
 
 function BackLink({ label, href = "/#projects" }: { label: string; href?: string }) {
   return (
-    <button
-      type="button"
-      onClick={() => {
-        window.location.assign(href);
-      }}
+    <a
+      href={href} data-return-projects=""
       className="brand-outline inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm transition-all hover:-translate-y-0.5"
     >
-      <ArrowLeft className="h-4 w-4" />
       {label}
-    </button>
+    </a>
   );
 }
 
