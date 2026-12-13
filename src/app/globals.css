@@ -1,4 +1,5 @@
-@import 'tailwindcss';
+@import 'tailwindcss' source(none);
+@source '../';
 @custom-variant dark (&:is(.dark *));
 
 /* Uniform black, white and neutral-silver UI across all pages. */

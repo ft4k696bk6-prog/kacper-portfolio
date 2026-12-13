@@ -1,0 +1,134 @@
+.cd-graph {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  container-type: size;
+  background: radial-gradient(closest-side, #0c1010b3, #0809091c);
+}
+.cd-graph > div {
+  position: absolute;
+  inset: 0;
+}
+.cd-graph > div:first-child {
+  pointer-events: none;
+}
+.cd-graph canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  mask-image: radial-gradient(ellipse 75% 74% at 50% 50%, #000 73%, transparent 100%);
+}
+.cd-graph .graph-switches {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  place-items: center;
+}
+.cd-graph .graph-switches button.graph-chip {
+  --signal: #fff;
+  --edge-color: #ffffff30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0;
+  width: 90%;
+  height: 80%;
+  position: relative;
+  border: 0;
+  background: transparent;
+  font:
+    550 14px/1.1 'Inter Variable',
+    sans-serif;
+  color: var(--signal);
+  letter-spacing: -0.02em;
+  transition: color 0.15s;
+}
+.cd-graph .graph-switches .graph-chip span {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px #000b;
+  background: #090c0eea;
+  border: 1px solid var(--edge-color);
+  padding: 8px 10px;
+}
+.cd-graph .graph-chip svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+.cd-graph .graph-chip b {
+  background: #ff9971;
+  color: #080809;
+  border-radius: 20px;
+  line-height: 15px;
+  width: 15px;
+}
+.cd-graph .graph-switches button.graph-chip[data-signal='linked'] {
+  --edge-color: #c6ed3e82;
+}
+.cd-graph .graph-switches button.graph-chip:is([aria-pressed='true'], :hover, :focus-visible) {
+  --signal: #c6ed3e;
+  --edge-color: currentColor;
+}
+.cd-graph .graph-switches button.graph-chip[data-signal='error'] {
+  --signal: #ff9971;
+  --edge-color: currentColor;
+}
+.cd-graph .graph-switches button.graph-chip[data-signal='pending'] {
+  --signal: #ffda90;
+  --edge-color: currentColor;
+}
+.cd-graph .graph-switches button.graph-chip[aria-pressed='true'] span {
+  box-shadow:
+    0 0 0 2px #07090c,
+    0 0 0 3px var(--signal);
+}
+@container (aspect-ratio < 1.24) {
+  .cd-graph .graph-switches {
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+  }
+}
+@container (width < 560px) {
+  .cd-graph .graph-switches button.graph-chip {
+    font-size: 13px;
+  }
+  .cd-graph .graph-switches .graph-chip span {
+    gap: 4px;
+    padding: 6px;
+  }
+  .cd-graph .graph-chip svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+@container (width < 385px) or (height < 240px) {
+  .cd-graph .graph-chip svg {
+    display: none;
+  }
+}
+.cd-graph svg.graph-wires {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.cd-graph .graph-3 {
+  display: none;
+}
+@container (aspect-ratio < 1.24) {
+  .cd-graph .graph-4 {
+    display: none;
+  }
+  .cd-graph .graph-3 {
+    display: block;
+  }
+}

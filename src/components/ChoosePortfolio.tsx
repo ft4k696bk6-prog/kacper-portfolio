@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ExternalLink, FileText, Mail } from "lucide-react";
+import { FileText, Mail } from "lucide-react";
 import { motion } from "framer-motion";
 import { useLanguage } from "@/contexts/LanguageContext";
 
@@ -10,7 +10,7 @@ export function ChoosePortfolio() {
   const { t } = useLanguage();
 
   const staticHref = "/";
-  const interactiveHref = "https://kacper-bernecki.vercel.app";
+  const interactiveHref = "/final/";
 
   const choiceButtonClass =
     "group inline-flex h-11 items-center gap-2 rounded-md border border-white/40 bg-[var(--brand-black)]/92 px-4 text-sm text-white shadow-[0_18px_45px_rgba(0,0,0,0.42)] backdrop-blur-xl transition hover:-translate-y-0.5 hover:border-white/75 hover:bg-[var(--brand-black)]";
@@ -45,11 +45,8 @@ export function ChoosePortfolio() {
             </Link>
             <a
               href={interactiveHref}
-              target="_blank"
-              rel="noopener noreferrer"
               className={mobileChoiceButtonClass}
             >
-              <ExternalLink className="h-3 w-3 shrink-0 text-white" />
               {t.choose.interactiveLabel}
             </a>
           </div>
@@ -62,11 +59,8 @@ export function ChoosePortfolio() {
               </Link>
               <a
                 href={interactiveHref}
-                target="_blank"
-                rel="noopener noreferrer"
                 className={choiceButtonClass}
               >
-                <ExternalLink className="h-4 w-4 shrink-0 text-white" />
                 {t.choose.interactiveLabel}
               </a>
             </div>

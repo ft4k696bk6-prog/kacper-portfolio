@@ -1,0 +1,194 @@
+.dv {
+  --dv-line: #ffffff21;
+  --dv-ice: #a4d5ff;
+  color: #f5f7fb;
+  font:
+    400 14px/1.53 'Inter Variable',
+    sans-serif;
+  letter-spacing: normal;
+  text-align: left;
+  min-width: 0;
+  container-type: inline-size;
+}
+.dv .dv-nav {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+.dv .dv-nav button {
+  min-height: 56px;
+  padding: 6px 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 5px;
+  background: #ffffff06;
+  border: 1px solid var(--dv-line);
+  border-radius: 7px;
+  color: #c4cfda;
+  font:
+    550 12px/1.15 'Inter Variable',
+    sans-serif;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.dv .dv-nav button:hover {
+  color: #fff;
+  background: #ffffff10;
+}
+.dv .dv-nav button[aria-pressed='true'] {
+  color: var(--lime);
+  background: #c6ff4310;
+  border-color: #c6ff4370;
+}
+.dv .dv-row,
+.dv .dv-kicker,
+.dv a {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.dv .dv-row {
+  min-height: 44px;
+  justify-content: space-between;
+}
+.dv .dv-kicker {
+  font: 500 11px/1.4 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.dv a {
+  min-height: 44px;
+  font-weight: 500;
+  font-size: 13px;
+  text-decoration: none;
+  color: #d3dae2;
+}
+.dv a:hover {
+  color: var(--lime);
+}
+.dv .dv-doc {
+  padding: 8px 0 17px;
+}
+.dv .dv-doc .dv-kicker {
+  color: var(--dv-ice);
+}
+.dv .dv-doc h3 {
+  margin: 0 0 8px;
+  color: #f6f7f9;
+  font-size: 21px;
+  font-weight: 580;
+  letter-spacing: -0.035em;
+  line-height: 1.17;
+  text-transform: none;
+}
+.dv p {
+  margin: 0;
+  color: #c4cbd2;
+  font-size: 14px;
+  line-height: 1.53;
+}
+.dv .dv-tech {
+  margin-top: 11px;
+  font: 500 12px/1.55 var(--mono);
+  color: var(--dv-ice);
+}
+.dv .dv-local {
+  border-top: 1px solid var(--dv-line);
+  padding-top: 3px;
+}
+.dv .dv-local .dv-row {
+  color: var(--lime);
+}
+.dv .dv-picker {
+  display: grid;
+  position: relative;
+  margin-bottom: 12px;
+}
+.dv .dv-picker select {
+  appearance: none;
+  text-overflow: ellipsis;
+  height: 44px;
+  width: 100%;
+  min-width: 0;
+  border-radius: 7px;
+  border: 1px solid var(--dv-line);
+  background: #161d24;
+  font:
+    500 14px/1.45 'Inter Variable',
+    sans-serif;
+  color: #f6f7f9;
+  padding: 0 36px 0 12px;
+  cursor: pointer;
+}
+.dv .dv-picker svg {
+  pointer-events: none;
+  position: absolute;
+  right: 12px;
+  top: 14px;
+}
+.dv .dv-sample {
+  margin-top: 13px;
+  border-radius: 8px;
+  border: 1px solid var(--dv-line);
+  background: #080c10;
+  overflow: hidden;
+}
+.dv .dv-sample pre {
+  padding: 12px;
+  margin: 0;
+  background: transparent;
+  color: #dce5ef;
+}
+.dv .dv-sample pre,
+.dv .dv-sample code {
+  font: 500 12px/1.6 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.dv .dv-line,
+.dv .dv-sample output {
+  display: grid;
+  grid-template-columns: 23px minmax(0, 1fr);
+}
+.dv .dv-line > span:first-child {
+  color: #8995a2;
+  user-select: none;
+}
+.dv .dv-sample output {
+  padding: 11px 12px;
+  background: #c6ff4308;
+  color: #d3f892;
+  border-top: 1px solid var(--dv-line);
+}
+.dv .dv-sample output svg {
+  margin-top: 2px;
+}
+.dv .dv-link {
+  margin: 7px 0 0;
+  width: fit-content;
+}
+.dv :is(a, select, button):focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 2px;
+}
+@container (max-width: 330px) {
+  .dv .dv-nav {
+    gap: 3px;
+  }
+  .dv .dv-nav button {
+    font-size: 11px;
+  }
+  .dv .dv-kicker {
+    letter-spacing: 0.015em;
+  }
+  .dv .dv-sample pre,
+  .dv .dv-sample output {
+    padding-inline: 8px;
+  }
+}
+@media (pointer: coarse) {
+  .dv .dv-picker select {
+    font-size: 16px;
+  }
+}

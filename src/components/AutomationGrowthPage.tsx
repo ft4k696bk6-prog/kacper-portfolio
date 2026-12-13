@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ArrowDown, ArrowRight } from "lucide-react";
 import { automationContent } from "@/content/automation-growth";
 import {
   automationAlternates,
@@ -94,7 +93,6 @@ export function AutomationGrowthPage({ kind, lang, demos }: { kind: AutomationKi
               <AutomationContactLink kind={kind} lang={lang} position="hero" />
               <a href={demos ? "#demo" : "#zastosowania"} className="inline-flex min-h-12 items-center rounded-lg border border-white/25 px-5 py-3 hover:border-white/60">
                 {demos ? (en ? "Try the demo" : "Wypróbuj demo") : (en ? "See what it includes" : "Zobacz zakres")}
-                <ArrowDown className="ml-2" size={16} aria-hidden="true" />
               </a>
             </div>
           </div>
@@ -157,7 +155,7 @@ export function AutomationGrowthPage({ kind, lang, demos }: { kind: AutomationKi
               [salesAutomationRoutes[lang], en ? "Lead and sales automation" : "Automatyzacja leadów i sprzedaży"],
               ...growthLinks[kind][lang],
             ].map(([href, label]) => <Link key={href} href={href} className="flex items-center justify-between gap-5 rounded-xl border border-white/15 p-4 hover:border-white/50">
-              <span>{label}</span><ArrowRight className="shrink-0" size={18} aria-hidden="true" />
+              <span>{label}</span>
             </Link>)}
           </div>
         </section>

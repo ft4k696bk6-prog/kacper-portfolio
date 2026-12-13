@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Check, CheckCircle2, ChevronRight } from "lucide-react";
+import { Check, CheckCircle2 } from "lucide-react";
 import { businessOffers, type BusinessOfferKey } from "@/content/business-offers";
 import { BookingCalendar } from "@/components/BookingCalendar";
 import { ContactReveal } from "@/components/ContactReveal";
@@ -11,6 +11,7 @@ const origin="https://bernecki.dev";
 
 export function BusinessOfferPage({kind}:{kind:BusinessOfferKey}){
   const offer=businessOffers[kind];
+  const service = kind === "crm" ? "CRM i aplikacja" : "Pozyskiwanie klientów";
   const canonical=origin+"/"+offer.slug;
   const pricingFactors = kind==="crm" ? [
     "Liczba użytkowników, ról, zespołów i zakres uprawnień.",
@@ -47,7 +48,7 @@ export function BusinessOfferPage({kind}:{kind:BusinessOfferKey}){
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replace(/</g,"\\u003c")}}/>
     <div className="mx-auto max-w-6xl px-5 pb-24 pt-32 md:px-8 md:pt-40">
       <nav aria-label="Ścieżka strony" className="flex flex-wrap items-center gap-2 text-sm text-white/60">
-        <Link href="/" className="hover:text-white">Portfolio</Link><ChevronRight className="h-4 w-4" aria-hidden="true"/>
+        <Link href="/" className="hover:text-white">Portfolio</Link><span aria-hidden="true">/</span>
         <span className="text-white/80">{offer.schemaService}</span>
       </nav>
       <section className="grid gap-12 border-b border-white/10 pb-20 pt-14 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
@@ -67,7 +68,6 @@ export function BusinessOfferPage({kind}:{kind:BusinessOfferKey}){
             sizes="(min-width: 1024px) 44vw, 100vw" className="h-auto w-full object-cover"/>
           <div className="flex items-center justify-between gap-4 border-t border-white/10 p-5 text-sm text-white/85">
             <span>Rzeczywisty projekt · {kind==="crm"?"B-CRM":"Re-Energy System"}</span>
-            <ArrowRight className="h-4 w-4 shrink-0 transition group-hover:translate-x-1" aria-hidden="true"/>
           </div>
         </Link>
       </section>
@@ -98,8 +98,8 @@ export function BusinessOfferPage({kind}:{kind:BusinessOfferKey}){
           <div><h2 className="text-3xl font-semibold tracking-tight md:text-4xl">{offer.proof.title}</h2>
             <p className="mt-6 leading-8 text-white/75">{offer.proof.body}</p>
             <div className="mt-7 flex flex-wrap gap-5 text-sm">
-              <Link className="inline-flex items-center gap-2 underline underline-offset-4" href={offer.proof.href}>{offer.proof.label}<ArrowRight className="h-4 w-4"/></Link>
-              <Link className="inline-flex items-center gap-2 underline underline-offset-4" href={offer.proof.additionalHref}>{offer.proof.additionalLabel}<ArrowRight className="h-4 w-4"/></Link>
+              <Link className="inline-flex items-center gap-2 underline underline-offset-4" href={offer.proof.href}>{offer.proof.label}</Link>
+              <Link className="inline-flex items-center gap-2 underline underline-offset-4" href={offer.proof.additionalHref}>{offer.proof.additionalLabel}</Link>
             </div>
           </div>
           <Image src={offer.proof.img} alt={offer.proof.alt} width={1100} height={700}
@@ -119,7 +119,7 @@ export function BusinessOfferPage({kind}:{kind:BusinessOfferKey}){
         <h2 className="text-3xl font-semibold tracking-tight">Co wpływa na koszt wdrożenia?</h2>
         <ul className="mt-6 grid gap-3 md:grid-cols-3">{pricingFactors.map(factor=><li key={factor} className="rounded-lg border border-white/15 p-5 leading-7 text-white/75">{factor}</li>)}</ul>
         <Link href="/materialy/brief-crm" className="mt-7 inline-flex items-center gap-2 rounded-lg border border-white/25 px-5 py-3 text-sm text-white">
-          Checklista do rozmowy o CRM i leadach <ArrowRight className="h-4 w-4"/>
+          Checklista do rozmowy o CRM i leadach
         </Link>
         {kind === "growth" && <nav aria-label="Wdrożenia automatyzacji" className="mt-6 flex flex-wrap gap-4 text-sm">
           <Link className="underline underline-offset-4" href="/integracja-wiadomosci-dla-firm">Wspólna skrzynka wiadomości firmowych</Link>
@@ -127,7 +127,7 @@ export function BusinessOfferPage({kind}:{kind:BusinessOfferKey}){
           <Link className="underline underline-offset-4" href="/case-studies/b-ai#crm-demo">Demo przekazania sprawy do CRM</Link>
         </nav>}
         <h3 className="mt-10 text-xl font-semibold">Poradniki związane z usługą</h3>
-        <div className="mt-5 grid gap-3 sm:grid-cols-2">{relatedGuides.map(([label,slug])=><Link key={slug} href={`/poradniki/${slug}`} className="rounded-lg border border-white/15 p-4 text-sm leading-6 text-white/75 hover:border-white/40">{label}<ArrowRight className="ml-2 inline h-4 w-4"/></Link>)}</div>
+        <div className="mt-5 grid gap-3 sm:grid-cols-2">{relatedGuides.map(([label,slug])=><Link key={slug} href={`/poradniki/${slug}`} className="rounded-lg border border-white/15 p-4 text-sm leading-6 text-white/75 hover:border-white/40">{label}</Link>)}</div>
       </section>
       <section className="grid gap-10 py-20 lg:grid-cols-[0.75fr_1.25fr]">
         <h2 className="text-3xl font-semibold tracking-tight">Najczęstsze pytania</h2>
@@ -143,14 +143,14 @@ export function BusinessOfferPage({kind}:{kind:BusinessOfferKey}){
             <p className="text-xs uppercase tracking-[0.2em] text-white/60">Porozmawiajmy</p>
             <h2 className="mt-4 text-3xl font-semibold tracking-tight md:text-4xl">Najpierw sprawdźmy, co ma sens.</h2>
             <p className="mt-5 leading-8 text-white/75">Opisz, jak dziś wygląda proces w Twojej firmie. Ustalimy problem, priorytety i możliwy zakres współpracy. Bez obietnic wyniku przed poznaniem danych.</p>
-            <div className="mt-8"><ContactReveal plain copy={{...pl.contact.reveal,phoneButton:"Pokaż telefon",emailButton:"Pokaż adres e-mail"}}/></div>
+            <div className="mt-8"><ContactReveal service={service} plain copy={{...pl.contact.reveal,phoneButton:"Pokaż telefon",emailButton:"Pokaż adres e-mail"}}/></div>
             <Link href={offer.relatedHref} className="mt-10 inline-flex items-center gap-2 text-sm text-white/75 underline underline-offset-4">
-              Zobacz także: {offer.relatedLabel} <ArrowRight className="h-4 w-4" aria-hidden="true"/>
+              Zobacz także: {offer.relatedLabel}
             </Link>
           </div>
           <div>
             <div className="mb-4 flex items-center gap-3 text-sm text-white/80"><CheckCircle2 className="h-5 w-5" aria-hidden="true"/> Wybierz termin rozmowy</div>
-            <BookingCalendar copy={pl.contact.booking} locale="pl-PL" emptyMessage="Nie ma teraz dostępnych terminów lub nie udało się ich pobrać. Napisz lub zadzwoń — ustalimy termin bezpośrednio."/>
+            <BookingCalendar service={service} copy={pl.contact.booking} locale="pl-PL" emptyMessage="Nie ma teraz dostępnych terminów lub nie udało się ich pobrać. Napisz lub zadzwoń — ustalimy termin bezpośrednio."/>
           </div>
         </div>
       </section>

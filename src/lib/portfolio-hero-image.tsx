@@ -22,7 +22,7 @@ export async function renderPortfolioHeroImage(width=1200,height=630){
    transform:`rotate(${angle}deg)`,boxShadow:"0 22px 48px #000b"}}>
    {/* eslint-disable-next-line @next/next/no-img-element */}
    <img src={img} alt="" style={{display:"flex",width:"100%",height:w/1.6,objectFit:"cover",objectPosition:"top left"}}/>
-   <div style={labelStyle}><span>{label}</span><span style={{fontSize:22}}>↗</span></div>
+   <div style={labelStyle}><span>{label}</span></div>
   </div>
  );
  return new ImageResponse(
@@ -41,8 +41,8 @@ export async function renderPortfolioHeroImage(width=1200,height=630){
      Strony internetowe, CRM, AI i marketing. Od strategii do wdrożenia.
     </div>
     <div style={{display:"flex",gap:11,marginTop:26*stretch}}>
-     <div style={{display:"flex",background:"#dfdfdf",color:"#080808",padding:"13px 21px",borderRadius:7,fontSize:17}}>Umów rozmowę ↗</div>
-     <div style={{display:"flex",border:"1px solid #999",color:"#fff",padding:"13px 21px",borderRadius:7,fontSize:17}}>Realizacje ↗</div>
+     <div style={{display:"flex",background:"#dfdfdf",color:"#080808",padding:"13px 21px",borderRadius:7,fontSize:17}}>Umów rozmowę</div>
+     <div style={{display:"flex",border:"1px solid #999",color:"#fff",padding:"13px 21px",borderRadius:7,fontSize:17}}>Realizacje</div>
     </div>
    </div>
    {tile(star,"StarCars",639,138,244,-3)}

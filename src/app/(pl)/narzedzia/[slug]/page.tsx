@@ -1,10 +1,11 @@
+import { AutomationPayback } from "@/components/AutomationPayback";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowUpRight, ShieldCheck, MoveRight } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { toolboxItems, findTool } from "@/lib/toolbox";
 import { englishToolPath } from "@/lib/toolbox-en";
-import { visibleToolboxItems } from "@/lib/toolbox-visibility";
+import { relatedTools, toolFollowUp } from "@/components/ToolDirectory";
 import { FreeToolRunner } from "@/components/FreeToolRunner";
 import { FullWebsiteAuditRunner } from "@/components/FullWebsiteAuditRunner";
 import { VatCalculator } from "@/components/VatCalculator";
@@ -27,8 +28,8 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
 }
 export default async function ToolPage({params}:Props){
  const {slug}=await params;const tool=findTool(slug);if(!tool)notFound();
- const related=visibleToolboxItems.filter(t=>t.category===tool.category&&t.slug!==slug).slice(0,3);
- const service=tool.category==="Reklamy i marketing"?"/marketing-i-reklamy":tool.category==="CRM i sprzedaż"?"/crm-i-aplikacje-webowe":"/tworzenie-stron-internetowych";
+ const related=relatedTools(tool.mode,"pl");
+ const followUp=toolFollowUp(tool.mode,"pl");
  const jsonLd={"@context":"https://schema.org","@graph":[
   {"@type":"WebApplication",name:tool.title,url:"https://bernecki.dev/narzedzia/"+slug,description:tool.description,
    applicationCategory:"BusinessApplication",operatingSystem:"Web",inLanguage:"pl-PL",isAccessibleForFree:true,offers:{"@type":"Offer",price:"0",priceCurrency:"PLN"}},
@@ -47,8 +48,9 @@ export default async function ToolPage({params}:Props){
    <div className="mt-6 flex flex-wrap gap-3 text-xs text-white/60"><span className="inline-flex items-center gap-2 rounded-full border border-white/15 px-3 py-2"><ShieldCheck size={14}/> Bez konta</span><span className="rounded-full border border-white/15 px-3 py-2">Wynik od razu</span><span className="rounded-full border border-white/15 px-3 py-2">Bez karty kredytowej</span></div>
   </header>
   {tool.slug==="audyt-strony"?<FullWebsiteAuditRunner/>:tool.mode==="vat"?<VatCalculator lang="pl"/>:tool.mode==="pdf"?<PdfEditor lang="pl"/>:<FreeToolRunner mode={tool.mode} slug={tool.slug}/>}
+  {tool.mode==="automation" && <AutomationPayback en={false}/>}
   {tool.slug!=="audyt-strony"&&["WWW i SEO","AI i wyszukiwarki"].includes(tool.category)&&<Link href="/narzedzia/audyt-strony" className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/20 bg-[#141414] p-5 transition-colors hover:border-white/50">
-   <div><span className="text-xs font-medium text-white/50">Jedna analiza zamiast kilku</span><h2 className="mt-2 text-base font-medium">Sprawdź też SEO, obrazy, SSL, DNS i inne elementy w jednym audycie.</h2></div><span className="inline-flex items-center gap-2 text-sm">Darmowy audyt całej próbki <ArrowUpRight size={16}/></span>
+   <div><span className="text-xs font-medium text-white/50">Jedna analiza zamiast kilku</span><h2 className="mt-2 text-base font-medium">Sprawdź też SEO, obrazy, SSL, DNS i inne elementy w jednym audycie.</h2></div><span className="inline-flex items-center gap-2 text-sm">Darmowy audyt całej próbki</span>
   </Link>}
   <section className="mt-14 grid gap-6 border-t border-white/15 pt-12 md:grid-cols-2">
    <article className="rounded-xl border border-white/15 bg-[#111111] p-6">
@@ -64,14 +66,16 @@ export default async function ToolPage({params}:Props){
    </article>
   </section>
   <section className="mt-14 rounded-xl border border-white/20 p-7 md:flex md:items-center md:justify-between md:gap-8">
-   <div><p className="page-eyebrow">Zamień diagnozę w konkretne działania</p><h2 className="mt-3 text-2xl font-medium">Wolisz zlecić poprawki?</h2><p className="mt-3 max-w-2xl text-sm leading-7 text-white/60">Mogę pomóc z wdrożeniem strony, reklam lub CRM. Samo korzystanie z narzędzi pozostaje darmowe.</p></div>
-   <Link className="brand-action mt-5 inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-lg px-6 text-sm md:mt-0" href="/kontakt">Zapytaj o współpracę <ArrowUpRight size={17}/></Link>
+   <div>
+    <h2 className="text-2xl font-medium">Chcesz omówić swój projekt?</h2>
+    {followUp && <Link href={followUp[0]} className="mt-2 inline-flex min-h-11 items-center text-sm text-white/80 underline decoration-white/35 underline-offset-4 hover:text-white">{followUp[1]}</Link>}
+   </div>
+   <Link className="brand-action mt-5 inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-lg px-6 text-sm md:mt-0" href="/kontakt">Zapytaj o współpracę</Link>
   </section>
   {related.length>0&&<section className="mt-16">
-   <div className="flex flex-wrap items-center justify-between gap-4"><h2 className="text-2xl font-medium">Podobne narzędzia</h2><Link href="/narzedzia" className="inline-flex items-center gap-2 text-sm text-white/75 underline underline-offset-4">Wszystkie narzędzia <MoveRight size={16}/></Link></div>
-   <div className="mt-6 grid gap-3 md:grid-cols-3">{related.map(t=><Link href={"/narzedzia/"+t.slug} key={t.slug} className="group rounded-xl border border-white/15 bg-[#111111] p-5 transition hover:border-white/50"><h3 className="font-medium">{t.title}</h3><p className="mt-3 text-sm leading-6 text-white/60">{t.description}</p><span className="mt-5 inline-flex items-center gap-2 text-xs text-white/75">Uruchom <ArrowUpRight size={14}/></span></Link>)}</div>
+   <div className="flex flex-wrap items-center justify-between gap-4"><h2 className="text-2xl font-medium">Podobne narzędzia</h2><Link href="/narzedzia" className="inline-flex items-center gap-2 text-sm text-white/75 underline underline-offset-4">Wszystkie narzędzia</Link></div>
+   <div className="mt-6 grid gap-3 md:grid-cols-3">{related.map(t=><Link href={t.href} key={t.href} className="group rounded-xl border border-white/15 bg-[#111111] p-5 transition hover:border-white/50"><h3 className="font-medium">{t.title}</h3><p className="mt-3 text-sm leading-6 text-white/60">{t.description}</p><span className="mt-5 inline-flex items-center gap-2 text-xs text-white/75">Uruchom</span></Link>)}</div>
   </section>}
-  <Link href="/narzedzia" className="mt-10 inline-flex items-center gap-2 text-sm text-white/70 hover:text-white"><ArrowLeft size={16}/>Powrót do katalogu</Link>
-  <div className="sr-only"><Link href={service}>Zobacz powiązaną usługę</Link></div>
+  <Link href="/narzedzia" className="mt-10 inline-flex items-center gap-2 text-sm text-white/70 hover:text-white">Powrót do katalogu</Link>
  </main>;
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight, Globe, Workflow, MousePointer2 } from "lucide-react";
+import { Globe, Workflow, MousePointer2 } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 export function Services() {
@@ -74,7 +74,6 @@ export function Services() {
               <span className="mt-5 flex items-center justify-between gap-4 text-xs text-white/60">
                 <span>{s.tags}</span>
                 <span className="sr-only">{pl ? "Zobacz zakres współpracy" : "Explore the service"}</span>
-                <ArrowUpRight className="h-4 w-4 transition group-hover:-translate-y-1 group-hover:translate-x-1" />
               </span>
             </Link>
           ))}

@@ -10,7 +10,7 @@ export const en = {
     cta: "Contact",
     openMenu: "Open menu",
     closeMenu: "Close menu",
-    interactive: "Interactive portfolio",
+    interactive: "Experience",
   },
   meta: {
     homeTitle: "Kacper Bernecki — Websites, CRM & AI Automation",
@@ -31,11 +31,11 @@ export const en = {
     imageAlt: "Kacper Bernecki professional portrait",
   },
   choose: {
-    title: "Which portfolio do you want to choose?",
-    staticLabel: "Static",
-    interactiveLabel: "Interactive",
+    title: "Where would you like to start?",
+    staticLabel: "Business",
+    interactiveLabel: "The Final Core",
     contactCta: "Contact me",
-    imageAlt: "Kacper Bernecki presenting portfolio choice",
+    imageAlt: "Kacper Bernecki presenting Business and The Final Core",
   },
   about: {
     title: "About",
@@ -313,27 +313,21 @@ export const en = {
         }
       },
       {
-        title: "Interactive MacBook Portfolio",
-        problem:
-          "An interactive portfolio needs to stay playful without replacing the clearer technical evidence of the main site.",
-        description:
-          "Experimental MacBook-style portfolio with a cinematic intro, desktop panels, project links, contact shortcuts and mini games.",
+        title: "The Final Core",
+        problem: "What happens to four customer enquiries when a service fails halfway through the queue?",
+        description: "Systems United. Connect eight modules, recover the queue and review four proposals.",
         features: [
-          "Click-to-start MacBook intro",
-          "Interactive desktop with dock and app windows",
-          "Project, about, skills, contact and calendar panels",
-          "Terminal commands and quick actions",
-          "Embedded browser games and Berni Rush shortcut",
-          "ENG/PL language switch",
+          "Follow six events through the network",
+          "Diagnose a failure in one of four scenarios",
+          "Approve or reject each proposal",
         ],
-        technologies: ["React", "TypeScript", "Vite", "CSS", "lucide-react", "Vercel"],
-        status: "Experimental interactive portfolio",
-        demoUrl: "https://kacper-bernecki.vercel.app",
-        repoUrl: "https://github.com/ft4k696bk6-prog/Kacper-Bernecki",
+        technologies: ["Three.js", "WebGL", "React", "TypeScript", "Vite"],
+        status: "Bernecki World · Chapter 07",
+        demoUrl: "/final/",
         caseStudyUrl: "/case-studies/interactive-portfolio",
         image: {
-          src: "/images/projects/interactive-portfolio-desktop.jpg",
-          alt: "Interactive MacBook portfolio desktop preview",
+          src: "/images/projects/final-core.jpg",
+          alt: "The Final Core — six districts around the blue core in the Systems United mission",
         },
       },
       {
@@ -360,27 +354,22 @@ export const en = {
         },
       },
       {
-        title: "Portfolio",
-        problem:
-          "A technical portfolio should help reviewers understand the strongest project quickly without entry-level positioning or vague marketing.",
-        description:
-          "Personal developer site focused on business web applications, project evidence, bilingual case studies and protected email/phone reveal.",
+        title: "bernecki.dev AI assistant",
+        problem: "Visitors know their business needs but may have no idea which project to open.",
+        description: "A bilingual chat helps visitors find a relevant implementation and arrange a call.",
         features: [
-          "B-CRM-first project structure",
-          "Technical reviewer section",
-          "Bilingual case studies",
-          "Custom Cal.com booking flow",
-          "Protected email and phone reveal",
-          "SEO, OpenGraph and GTM-ready metadata",
+          "Answers based on published project descriptions",
+          "Local topic filtering before contacting OpenRouter",
+          "Links to tools and a Cal.com calendar",
         ],
-        technologies: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Cal.com API", "Turnstile", "Vercel"],
-        status: "Active development",
-        demoUrl: "https://bernecki.dev",
+        technologies: ["Next.js", "React", "TypeScript", "OpenRouter", "Cal.com"],
+        status: "Available on bernecki.dev",
+        demoUrl: "https://bernecki.dev/en",
         repoUrl: "https://github.com/ft4k696bk6-prog/kacper-portfolio",
         caseStudyUrl: "/case-studies/portfolio",
         image: {
-          src: "/images/projects/portfolio-current-20261108.jpg",
-          alt: "Portfolio homepage preview",
+          src: "/images/projects/bernecki-assistant.jpg",
+          alt: "The AI assistant chat on bernecki.dev",
         },
       },
       {

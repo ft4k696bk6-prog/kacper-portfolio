@@ -1,7 +1,7 @@
 import { findAutomationKind } from "@/content/automation-routes";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, CalendarDays } from "lucide-react";
+import { CalendarDays } from "lucide-react";
 import { LeadContactForm } from "@/components/LeadContactForm";
 import { BookingCalendar } from "@/components/BookingCalendar";
 import { ContactReveal } from "@/components/ContactReveal";
@@ -31,7 +31,7 @@ export default async function ContactPage({searchParams}:{searchParams:Promise<{
 
  return <main className="site-page min-h-screen bg-[var(--brand-black)] px-5 pb-24 pt-32 text-white md:px-8 md:pt-40">
   <div className="mx-auto max-w-6xl">
-   <Link href="/" className="inline-flex items-center gap-2 text-sm text-white/70 hover:text-white"><ArrowLeft size={16}/> Portfolio</Link>
+   <Link href="/" className="inline-flex items-center gap-2 text-sm text-white/70 hover:text-white">Portfolio</Link>
    <p className="mt-10 text-xs uppercase tracking-[.2em] text-white/55">Kontakt i współpraca</p>
    <h1 className="mt-4 max-w-3xl text-4xl font-semibold tracking-tight md:text-6xl">Porozmawiajmy o Twoim projekcie.</h1>
    <p className="mt-6 max-w-3xl text-lg leading-8 text-white/70">Strona, CRM, AI, marketing albo pomysł na biznes? Opisz, czego potrzebujesz. Sprawdzimy zakres i możliwy następny krok — bez presji na duże wdrożenie.</p>
@@ -48,7 +48,7 @@ export default async function ContactPage({searchParams}:{searchParams:Promise<{
       <h2 className="text-xl font-semibold">Kontakt bez formularza</h2>
       <ContactReveal plain copy={{...pl.contact.reveal,phoneButton:"Pokaż numer",emailButton:"Pokaż adres e-mail"}}/>
      </div>
-     <Link href="/#projects" className="inline-flex items-center gap-2 text-sm text-white/80 underline underline-offset-4">Zobacz realizacje <ArrowRight size={16}/></Link>
+     <Link href="/#projects" className="inline-flex items-center gap-2 text-sm text-white/80 underline underline-offset-4">Zobacz realizacje</Link>
     </div>
    </div>
   </div>

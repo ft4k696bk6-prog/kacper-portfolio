@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FreeToolsDirectory } from "@/components/FreeToolsDirectory";
-import { toolboxItems } from "@/lib/toolbox";
-import { visibleToolboxItems } from "@/lib/toolbox-visibility";
+import { toolListSchema } from "@/components/ToolDirectory";
 export const metadata: Metadata={
  title:"Darmowe narzędzia i audyt strony WWW | bernecki.dev",
  description:"Darmowe narzędzia online: kompleksowy audyt WWW, edytor PDF, SEO, Meta Ads, kalkulatory i konwertery. Bez rejestracji, bez logowania i bez karty kredytowej.",
@@ -11,7 +10,7 @@ export const metadata: Metadata={
 };
 export default function FreeToolsPage(){
  const jsonLd={"@context":"https://schema.org","@type":"CollectionPage",name:"Darmowe narzędzia online – bernecki.dev",url:"https://bernecki.dev/narzedzia",inLanguage:"pl-PL",
- mainEntity:{"@type":"ItemList",itemListElement:[toolboxItems[0],...visibleToolboxItems].map((t,i)=>({"@type":"ListItem",position:i+1,name:t.title,url:"https://bernecki.dev/narzedzia/"+t.slug}))}};
+ mainEntity:toolListSchema("pl")};
  return <main className="site-page mx-auto max-w-7xl px-5 pb-24 pt-36 md:px-8">
   <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(jsonLd).replace(/</g,"\\u003c")}}/>
   <nav className="text-xs text-white/50" aria-label="Ścieżka strony"><Link href="/" className="underline underline-offset-4">Strona główna</Link><span className="mx-2">/</span>Narzędzia</nav>

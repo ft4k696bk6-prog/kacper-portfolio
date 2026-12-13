@@ -1,11 +1,11 @@
 "use client";
+import { SocialLinks } from "@world/perspective/SocialLinks";
+import { portfolioOrigin } from "@/content/automation-routes";
+import { useProductionHost } from "./PreviewServices";
 
 import NextImage from "next/image";
 import { useState } from "react";
-import {
-  ArrowDownToLine, ArrowUpRight, CarFront, Check, Code2, ContactRound,
-  Globe2, Linkedin, Mail, Phone, QrCode, Share2, WalletCards,
-} from "lucide-react";
+import { ArrowDownToLine, CarFront, Check, Code2, ContactRound, Globe2, Mail, Phone, QrCode, Share2, WalletCards } from "lucide-react";
 
 type Lang = "pl" | "en";
 
@@ -56,6 +56,7 @@ const copy = {
 
 export function DigitalBusinessCard({ lang }: { lang: Lang }) {
   const t = copy[lang];
+  const live = useProductionHost();
   const [shared, setShared] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
 
@@ -127,12 +128,13 @@ export function DigitalBusinessCard({ lang }: { lang: Lang }) {
             <p className="db-tagline">{t.tagline}</p>
             <p className="db-intro">{t.description}</p>
             <div className="db-hero-actions">
-              <a className="db-button db-button-primary" href="/api/card.vcf"><ContactRound size={18} />{t.save}</a>
+              <a className="db-button db-button-primary" href={live ? "/api/card.vcf" : portfolioOrigin + "/api/card.vcf"}
+                 target={live ? undefined : "_blank"} rel="noopener noreferrer"><ContactRound size={18} />{t.save}</a>
               <button type="button" className="db-button db-button-ghost" onClick={share}>{shared ? <Check size={18} /> : <Share2 size={18} />}{shared ? t.copied : t.share}</button>
             </div>
             <div className="db-mobile-actions">
-              <a href="https://bernecki.dev/" aria-label="Bernecki.dev IT"><Code2 size={18}/><span>IT</span><ArrowUpRight size={16}/></a>
-              <a href="https://star-cars.us/" target="_blank" rel="noopener noreferrer"><CarFront size={18}/><span>{t.auto}</span><ArrowUpRight size={16}/></a>
+              <a href="https://bernecki.dev/" aria-label="Bernecki.dev IT"><Code2 size={18}/><span>IT</span></a>
+              <a href="https://star-cars.us/" target="_blank" rel="noopener noreferrer"><CarFront size={18}/><span>{t.auto}</span></a>
               <button type="button" onClick={() => setQrOpen(true)}><QrCode size={18}/><span>{t.showQR}</span></button>
             </div>
           </div>
@@ -144,23 +146,21 @@ export function DigitalBusinessCard({ lang }: { lang: Lang }) {
             <div className="db-section-heading"><span className="db-section-index">01 /</span><h2 id="db-services-heading">{t.services}</h2></div>
             <a className="db-service" href="https://bernecki.dev/">
               <span className="db-service-icon"><Code2 size={23} strokeWidth={1.5} /></span>
-              <span className="db-service-copy"><strong>{t.it}</strong><small>{t.itDesc}</small><span>{t.visit} <ArrowUpRight size={14} /></span></span>
-              <ArrowUpRight className="db-service-arrow" size={21} strokeWidth={1.4} />
+              <span className="db-service-copy"><strong>{t.it}</strong><small>{t.itDesc}</small><span>{t.visit}</span></span>
             </a>
             <a className="db-service" href="https://star-cars.us/" target="_blank" rel="noopener noreferrer">
               <span className="db-service-icon"><CarFront size={23} strokeWidth={1.5} /></span>
-              <span className="db-service-copy"><strong>{t.auto}</strong><small>{t.autoDesc}</small><span>StarCars Import <ArrowUpRight size={14} /></span></span>
-              <ArrowUpRight className="db-service-arrow" size={21} strokeWidth={1.4} />
+              <span className="db-service-copy"><strong>{t.auto}</strong><small>{t.autoDesc}</small><span>StarCars Import</span></span>
             </a>
           </section>
 
           <section className="db-panel db-contact" aria-labelledby="db-contact-heading">
             <div className="db-section-heading"><span className="db-section-index">02 /</span><h2 id="db-contact-heading">{t.connect}</h2></div>
-            <a href="tel:+48575109897" className="db-contact-row"><Phone size={19} /><span>+48 575 109 897</span><ArrowUpRight size={17} /></a>
-            <a href="mailto:kacper@bernecki.dev" className="db-contact-row"><Mail size={19} /><span>kacper@bernecki.dev</span><ArrowUpRight size={17} /></a>
-            <a href="https://www.linkedin.com/in/kacper-bernecki/" target="_blank" rel="noopener noreferrer" className="db-contact-row"><Linkedin size={19} /><span>LinkedIn</span><ArrowUpRight size={17} /></a>
-            <a href="https://bernecki.dev" className="db-contact-row"><Globe2 size={19} /><span>bernecki.dev</span><ArrowUpRight size={17} /></a>
-            <a href="tel:+48575109897" className="db-contact-cta"><Phone size={17} /> {t.call} <ArrowUpRight size={17}/></a>
+            <a href="tel:+48575109897" className="db-contact-row"><Phone size={19} /><span>+48 575 109 897</span></a>
+            <a href="mailto:kacper@bernecki.dev" className="db-contact-row"><Mail size={19} /><span>kacper@bernecki.dev</span></a>
+            <div className="db-contact-row"><SocialLinks en={lang === "en"} /></div>
+            <a href="https://bernecki.dev" className="db-contact-row"><Globe2 size={19} /><span>bernecki.dev</span></a>
+            <a href="tel:+48575109897" className="db-contact-cta"><Phone size={17} /> {t.call}</a>
           </section>
         </div>
 
@@ -190,7 +190,7 @@ export function DigitalBusinessCard({ lang }: { lang: Lang }) {
         </div>}
         <footer className="db-footer">
           <span>{t.copyright}</span>
-          <a href="https://bernecki.dev">bernecki.dev <ArrowUpRight size={14}/></a>
+          <a href="https://bernecki.dev">bernecki.dev</a>
         </footer>
       </div>
     </main>

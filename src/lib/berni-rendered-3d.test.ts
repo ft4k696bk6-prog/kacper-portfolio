@@ -30,7 +30,9 @@ describe("Static AI chat bubble, no mascot", () => {
   expect(ai).toContain("!introFinished");
   expect(ai).toContain("cookieBannerVisible");
   expect(ai).toContain('"/api/ai-consultant"');
-  expect(ai).toContain("renderLinkedMessage(message.content)");
+  expect(ai).toContain("renderLinkedMessage(message.content, preview, () => setOpen(false))");
+  expect(ai).toContain('!["bernecki.dev", "www.bernecki.dev"].includes(window.location.hostname)');
+  expect(ai).toContain('href={liveTool ? part : path} onClick={liveTool ? undefined : close}');
  });
  it("keeps audit, booking and Polish / English texts", () => {
   expect(ai).toContain('"/api/tools/inspect"');

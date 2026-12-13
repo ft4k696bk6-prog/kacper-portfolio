@@ -19,6 +19,9 @@ describe("restricted portfolio OpenRouter configuration", () => {
   it("recognizes real portfolio questions in both languages", () => {
     expect(isPortfolioTopic("Jakie projekty stworzył Kacper?")).toBe(true);
     expect(isPortfolioTopic("Tell me about B-CRM and Motomizer")).toBe(true);
+    expect(isPortfolioTopic("Jak uruchomić The Final Core?")).toBe(true);
+    expect(isPortfolioTopic("How do I play Systems United?")).toBe(true);
+    expect(isPortfolioTopic("How does Cardevo work?")).toBe(true);
     expect(isPortfolioTopic("How can I contact Kacper?")).toBe(true);
     expect(isPortfolioTopic("Czy zrobisz integrację API do sklepu?")).toBe(true);
     expect(isPortfolioTopic("Can we discuss an AI assistant?")).toBe(true);
@@ -39,6 +42,9 @@ describe("restricted portfolio OpenRouter configuration", () => {
     expect(prompt).toContain("B-CRM");
     expect(prompt).toContain("Motomizer");
     expect(prompt).toContain("BeatMarket");
+    expect(prompt).toContain("The Final Core");
+    expect(prompt).toContain("Systems United");
+    expect(prompt).toContain("/final/");
     expect(prompt).toContain("ONLY");
     expect(prompt).not.toContain("NVIDIA_API_KEY");
   });

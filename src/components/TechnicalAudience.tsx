@@ -1,12 +1,13 @@
 "use client";
 
+import { SocialLinks } from "@world/perspective/SocialLinks";
 import Link from "next/link";
-import { Database, ExternalLink, Github, ShieldCheck } from "lucide-react";
+import { Database, ShieldCheck } from "lucide-react";
 import { motion } from "framer-motion";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 export function TechnicalAudience() {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
 
   return (
     <section className="px-5 py-24 md:px-8">
@@ -65,18 +66,9 @@ export function TechnicalAudience() {
                 rel="noopener noreferrer"
                 className="brand-action glass-action inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm transition-all hover:-translate-y-0.5"
               >
-                <ExternalLink className="h-4 w-4" />
                 {t.technicalAudience.links.demo}
               </a>
-              <a
-                href="https://github.com/ft4k696bk6-prog/B-CRM"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-md border border-white/15 px-4 py-2 text-sm text-white transition-colors hover:border-[var(--brand-accent)] hover:text-white"
-              >
-                <Github className="h-4 w-4" />
-                {t.technicalAudience.links.repo}
-              </a>
+              <SocialLinks en={lang === "en"} githubOnly="https://github.com/ft4k696bk6-prog/B-CRM" />
               <Link
                 href="/case-studies/b-crm"
                 className="inline-flex items-center gap-2 rounded-md border border-white/15 px-4 py-2 text-sm text-white transition-colors hover:border-[var(--brand-accent)] hover:text-white"

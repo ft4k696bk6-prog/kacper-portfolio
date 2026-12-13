@@ -78,7 +78,7 @@ export function ClientProof() {
               <p className="mt-5 text-sm leading-7 text-white">
                 {lang === "pl" ? collaboration.pl : collaboration.en}
               </p>
-              {collaboration.url && <a href={collaboration.url} target="_blank" rel="noopener noreferrer" className="mt-5 inline-block text-sm text-white underline underline-offset-4">{lang === "pl" ? "Strona lub profil firmy ↗" : "Business website or profile ↗"}</a>}
+              {collaboration.url && <a href={collaboration.url} target="_blank" rel="noopener noreferrer" className="mt-5 inline-block text-sm text-white underline underline-offset-4">{lang === "pl" ? "Strona lub profil firmy" : "Business website or profile"}</a>}
             </article>
           ))}
         </div>

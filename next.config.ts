@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import type { NextConfig } from "next";
 
 const ContentSecurityPolicy = `
@@ -6,9 +7,9 @@ const ContentSecurityPolicy = `
   script-src-elem 'self' 'unsafe-inline' https://www.googletagmanager.com https://challenges.cloudflare.com https://ajax.googleapis.com;
   style-src 'self' 'unsafe-inline';
   img-src 'self' data: blob: https://www.googletagmanager.com https://www.google-analytics.com https://s0.wp.com;
-  connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://challenges.cloudflare.com;
-  frame-src https://www.googletagmanager.com https://challenges.cloudflare.com;
-  media-src 'self' blob:;
+  connect-src 'self' blob: data: https://www.google-analytics.com https://region1.google-analytics.com https://challenges.cloudflare.com;
+  frame-src 'self' https://cal.com https://www.googletagmanager.com https://challenges.cloudflare.com;
+  media-src 'self' blob: data:;
   font-src 'self' data:;
   object-src 'none';
   base-uri 'self';
@@ -18,7 +19,7 @@ const ContentSecurityPolicy = `
 const pdfEditorCSP = ContentSecurityPolicy
   .replaceAll("https://ajax.googleapis.com;", "https://ajax.googleapis.com https://cdn.jsdelivr.net;")
   .replace("style-src 'self'", "worker-src 'self' blob:; style-src 'self'")
-  .replace("connect-src 'self'", "connect-src 'self' https://cdn.jsdelivr.net");
+  .replace("connect-src 'self'", "connect-src 'self' blob: data: https://cdn.jsdelivr.net");
 
 const securityHeaders = [
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
@@ -29,6 +30,19 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  experimental: { cpus: 2 },
+  poweredByHeader: false,
+  skipTrailingSlashRedirect: true,
+  async redirects() {
+    return JSON.parse(readFileSync('world/.cache/redirects.json','utf8'));
+  },
+  async rewrites() {
+    // Serve files and API routes first, then look for an HTML document.
+    return { fallback: [
+      { source: '/', destination: '/index.html' },
+      { source: '/:page+', destination: '/:page+/index.html' },
+    ] };
+  },
   outputFileTracingRoot: process.cwd(),
   images: {
     remotePatterns: [{ protocol: "https", hostname: "s0.wp.com", pathname: "/mshots/v1/**" }],

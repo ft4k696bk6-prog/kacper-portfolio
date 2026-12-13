@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Check, ChevronRight } from "lucide-react";
+import { Check } from "lucide-react";
 
 const url="https://bernecki.dev/partner-w-rozwoju-biznesu";
 export const metadata:Metadata={
@@ -35,15 +35,15 @@ export default function FractionalDirectorPage(){
  return <main className="site-page min-h-screen bg-[var(--brand-black)] text-white">
   <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replace(/</g,"\\u003c")}}/>
   <div className="mx-auto max-w-6xl px-5 pb-24 pt-32 md:px-8 md:pt-40">
-   <nav aria-label="Ścieżka strony" className="flex flex-wrap items-center gap-2 text-sm text-white/60"><Link href="/" className="hover:text-white">Portfolio</Link><ChevronRight size={15}/><span className="text-white/80">Partner w rozwoju biznesu</span></nav>
+   <nav aria-label="Ścieżka strony" className="flex flex-wrap items-center gap-2 text-sm text-white/60"><Link href="/" className="hover:text-white">Portfolio</Link><span aria-hidden="true">/</span><span className="text-white/80">Partner w rozwoju biznesu</span></nav>
    <header className="max-w-4xl border-b border-white/10 pb-16 pt-14">
     <p className="text-xs font-semibold uppercase tracking-[.2em] text-white/60">Dla właścicieli działających firm</p>
     <h1 className="mt-5 text-4xl font-semibold leading-tight tracking-tight md:text-6xl">Partner w rozwoju biznesu.</h1>
     <p className="mt-7 max-w-3xl text-lg leading-8 text-white/75">Masz działający biznes, ale nie chcesz sam pilnować reklam, strony, CRM, handlowców i kolejnych wykonawców? Sprawdzę, gdzie uciekają pieniądze i szanse sprzedażowe, ustalę priorytety i pomogę doprowadzić zmiany do końca.</p>
     <p className="mt-5 max-w-3xl text-sm leading-7 text-white/55">Współpracujesz ze mną bezpośrednio. To bezpośrednia współpraca doradczo-wdrożeniowa, a nie kolejna agencja od pojedynczych zadań.</p>
     <div className="mt-8 flex flex-wrap gap-3">
-     <Link href="#pakiety" className="brand-action inline-flex min-h-12 items-center gap-2 rounded-lg px-6 py-3 font-semibold text-black">Sprawdź pakiety <ArrowRight size={18}/></Link>
-     <Link href="/kontakt?usluga=Rozw%C3%B3j%20biznesu#kalendarz" className="inline-flex min-h-12 items-center gap-2 rounded-lg border border-white/25 px-6 py-3 text-sm font-semibold">Umów rozmowę <ArrowUpRight size={17}/></Link>
+     <Link href="#pakiety" className="brand-action inline-flex min-h-12 items-center gap-2 rounded-lg px-6 py-3 font-semibold text-black">Sprawdź pakiety</Link>
+     <Link href="/kontakt?usluga=Rozw%C3%B3j%20biznesu#kalendarz" className="inline-flex min-h-12 items-center gap-2 rounded-lg border border-white/25 px-6 py-3 text-sm font-semibold">Umów rozmowę</Link>
     </div>
    </header>
    <section className="py-16">
@@ -66,8 +66,8 @@ export default function FractionalDirectorPage(){
      <ul className="mt-5 flex-1 space-y-4 border-t border-white/10 pt-6">{p.points.map(point=><li key={point} className="flex items-start gap-3 text-sm leading-6 text-white/80"><Check className="mt-1 h-4 w-4 shrink-0"/>{point}</li>)}</ul>
      <p className="mt-6 text-xs leading-5 text-white/50">{p.hint}</p>
      <div className="mt-6 flex flex-col gap-2">
-      <Link href={`/kontakt?usluga=Rozw%C3%B3j%20biznesu&pakiet=${p.id}`} className="brand-action inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-4 py-3 text-sm font-semibold text-black">Zapytaj o ten wariant <ArrowUpRight size={16}/></Link>
-      <Link href={`/kontakt?usluga=Rozw%C3%B3j%20biznesu&pakiet=${p.id}#kalendarz`} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-white/20 px-4 py-2 text-sm text-white/85">Umów rozmowę o pakiecie <ArrowRight size={16}/></Link>
+      <Link href={`/kontakt?usluga=Rozw%C3%B3j%20biznesu&pakiet=${p.id}`} className="brand-action inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-4 py-3 text-sm font-semibold text-black">Zapytaj o ten wariant</Link>
+      <Link href={`/kontakt?usluga=Rozw%C3%B3j%20biznesu&pakiet=${p.id}#kalendarz`} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-white/20 px-4 py-2 text-sm text-white/85">Umów rozmowę o pakiecie</Link>
      </div>
     </article>)}</div>
    </section>
@@ -76,16 +76,16 @@ export default function FractionalDirectorPage(){
     <h2 className="mt-3 text-3xl font-semibold">Pracuję z realnymi firmami i systemami.</h2>
     <p className="mt-4 max-w-3xl leading-7 text-white/70">Prowadzę własne przedsięwzięcia i znam odpowiedzialność za pozyskanie klienta, koszty oraz obsługę leadów. Zobacz wybrane realizacje — bez obiecywania, że identyczny wynik powtórzy się w każdej branży.</p>
     <div className="mt-8 grid gap-4 md:grid-cols-3">
-     <Link href="/case-studies/re-energy-meta-ads" className="rounded-xl border border-white/15 p-6 hover:border-white/50"><h3 className="font-semibold">Re-Energy System</h3><p className="mt-3 text-sm leading-6 text-white/70">Kampanie Meta Ads połączone z pozyskiwaniem leadów i procesem sprzedaży.</p><span className="mt-5 inline-flex items-center gap-2 text-sm underline underline-offset-4">Zobacz case study <ArrowRight size={15}/></span></Link>
-     <Link href="/case-studies/b-crm" className="rounded-xl border border-white/15 p-6 hover:border-white/50"><h3 className="font-semibold">B-CRM</h3><p className="mt-3 text-sm leading-6 text-white/70">System zarządzania kontaktami i kolejnymi etapami pracy zespołu.</p><span className="mt-5 inline-flex items-center gap-2 text-sm underline underline-offset-4">Zobacz realizację <ArrowRight size={15}/></span></Link>
-     <Link href="/case-studies/isto-kebab" className="rounded-xl border border-white/15 p-6 hover:border-white/50"><h3 className="font-semibold">Isto Kebab</h3><p className="mt-3 text-sm leading-6 text-white/70">Strona i doświadczenie klienta połączone z procesem zamawiania.</p><span className="mt-5 inline-flex items-center gap-2 text-sm underline underline-offset-4">Zobacz realizację <ArrowRight size={15}/></span></Link>
+     <Link href="/case-studies/re-energy-meta-ads" className="rounded-xl border border-white/15 p-6 hover:border-white/50"><h3 className="font-semibold">Re-Energy System</h3><p className="mt-3 text-sm leading-6 text-white/70">Kampanie Meta Ads połączone z pozyskiwaniem leadów i procesem sprzedaży.</p><span className="mt-5 inline-flex items-center gap-2 text-sm underline underline-offset-4">Zobacz case study</span></Link>
+     <Link href="/case-studies/b-crm" className="rounded-xl border border-white/15 p-6 hover:border-white/50"><h3 className="font-semibold">B-CRM</h3><p className="mt-3 text-sm leading-6 text-white/70">System zarządzania kontaktami i kolejnymi etapami pracy zespołu.</p><span className="mt-5 inline-flex items-center gap-2 text-sm underline underline-offset-4">Zobacz realizację</span></Link>
+     <Link href="/case-studies/isto-kebab" className="rounded-xl border border-white/15 p-6 hover:border-white/50"><h3 className="font-semibold">Isto Kebab</h3><p className="mt-3 text-sm leading-6 text-white/70">Strona i doświadczenie klienta połączone z procesem zamawiania.</p><span className="mt-5 inline-flex items-center gap-2 text-sm underline underline-offset-4">Zobacz realizację</span></Link>
     </div>
    </section>
    <section className="border-y border-white/10 py-16"><h2 className="text-3xl font-semibold">Pytania przed rozmową</h2><div className="mt-8 space-y-3">{faq.map(([q,a])=><details key={q} className="rounded-lg border border-white/15 p-5"><summary className="cursor-pointer font-medium">{q}</summary><p className="mt-4 text-sm leading-7 text-white/70">{a}</p></details>)}</div></section>
    <section className="mt-16 rounded-2xl border border-white/25 bg-white/[.04] p-7 md:p-10">
     <h2 className="max-w-3xl text-3xl font-semibold">Opowiedz, jak dziś działa Twoja firma.</h2>
     <p className="mt-4 max-w-3xl leading-7 text-white/70">Wystarczy kilka zdań o biznesie i największym problemie. Zdecydujemy, czy sens ma audyt, stałe wsparcie, czy pojedyncze wdrożenie.</p>
-    <div className="mt-7 flex flex-wrap gap-3"><Link href="/kontakt?usluga=Rozw%C3%B3j%20biznesu" className="brand-action inline-flex min-h-12 items-center gap-2 rounded-lg px-6 py-3 font-semibold text-black">Wyślij zapytanie <ArrowUpRight size={18}/></Link><Link href="/kontakt?usluga=Rozw%C3%B3j%20biznesu#kalendarz" className="inline-flex min-h-12 items-center gap-2 rounded-lg border border-white/25 px-6 py-3 text-sm">Wybierz termin rozmowy <ArrowRight size={17}/></Link></div>
+    <div className="mt-7 flex flex-wrap gap-3"><Link href="/kontakt?usluga=Rozw%C3%B3j%20biznesu" className="brand-action inline-flex min-h-12 items-center gap-2 rounded-lg px-6 py-3 font-semibold text-black">Wyślij zapytanie</Link><Link href="/kontakt?usluga=Rozw%C3%B3j%20biznesu#kalendarz" className="inline-flex min-h-12 items-center gap-2 rounded-lg border border-white/25 px-6 py-3 text-sm">Wybierz termin rozmowy</Link></div>
    </section>
   </div>
  </main>;

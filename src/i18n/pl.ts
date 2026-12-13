@@ -11,7 +11,7 @@ export const pl: Translations = {
     cta: "Kontakt",
     openMenu: "Otwórz menu",
     closeMenu: "Zamknij menu",
-    interactive: "Interaktywne portfolio",
+    interactive: "Experience",
   },
   meta: {
     homeTitle: "Kacper Bernecki — Strony WWW, CRM i automatyzacje AI",
@@ -32,11 +32,11 @@ export const pl: Translations = {
     imageAlt: "Profesjonalny portret Kacpra Berneckiego",
   },
   choose: {
-    title: "Które portfolio chcesz wybrać?",
-    staticLabel: "Statyczne",
-    interactiveLabel: "Interaktywne",
+    title: "Od czego chcesz zacząć?",
+    staticLabel: "Business",
+    interactiveLabel: "The Final Core",
     contactCta: "Kontakt",
-    imageAlt: "Kacper Bernecki prezentujący wybór portfolio",
+    imageAlt: "Kacper Bernecki prezentujący Business i The Final Core",
   },
   about: {
     title: "O mnie",
@@ -314,27 +314,21 @@ export const pl: Translations = {
         }
       },
       {
-        title: "Interactive MacBook Portfolio",
-        problem:
-          "Interaktywne portfolio powinno być angażujące, ale nie zastępować czytelnych dowodów technicznych z głównej strony.",
-        description:
-          "Eksperymentalne portfolio w stylu MacBooka z filmowym intro, pulpitem, oknami projektów, skrótami kontaktowymi i mini grami.",
+        title: "The Final Core",
+        problem: "Co stanie się z czterema zapytaniami klientów, gdy w trakcie pracy kolejki przestanie działać jedna z usług?",
+        description: "Systems United. Połącz osiem modułów, przywróć kolejkę po awarii i oceń cztery oferty.",
         features: [
-          "Intro MacBooka uruchamiane kliknięciem",
-          "Interaktywny pulpit z dockiem i oknami aplikacji",
-          "Panele projektów, o mnie, umiejętności, kontaktu i kalendarza",
-          "Komendy terminala i szybkie akcje",
-          "Mini gry oraz skrót do Berni Rush",
-          "Przełącznik języka ENG/PL",
+          "Śledzenie sześciu zdarzeń w sieci",
+          "Diagnoza awarii w jednym z czterech scenariuszy",
+          "Akceptacja lub odrzucenie każdej oferty",
         ],
-        technologies: ["React", "TypeScript", "Vite", "CSS", "lucide-react", "Vercel"],
-        status: "Experimental interactive portfolio",
-        demoUrl: "https://kacper-bernecki.vercel.app",
-        repoUrl: "https://github.com/ft4k696bk6-prog/Kacper-Bernecki",
+        technologies: ["Three.js", "WebGL", "React", "TypeScript", "Vite"],
+        status: "Bernecki World · Chapter 07",
+        demoUrl: "/final/",
         caseStudyUrl: "/case-studies/interactive-portfolio",
         image: {
-          src: "/images/projects/interactive-portfolio-desktop.jpg",
-          alt: "Preview interaktywnego portfolio w stylu MacBooka",
+          src: "/images/projects/final-core.jpg",
+          alt: "The Final Core — sześć dzielnic wokół niebieskiego rdzenia w misji Systems United",
         },
       },
       {
@@ -361,27 +355,22 @@ export const pl: Translations = {
         },
       },
       {
-        title: "Portfolio",
-        problem:
-          "Portfolio techniczne powinno szybko pokazać najmocniejszy projekt bez pozycjonowania jako osoba początkująca i bez ogólnikowego marketingu.",
-        description:
-          "Osobista strona developera skupiona na aplikacjach biznesowych, projektach, dwujęzycznych studiach przypadku i bezpośrednim kontakcie.",
+        title: "Asystent AI bernecki.dev",
+        problem: "Odwiedzający zna potrzeby firmy, ale często nie wie, który projekt warto otworzyć.",
+        description: "Dwujęzyczny czat pomaga znaleźć podobne wdrożenie i umówić rozmowę.",
         features: [
-          "Struktura projektów z B-CRM jako priorytetem",
-          "Sekcja dla osób technicznych",
-          "Dwujęzyczne studia przypadku",
-          "Własny kalendarz przez Cal.com",
-          "Chronione odsłanianie emaila i telefonu",
-          "SEO, OpenGraph i metadata pod GTM",
+          "Odpowiedzi oparte na opublikowanych opisach projektów",
+          "Lokalny filtr tematu przed wysłaniem pytania do OpenRouter",
+          "Odnośniki do narzędzi i kalendarza Cal.com",
         ],
-        technologies: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Cal.com API", "Turnstile", "Vercel"],
-        status: "Active development",
+        technologies: ["Next.js", "React", "TypeScript", "OpenRouter", "Cal.com"],
+        status: "Dostępny na bernecki.dev",
         demoUrl: "https://bernecki.dev",
         repoUrl: "https://github.com/ft4k696bk6-prog/kacper-portfolio",
         caseStudyUrl: "/case-studies/portfolio",
         image: {
-          src: "/images/projects/portfolio-current-20261108.jpg",
-          alt: "Preview strony portfolio",
+          src: "/images/projects/bernecki-assistant.jpg",
+          alt: "Okno rozmowy z asystentem AI na stronie bernecki.dev",
         },
       },
       {

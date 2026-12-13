@@ -1,0 +1,13 @@
+/* Only the track moves. Native scrolling on focus would offset it a second time. */
+#collaborations .client-loop {
+  overflow: clip;
+}
+
+#collaborations .tech-slot {
+  white-space: nowrap;
+}
+
+#collaborations .client-wordmark a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}

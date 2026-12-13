@@ -168,7 +168,7 @@ function QuickMath({en}:{en:boolean}){
   {ended?<div className="rounded-xl border border-white/20 p-10 text-center text-2xl font-bold" role="status">{en?"Final score":"Twój wynik"}: {score}/10</div>:<>
    <div className="rounded-xl bg-[#1c1c1c] p-9 text-center text-4xl font-bold tabular-nums">{q.text} = ?</div>
    <div className="mt-4 grid grid-cols-3 gap-2">{q.answers.map((n,i)=><button type="button" key={i} disabled={answer!==null} className={btn+" min-h-20 text-xl "+(answer!==null&&n===q.correct?"border-white bg-white/20":answer===n?"border-red-400/80":"")} onClick={()=>select(n)}>{n}</button>)}</div>
-   {answer!==null&&<div className="mt-5 flex flex-wrap items-center justify-between gap-3"><p role="status" className="text-sm">{answer===q.correct?(en?"Correct!":"Dobrze!"):(en?"Correct answer: ":"Poprawna odpowiedź: ")+q.correct}</p><button className={btn} onClick={next}>{index===9?(en?"See result":"Zobacz wynik"):(en?"Next question":"Następne pytanie")}<ArrowRight size={16}/></button></div>}
+   {answer!==null&&<div className="mt-5 flex flex-wrap items-center justify-between gap-3"><p role="status" className="text-sm">{answer===q.correct?(en?"Correct!":"Dobrze!"):(en?"Correct answer: ":"Poprawna odpowiedź: ")+q.correct}</p><button className={btn} onClick={next}>{index===9?(en?"See result":"Zobacz wynik"):(en?"Next question":"Następne pytanie")}</button></div>}
   </>}
  </section>;
 }

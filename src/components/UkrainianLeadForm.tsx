@@ -1,4 +1,6 @@
 "use client";
+import { actionClass, useProductionHost } from "./PreviewServices";
+import { portfolioOrigin } from "@/content/automation-routes";
 import {useRef,useState,type FormEvent} from "react";
 
 type Proof={nonce:string;expiresAt:number;signature:string;difficulty:number;solution:number};
@@ -15,7 +17,14 @@ async function getBotProof():Promise<Proof>{
  }
  throw Error("proof timeout");
 }
-export function UkrainianLeadForm({service}:{service:string}){
+export function UkrainianLeadForm({service, path}:{service: string; path: string}) {
+ if (useProductionHost()) return <LiveForm service={service}/>;
+ return <a className={actionClass} href={portfolioOrigin + path + "#forma"} target="_blank" rel="noopener noreferrer">
+   Відкрити форму на bernecki.dev
+ </a>;
+}
+
+function LiveForm({service}:{service:string}){
  const [status,setStatus]=useState<"idle"|"sending"|"saved"|"failed">("idle");
  const [feedback,setFeedback]=useState("");
  const mounted=useRef(Date.now());

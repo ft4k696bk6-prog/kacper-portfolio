@@ -61,10 +61,10 @@ export default function ReEnergyMetaAdsCaseStudy() {
             ["/poradniki/facebook-lead-ads-integracja-z-crm", "Jak przekazać formularze Meta Ads do CRM?"],
             ["/poradniki/reklamy-oze-magazyny-energii", "Jak pozyskiwać zapytania na magazyny energii?"],
             ["/poradniki/formularz-meta-ads-czy-landing-page", "Formularz Meta czy landing page — co wybrać?"],
-          ].map(([href,label])=><Link key={href} href={href} className="surface-card rounded-xl border border-white/15 p-5 leading-7 text-white/85 transition hover:border-white/50">{label} →</Link>)}
+          ].map(([href,label])=><Link key={href} href={href} className="surface-card rounded-xl border border-white/15 p-5 leading-7 text-white/85 transition hover:border-white/50">{label}</Link>)}
         </div>
       </section>
-      <aside className="surface-card mt-20 rounded-2xl border border-white/25 bg-white/[0.04] p-7 md:p-10"><p className="text-xs uppercase tracking-[0.2em] text-white/60">Twój projekt</p><h2 className="mt-4 text-3xl">Chcesz pozyskiwać klientów przez Meta Ads?</h2><p className="mt-4 max-w-2xl leading-8 text-white/75">Możemy połączyć reklamy, formularze, stronę ofertową i obsługę leadów. Zaczynamy od ustalenia produktu, lokalizacji, budżetu i sposobu mierzenia wyniku.</p><div className="mt-6 flex flex-wrap gap-3"><Link href="/marketing-i-reklamy" className="rounded-lg brand-outline px-5 py-3">Usługi marketingowe →</Link><Link href="/reklamy-meta-ads-dla-firm" className="rounded-lg brand-outline px-5 py-3">Jak wygląda współpraca →</Link><Link href="/#contact" className="rounded-lg brand-action px-5 py-3 text-black">Porozmawiajmy →</Link></div></aside>
+      <aside className="surface-card mt-20 rounded-2xl border border-white/25 bg-white/[0.04] p-7 md:p-10"><p className="text-xs uppercase tracking-[0.2em] text-white/60">Twój projekt</p><h2 className="mt-4 text-3xl">Chcesz pozyskiwać klientów przez Meta Ads?</h2><p className="mt-4 max-w-2xl leading-8 text-white/75">Możemy połączyć reklamy, formularze, stronę ofertową i obsługę leadów. Zaczynamy od ustalenia produktu, lokalizacji, budżetu i sposobu mierzenia wyniku.</p><div className="mt-6 flex flex-wrap gap-3"><Link href="/marketing-i-reklamy" className="rounded-lg brand-outline px-5 py-3">Usługi marketingowe</Link><Link href="/reklamy-meta-ads-dla-firm" className="rounded-lg brand-outline px-5 py-3">Jak wygląda współpraca</Link><Link href="/#contact" className="rounded-lg brand-action px-5 py-3 text-black">Porozmawiajmy</Link></div></aside>
     </div>
   </main>;
 }

@@ -1,7 +1,9 @@
 "use client";
+import { useProductionHost } from "./PreviewServices";
+import { ToolServiceLink, usesInspector } from "./ToolServiceLink";
 
 import { useState, type FormEvent } from "react";
-import { ArrowRight, Check, ClipboardCopy, Download, FileUp, LoaderCircle } from "lucide-react";
+import { Check, ClipboardCopy, Download, FileUp, LoaderCircle } from "lucide-react";
 import { inputs, localRun, fromSite, calculateSha256, type Result, type SiteReport } from "@/lib/toolbox-engine";
 import { englishToolboxItems } from "@/lib/toolbox-en";
 
@@ -162,8 +164,11 @@ export function EnglishToolRunner({mode,slug}:{mode:string;slug:string}){
  const [busy,setBusy]=useState(false);
  const [csv,setCsv]=useState("");
  const [fileName,setFileName]=useState("");
+ const live=useProductionHost();
+ const remote=usesInspector(mode);
+ if(remote && !live) return <ToolServiceLink slug={slug} en={true}/>;
  const fields=(inputs[mode]||[]).map(f=>localizedInput(mode,f));
- const remote=["site","seo","meta","headings","og","ai","tls","dns","ttfb","redirects","headers","pixel","gtm","images"].includes(mode);
+
  const update=(key:string,value:string)=>{setValues(p=>({...p,[key]:value}));setResult(null);setError("");};
  async function submit(e:FormEvent<HTMLFormElement>){
   e.preventDefault();setBusy(true);setError("");setResult(null);
@@ -202,7 +207,7 @@ export function EnglishToolRunner({mode,slug}:{mode:string;slug:string}){
     </label>}
     {mode==="uuid"&&<p className="text-sm text-white/65">Generate five random UUID v4 values. No input required.</p>}
    </div>
-   <button disabled={busy} className="brand-action mt-7 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-semibold disabled:opacity-60" type="submit">{busy?<LoaderCircle size={18} className="animate-spin"/>:<ArrowRight size={18}/>} {busy?"Running check...":mode==="uuid"?"Generate UUIDs":"Run free check"}</button>
+   <button disabled={busy} className="brand-action mt-7 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-semibold disabled:opacity-60" type="submit">{busy && <LoaderCircle size={18} className="animate-spin"/>} {busy?"Running check...":mode==="uuid"?"Generate UUIDs":"Run free check"}</button>
    {error&&<p role="alert" className="mt-4 rounded-xl border border-rose-400/30 bg-rose-400/5 p-3 text-sm text-rose-200">{error}</p>}
    <p className="mt-4 text-xs leading-6 text-white/45">{["jwt","json","adsCsv","uuid","base64","sha256"].includes(mode)?"Your data stays in your browser.":"Public website checks make a server request. No account or email is required."}</p>
   </form>

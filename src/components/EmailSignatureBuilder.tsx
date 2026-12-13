@@ -1,9 +1,10 @@
 "use client";
+import { useProductionHost } from "./PreviewServices";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 import { Check, Clipboard, Download, ImagePlus, Link2, Play, RotateCcw, Sparkles, Trash2 } from "lucide-react";
-import { signatureHtml, signatureSafeLink, SIGNATURE_SOCIALS } from "@/lib/everyday-utils";
+import { signatureHtml, signatureSafeLink, signatureSocialIconUrl, SIGNATURE_SOCIALS } from "@/lib/everyday-utils";
 import type { SignatureFields, SignatureLayout, SignatureSocial } from "@/lib/everyday-utils";
 import { makeSignatureGif } from "@/lib/signature-animation";
 import { loadSignatureSceneAssets, renderSignatureScene } from "@/lib/signature-scenes";
@@ -33,7 +34,8 @@ const fileHint="PNG / JPG / WebP · max 2 MB";
 
 
 function BrandGlyph({id}:{id:SignatureSocial}){
- return <img src={"/api/signature-icon/"+id} alt="" aria-hidden="true" width={24} height={24} className="block h-6 w-6 shrink-0 object-contain" loading="lazy"/>;
+ const src = useProductionHost() ? "/api/signature-icon/" + id : signatureSocialIconUrl(id);
+ return <img src={src} referrerPolicy="no-referrer" alt="" aria-hidden="true" width={24} height={24} className="block h-6 w-6 shrink-0 object-contain" loading="lazy"/>;
 }
 
 

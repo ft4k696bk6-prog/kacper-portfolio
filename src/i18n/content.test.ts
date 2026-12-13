@@ -15,9 +15,9 @@ describe("portfolio content", () => {
       "Motomizer",
       "StarCars Import",
       "BeatMarket",
-      "Interactive MacBook Portfolio",
+      "The Final Core",
       "Berni Rush",
-      "Portfolio",
+      "bernecki.dev AI assistant",
       "Unreal Engine Gameplay Prototype",
       "Leasing Calculator",
     ]);
@@ -26,9 +26,9 @@ describe("portfolio content", () => {
       "Motomizer",
       "StarCars Import",
       "BeatMarket",
-      "Interactive MacBook Portfolio",
+      "The Final Core",
       "Berni Rush",
-      "Portfolio",
+      "Asystent AI bernecki.dev",
       "Unreal Engine Gameplay Prototype",
       "Kalkulator leasingu",
     ]);
@@ -99,31 +99,39 @@ describe("portfolio content", () => {
     expect(enUnreal?.repoUrl).toBeUndefined();
   });
 
-  it("includes the interactive portfolio case study in both languages", () => {
-    const enInteractive = en.caseStudies.items.find(
-      (item) => item.slug === "interactive-portfolio",
-    );
-    const plInteractive = pl.caseStudies.items.find(
-      (item) => item.slug === "interactive-portfolio",
-    );
-
-    expect(enInteractive?.status).toBe("Experimental interactive portfolio");
-    expect(plInteractive?.status).toBe("Experimental interactive portfolio");
-    expect(enInteractive?.liveUrl).toBe("https://kacper-bernecki.vercel.app");
-    expect(enInteractive?.images?.length).toBeGreaterThanOrEqual(2);
-    expect(plInteractive?.images?.length).toBeGreaterThanOrEqual(2);
+  it("keeps the existing case URLs and launches Chapter 07 in both languages", () => {
+    for (const locale of [en, pl]) {
+      const world = locale.caseStudies.items.find((item) => item.slug === "interactive-portfolio");
+      const card = locale.projects.items.find((item) => item.caseStudyUrl === "/case-studies/interactive-portfolio");
+      expect(world?.title).toBe("The Final Core");
+      expect(world?.subtitle).toBe("Systems United");
+      expect(world?.status).toBe("Bernecki World · Chapter 07");
+      expect(card?.status).toBe(world?.status);
+      expect(world?.liveUrl).toBe("/final/");
+      expect(world?.repoUrl).toBeUndefined();
+      expect(card?.demoUrl).toBe(world?.liveUrl);
+      expect(world?.images?.map((image) => image.src)).toEqual([
+        "/images/projects/final-core.jpg",
+        "/images/projects/final-core-mission.jpg",
+        "/images/projects/final-core-vision.jpg",
+      ]);
+      expect(card?.image?.src).toBe(world?.images?.[0].src);
+      const assistant = locale.caseStudies.items.find((item) => item.slug === "portfolio");
+      expect(assistant?.title).toContain("AI");
+      expect(assistant?.images?.[0].src).toBe("/images/projects/bernecki-assistant.jpg");
+    }
   });
 
   it("keeps English copy available alongside the Polish offer", () => {
     expect(en.meta.homeTitle).toContain("Websites, CRM & AI Automation");
-    expect(en.nav.interactive).toBe("Interactive portfolio");
+    expect(en.nav.interactive).toBe("Experience");
   });
 
   it("keeps choose page copy available in both languages", () => {
-    expect(en.choose.title).toBe("Which portfolio do you want to choose?");
-    expect(en.choose.staticLabel).toBe("Static");
-    expect(en.choose.interactiveLabel).toBe("Interactive");
-    expect(pl.choose.staticLabel).toBe("Statyczne");
+    for (const locale of [en, pl]) {
+      expect(locale.choose.staticLabel).toBe("Business");
+      expect(locale.choose.interactiveLabel).toBe("The Final Core");
+    }
   });
 
   it("keeps the leasing calculator title localized", () => {

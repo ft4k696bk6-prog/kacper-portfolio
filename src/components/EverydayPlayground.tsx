@@ -1,6 +1,6 @@
 "use client";
 import { useEffect,useMemo,useRef,useState } from "react";
-import { ArrowRight, Check, Clipboard, Download, FileImage, Gamepad2, Image as ImageIcon, Keyboard, LockKeyhole, Mail, Percent, RefreshCcw, Shuffle, Type, Zap } from "lucide-react";
+import { Check, Clipboard, Download, FileImage, Gamepad2, Image as ImageIcon, Keyboard, LockKeyhole, Mail, Percent, RefreshCcw, Shuffle, Type, Zap } from "lucide-react";
 import { cleanText,dedupeLines,parseNumber,percentage,password,pickRandom } from "@/lib/everyday-utils";
 import type { PercentMode } from "@/lib/everyday-utils";
 import { KeyboardGalaxy } from "./KeyboardGalaxy";
@@ -69,7 +69,7 @@ export function EverydayPlayground({lang,mode="utility"}:{lang:"pl"|"en";mode?:"
   return()=>{window.removeEventListener("hashchange",syncHash);if(timer.current)clearTimeout(timer.current);};
  },[mode,en]);
  useEffect(()=>()=>{if(converted)URL.revokeObjectURL(converted);},[converted]);
- const go=(id:Tab)=>{setTab(id);history.replaceState(null,"","#"+id);setToast("");if(mode==="games")window.requestAnimationFrame(()=>document.getElementById("game-stage")?.scrollIntoView({behavior:"smooth",block:"start"}));};
+ const go=(id:Tab)=>{setTab(id);history.replaceState(history.state,"","#"+id);setToast("");if(mode==="games")window.requestAnimationFrame(()=>document.getElementById("game-stage")?.scrollIntoView({behavior:"smooth",block:"start"}));};
  const notify=(message:string)=>{setToast(message);window.setTimeout(()=>setToast(""),2600);};
  const copy=async(value:string)=>{try{await navigator.clipboard.writeText(value);notify(en?"Copied":"Skopiowano");}catch{notify(en?"Copy unavailable in this browser":"Kopiowanie niedostępne w tej przeglądarce");}};
  const generatePassword=()=>{
@@ -196,7 +196,7 @@ export function EverydayPlayground({lang,mode="utility"}:{lang:"pl"|"en";mode?:"
    {toast&&<p role="status" className="fixed bottom-6 right-6 z-50 rounded-xl bg-white px-5 py-3 text-sm text-black shadow-xl"><Check size={15} className="mr-2 inline"/>{toast}</p>}
    <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5 text-xs text-white/50">
     <span>{en?"Made for everyday use. No sign-up.":"Stworzone do codziennego użytku. Bez logowania."}</span>
-    <a className="inline-flex items-center gap-1 underline underline-offset-4" href={en?"/en/tools":"/narzedzia"}>{en?"Browse tools":"Wszystkie narzędzia"}<ArrowRight size={14}/></a>
+    <a className="inline-flex items-center gap-1 underline underline-offset-4" href={en?"/en/tools":"/narzedzia"}>{en?"Browse tools":"Wszystkie narzędzia"}</a>
    </div>
   </div>
  </div>;

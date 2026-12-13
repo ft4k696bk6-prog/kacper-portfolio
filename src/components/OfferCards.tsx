@@ -1,29 +1,41 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Bot, BriefcaseBusiness, ChevronDown, Globe2, Megaphone, PackageSearch } from "lucide-react";
+import { Bot, BriefcaseBusiness, Globe2, Megaphone, PackageSearch } from "lucide-react";
+import { OfferPaths } from "./OfferPaths";
+import styles from "./BusinessHome.module.css";
 
-const icons=[Globe2,BriefcaseBusiness,Bot,Megaphone,BriefcaseBusiness,PackageSearch] as const;
-type Offer = readonly [title:string,description:string,href:string];
+// Both language versions of the enquiry form use the same service IDs.
+const services = [
+  [Globe2, "Strona internetowa lub sklep"],
+  [BriefcaseBusiness, "CRM i aplikacja"],
+  [Bot, "AI i automatyzacja"],
+  [Megaphone, "Marketing i reklamy"],
+  [BriefcaseBusiness, "Rozwój biznesu"],
+  [PackageSearch, "Rozwój biznesu"],
+] as const;
+type Offer = readonly [title: string, description: string, href: string];
 
-export function OfferCards({offers,english}:{offers:readonly Offer[];english:boolean}) {
- return <div className="offer-card-grid">
-  {offers.map(([title,description,href],i)=>{
-   const Icon=icons[i]||BriefcaseBusiness;
-   return <details key={title} className="offer-card group">
-    <summary className="offer-card-summary" data-build="fade">
-      <span className="offer-card-icon"><Icon size={21} strokeWidth={1.6} aria-hidden="true"/></span>
-      <span className="offer-card-title">{title}</span>
-      <span className="offer-card-toggle"><ChevronDown size={19} aria-hidden="true"/><small>{english?"Details":"Rozwiń"}</small></span>
-    </summary>
-    <div className="offer-card-body">
-      <p>{description}</p>
-      <div className="offer-card-actions">
-       <Link href={href} className="offer-card-more">{english?"Explore service":"Poznaj ofertę"} <ArrowRight size={16} aria-hidden="true"/></Link>
-       <Link href={english?"/kontakt":"/kontakt"} className="offer-card-contact">{english?"Discuss a project":"Zapytaj o wycenę"} <ArrowRight size={15} aria-hidden="true"/></Link>
-      </div>
-    </div>
-   </details>
-  })}
- </div>
+export function OfferCards({ offers, english }: { offers: readonly Offer[]; english: boolean }) {
+  const contact = english ? "/en/contact?service=" : "/kontakt?usluga=";
+  return <div className={`offer-card-grid ${styles.offers}`}>
+    {offers.map(([title, description, href], i) => {
+      const [Icon, service] = services[i];
+      return <details key={title} className={`offer-card ${styles.offer}`}>
+        <summary className="offer-card-summary">
+          <Icon size={20} strokeWidth={1.6} aria-hidden />
+          {title}
+          <span aria-hidden>+</span>
+        </summary>
+        <div>
+          <p>{description}</p>
+          <OfferPaths index={i} english={english}/>
+          <div className={styles.actions}>
+            <Link href={href} className={styles.primary}>{english ? "Explore service" : "Poznaj ofertę"}</Link>
+            <Link className="offer-card-contact" href={contact + encodeURIComponent(service)}>{english ? "Request a quote" : "Zapytaj o wycenę"}</Link>
+          </div>
+        </div>
+      </details>
+    })}
+  </div>
 }

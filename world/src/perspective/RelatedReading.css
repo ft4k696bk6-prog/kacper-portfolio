@@ -1,0 +1,42 @@
+.related-reading {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: min(1280px, calc(100% - 80px));
+  margin: 0 auto;
+  border-top: 1px solid var(--line);
+}
+.related-reading a {
+  display: block;
+  padding: 22px 24px 24px 0;
+  color: var(--brand-white);
+  font-size: clamp(15px, 1.4vw, 18px);
+  font-weight: 500;
+  letter-spacing: -.02em;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.related-reading span {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: #ffffff55;
+  text-underline-offset: .22em;
+}
+.related-reading small {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--accent);
+  font: 500 11px/1.5 Geist, Arial, sans-serif;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.related-reading a:is(:hover, :focus-visible) span {
+  text-decoration-color: var(--accent);
+}
+@media (max-width: 767px) {
+  .related-reading {width: calc(100% - 40px); grid-template-columns: minmax(0, 1fr)}
+  .related-reading a {padding: 14px 0}
+  .related-reading a + a {border-top: 1px solid #ffffff10}
+}
+@media print {
+  .related-reading {display: none}
+}

@@ -1,4 +1,5 @@
-import { createHash } from "node:crypto";
+import { sha256 } from "@noble/hashes/sha2.js";
+import { bytesToHex } from "@noble/hashes/utils.js";
 import englishCorpus from "../content/pseo/guide-translations.en.json";
 import automationGuidesEn from "../content/automation-guides.en.json";
 import salesEnA from "../content/sales-en-a.json";
@@ -59,9 +60,9 @@ export function guideSourceHash(guide: {
     guide.title,guide.description,guide.intro,guide.serviceLabel,
     ...guide.sections.flatMap(s=>[s.title,...s.paragraphs.map(p=>String(p))])
   ].join("\u0000");
-  return createHash("sha256").update(content,"utf8").digest("hex");
+  return bytesToHex(sha256(new TextEncoder().encode(content)));
 }
-export function getEnglishGuide(slug:string):EnglishGuide | undefined {
+function validateEdition(slug:string):EnglishGuide | undefined {
   const original = getGuide(slug);
   const t = english[slug];
   if(!original||!t||t.sourceHash!==guideSourceHash(original))return undefined;
@@ -87,8 +88,17 @@ export function getEnglishGuide(slug:string):EnglishGuide | undefined {
     })) : undefined,status:t.status
   };
 }
+// Validate the bundled translations once, before exposing them in either
+// the directory or the alternates on the Polish edition.
+const editions = allGuides.map(g=>validateEdition(g.slug)).filter((g):g is EnglishGuide=>Boolean(g))
+const editionsBySlug = new Map(editions.map(guide => [guide.slug, guide]))
+
+export function getEnglishGuide(slug:string) {
+  return editionsBySlug.get(slug)
+}
+
 export function getEnglishGuides():EnglishGuide[] {
-  return allGuides.map(g=>getEnglishGuide(g.slug)).filter((g):g is EnglishGuide=>Boolean(g));
+  return editions;
 }
 const categoryLabels:Record<string,readonly [string,string]>={
   "rozwoj-firmy":["Business growth and customer acquisition","Business advertising, marketing budgets, sales, pricing and growth decisions."],
@@ -120,9 +130,11 @@ export function englishGuideCategory(guide:EnglishGuide) {
   const source=getGuide(guide.slug);
   return source ? guideCategory(source) : "inne";
 }
+const categories = editions.map(englishGuideCategory)
+const counts = guideCategories.map(c=>({...englishCategory(c.slug)!,count:categories.filter(slug=>slug===c.slug).length}))
+
 export function englishCategoryCounts() {
-  const guides=getEnglishGuides();
-  return guideCategories.map(c=>({...englishCategory(c.slug)!,count:guides.filter(g=>englishGuideCategory(g)===c.slug).length}));
+  return counts;
 }
 export function listEnglishGuides(options:{category?:string;query?:string;page?:number}={}) {
   const q=(options.query??"").trim().toLowerCase().slice(0,100);

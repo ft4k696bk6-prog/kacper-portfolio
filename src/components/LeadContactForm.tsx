@@ -1,7 +1,8 @@
 "use client";
+import { actionClass, contactPath, useProductionHost } from "./PreviewServices";
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, ArrowLeft, X, Check, Loader2 } from 'lucide-react';
+import { X, Check, Loader2 } from 'lucide-react';
 import type { AutomationKind } from '@/content/automation-routes';
 import { trackLeadEvent } from '@/lib/lead-analytics';
 import './lead-contact-dialog.css';
@@ -175,7 +176,7 @@ function GuidedDialog({initialService='',initialMessage='',english=false,buildCr
  return <>
  {!standalone&&<div className="sc-quote-launcher" data-build={buildCrew?'fade':undefined}>
   <p className="sc-quote-kicker">{BRAND}</p><h2>{t.launcher}</h2><p>{t.launcherBody}</p>
-  <button type="button" className="sc-quote-primary" onClick={()=>show()}>{english?'Choose a topic':'Wybierz temat i poproś o kontakt'} <ArrowRight size={17} aria-hidden="true"/></button>
+  <button type="button" className="sc-quote-primary" onClick={()=>show()}>{english?'Choose a topic':'Wybierz temat i poproś o kontakt'}</button>
  </div>}
  <dialog ref={dialog} className="sc-quote-dialog" aria-labelledby={titleId} onClose={closed} onCancel={e=>{if(lock.current)e.preventDefault()}}>
   <motion.div className="sc-quote-inner" initial={false} animate={open?{opacity:1,y:0,scale:1}:{opacity:0,y:reduced?0:12,scale:reduced?1:.985}} transition={{duration:reduced?0:.26,ease:[.16,1,.3,1]}}>
@@ -192,7 +193,7 @@ function GuidedDialog({initialService='',initialMessage='',english=false,buildCr
      <label className="sc-quote-field"><span>{english?'Phone number':'Numer telefonu'}</span><input type="tel" inputMode="tel" autoComplete="tel" name="phone" required maxLength={40} placeholder={english?'+48 500 000 000':'500 000 000'} value={phone} onChange={e=>setPhone(e.target.value)} disabled={busy}/></label>
      <p className="sc-quote-privacy">{t.consent} <a href={english?'/en/privacy':'/polityka-prywatnosci'} target="_blank" rel="noopener noreferrer">{t.privacy}</a>.</p>
      {error&&<p role="alert" className="sc-quote-error">{error}</p>}
-     <button type="submit" className="sc-quote-primary" disabled={busy}>{busy?t.saving:t.cta}{busy?<Loader2 className="sc-quote-spinner" size={17} aria-hidden="true"/>:<ArrowRight size={17} aria-hidden="true"/>}</button>
+     <button type="submit" className="sc-quote-primary" disabled={busy}>{busy?t.saving:t.cta}{busy && <Loader2 className="sc-quote-spinner" size={17} aria-hidden="true"/>}</button>
     </form>
    </div>}
    {step===3&&<div key="details" className="sc-quote-step">
@@ -202,17 +203,23 @@ function GuidedDialog({initialService='',initialMessage='',english=false,buildCr
      <label className="sc-quote-field"><span>{t.name} <small>({t.optional})</small></span><input name="name" autoComplete="given-name" maxLength={90} value={name} onChange={e=>setName(e.target.value)} disabled={busy}/></label>
      <label className="sc-quote-field"><span>{t.detail} <small>({t.optional})</small></span><input name="details" maxLength={500} placeholder={t.placeholder} value={detail} onChange={e=>setDetail(e.target.value)} disabled={busy}/></label>
      {error&&<p role="alert" className="sc-quote-error">{error}</p>}
-     <button type="submit" className="sc-quote-primary" disabled={busy||!category}>{busy?t.saving:t.done}{busy?<Loader2 className="sc-quote-spinner" size={17} aria-hidden="true"/>:<ArrowRight size={17} aria-hidden="true"/>}</button>
+     <button type="submit" className="sc-quote-primary" disabled={busy||!category}>{busy?t.saving:t.done}{busy && <Loader2 className="sc-quote-spinner" size={17} aria-hidden="true"/>}</button>
     </form>
     <button type="button" className="sc-quote-skip" disabled={busy} onClick={close}>{t.skip}</button>
    </div>}
-   {step===4&&<div className="sc-quote-success" role="status"><span className="sc-quote-check" aria-hidden="true"><Check size={26}/></span><h2 id={titleId} ref={heading} tabIndex={-1}>{t.success}</h2><p>{t.saved}</p><button type="button" className="sc-quote-primary" onClick={close}>{t.close} <ArrowRight size={17} aria-hidden="true"/></button></div>}
+   {step===4&&<div className="sc-quote-success" role="status"><span className="sc-quote-check" aria-hidden="true"><Check size={26}/></span><h2 id={titleId} ref={heading} tabIndex={-1}>{t.success}</h2><p>{t.saved}</p><button type="button" className="sc-quote-primary" onClick={close}>{t.close}</button></div>}
    </motion.div>
-   {step===2&&!captured&&<footer className="sc-quote-bottom"><button type="button" onClick={()=>{direction.current=-1;setError('');setStep(1)}} disabled={busy}><ArrowLeft size={15} aria-hidden="true"/> {t.back}</button></footer>}
+   {step===2&&!captured&&<footer className="sc-quote-bottom"><button type="button" onClick={()=>{direction.current=-1;setError('');setStep(1)}} disabled={busy}>{t.back}</button></footer>}
   </motion.div>
  </dialog>
  </>;
 }
 
 
-export function LeadContactForm(props:Props){return <GuidedDialog {...props}/>}
+export function LeadContactForm(props: Props) {
+  if (useProductionHost()) return <GuidedDialog {...props}/>;
+  const en = !!props.english;
+  return <a className={actionClass} href={contactPath(en, { service: props.initialService, workflow: props.workflow })}>
+    {en ? "Request a callback" : "Poproś o telefon"}
+  </a>;
+}

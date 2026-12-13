@@ -1,0 +1,225 @@
+.eng {
+  --eng-stroke: #ffffff21;
+  --eng-muted: #b7c1cc;
+  --eng-mono: 'IBM Plex Mono', monospace;
+  grid-template-columns: minmax(0, 1fr);
+}
+.eng-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.eng .eng-pair button[aria-pressed='true'] {
+  color: var(--lime);
+  background: #ccff3612;
+  border-color: #ccff3660;
+}
+.eng .eng-pair input {
+  min-width: 0;
+}
+.eng-route,
+.eng-energy,
+.eng-receipt {
+  margin: 0;
+  background: #0c1116;
+  border: 1px solid var(--eng-stroke);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.eng-route svg {
+  display: block;
+  width: 100%;
+}
+.eng-route svg svg {
+  width: 16px;
+}
+.eng-route figcaption {
+  font: 11px/1.5 var(--eng-mono);
+  padding: 8px;
+  border-top: 1px solid var(--eng-stroke);
+  text-align: center;
+  color: var(--eng-muted);
+}
+.eng-car {
+  transform: translate(32px, 54px);
+}
+.eng-moving .eng-car {
+  animation: eng-drive 3.2s ease-in-out both;
+}
+@keyframes eng-drive {
+  0% {
+    transform: translate(32px, 54px);
+  }
+  13%,
+  20% {
+    transform: translate(66px, 56px);
+  }
+  36% {
+    transform: translate(110px, 30px);
+  }
+  49% {
+    transform: translate(152px, 21px);
+  }
+  62% {
+    transform: translate(194px, 27px);
+  }
+  78%,
+  85% {
+    transform: translate(234px, 49px);
+  }
+  100% {
+    transform: translate(286px, 58px);
+  }
+}
+.eng-ledger {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+}
+.eng-ledger div,
+.eng-coverage {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--eng-muted);
+}
+.eng-ledger dt,
+.eng-ledger dd {
+  margin: 0;
+}
+.eng-ledger dd {
+  color: #fff;
+  text-align: right;
+  font: 12px/1.4 var(--eng-mono);
+  white-space: nowrap;
+}
+.eng > .eng-ledger div:last-child {
+  border-top: 1px solid var(--eng-stroke);
+  padding-top: 9px;
+  color: white;
+}
+.eng > .eng-ledger div:last-child dd,
+.eng-coverage strong {
+  font: 16px/1.2 var(--eng-mono);
+  color: var(--lime);
+}
+.eng-energy,
+.eng-receipt {
+  padding: 12px;
+  display: grid;
+  gap: 10px;
+}
+.eng-coverage {
+  border-top: 1px solid var(--eng-stroke);
+  padding-top: 10px;
+}
+.eng-meter {
+  height: 4px;
+  background: #ffffff21;
+}
+.eng-meter i {
+  display: block;
+  height: 100%;
+  background: var(--lime);
+  transition: width 180ms ease-out;
+}
+.eng-code,
+.eng-good,
+.eng-warn {
+  color: var(--lime);
+  font: 12px/1.45 var(--eng-mono);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.eng-code {
+  text-transform: uppercase;
+}
+.eng-good,
+.eng-warn {
+  margin-top: -6px;
+  justify-content: end;
+}
+.eng-warn {
+  color: #ffcd8b;
+}
+.eng-receipt strong {
+  font-size: 15px;
+}
+.eng-receipt p svg {
+  vertical-align: middle;
+}
+.eng .eng-slider {
+  display: grid;
+  gap: 0;
+}
+.eng-slider > span {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  color: var(--eng-muted);
+  font-size: 13px;
+}
+.eng-slider > span > span {
+  font: 13px/1.5 var(--eng-mono);
+  color: #fff;
+}
+.eng .eng-slider input[type='range'] {
+  height: 33px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+  accent-color: var(--lime);
+  appearance: auto;
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+}
+.eng p.eng-note {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #a7b3bf;
+}
+.eng .eng-link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #fff;
+  min-height: 40px;
+  font-size: 13px;
+  border-top: 1px solid var(--eng-stroke);
+  padding: 10px 0 0;
+}
+.eng .eng-link:hover {
+  color: var(--lime);
+}
+html[data-still] .eng-moving .eng-car {
+  animation: none;
+  transform: translate(286px, 58px);
+}
+html[data-still] .eng-meter i {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .eng-moving .eng-car {
+    animation: none;
+    transform: translate(286px, 58px);
+  }
+  .eng-meter i {
+    transition: none;
+  }
+}
+.eng-receipt summary {
+  font-size: 13px;
+  color: var(--lime);
+  cursor: pointer;
+  padding: 10px 0;
+}
+.eng-receipt pre {
+  font: 12px/1.6 var(--eng-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

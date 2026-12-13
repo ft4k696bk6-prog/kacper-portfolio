@@ -16,7 +16,7 @@ export default function EnglishCaseStudiesIndex(){
    {name:"B-AI – inbox and workflow automation",url:"https://bernecki.dev/en/case-studies/b-ai"},
    {name:"Re-Energy System — Meta Ads",url:"https://bernecki.dev/en/case-studies/re-energy-meta-ads"},
    ...projects.map(([slug,item])=>({name:item.title,url:`https://bernecki.dev/en/projects/${slug}`})),
-   ...enCaseStudies.items.map(item=>({name:item.title,url:item.slug==="cardevo"?"https://bernecki.dev/en/case-studies/cardevo":`https://bernecki.dev/case-studies/${item.slug}`}))
+   ...enCaseStudies.items.map(item=>({name:item.title,url:item.slug==="cardevo"?"https://bernecki.dev/en/case-studies/cardevo":`https://bernecki.dev/en/case-studies/${item.slug}`}))
   ].map((item,i)=>({"@type":"ListItem",position:i+1,...item}))}};
  return <main lang="en" className="site-page editorial-page mx-auto max-w-6xl px-5 pb-24 pt-36 md:px-8">
   <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(structured).replace(/</g,"\\u003c")}}/>
@@ -26,7 +26,7 @@ export default function EnglishCaseStudiesIndex(){
    <h1 className="mt-5 text-4xl leading-tight md:text-6xl">From an idea to a working solution.</h1>
    <p className="mt-6 text-lg leading-8 text-white/75">Websites, marketing campaigns, CRM systems and applications built around real business needs. Explore the work, the approach and the results.</p>
   </header>
-  <Link href="/en/case-studies/b-ai" className="surface-card mt-12 block rounded-2xl border border-white/25 bg-white/[0.04] p-7 transition hover:border-white/60 md:p-10"><p className="text-xs uppercase tracking-widest text-white/65">Internal project · AI automation</p><h2 className="mt-4 text-3xl">B-AI – inbox and workflow automation</h2><p className="mt-4 max-w-3xl leading-7 text-white/75">See the verified scope of the internal project and two interactive simulations: the unified inbox and social publishing approval.</p><span className="mt-5 inline-block text-sm underline underline-offset-4">Case study and demo →</span></Link>
+  <Link href="/en/case-studies/b-ai" className="surface-card mt-12 block rounded-2xl border border-white/25 bg-white/[0.04] p-7 transition hover:border-white/60 md:p-10"><p className="text-xs uppercase tracking-widest text-white/65">Internal project · AI automation</p><h2 className="mt-4 text-3xl">B-AI – inbox and workflow automation</h2><p className="mt-4 max-w-3xl leading-7 text-white/75">See the verified scope of the internal project and two interactive simulations: the unified inbox and social publishing approval.</p><span className="mt-5 inline-block text-sm underline underline-offset-4">Case study and demo</span></Link>
   <Link href="/en/case-studies/re-energy-meta-ads" className="surface-card mt-12 block rounded-2xl border border-white/25 bg-white/[0.04] p-7 transition hover:border-white/60 md:p-10">
    <p className="text-xs uppercase tracking-[0.2em] text-white/60">Meta Ads · Renewable energy</p>
    <h2 className="mt-4 text-3xl">Re-Energy System — lead generation supporting sales</h2>

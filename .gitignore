@@ -10,3 +10,18 @@ npm-debug.log*
 .vercel
 *.tsbuildinfo
 next-env.d.ts
+
+# Standalone world build (the business copy is assembled from src during a build)
+/world/dist/
+/world/.ssr/
+/world/business/src/
+/world/business/styles.css
+/world/.cache/
+/world/public/
+/public/assets/
+/public/**/index.html
+/public/pass.html
+/public/robots.txt
+/public/sitemap.xml
+/app/api/
+/app/*.tsx

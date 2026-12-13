@@ -1,0 +1,320 @@
+.ot-panel {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: clamp(6px, 1.3vh, 17px);
+  padding: clamp(8px, 2vh, 28px) var(--gut) 8px;
+  background: linear-gradient(90deg, #050c15ac, transparent 45%, transparent 55%, #050c15ac);
+  --rail: clamp(171px, 19vw, 286px);
+}
+.ot-bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 9px;
+}
+.ot-bar h2 {
+  font-size: clamp(19px, 1.86vw, 32px);
+  font-weight: 560;
+  letter-spacing: -0.043em;
+}
+.ot-bar > div {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid #ffffff27;
+  background: #060c13df;
+  border-radius: 17px;
+}
+.ot-bar button {
+  background: transparent;
+  color: #dae6ef;
+  border-color: transparent;
+  padding-inline: 16px;
+}
+.oa .ot-bar button[aria-pressed='true'] {
+  background: #35271b;
+  border-color: #ffc88c5c;
+}
+.ot-bar .ot-close {
+  justify-self: end;
+  border: 1px solid #ffffff37;
+  background: #0b141ee0;
+}
+.ot-frame {
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  scrollbar-width: thin;
+  padding: 4px;
+  scrollbar-color: #506065 transparent;
+}
+.ot-map {
+  margin: auto;
+  position: relative;
+  display: grid;
+  align-items: center;
+  grid-template-columns: var(--rail) 1fr var(--rail);
+  grid-template-rows: repeat(var(--rows), minmax(48px, 1fr));
+  height: 100%;
+  width: 100%;
+  min-height: calc(var(--rows) * 48px);
+  max-height: calc(var(--rows) * 95px);
+  animation: oa-in 0.32s ease-out both;
+}
+.ot-lines {
+  position: absolute;
+  width: calc(100% - var(--rail) * 2);
+  height: 100%;
+  left: var(--rail);
+  overflow: visible;
+}
+.ot-lines path {
+  fill: none;
+  stroke: var(--tone);
+  stroke-opacity: 0.56;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.ot-lines path + path {
+  stroke-width: 1.75;
+  stroke-dasharray: 6 94;
+  stroke-opacity: 1;
+  animation: ot-draw 4s linear infinite;
+  animation-delay: var(--delay);
+}
+.ot-lines [transform] path + path {
+  animation-direction: reverse;
+}
+.ot-lines [data-match='active'] path {
+  stroke-opacity: 1;
+  stroke-width: 2;
+}
+.ot-lines [data-match='far'] {
+  opacity: 0.21;
+}
+@keyframes ot-draw {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.ot-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: calc((100% - var(--rail) * 2) * 0.31);
+  border-radius: 100%;
+  aspect-ratio: 1;
+  border: 1px dashed #c3ecff6b;
+}
+.ot-ring:before,
+.ot-ring:after {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1px solid transparent;
+  border-inline-color: #c3ecff88;
+  border-radius: inherit;
+}
+.ot-ring:after {
+  inset: -6px;
+  border-inline-color: transparent;
+  border-block-color: #ffb666a8;
+}
+.ot-map button {
+  height: clamp(44px, 87%, 69px);
+  grid-row: calc(var(--row) + 1);
+  text-align: left;
+  justify-content: flex-start;
+  background: linear-gradient(110deg, #17232ff5, #0b141ef5);
+  border: 1px solid #bfd8f333;
+  padding: 0 clamp(10px, 1.1vw, 20px);
+  gap: clamp(9px, 1vw, 18px);
+  box-shadow: 0 6px 21px #0005;
+  font-size: clamp(15px, 1.08vw, 18px);
+  font-weight: 570;
+  letter-spacing: -0.02em;
+  position: relative;
+  isolation: isolate;
+}
+.ot-map button:after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  width: 6px;
+  height: 6px;
+  background: var(--tone);
+  border-radius: 50%;
+  box-shadow: 0 0 11px var(--tone);
+}
+.ot-map [data-side='left'] {
+  grid-column: 1;
+}
+.ot-map [data-side='right'] {
+  grid-column: 3;
+}
+.ot-map [data-side='left']:after {
+  right: 0;
+}
+.ot-map [data-side='right']:after {
+  left: 0;
+}
+.ot-map button svg:first-child {
+  width: 24px;
+  height: 24px;
+  color: var(--tone);
+  stroke-width: 1.6;
+}
+.ot-map button svg:last-child {
+  width: 17px;
+  height: 17px;
+  color: #b9c9d9;
+  margin-left: auto;
+}
+.ot-map button small {
+  display: block;
+  color: var(--tone);
+  font-size: 11px;
+  letter-spacing: 0.028em;
+  line-height: 1.24;
+  margin-top: 3px;
+}
+.ot-map button[data-match='near'] {
+  border-color: var(--tone);
+}
+.ot-map button[data-match='active'],
+.ot-map button:focus-visible {
+  background: #1b2c3e;
+  border-color: var(--tone);
+  box-shadow: 0 0 0 1px var(--tone);
+}
+.ot-foot {
+  border: 1px solid #cce2fb38;
+  background: #0a111ae6;
+  border-radius: 99px;
+  margin: auto;
+  padding: 8px 17px;
+  font: 500 12px var(--mono);
+  color: #e1ebf8;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ot-foot svg {
+  flex: none;
+  color: var(--lime);
+  width: 17px;
+  height: 17px;
+}
+[data-view='mcp'] .ot-map {
+  max-height: min(65vh, 490px);
+}
+[data-view='mcp'] .ot-map button {
+  height: min(85%, 72px);
+}
+@media (max-width: 900px) {
+  .ot-bar {
+    grid-template-columns: 1fr auto;
+  }
+  .ot-bar h2 {
+    display: none;
+  }
+  .ot-bar > div {
+    justify-self: start;
+  }
+  .ot-panel {
+    --rail: clamp(123px, 34vw, 200px);
+  }
+  .ot-map button {
+    padding-inline: 9px;
+    gap: 7px;
+    font-size: 14px;
+  }
+  .ot-map button svg:first-child {
+    width: 18px;
+    height: 18px;
+  }
+  .ot-map button svg:last-child {
+    display: none;
+  }
+  .ot-map button small {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+}
+@media (max-width: 560px) {
+  .ot-panel {
+    gap: 4px;
+    padding: 6px max(9px, env(safe-area-inset-left)) 5px;
+  }
+  .ot-bar {
+    gap: 4px;
+    padding-inline: 3px;
+  }
+  .ot-bar button {
+    padding-inline: 9px;
+    font-size: 13px;
+    gap: 6px;
+  }
+  .ot-bar button svg {
+    width: 17px;
+  }
+  .ot-map button {
+    padding-inline: 7px;
+    font-size: 13px;
+    border-radius: 10px;
+    gap: 6px;
+  }
+  .ot-map button small {
+    font-size: 10px;
+    margin-top: 2px;
+    text-transform: none;
+  }
+  .ot-foot {
+    font-size: 11px;
+    padding: 7px 10px;
+    gap: 6px;
+  }
+  .ot-ring {
+    width: calc((100% - var(--rail) * 2) * 0.45);
+  }
+}
+@media (max-width: 360px) {
+  .ot-panel {
+    --rail: 36vw;
+  }
+  .ot-map button svg:first-child {
+    width: 14px;
+    height: 14px;
+  }
+  .ot-bar button {
+    padding-inline: 7px;
+  }
+  .ot-bar .ot-close svg {
+    display: none;
+  }
+  .ot-foot {
+    font-size: 10px;
+  }
+}
+@media (max-height: 650px) {
+  .ot-panel {
+    padding-block: 3px;
+    gap: 2px;
+  }
+  .ot-foot {
+    display: none;
+  }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  .ot-panel {
+    --rail: 27vw;
+  }
+  .ot-frame {
+    mask-image: linear-gradient(transparent, #000 5px, #000 96%, #0007);
+  }
+}

@@ -20,7 +20,7 @@ export default function IstoCaseStudy(){
  return <main className="site-page min-h-screen bg-[var(--brand-black)] px-5 pb-24 pt-32 text-white md:px-8 md:pt-40">
   <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replace(/</g,"\\u003c")}}/>
   <article className="mx-auto max-w-5xl">
-   <Link href="/case-studies" className="text-sm text-white/65 underline">← Wszystkie realizacje</Link>
+   <Link href="/case-studies" className="text-sm text-white/65 underline">Wszystkie realizacje</Link>
    <p className="mt-10 text-xs uppercase tracking-[.2em] text-white/55">Studium przypadku · Strona internetowa i proces zamówień</p>
    <h1 className="mt-4 max-w-4xl text-4xl font-semibold leading-tight md:text-6xl">Isto Kebab — strona, menu i zamówienia</h1>
    <p className="mt-7 max-w-3xl text-lg leading-8 text-white/75">Przygotowanie witryny gastronomicznej, która pokazuje produkty i umożliwia przejście od przeglądania oferty do składania zamówienia.</p>

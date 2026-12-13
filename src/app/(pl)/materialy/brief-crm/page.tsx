@@ -21,7 +21,7 @@ export default function CrmBrief() {
  return <main className="printable-brief site-page min-h-screen bg-[var(--brand-black)] px-5 pb-24 pt-32 text-white md:px-8 md:pt-40">
     <BriefPrintStyles />
   <div className="mx-auto max-w-4xl">
-   <Link href="/crm-dla-firm-handlowych" className="print:hidden text-sm text-white/65 underline">← Oferta CRM</Link>
+   <Link href="/crm-dla-firm-handlowych" className="print:hidden text-sm text-white/65 underline">Oferta CRM</Link>
    <p className="mt-9 text-xs uppercase tracking-[.2em] text-white/55">Bezpłatny materiał · bez rejestracji</p>
    <h1 className="mt-4 text-4xl font-semibold leading-tight md:text-5xl">Brief systemu CRM dla firmy</h1>
    <p className="mt-5 max-w-3xl text-lg leading-8 text-white/70">CRM warto wyceniać na podstawie procesu, ról i danych — nie na podstawie liczby przycisków. Zaznacz, na co masz już odpowiedź.</p>

@@ -5,6 +5,8 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Turnstile } from "@marsidev/react-turnstile";
 import { usePathname, useRouter } from "next/navigation";
 import { CalendarDays, Eye, Loader2, MessageCircle, RotateCcw, Send, X } from "lucide-react";
+import { BerniRobot } from "./BerniRobot";
+import { previewAnswer } from "./assistantPreview";
 import { automationRoutes } from "@/content/automation-routes";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { DEFAULT_BOOKING_TIME_ZONE, formatSlotDate } from "@/lib/booking";
@@ -125,6 +127,8 @@ function createMessage(role: ChatMessage["role"], content: string): ChatMessage 
 function normalizeCommand(value: string) {
   return value
     .toLowerCase()
+    .replace(/[‐‑–]/g, "-")
+    .replaceAll("ł", "l")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "");
 }
@@ -135,11 +139,11 @@ function detectLocalAction(question: string): LocalAction | null {
   const wantsNavigation =
     /\b(show|open|go|take|jump|przejdz|pokaz|otworz|sprawdz|wyswietl|zobacz)\b/.test(value);
 
-  if (/\b(book|schedule|meeting|call|umow|spotkanie|rozmow)\b/.test(value)) {
+  if (/\b(book|schedule|meeting|call|umow|spotkanie|rozmow[ae]?|termin)\b/.test(value)) {
     return "book";
   }
 
-  if (wantsNavigation && /\b(service|services|uslug|ofert)\b/.test(value)) {
+  if (wantsNavigation && /\b(services?|uslug\w*|ofert\w*)\b/.test(value)) {
     return "services";
   }
   if (wantsNavigation && /\b(projects|projekty|realizacje)\b/.test(value)) {
@@ -200,11 +204,18 @@ function toolSuggestionForQuestion(text:string):string|null{
  return entries.find(([pattern])=>pattern.test(normalized))?.[1]||null;
 }
 
-function renderLinkedMessage(content:string){
- return content.split(/(https:\/\/bernecki\.dev\/[a-z0-9/_-]+(?:\?[^\s]+)?)/gi).map((part,index)=>
-  /^https:\/\/bernecki\.dev\/[a-z0-9/_-]+/i.test(part)
-  ? <a key={index} href={part} className="break-all underline underline-offset-4 hover:text-white/80">{part}</a>
-  : <span key={index}>{part}</span>);
+function renderLinkedMessage(content: string, preview: boolean, close: () => void) {
+  const site = "https://bernecki.dev";
+  return content.split(/(https:\/\/bernecki\.dev\/[a-z0-9/_-]+(?:[?#][^\s]+)?)/gi).map((part, index) => {
+    if (!part.startsWith(site + "/") || part.startsWith(site + "//")) return <span key={index}>{part}</span>;
+    const path = part.slice(site.length);
+    // Audits and network-backed tools need their live server. All portfolio
+    // and contact links can be handled by the same local navigation shell.
+    const liveTool = preview && /^\/(narzedzia|en\/tools)\//.test(path);
+    return <a key={index} href={liveTool ? part : path} onClick={liveTool ? undefined : close}
+      target={liveTool ? "_blank" : undefined} rel="noopener noreferrer"
+      className="break-all underline underline-offset-4 hover:text-white/80">{part}</a>;
+  });
 }
 
 const defaultBookingState: BookingState = {
@@ -229,7 +240,12 @@ export function AIMascotAssistant() {
   const assistantRuntimeCopy = useMemo(() => getAssistantRuntimeCopy(lang), [lang]);
   const router = useRouter();
   const pathname = usePathname();
-  const suppressNudges = focusPages.has(pathname);
+  const preview = typeof window === "undefined" || !["bernecki.dev", "www.bernecki.dev"].includes(window.location.hostname);
+  const [consent, setConsent] = useState(false);
+  const suppressNudges = !consent || focusPages.has(pathname);
+  const greeting = preview
+    ? (lang === "pl" ? "Cześć! Zapytaj o realizacje, usługi lub ceny. Mogę też wskazać narzędzie do audytu strony." : "Hi! Ask about projects, services or prices. I can also point you to the website audit tool.")
+    : t.aiMascot.initialMessage;
   const [mounted, setMounted] = useState(false);
   const [introFinished, setIntroFinished] = useState(false);
   const [hidden, setHidden] = useState(false);
@@ -241,7 +257,7 @@ export function AIMascotAssistant() {
   const [cookieBannerVisible, setCookieBannerVisible] = useState(false);
   const [isCompactViewport, setIsCompactViewport] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([
-    createMessage("assistant", t.aiMascot.initialMessage),
+    createMessage("assistant", greeting),
   ]);
   const [input, setInput] = useState("");
   const [website, setWebsite] = useState("");
@@ -269,7 +285,7 @@ export function AIMascotAssistant() {
   // visual viewport; do not switch between two unanimated layouts.
   const mobilePanelWidth = typeof window === "undefined" ? 390 : window.innerWidth;
   const mobilePanelHeight = mobileViewport.height || (typeof window === "undefined" ? 800 : window.innerHeight);
-  const closedBubbleTop = typeof window === "undefined" ? 0 : Math.max(0, window.innerHeight - 72);
+  const closedBubbleTop = typeof window === "undefined" ? 0 : Math.max(0, window.innerHeight - (cookieBannerVisible ? 288 : 72));
   const closedBubbleRect = { top: closedBubbleTop, right: 16, width: 56, height: 56, borderRadius: 28, opacity: 0.95 };
   useEffect(() => {
     setMounted(true);
@@ -277,7 +293,7 @@ export function AIMascotAssistant() {
       const hiddenUntil = Number(localStorage.getItem(HIDDEN_UNTIL_KEY) || 0);
       setHidden(Number.isFinite(hiddenUntil) && hiddenUntil > Date.now());
       setNudgesDisabled(localStorage.getItem(NUDGE_OPT_OUT_KEY) === "1");
-      if (sessionStorage.getItem(NUDGE_RETURNING_SESSION_KEY) === null) {
+      if (localStorage.getItem(COOKIE_CONSENT_KEY) === "accepted" && sessionStorage.getItem(NUDGE_RETURNING_SESSION_KEY) === null) {
         sessionStorage.setItem(
           NUDGE_RETURNING_SESSION_KEY,
           localStorage.getItem(NUDGE_RETURNING_KEY) === "1" ? "1" : "0",
@@ -296,6 +312,7 @@ export function AIMascotAssistant() {
       const nextConsent = (event as CustomEvent<{ consent?: CookieConsentState | null }>).detail?.consent;
 
       if (nextConsent === null) {
+        setConsent(false);
         setCookieBannerVisible(true);
         return;
       }
@@ -303,15 +320,17 @@ export function AIMascotAssistant() {
       syncCookieBannerVisibility();
     };
     const handleStorage = (event: StorageEvent) => {
-      if (event.key === COOKIE_CONSENT_KEY) {
+      if (event.key === COOKIE_CONSENT_KEY || event.key === null) {
         syncCookieBannerVisibility();
       }
     };
     function syncCookieBannerVisibility() {
       try {
         const stored = localStorage.getItem(COOKIE_CONSENT_KEY);
+        setConsent(stored === "accepted");
         setCookieBannerVisible(stored !== "accepted" && stored !== "rejected");
       } catch {
+        setConsent(false);
         setCookieBannerVisible(false);
         setNudgesDisabled(true);
       }
@@ -381,7 +400,7 @@ export function AIMascotAssistant() {
   // No location permission prompts are initiated by this component.
   useEffect(() => {
     setServerContext(null);
-    if (!mounted || cookieBannerVisible || nudgesDisabled) return;
+    if (preview || !consent || !mounted || cookieBannerVisible || nudgesDisabled) return;
     if (localStorage.getItem(COOKIE_CONSENT_KEY) !== "accepted") return;
     if (!navigator.permissions?.query || !navigator.geolocation) return;
     let cancelled = false;
@@ -412,7 +431,7 @@ export function AIMascotAssistant() {
     }
     void load();
     return () => { cancelled = true; controller.abort(); };
-  }, [mounted, cookieBannerVisible, nudgesDisabled]);
+  }, [preview, consent, mounted, cookieBannerVisible, nudgesDisabled]);
 
   useEffect(() => {
     if (suppressNudges || !mounted || !introFinished || !nudgeSettingsLoaded || cookieBannerVisible || hidden || open || nudge || nudgesDisabled) return;
@@ -436,13 +455,14 @@ export function AIMascotAssistant() {
       }
 
       const consentAccepted = localStorage.getItem(COOKIE_CONSENT_KEY) === "accepted";
+      if (!consentAccepted) return;
       // Shuffle-bag history is strictly functional: it cannot identify visitors
       // and never leaves the browser. Weather/IP data remains consent-gated.
       const history = readNudgeMemory();
       const previous = history.topics.at(-1);
-      const returning = consentAccepted && sessionStorage.getItem(NUDGE_RETURNING_SESSION_KEY) === "1";
+      const returning = sessionStorage.getItem(NUDGE_RETURNING_SESSION_KEY) === "1";
       const language = pathname.startsWith("/en") ? "en" : lang;
-      const context = getCompanionContext(language, pathname, consentAccepted ? serverContext : null, returning);
+      const context = getCompanionContext(language, pathname, serverContext, returning);
       const selected = pickCompanionNudge(context, history.ids, previous, Math.random, {
         recentTopics: history.topics,
         recentFamilies: history.families,
@@ -567,17 +587,24 @@ export function AIMascotAssistant() {
   useEffect(() => {
     setMessages((current) =>
       current.length === 1 && current[0].role === "assistant"
-        ? [createMessage("assistant", t.aiMascot.initialMessage)]
+        ? [createMessage("assistant", greeting)]
         : current,
     );
-  }, [t.aiMascot.initialMessage]);
+  }, [greeting]);
 
   useEffect(() => {
     scrollAreaRef.current?.scrollTo({
       top: scrollAreaRef.current.scrollHeight,
-      behavior: "smooth",
+      behavior: prefersReducedMotion ? "instant" : "smooth",
     });
-  }, [messages, booking.step, loading]);
+  }, [messages, booking.step, loading, open, prefersReducedMotion]);
+
+  useEffect(() => {
+    const show = () => openChat();
+    window.addEventListener("bernecki:open-assistant", show);
+    if (window.location.hash === "#ai-chat") show();
+    return () => window.removeEventListener("bernecki:open-assistant", show);
+  }, []);
 
   function openChat(prefill?: string) {
     setNudge(null);
@@ -615,13 +642,18 @@ export function AIMascotAssistant() {
   function scrollToStaticSection(hash: "#projects" | "#services" | "#contact") {
     setOpen(false);
 
-    if (pathname !== "/") {
-      router.push(`/${hash}`);
+    const home = lang === "en" ? "/en" : "/";
+    if (hash === "#contact") {
+      router.push(lang === "en" ? "/en/contact" : "/kontakt");
+      return;
+    }
+    if ((pathname.replace(/\/$/, "") || "/") !== home || !document.querySelector(hash)) {
+      router.push(`${home}${hash}`);
       return;
     }
 
-    document.querySelector(hash)?.scrollIntoView({ behavior: "smooth", block: "start" });
-    history.replaceState(null, "", hash);
+    document.querySelector(hash)?.scrollIntoView({ behavior: prefersReducedMotion ? "instant" : "smooth", block: "start" });
+    history.replaceState(history.state, "", hash);
   }
 
   async function sendMessage(nextInput?: string, options: { retry?: boolean } = {}) {
@@ -635,6 +667,10 @@ export function AIMascotAssistant() {
     setError("");
     setLastFailedQuestion("");
 
+    if (preview && localAction === "audit") {
+      handleQuickAction("audit");
+      return;
+    }
     const websiteUrl=extractWebsiteUrl(question);
     if((awaitingAuditUrl||localAction==="audit")&&!options.retry){
       if(!websiteUrl){
@@ -679,6 +715,11 @@ export function AIMascotAssistant() {
       setMessages(current=>[...current,createMessage("assistant",answer)]);
       return;
     }
+    if (preview) {
+      const answer = previewAnswer(normalizeCommand(question), lang, t);
+      setMessages(current => [...current, createMessage("assistant", answer)]);
+      return;
+    }
     setLoading(true);
 
     try {
@@ -717,6 +758,12 @@ export function AIMascotAssistant() {
   function handleQuickAction(action: "projects" | "services" | "bcrm" | "book" | "contact" | "code" | "audit") {
     setError("");
 
+    if (preview && action === "audit") {
+      const link = "https://bernecki.dev" + localizedToolPath("audyt-strony", lang);
+      const message = lang === "pl" ? "Wklej adres strony w narzędziu do audytu na bernecki.dev." : "Paste the website URL into the audit tool on bernecki.dev.";
+      setMessages(current => [...current, createMessage("assistant", message + "\n" + link)]);
+      return;
+    }
     if(action==="audit"){
       setOpen(true);
       setAwaitingAuditUrl(true);
@@ -760,6 +807,11 @@ export function AIMascotAssistant() {
   }
 
   async function startBookingFlow() {
+    if (preview) {
+      setOpen(false);
+      router.push(lang === "en" ? "/en/contact#booking" : "/kontakt#kalendarz");
+      return;
+    }
     setOpen(true);
     setMessages((current) => [...current, createMessage("assistant", t.aiMascot.actionReplies.book)]);
     setBooking({ ...defaultBookingState, step: "loading-days" });
@@ -883,12 +935,12 @@ export function AIMascotAssistant() {
 
   const quickActions = useMemo(
     () => [
-      { key: "audit" as const, label: lang==="pl"?"Przeanalizuj moją stronę":"Analyze my website" },
+      { key: "audit" as const, label: preview ? (lang === "pl" ? "Audyt strony" : "Website audit") : lang==="pl"?"Przeanalizuj moją stronę":"Analyze my website" },
       { key: "projects" as const, label: t.aiMascot.quickActions.projects },
       { key: "services" as const, label: lang==="pl"?"Dostępne usługi":"Services" },
       { key: "book" as const, label: t.aiMascot.quickActions.book },
     ],
-    [t.aiMascot.quickActions,lang],
+    [t.aiMascot.quickActions,lang,preview],
   );
 
   if (!mounted || !introFinished) return null;
@@ -946,7 +998,9 @@ export function AIMascotAssistant() {
                     <div className="flex items-start justify-between gap-3 border-b border-white/[0.07] px-4 py-3">
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-white/20 bg-white/10" aria-hidden="true"><MessageCircle className="h-4 w-4 text-white" /></span>
+                          <span className="block h-9 w-9 shrink-0" aria-hidden="true">
+                            <BerniRobot lang={lang} mood={loading ? "thinking" : input ? "listening" : "idle"} compact />
+                          </span>
                           <p className="truncate text-sm font-medium text-white">{t.aiMascot.chatTitle}</p>
                         </div>
                       </div>
@@ -970,6 +1024,14 @@ export function AIMascotAssistant() {
                       </div>
                     </div>
 
+                    {preview && (
+                      <p className="border-b border-white/10 px-4 py-2 text-xs leading-5 text-white/75">
+                        {lang === "pl" ? "Podgląd korzysta z lokalnych odpowiedzi z portfolio. " : "This preview uses local answers from the portfolio. "}
+                        <a className="underline underline-offset-2" href={lang === "pl" ? "https://bernecki.dev/#ai-chat" : "https://bernecki.dev/en#ai-chat"} target="_blank" rel="noopener noreferrer">
+                          {lang === "pl" ? "Czat AI na bernecki.dev" : "AI chat on bernecki.dev"}
+                        </a>
+                      </p>
+                    )}
                     <div
                       ref={scrollAreaRef}
                       aria-live="polite"
@@ -984,7 +1046,7 @@ export function AIMascotAssistant() {
                               : "rounded-bl-md border border-white/[0.08] bg-[var(--brand-black)] text-white"
                           }`}
                         >
-                          {renderLinkedMessage(message.content)}
+                          {renderLinkedMessage(message.content, preview, () => setOpen(false))}
                         </div>
                       ))}
 
@@ -1022,7 +1084,7 @@ export function AIMascotAssistant() {
                     </div>
 
                     <div className="border-t border-white/[0.07] bg-black/18 px-3.5 py-3">
-                      <button
+                      {consent && <button
                         type="button"
                         onClick={nudgesDisabled ? enableNudges : disableNudges}
                         className="mb-2 text-left text-[11px] text-white/55 underline-offset-2 transition hover:text-white hover:underline"
@@ -1030,7 +1092,7 @@ export function AIMascotAssistant() {
                         {nudgesDisabled
                           ? (lang === "pl" ? "Włącz automatyczne podpowiedzi" : "Enable occasional tips")
                           : (lang === "pl" ? "Wyłącz automatyczne podpowiedzi" : "Turn off occasional tips")}
-                      </button>
+                      </button>}
                       <div className="mb-3 flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                         {quickActions.map((action) => (
                           <button
@@ -1064,7 +1126,7 @@ export function AIMascotAssistant() {
                             value={input}
                             onChange={(event) => setInput(event.target.value)}
                             onKeyDown={(event) => {
-                              if (event.key === "Enter" && !event.shiftKey) {
+                              if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
                                 event.preventDefault();
                                 void sendMessage();
                               }

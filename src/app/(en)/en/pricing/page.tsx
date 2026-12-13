@@ -33,7 +33,7 @@ export default function EnglishPricing(){
    <h2 className="text-2xl font-semibold">{item.name}</h2><p className="mt-4 text-3xl font-semibold">from {item.price} <span className="text-sm font-normal text-white/60">net · {item.unit}</span></p>
    <p className="mt-4 leading-7 text-white/75">{item.description}</p>
    <ul className="mt-5 list-disc space-y-2 pl-5 text-sm leading-6 text-white/65">{item.points.map(point=><li key={point}>{point}</li>)}</ul>
-   <div className="mt-7 flex flex-wrap gap-4"><Link href={item.href} className="underline underline-offset-4">Explore service</Link><Link href="/en/contact" className="font-semibold underline underline-offset-4">Ask for pricing</Link></div>
+   <div className="mt-7 flex flex-wrap gap-4"><Link href={item.href} className="underline underline-offset-4">Explore service</Link><Link href={"/en/contact?service="+encodeURIComponent(item.name)} className="font-semibold underline underline-offset-4">Ask for pricing</Link></div>
   </article>)}</section>
   <section className="mt-20 rounded-2xl border border-white/20 p-7 md:p-10">
    <h2 className="text-3xl">What do you pay for in advertising?</h2>

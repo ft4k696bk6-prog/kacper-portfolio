@@ -34,7 +34,7 @@ export default function EnglishPackages(){
    <p className="mt-5 leading-7 text-white/80">{p.forWhom}</p><h3 className="mt-7 text-sm font-semibold">What’s included?</h3>
    <ul className="mt-3 list-disc space-y-3 pl-5 leading-7 text-white/75">{p.items.map(i=><li key={i}>{i}</li>)}</ul>
    <p className="mt-7 text-sm leading-6 text-white/55">{p.extra}</p>
-   <div className="mt-auto flex flex-wrap gap-4 pt-7"><Link href="/en/contact" className="brand-action rounded-lg px-5 py-3 font-semibold text-black">Ask about this package</Link><Link href={p.service} className="rounded-lg border border-white/25 px-5 py-3">Service details</Link></div>
+   <div className="mt-auto flex flex-wrap gap-4 pt-7"><Link href={"/en/contact?service="+encodeURIComponent(p.name)} className="brand-action rounded-lg px-5 py-3 font-semibold text-black">Ask about this package</Link><Link href={p.service} className="rounded-lg border border-white/25 px-5 py-3">Service details</Link></div>
   </article>)}</section>
   <section className="mt-20" aria-labelledby="growth-packages"><h2 id="growth-packages" className="text-3xl">Business growth and advisory packages</h2>
    <p className="mt-4 max-w-4xl leading-8 text-white/70">For businesses that need more than a single website or campaign: help setting priorities, improving sales and coordinating implementation.</p>
