@@ -1,3 +1,5 @@
+import { experiencePath } from '../routes.ts'
+
 // Initial HTML for direct chapter requests. The game takes over the same root
 // once its module loads. With JavaScript off the project links remain usable.
 type Guide = {
@@ -106,7 +108,9 @@ export function chapterGuide({path,title,description}: {path:string;title:string
   const { example, links } = guideFor(path)
   const hub = path === '/world/'
   const entries = [...links]
-  if (!hub) entries.push(['/world/', 'World Hub · Mapa wszystkich rozdziałów'])
+  if (path !== experiencePath && !entries.some(([href]) => href === experiencePath)) {
+    entries.push([experiencePath, 'The Final Core · Mapa dzielnic'])
+  }
   const list = entries.map(([href, label]) =>
     `<li><a style="display:block;padding:10px 0;color:#9cdaff;text-underline-offset:4px" href="${escape(href)}">${escape(label)}</a></li>`
   ).join('')

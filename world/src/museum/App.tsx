@@ -1,3 +1,4 @@
+import { experiencePath } from '../routes'
 import { SocialLinks } from '../perspective/SocialLinks'
 import { useEffect, useRef, useState, lazy, Suspense, type ReactNode } from 'react'
 import {
@@ -294,7 +295,7 @@ function App() {
     const params = new URLSearchParams({ project: id, view: mode })
     if (tech) params.set('technology', tech)
     if (location.search || fileMode || id !== 'b-crm' || mode !== 'hall')
-      window.history.replaceState(null, '', (fileMode ? '#/museum/' : location.pathname) + '?' + params)
+      window.history.replaceState(window.history.state, '', (fileMode ? '#/museum/' : location.pathname) + '?' + params)
     document.title =
       (mode === 'hall' && pos === 0
         ? 'Engineering Museum'
@@ -439,7 +440,7 @@ function App() {
             <a className="mu-row" href={path('/technical/')}>
               Technical Overview
             </a>
-            <a className="mu-row" href={path('/world/')}>
+            <a className="mu-row" href={path(experiencePath)}>
               Bernecki World
             </a>
           </>
@@ -862,7 +863,7 @@ function App() {
       </Suspense>
       <div className="mu-shade" />
       <header className="mu-head">
-        <a className="mu-brand" aria-label="Bernecki World" href={path('/world/')}>
+        <a className="mu-brand" aria-label="Bernecki World" href={path(experiencePath)}>
           <img src="/mark.svg" alt="" />
           <span>
             BERNECKI <b>WORLD</b>
@@ -896,7 +897,7 @@ function App() {
           <button className="mu-map" aria-label={headings.rooms} onClick={() => open('rooms')}>
             <LayoutGrid />
           </button>
-          <a className="mu-home" href={path('/world/')}>
+          <a className="mu-home" href={path(experiencePath)}>
             <ArrowLeft />
             {t('Wróć do świata~Back to world')}
           </a>

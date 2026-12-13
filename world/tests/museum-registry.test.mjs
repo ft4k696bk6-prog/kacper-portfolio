@@ -65,11 +65,12 @@ test('The project registry preserves distinct identities, roles, project phases 
       unique(layer.tech, p.id + ' / ' + layer.title)
     }
   }
-  for (const game of ['b-crm', 'cardevo', 'starcars', 're-energy', 'b-ai', 'world']) {
+  for (const game of ['b-crm', 'cardevo', 'starcars', 're-energy', 'b-ai']) {
     assert.equal(projects.filter((p) => p.game === game).length, 1, game)
   }
   assert.equal(projects.filter((p) => p.status === 'world').length, 1)
   assert.equal(findProject('world').status, 'world')
+  assert.equal(findProject('world').game, 'final')
   assert.ok(!projects.some((p) => p.id === 'a4g'), 'No evidence that A4G is an authored project')
 })
 

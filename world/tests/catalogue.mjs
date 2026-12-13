@@ -24,6 +24,17 @@ for (const file of docs) {
     if(origin===base && !pathname.startsWith('/api/'))assert(local(decodeURIComponent(pathname)),file+' missing '+pathname)
   }
 }
+for (const [file,lang,href] of [
+  ['engineering/index.html','PL','/kacper-bernecki-cv-pl.pdf'],
+  ['en/engineering/index.html','EN','/kacper-bernecki-cv.pdf'],
+]) {
+  const downloads=read(file).match(/<a [^>]*href="\/kacper-bernecki-cv[^"]*\.pdf"[^>]*>/g) ?? []
+  assert.equal(downloads.length,3,file+' CV links in hero, profile and footer')
+  for (const link of downloads) {
+    assert(link.includes('href="'+href+'"'),file+' wrong CV language')
+    assert(link.includes('download="Kacper-Bernecki-CV-'+lang+'.pdf"'),file+' wrong CV filename')
+  }
+}
 const urls=Array.from(read('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g),m=>m[1])
 assert.equal(new Set(urls).size, urls.length)
 for(const href of urls){

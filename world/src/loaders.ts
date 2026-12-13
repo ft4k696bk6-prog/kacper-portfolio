@@ -1,7 +1,7 @@
 import type { ComponentType } from 'react'
 import { route, canPrefetch, type Scene } from './routes'
 
-type Page = ComponentType<{ engineering: boolean; en: boolean; transitioned?: boolean;view?:import("./perspective/navigation").View }>
+type Page = ComponentType<{ engineering: boolean; en: boolean; transitioned?: boolean; returning?: boolean; view?:import("./perspective/navigation").View }>
 const entries: Record<Scene, () => Promise<{ default: Page }>> = {
   portfolio: () => import('./perspective/Portfolio'),
   hub: () => import('./main'),

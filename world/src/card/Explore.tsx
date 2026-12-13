@@ -1,3 +1,4 @@
+import { experiencePath } from '../routes'
 import { useState, type ReactNode } from 'react'
 import {
   ChevronLeft,
@@ -160,7 +161,7 @@ export function Project({ t, go }: { t: Text; go: (a: Area) => void }) {
           </figcaption>
         </figure>
       ))}
-      <a className="cd-out" href="/world/#portfolio">
+      <a className="cd-out" href={t('/', '/en')}>
         <FileText />
         {t('Portfolio Kacpra', 'Kacper’s portfolio')}
       </a>
@@ -292,7 +293,7 @@ export function explore(
             <RotateCcw />
             {t('Zagraj ponownie', 'Play again')}
           </button>
-          <a href="/world/">
+          <a href={experiencePath}>
             <Globe2 />
             Bernecki World
           </a>
@@ -386,7 +387,7 @@ export function explore(
         hint: t('Obróć miasto lub wybierz miejsce.', 'Rotate the city or choose a destination.'),
         controls: (
           <div className="cd-pair">
-            <a href="/world/">Bernecki World</a>
+            <a href={experiencePath}>Bernecki World</a>
             <a href="/b-crm/">B-CRM</a>
           </div>
         ),

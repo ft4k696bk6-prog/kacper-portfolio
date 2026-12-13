@@ -869,7 +869,7 @@ export const projects: Project[] = [
     area: ['ui', 'games'],
     category: 'To portfolio 3D~This 3D portfolio',
     sources: [],
-    game: 'world',
+    game: 'final',
     images: ['/grid/dusk.jpg', '/orch/core.jpg', '/star/showroom.jpg'],
     problem:
       'Jak pokazać decyzje techniczne w działającym eksperymencie?~How can visitors test engineering decisions?',

@@ -1,3 +1,4 @@
+import { experiencePath } from '../routes'
 import { useState, useRef, useEffect } from 'react'
 import {
   BadgeCheck,
@@ -796,7 +797,7 @@ export function resultSheet(p: Props) {
           <a href="/b-crm/">B-CRM</a>
           <a href="/cardevo/">Cardevo</a>
         </div>
-        <a className="cd-out" href="/world/">
+        <a className="cd-out" href={experiencePath}>
           Bernecki World
         </a>
       </div>

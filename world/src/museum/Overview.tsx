@@ -1,3 +1,4 @@
+import { experiencePath } from '../routes'
 import { SocialLinks } from '../perspective/SocialLinks'
 import { lazy, Suspense, useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import {
@@ -563,7 +564,7 @@ export default function Overview() {
     const nextMode = next.mode === 'case' ? 'project' : next.mode
     if (nextMode !== mode || (next.id && !items.some((a) => a.id === next.id))) clear()
     if (next.mode !== view.mode || next.id !== view.id) {
-      history[replace ? 'replaceState' : 'pushState'](history.state, '', link(next))
+      history[replace ? 'replaceState' : 'pushState'](replace ? history.state : null, '', link(next))
     }
     setView(next)
     if (!replace) {
@@ -611,7 +612,7 @@ export default function Overview() {
   return (
     <div className="tm-root" data-show={!!view.id}>
       <header className="tm-bar">
-        <a className="tm-brand" href={route('/world/')} aria-label="Bernecki World">
+        <a className="tm-brand" href={route(experiencePath)} aria-label="Bernecki World">
           <img width={32} height={26} src="/mark.svg" alt="" />
           <span>BERNECKI WORLD</span>
         </a>

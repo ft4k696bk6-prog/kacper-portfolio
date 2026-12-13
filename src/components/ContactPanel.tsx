@@ -6,6 +6,7 @@ import { findAutomationKind, portfolioOrigin } from "@/content/automation-routes
 import { commercialServiceDetails } from "@/content/commercial-services";
 import { en as english } from "@/i18n/en";
 import { pl as polish } from "@/i18n/pl";
+import { cvDownload } from "@/lib/cv-download";
 import { BookingCalendar } from "./BookingCalendar";
 import { ContactReveal } from "./ContactReveal";
 import { useProductionHost } from "./PreviewServices";
@@ -122,7 +123,7 @@ export default function ContactPanel({ en, url, booking, close, recruiting }: Pr
     <p className="cp-copy">{en?'Tell me about the role, tech stack and working arrangements.':'Napisz, kogo szukasz, w jakich technologiach pracuje zespół i w jakim trybie.'}</p>
     <a className="cp-primary" href={'mailto:kacper@bernecki.dev?subject='+encodeURIComponent(en?'Engineering opportunity':'Oferta pracy – Engineering')}><Mail size={18}/>kacper@bernecki.dev</a>
     <BookingCTA en={en} href={calendar}/>
-    <a className="cp-secondary" href="/kacper-bernecki-cv.pdf" download>{en?'Download CV (PDF)':'Pobierz CV (PDF)'}</a>
+    <a className="cp-secondary" {...cvDownload(en)}>{en?'Download CV (PDF)':'Pobierz CV (PDF)'}</a>
     <a className="cp-email" href={portfolioOrigin+quote} {...external}>{en?'Request a callback on bernecki.dev':'Poproś o telefon na bernecki.dev'}</a>
     <SocialLinks en={en}/>
   </section>;

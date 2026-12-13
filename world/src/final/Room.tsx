@@ -50,6 +50,7 @@ type Props = {
   open: (p: Panel) => void
   close: () => void
   replay: () => void
+  returnToCore: () => void
   secret: () => void
   chooseJob: (id: string) => void
   review: (id: string) => void
@@ -373,7 +374,7 @@ export default function Room(p: Props) {
               </button>
             ))}
           </div>
-          {link('BERNECKI WORLD', '/world/')}
+          {list('Wróć do centrali~Back to core', p.returnToCore)}
           {link('Recruiter Express', '/express/')}
           {link('Technical Overview', '/technical/')}
         </>
@@ -840,7 +841,7 @@ export default function Room(p: Props) {
         </>
       )
       buttons = (
-        <a className="fc-main" href={path('/' + site.route + '/')}>
+        <a className="fc-main" href={path('/' + site.route + '/')} data-destination={'/' + site.route + '/'}>
           {t('Otwórz rozdział~Open chapter')}
         </a>
       )
@@ -942,7 +943,7 @@ export default function Room(p: Props) {
             {t('Nowa misja~New mission')}
             <RotateCcw />
           </button>
-          {link('BERNECKI WORLD', '/world/')}
+          {list('Wróć do centrali~Back to core', p.returnToCore)}
         </>
       )
       buttons = (
