@@ -43,12 +43,12 @@ export function Directory({ en, engineering }: Pick<PageData, 'en' | 'engineerin
         [profile + '#cv', 'Profil i CV', 'Profile and CV'],
         [engineeringPath(en, 'express'), 'W skrócie', 'Recruiter Express'],
         [engineeringPath(en, 'technical'), 'Projekty i kod', 'Projects & code'],
-        [profile + '#technical-projects', 'Projekty techniczne', 'Technical projects'],
-        [profile + '#architecture', 'Architektura systemów', 'Architecture'],
+        [profile + '#technical-projects', 'Analizy projektów', 'Case studies'],
+        [profile + '#architecture', 'Architektura', 'Architecture'],
       ],
     },
     {
-      label: en ? 'Skills and experience' : 'Kompetencje i doświadczenie',
+      label: en ? 'Skills & experience' : 'Kompetencje',
       links: [
         [profile + '#engineering-map', 'Mapa kompetencji', 'Competence map'],
         [profile + '#playground', 'Playground', 'Playground'],
@@ -79,7 +79,7 @@ export function Directory({ en, engineering }: Pick<PageData, 'en' | 'engineerin
       <div className="directory-contact">
         <a className="directory-mail" href={contact}>
           <Mail aria-hidden size={16} />
-          {engineering ? (en ? 'Recruitment contact' : 'Kontakt rekrutacyjny') : (en ? 'Contact' : 'Kontakt')}
+          {en ? 'Contact' : 'Kontakt'}
         </a>
         <BookingCTA en={en} />
         <SocialLinks en={en} />

@@ -1215,9 +1215,9 @@
 }
 .eng-card .eng-cover {position:relative}
 .eng-card .eng-cover span {
-  position:absolute;bottom:10px;left:12px;padding:4px 8px;
+  position:absolute;bottom:10px;right:12px;padding:4px 8px;
   background:#08090bea;color:#e5e9f2;border-radius:5px;
   font:500 12px/1.4 Geist,Arial,sans-serif
 }
-.eng-card[data-project=cardevo] .eng-cover img {object-position:50% 25%;scale:1.21}
-.eng-card[data-project=portfolio] .eng-cover img {scale:1.4;transform-origin:92% 39%}
+.eng-card[data-project=cardevo] .eng-cover img {object-position:50% 20%;scale:1.21}
+.eng-card[data-project=portfolio] .eng-cover img {scale:1.08;transform-origin:80% 45%}

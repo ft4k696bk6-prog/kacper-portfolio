@@ -154,9 +154,17 @@
 @media (max-width: 767px) {
   .directory { width: calc(100% - 40px); }
   .directory-group a svg { width: 12px; }
+  .directory-contact { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 10px; }
+  .directory .directory-mail, .view-theme .directory .book-call { justify-content:center; padding-inline:5px; gap:6px; }
+  .view-theme .directory .book-call span { display:none; }
+  .view-theme .directory .brand-links { grid-column:1/-1; justify-self:center; gap:10px; }
+  .directory-group a {line-height:1.3}
+
 }
 @media (max-width: 359px) {
-  .directory { width: calc(100% - 24px); column-gap: 13px; }
+  .directory { width: calc(100% - 24px); column-gap: 13px; row-gap:12px; padding-block:14px; }
+  .directory-group a { gap:3px; }
+  .directory-group a svg { width:10px; }
 }
 @media (max-height: 480px) and (orientation: landscape) {
   .directory { padding: 12px 0; row-gap: 8px; }
