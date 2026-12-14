@@ -114,3 +114,13 @@
   .bernecki-contact .cp-option { min-height: 44px; }
   .bernecki-contact .grid-cols-4 { grid-template-columns: repeat(3,minmax(0,1fr)); }
 }
+
+
+/* Same quiet contact layout as Engineering; the questionnaire is optional. */
+.bernecki-contact.cp-business .cp-form-action {
+  position:relative; min-height:50px; border-radius:10px;
+}
+.bernecki-contact.cp-business .cp-form-action > svg:last-child { position:absolute; right:14px; opacity:.65; }
+.bernecki-contact.cp-business .cp-helper { color:#aeb0b6; text-align:center; font-size:12px; line-height:1.55; margin:4px 8px 0; }
+.bernecki-contact.cp-business .cp-context { color:#d5d5d5; border:1px solid #ffffff24; background:#ffffff06; padding:9px 12px; border-radius:9px; margin:0; font-size:13px; }
+.bernecki-contact.cp-business .brand-links { margin:5px auto 0; }
