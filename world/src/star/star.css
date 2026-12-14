@@ -692,6 +692,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  width: max-content;
   max-width: 96%;
   padding: 3px 4px 3px 13px;
   background: #101113ec;
@@ -718,6 +719,7 @@
 }
 .star .sc-viewfinder-field {
   position: relative;
+  width: 168px;
   min-width: 0;
 }
 .star .sc-viewfinder-field svg {

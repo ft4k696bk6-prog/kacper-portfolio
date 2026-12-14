@@ -46,7 +46,9 @@
   .fc .fc-command:has(.fc-probe) h1 {margin:8px 0 26px}
 }
 @media(max-width:890px) and (orientation:portrait){
-  .fc[data-mode=hero] .fc-pin strong {display:block;font-size:10px}
+  .fc[data-mode=hero] .fc-pin strong {display:block;font-size:10px;white-space:nowrap}
+  .fc:has(.fc-flat)[data-mode=hero] .site-2 {left:15%}
+  .fc:has(.fc-flat)[data-mode=hero] .site-3 {left:85%}
   .fc[data-mode=hero] .fc-pin span {gap:4px;width:auto;padding:5px 8px;height:30px}
   .fc[data-mode=hero] .fc-pin svg {width:12px;height:12px}
   .fc .fc-command:has(.fc-probe) .fc-events {display:none}
