@@ -55,7 +55,7 @@ for(const en of [false,true])for(const slug of ['',...caseSlugs]){
 import { chapterGuide } from './src/perspective/chapterGuide.ts'
 const schemaScript=data=>'<script data-chapter type="application/ld+json">'+JSON.stringify(data).replaceAll('<','\\u003c')+'</script>'
 const templateHTML=rootPage.replace(/<noscript>[\s\S]*?<\/noscript>/,'')
-  .replace(/<title>.*?<\/title>/,'').replace(/<meta (name="description"|property="og:.*?").*?>/g,'')
+  .replace(/<title>.*?<\/title>/,'').replace(/<meta (name="description"|property="og:.*?"|name="twitter:.*?").*?>/g,'')
   .replace(/<script type="application\/ld\+json">.*?<\/script>/,'')
   .replace('href="/mark.svg"','href="/favicon.svg"')
 for(const path of [...paths,...await allPaths()]){
@@ -84,6 +84,7 @@ for(const path of [...paths,...await allPaths()]){
     alternates(languages,'link'),
     '<meta name="description" content="'+xml(meta.description)+'"/>',
     meta.robots?'<meta name="robots" content="'+xml(meta.robots)+'"/>':'',
+    ...(meta.image.includes('/api/share-image?') ? ['<meta property="og:image:width" content="1200"/>','<meta property="og:image:height" content="630"/>','<meta property="og:image:type" content="image/png"/>'] : []),
     ...Object.entries({title:meta.ogTitle||meta.title,type:meta.ogType||'website',description:meta.ogDescription||meta.description,url:meta.canonical,image:url(meta.image),locale:language==='uk'?'uk_UA':en?'en_US':'pl_PL'}).map(([k,v])=>'<meta property="og:'+k+'" content="'+xml(v)+'"/>'),
     ...Object.entries({card:meta.twitter||'summary_large_image',title:meta.title,description:meta.description,image:url(meta.image)}).map(([k,v])=>'<meta name="twitter:'+k+'" content="'+xml(v)+'"/>'),
     home?'<script>'+portfolioIntro+'</script>':'',
@@ -106,6 +107,7 @@ for (const [key, scene] of Object.entries(scenes)) {
       '<title>'+xml(title)+'</title>',
       '<link rel="canonical" href="'+canonical+'"/>',
       '<meta name="description" content="'+xml(description)+'"/>',
+      ...(image.includes('/api/share-image?') ? ['<meta property="og:image:width" content="1200"/>','<meta property="og:image:height" content="630"/>','<meta property="og:image:type" content="image/png"/>'] : []),
       ...Object.entries({title,description,image,url:canonical,type:'website',locale:'pl_PL'}).map(
         ([k,v])=>'<meta property="og:'+k+'" content="'+xml(v)+'"/>'),
       ...Object.entries({card:'summary_large_image',title,description,image}).map(
