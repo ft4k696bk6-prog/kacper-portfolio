@@ -1,6 +1,8 @@
-import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { lazy, Suspense, useMemo, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import {
   ArrowRight,
+  RotateCcw,
+  RotateCw,
   Bot,
   Building2,
   CarFront,
@@ -52,7 +54,9 @@ import Room, { type Panel } from './Room'
 import '../fonts.css'
 import '@fontsource/ibm-plex-mono/latin-500.css'
 import '@fontsource/ibm-plex-mono/latin-ext-500.css'
+import { probe } from './probe'
 import './final.css'
+import './astra.css'
 const Stage = lazy(() => import('./Stage'))
 const badges = {
   cardevo: CreditCard,
@@ -98,6 +102,9 @@ function App({ returning = false }: { returning?: boolean }) {
     [target, setTarget] = useState<District>(focus ?? 'b-crm'),
     [job, inspect] = useState(''),
     [module, setMod] = useState<Module>('queue')
+  const [step, scrub] = useState(0)
+  const [turn, rotate] = useState(0)
+  const reading = useMemo(() => focus && !xray ? probe(focus,step,en) : null,[focus,step,xray,en])
   const [reset, resetTo] = useState(0),
     [zoom, scale] = useState(1),
     [pathJob, follow] = useState('')
@@ -154,6 +161,8 @@ function App({ returning = false }: { returning?: boolean }) {
     const action = history.state?.bwDistrict ? 'replaceState' : 'pushState'
     history[action]({ ...history.state, bwDistrict: id }, '')
     setTarget(id)
+    scrub(0)
+    rotate(0)
     look(id)
     follow('')
     opening(false)
@@ -167,6 +176,8 @@ function App({ returning = false }: { returning?: boolean }) {
       const next = focusedDistrict()
       if (next === focus) return
       close()
+      scrub(0)
+      rotate(0)
       look(next)
       if (next) setTarget(next)
       vision(false)
@@ -502,6 +513,8 @@ function App({ returning = false }: { returning?: boolean }) {
             intro,
             reset,
             pathJob,
+            probe: reading?.progress ?? 0,
+            turn,
             movie,
             xray,
             motion,
@@ -588,12 +601,12 @@ function App({ returning = false }: { returning?: boolean }) {
             </Home>
             <i />
             <button className="fc-mark" onClick={() => open('map')}>
-              <Orbit /> Final Core
+              <Orbit /> {t('Projekty~Projects')}
             </button>
             <div className="fc-actions">
-              <a className="fc-express" href={path('/express/')}>
+              <a className="fc-express" href={path('/express/')} title={t('Kompetencje i projekty bez 3D~Skills and projects without 3D')}>
                 <Zap />
-                Recruiter Express
+                {t('Dla rekrutera~Recruiter Express')}
               </a>
               <i />
               {iconButton(
@@ -614,16 +627,16 @@ function App({ returning = false }: { returning?: boolean }) {
               <>
                 <button className="fc-brow" onClick={() => open('mission')}>
                   <i />
-                  {t('Rozdział 07~Chapter 07')} <em>/</em> Systems United
+                  ASTRA <em>/</em> {t('Rozdział 07~Chapter 07')}
                 </button>
                 <h1>
                   The Final
                   <br /> Core<span>.</span>
                 </h1>
                 <p>
-                  You’ve explored the systems.
+                  {t('Połącz sześć systemów i usuń awarię.~Connect six systems and fix an outage.')}
                   <br />
-                  Now make them work together.
+                  {t('Wybierz model, żeby go przetestować.~Pick a model to test it first.')}
                 </p>
               </>
             ) : (
@@ -655,7 +668,27 @@ function App({ returning = false }: { returning?: boolean }) {
                     <i style={{ width: aim.progress + '%' }} />
                   </div>
                 )}
-                <p>{desc}</p>
+                {!reading && <p>{desc}</p>}
+                {reading && focus && (
+                  <section className="fc-probe" style={{'--probe':siteFor(focus).color} as CSSProperties}
+                    aria-label={t('Symulacja projektu~Project simulation')}>
+                    <div className="fc-instrument">
+                      <label htmlFor="test-drive">{reading.label}</label>
+                      <strong>{reading.value}</strong>
+                    </div>
+                    <input type="range" min={0} max={reading.max} step={1} value={step}
+                      id="test-drive" aria-valuetext={reading.value} onChange={(e)=>scrub(e.target.valueAsNumber)}
+                      style={{'--done':reading.progress*100+'%'} as CSSProperties} />
+                    <output htmlFor="test-drive" aria-live="polite">
+                      {reading.href ? <a href={path(reading.href)}>{reading.result}</a> : <span key={reading.result}>{reading.result}</span>}
+                    </output>
+                    <div className="fc-dials">
+                      <button aria-label={t('Obróć w lewo~Rotate left')} onClick={()=>rotate(v=>v-Math.PI/4)}><RotateCcw/></button>
+                      <button aria-label={t('Obróć w prawo~Rotate right')} onClick={()=>rotate(v=>v+Math.PI/4)}><RotateCw/></button>
+                      <small>{t('Symulacja lokalna~Local simulation')}</small>
+                    </div>
+                  </section>
+                )}
                 {xray ? (
                   <button
                     className="fc-examine"
@@ -668,7 +701,7 @@ function App({ returning = false }: { returning?: boolean }) {
                     <ChevronRight />
                   </button>
                 ) : focus ? (
-                  <button className="fc-examine" onClick={() => open('queue')}>
+                  <button className="fc-examine fc-events" onClick={() => open('queue')}>
                     {t('Zdarzenia~Events')} · {ship(focus).length}
                     <ChevronRight />
                   </button>

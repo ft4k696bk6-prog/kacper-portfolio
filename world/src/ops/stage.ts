@@ -1,3 +1,4 @@
+import { profiles } from '../quality'
 import * as T from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { hologram } from './hologram'
@@ -453,6 +454,7 @@ export function stage(
     }
     if (!dirty && (state.still || now < deadline)) return
     if (dirty || w !== host.clientWidth || h !== host.clientHeight) {
+      canvas.dataset.profile = profiles[state.quality]
       w = host.clientWidth
       h = host.clientHeight
       const ratio =

@@ -1,3 +1,4 @@
+import { governor } from '../quality'
 import { useEffect, useRef, useState } from 'react'
 import * as T from 'three'
 import { makeVilla } from './villa'
@@ -145,9 +146,8 @@ function boot(el: HTMLDivElement, last: React.RefObject<Props>, error: () => voi
     })
   const s = new T.Scene(),
     camera = new T.PerspectiveCamera(36, 1, 0.08, 320)
-  const low = last.current.quality === 'performance',
-    ultra = last.current.quality === 'ultra',
-    automatic = last.current.quality === 'auto'
+  const budget = governor(canvas, last.current.quality)
+  const { low, ultra } = budget
   let mobile = innerWidth < 761 || innerHeight > innerWidth * 1.1
   renderer.toneMapping = T.ACESFilmicToneMapping
   renderer.toneMappingExposure = 1.05
@@ -166,6 +166,11 @@ function boot(el: HTMLDivElement, last: React.RefObject<Props>, error: () => voi
   shadow.normalBias = 0.021
   shadow.bias = -0.0002
   shadow.radius = 2
+  const terrace = low ? null : new T.PointLight(0xffc788, 0, 9, 2)
+  if (terrace) {
+    terrace.position.set(-2.2, 2.7, 2.55)
+    s.add(terrace)
+  }
   s.add(sun, sun.target, hemi)
   const skybox = sky(s)
   const site = makeDistrict(s, low)
@@ -203,8 +208,7 @@ function boot(el: HTMLDivElement, last: React.RefObject<Props>, error: () => voi
   let start = true,
     old: Props | undefined,
     ratio = 1,
-    drag = false,
-    steps = 0
+    drag = false
   function layout() {
     const w = el.clientWidth,
       h = el.clientHeight
@@ -214,7 +218,7 @@ function boot(el: HTMLDivElement, last: React.RefObject<Props>, error: () => voi
       W = w
       H = h
       sig = ''
-      ratio = low ? 0.83 : Math.min(Math.max(1.05, devicePixelRatio), ultra ? 2 : mobile ? 1.7 : 1.35)
+      ratio = budget.resize(W, H, mobile)
       renderer.setPixelRatio(ratio)
       renderer.setSize(W, H, false)
       dirty = true
@@ -328,14 +332,10 @@ function boot(el: HTMLDivElement, last: React.RefObject<Props>, error: () => voi
     const { frame: f, view, c, reset, weather, motion, paused } = p
     if (paused && !start) return
     if (!dirty && !motion) return
-    if (stamp > 0 && now - stamp < (dirty ? 15 : low ? 52 : mobile ? 40 : 32)) return
+    if (stamp > 0 && now - stamp < budget.interval) return
     const delta = stamp === 0 ? 0.016 : (now - stamp) / 1000,
       dt = clamp(delta, 0.001, 0.083)
-    if (automatic && stamp && delta > 0.092 && delta < 3 && ratio > 0.81 && ++steps > 5) {
-      ratio = Math.max(0.8, ratio * 0.82)
-      steps = 0
-      renderer.setPixelRatio(ratio)
-    }
+    budget.sample(delta * 1000, (px) => renderer.setPixelRatio(px))
     stamp = now
     if (motion) elapsed += dt
     const setup = [view, reset, mobile, p.cut].join(':')
@@ -393,18 +393,19 @@ function boot(el: HTMLDivElement, last: React.RefObject<Props>, error: () => voi
       (1 - T.MathUtils.smoothstep(Math.min(Math.abs(f.hour - 19.35), Math.abs(f.hour - 5)), 0.15, 2.4)) *
       (storm ? 0 : 1)
     const day = 1 - night
+    if (terrace) terrace.intensity = (night * 9 + dusk * 4) * (1 - black)
     const az = solarTime.azimuth,
       alt = 0.33 + solarTime.altitude * 0.84
     sun.target.position.set(view === 'industry' ? 35 : 0, 0, view === 'industry' ? -22 : 0)
     const dir = V(-sin(az) * cos(alt), sin(alt), cos(az + 0.25) * cos(alt)).normalize()
     sun.position.copy(dir).multiplyScalar(44).add(sun.target.position)
-    const flash = motion && storm && !f.online ? Math.max(0, cos(elapsed * 1.5)) ** 230 * 0.42 : 0
+    const flash = motion && storm && !f.online ? Math.max(0, cos(elapsed * 1.5)) ** 180 * 0.21 : 0
     sun.color.copy(C(0x9abafe)).lerp(C(0xffaa64), dusk).lerp(C(0xffefd7), day)
     sun.intensity = 0.28 + solarTime.cloud * day * (1.9 + f.sun * 0.58) + dusk * 0.46 + flash
     hemi.color.copy(C(0xbdd6ff)).lerp(C(0xffe6d3), dusk * 0.25)
     hemi.groundColor.set(0x7d867b)
     hemi.intensity = 0.46 + 0.68 * day + 0.07 * dusk + flash
-    s.environmentIntensity = 0.14 + 0.26 * day + 0.13 * dusk
+    s.environmentIntensity = 0.18 + 0.27 * day + 0.17 * dusk
     fog.color
       .copy(C(0x152440))
       .lerp(C(0x58729b), dusk)

@@ -32,3 +32,9 @@ Oba ekrany przedstawiają przykłady dostawców platform. Służą do porównani
 
 - Apple, [Get started with Wallet](https://developer.apple.com/wallet/get-started/), [przykład Store Card](https://developer.apple.com/wallet/images/screen-store-card-dark-medium_2x.png), zapisany w WebP jako `apple.webp`. © Apple Inc.
 - Google, [Customize loyalty passes](https://developers.google.com/wallet/retail/loyalty-cards/use-cases/pass-customization), [przykład Max Speed Rewards Gold](https://developers.google.com/static/wallet/images/passes/templates/card_customization_gold.png), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Jedyna modyfikacja to konwersja z PNG do WebP jako `google.webp`.
+
+## ASTRA • źródła modeli i podglądów
+
+- Kacper Bernecki, Sculta 3D. Model tabliczki NFC w pliku `/cardevo/sculta-nfc.glb` oraz jego render `src/card/terminal-preview.jpg` pochodzą z tego samego projektu. Animacja pokrywy i odczyt demonstracyjny powstają w aplikacji.
+- BMW X5 2018 (G05) © [BMW Car IT](https://github.com/bmwcarit/digital-car-3d/tree/6261f53b5ac63c6686039d106fbbbfb693339d72/G05), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Zachowano konwersję do GLB i dwa poziomy szczegółowości. Adaptacje obejmują oświetlenie, lakier, szkło, felgi, materiały wnętrza i animowane części. Pięć plików `/star/g05/studio-*.webp` to rendery tego modelu. Po otwarciu maski widać osłonę komory.
+- `/final/city.jpg` i `/final/mobile.jpg` to ujęcia aktualnej sceny w wersji dostępnej bez WebGL. Pozostałe elementy centrali powstają w kodzie z użyciem geometrii dzielnic.

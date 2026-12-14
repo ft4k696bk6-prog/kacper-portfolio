@@ -8,9 +8,9 @@ type Forge = ReturnType<typeof assembly>
 const V = T.Vector3,
   PI = Math.PI,
   clamp = T.MathUtils.clamp
-const marine = 0x304355,
-  red = 0xe54325,
-  iron = 0x4c5560,
+const marine = 0x394751,
+  red = 0xaa4934,
+  iron = 0x605e5a,
   anthracite = 0x191f24,
   ochre = 0xf7a444,
   frost = 0xd4e3ee,
@@ -273,15 +273,15 @@ export function harbour(
     engaged = stage === 2 || stage === 3 || stage === 5
   const camera = new T.PerspectiveCamera(35, 1, 0.085, 285)
   const make = assembly(scene, slow)
-  const sky = new T.HemisphereLight(0xfff9ea, 0x9ca5c3, 1.51)
+  const sky = new T.HemisphereLight(0xf4f5f2, 0x969184, 1.16)
   scene.add(sky)
-  scene.fog = new T.FogExp2(0x7e99a8, offshore ? 0.007 : 0.008)
-  scene.background = new T.Color(0x8c9dad)
-  const sun = new T.DirectionalLight(0xffd7a3, 3.23)
+  scene.fog = new T.FogExp2(0x929fa5, offshore ? 0.007 : 0.0075)
+  scene.background = new T.Color(0x9da8ad)
+  const sun = new T.DirectionalLight(0xffe3c2, 2.85)
   sun.position.set(-16, 37, 22)
   sun.target.position.set(0, 2, 2)
   scene.add(sun, sun.target)
-  const edge = new T.DirectionalLight(0xa6c6ff, 2)
+  const edge = new T.DirectionalLight(0xc8dced, 1.43)
   edge.position.set(17, 10, -16)
   scene.add(edge)
   if (!slow && !offshore) {

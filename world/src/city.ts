@@ -72,8 +72,11 @@ function skyline(scene: T.Scene, cpu: boolean) {
  float floors=step(.51,fract(p.y))*step(.27,fract(p.x));
  float light=step(.86,fac)*step(.5,hash(floor(p*.125)));
  vec3 tone=mix(vec3(.2,.48,.86),vec3(.81,.93,1.),hash(floor(p.yx*.37)));
+ tone=mix(tone,vec3(.98,.64,.34),.75*step(.77,hash(floor(p*.19))));
  float facade=1.-step(.4999,abs(local.y));
  float edge=smoothstep(.47,.5,max(abs(local.x),abs(local.z)));
+ float grazing=pow(1.-abs(dot(normal,normalize(vViewPosition))),3.);
+ outgoingLight+=vec3(.048,.078,.115)*grazing*facade;
  outgoingLight*=.45+.55*(local.y+.5);
  outgoingLight+=mix(.035*edge, floors*light*fac,facade)*tone;
  outgoingLight*=smoothstep(-26.,-3.,worldPos.y)*.86+.04;
@@ -167,6 +170,7 @@ export function city(scene: T.Scene, cpu: boolean) {
       const part = (r: number, y: number, w: number, h: number, d: number, c: number, lit = false) =>
         (lit ? strips : panels).add(x + Math.sin(a) * r, y, z + Math.cos(a) * r, w, h, d, c, a)
       part(5.36, -0.43, cpu ? 0.96 : 0.47, 0.44, 0.28, k % 4 ? gun : steel)
+      if (!cpu && k % 4 === 0) part(5.53, -.43, .072, .364, .044, 0xc98b57)
       part(5.18, -0.045, 0.04, 0.03, 0.19, black)
       if (k % 2 === 0) part(5.48, -0.42, 0.27, 0.12, 0.08, k % 8 ? ice : lime, true)
       part(4.3, -7.3, (cpu ? 0.62 : 0.28) + rand() * 0.45, 11.3, 0.42 + rand(), k % 3 ? gun : steel)

@@ -73,10 +73,8 @@ export const defaultView: View = {
   technical: false,
   inside: false,
 }
+export const champagne = '#b7a792'
 
-export const photoPath = (zone: string) =>
-  zone === 'engine'
-    ? '/star/brand/x5-engine.webp'
-    : zone === 'interior'
-      ? '/star/brand/x5-interior.webp'
-      : '/star/g05/rear.jpg'
+const renderViews = ['front', 'rear', 'wheels', 'engine', 'interior']
+export const photoPath = (zone: Part | 'wheels') =>
+  '/star/g05/studio-' + (renderViews.includes(zone) ? zone : 'front') + '.webp'

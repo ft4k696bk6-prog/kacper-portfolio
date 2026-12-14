@@ -475,7 +475,7 @@ export default function Drawer({ u }: { u: Session }) {
                 BMW Car IT · G05
               </a>{' '}
               ·{' '}
-              <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank">
+              <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">
                 CC BY 4.0
               </a>
             </details>

@@ -154,7 +154,7 @@ function batchHousing(owner: T.Group) {
     originals.forEach((g) => g.dispose())
   }
 }
-function handset(owner: T.Group, screen: T.Material, platform: Preview['platform']) {
+export function handset(owner: T.Group, screen: T.Material, platform: Preview['platform']) {
   const apple = platform === 'apple'
   const titanium = polish(0xcac9c4, 0.26),
     polished = polish(0xe4e4e6, 0.035)
@@ -233,6 +233,7 @@ function handset(owner: T.Group, screen: T.Material, platform: Preview['platform
     apple ? 2.285 : 1.84,
     0.286,
   )
+  batchHousing(owner)
 }
 
 // A small contact penumbra under the floating hardware. Analytical falloff
@@ -282,7 +283,6 @@ export function models(scene: T.Scene, initial: Preview) {
   }
   if (studio || onlyPhone) {
     handset(phone, texture(art!.screen), initial.platform)
-    batchHousing(phone)
     scene.add(phone)
   }
   const back = onlyPhone ? null : surface(gallery ? 930 : 760, gallery ? 577 : 990)

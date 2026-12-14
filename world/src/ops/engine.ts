@@ -39,6 +39,7 @@ export type Log = {
   detail: Bi
   level: 'ok' | 'warn' | 'error' | 'info'
   panel: Panel
+  messageId?: number
 }
 export type Game = {
   history?: Checkpoint[]
@@ -250,6 +251,7 @@ function emit(game: Game, panel: Panel, level: Log['level'], text: Bi, detail: B
     time: clock(game),
     panel,
     level,
+    ...(m ? { messageId: m.id } : {}),
     text: bi(prefix + text.pl, prefix + text.en),
     detail,
   })
@@ -370,8 +372,8 @@ function assign(game: Game, m: Message, worker: Staff) {
   m.owner = worker.id
   emit(game, 'team', 'ok', bi('Przydzielono opiekuna', 'Owner assigned'), bi(worker.name, worker.name), m)
 }
-function draft(m: Message): Line[] {
-  return m.intent === 'website'
+export function quoteDraft(intent: Exclude<Intent, 'support'>): Line[] {
+  return intent === 'website'
     ? [
         { name: 'UX / UI', qty: 1, price: 1800 },
         { name: 'Frontend', qty: 1, price: 3000 },
@@ -490,7 +492,7 @@ function advance(game: Game, m: Message) {
   }
   if (m.stage === 'task' && !connect(game, m, 'task', 'offer')) return
   if (!m.quote) {
-    m.quote = { lines: draft(m), approved: false }
+    m.quote = { lines: quoteDraft(m.intent === 'website' ? 'website' : 'automation'), approved: false }
     const value = total(m.quote.lines) + ' PLN'
     emit(game, 'offers', 'info', bi('Szkic oferty', 'Quote drafted'), bi(value, value), m)
   }

@@ -54,7 +54,7 @@ function expose(hdr: T.DataTexture) {
       for (let k = 0; k < 3; k++) {
         const i = (y * w + x) * 4 + k
         luminance[i] = toHalfFloat(
-          fromHalfFloat(luminance[i]) * flag + flux * (k === 0 ? 0.97 : k === 1 ? 0.99 : 1),
+          fromHalfFloat(luminance[i]) * flag + flux * (k === 0 ? 1 : k === 1 ? 0.964 : 0.912),
         )
       }
     }
@@ -72,7 +72,7 @@ export function studioRig(scene: T.Scene, ready: () => void, refresh: () => void
       expose(hdr)
       hdr.mapping = T.EquirectangularReflectionMapping
       scene.environment = hdr
-      scene.environmentIntensity = 0.72
+      scene.environmentIntensity = 0.84
     })
     .catch(() => { /* Keep the fallback lights when the probe is unavailable. */ })
     .finally(() => {
@@ -103,7 +103,7 @@ export function studioRig(scene: T.Scene, ready: () => void, refresh: () => void
          float u=.952+a*.159155+.148*sin(2.*a);
          float v=.501+asin(d.y)*.782;
          vec3 col=texture2D(pano,vec2(u,max(.035,v))).rgb;
-         col*=vec3(.30,.345,.39)*smoothstep(-.25,.45,v);
+         col*=vec3(.35,.34,.335)*smoothstep(-.25,.45,v);
          gl_FragColor=vec4(col+vec3(.002,.003,.004),1.);
          #include <tonemapping_fragment>
          #include <colorspace_fragment>

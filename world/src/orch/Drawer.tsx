@@ -46,7 +46,7 @@ import {
 } from './engine'
 import { steps, type Session } from './session'
 import { Sheet } from './Sheet'
-import Evidence, { layers } from './Evidence'
+import Evidence, { layers } from './Evidence.tsx'
 const Row = ({ label, v }: { label: string; v: ReactNode }) => (
   <div className="oa-info">
     <span>{label}</span>

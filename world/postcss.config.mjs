@@ -1,6 +1,7 @@
 // Each original scene assumed it owned the document. Dynamic CSS stays cached
 // after an import, so scope selectors without raising their specificity.
 const shared = {
+  'experiment.css': ['grid', 'orch'],
   'card/district.css': ['card', 'grid', 'orch', 'star'],
   'card/graph.css': ['card','star'],
   'museum/overview.css': ['technical'],

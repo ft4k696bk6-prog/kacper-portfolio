@@ -1,3 +1,4 @@
+import { resolveQuality } from './quality'
 import * as T from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { rig } from './camera'
@@ -74,10 +75,10 @@ function createCity() {
     room.dispose()
     scene.environment = env.texture
   }
-  const fog = new T.FogExp2(0x415b72, 0.013)
+  const fog = new T.FogExp2(0x425974, 0.0118)
   scene.fog = fog
   scene.background = fog.color
-  const sun = new T.DirectionalLight(0xe4f6ff, 2.4)
+  const sun = new T.DirectionalLight(0xffeddb, 2.57)
   sun.position.set(12, 21, 5)
   const rim = new T.DirectionalLight(0x7dc7ff, 2.6)
   rim.position.set(-5, 3, -7)
@@ -176,20 +177,9 @@ function createCity() {
     if (!state.still) time += dt
     if (quality !== state.quality) {
       quality = state.quality
-      scale =
-        quality === 'Ultra'
-          ? Math.min(devicePixelRatio, 2)
-          : quality === 'Performance'
-            ? cpu
-              ? 0.5
-              : 0.65
-            : quality === 'Auto'
-              ? cpu
-                ? 0.68
-                : navigator.hardwareConcurrency <= 4
-                  ? 0.9
-                  : Math.min(devicePixelRatio, 1.3)
-              : 1
+      const profile = resolveQuality(quality)
+      canvas.dataset.profile = profile
+      scale = cpu ? 0.68 : profile === 'Performance' ? 0.83 : Math.min(devicePixelRatio, profile === 'Ultra' ? 2 : 1.4)
       w = 0
     }
     if (w !== innerWidth || h !== innerHeight) {

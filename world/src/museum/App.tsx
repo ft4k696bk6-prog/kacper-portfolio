@@ -67,14 +67,14 @@ import {
   type Tech,
   type Project,
 } from './registry'
-import type { LabFrame } from './Lab'
+import type { LabFrame } from './Lab.tsx'
 import type { Mode } from './Scene'
 import '../fonts.css'
 import '@fontsource/ibm-plex-mono/latin-500.css'
 import '@fontsource/ibm-plex-mono/latin-ext-500.css'
 import './museum.css'
 const Scene = lazy(() => import('./Scene'))
-const Lab = lazy(() => import('./Lab'))
+const Lab = lazy(() => import('./Lab.tsx'))
 const gallery = projects.filter((p) => p.images.length)
 const lessons = {
   code: ['Code Observatory', CodeXml, 'Uruchom kod rozdziałów~Run chapter code'],

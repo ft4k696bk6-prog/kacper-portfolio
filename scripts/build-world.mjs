@@ -14,7 +14,9 @@ const generated = path => path.startsWith('assets/') || path === 'assets' ||
   ['index.html','pass.html','robots.txt','sitemap.xml'].includes(path) || path.endsWith('/index.html')
 
 await rm('world/business/src', {recursive:true, force:true})
-await cp('src', 'world/business/src', {recursive:true})
+// The generated frontend mirror is also visible to Vitest after a local build.
+// Keep source tests at their original paths, relative to the repository docs.
+await cp('src', 'world/business/src', {recursive:true, filter: path => !/\.test\.tsx?$/.test(path)})
 await rm('world/public', {recursive:true, force:true})
 await cp('public', 'world/public', {
   recursive:true,

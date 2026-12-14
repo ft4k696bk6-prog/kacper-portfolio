@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { Focus, RotateCcw } from 'lucide-react'
+import { ChevronDown, Focus, RotateCcw } from 'lucide-react'
 import * as T from 'three'
 import { studioRig, brushedReflection } from './studio'
 import { makeCenter, bays, arrival } from './center'
 import { createVehicle } from './vehicle'
-import { photoPath, local, zones, type View } from './shared'
+import { champagne, photoPath, local, zones, type View } from './shared'
 import { lots, parts, type Game, type Part } from './engine'
+import { governor } from '../quality'
 type Zone = Part | 'wheels'
 type Props = {
   map: boolean
@@ -20,7 +21,7 @@ type Props = {
   garage: boolean
   view: View
   part: Part
-  engineDetail: () => void
+  still: Part | 'wheels'
   pick: (zone: Zone) => void
 }
 type V3 = [number, number, number]
@@ -43,6 +44,8 @@ const inspection: Record<Part, [number, number, V3, number]> = {
   engine: [-1.11, 0.7, [-1.55, 1.06, 0], 0.63],
 }
 const { sin, cos, PI } = Math
+const wheelShot: [number, number, V3, number] = [-0.32, 0.19, [-1.52, 0.48, 0.76], 0.34]
+const glazingShot: [number, number, V3, number] = [-0.66, 0.39, [-0.39, 1.37, 0.19], 0.55]
 function platform(s: T.Scene, low: boolean, redraw: () => void) {
   const disk = document.createElement('canvas'),
     size = low ? 512 : 1024
@@ -51,9 +54,9 @@ function platform(s: T.Scene, low: boolean, redraw: () => void) {
     r = size / 2
   c.translate(r, r)
   const grad = c.createLinearGradient(-r, 0, r, r)
-  grad.addColorStop(0, '#1c2026')
-  grad.addColorStop(0.35, '#2b2d32')
-  grad.addColorStop(1, '#22252a')
+  grad.addColorStop(0, '#23201c')
+  grad.addColorStop(0.35, '#34312c')
+  grad.addColorStop(1, '#25262a')
   c.fillStyle = grad
   c.fillRect(-r, -r, size, size)
   for (let i = 0; i < 1300; i++) {
@@ -65,7 +68,7 @@ function platform(s: T.Scene, low: boolean, redraw: () => void) {
   }
   for (let i = 0; i < 120; i++) {
     c.rotate(PI / 60)
-    c.fillStyle = i % 10 ? '#979ea5' : '#e52d27'
+    c.fillStyle = i % 10 ? '#8f8b81' : '#cbb297'
     c.fillRect(0, r * 0.946, i % 10 ? 1 : 3, r * (i % 10 ? 0.01 : 0.018))
     if (i % 10 === 0) {
       c.fillStyle = '#111418'
@@ -74,17 +77,22 @@ function platform(s: T.Scene, low: boolean, redraw: () => void) {
   }
   const surface = new T.CanvasTexture(disk)
   surface.colorSpace = T.SRGBColorSpace
-  const gray = new T.MeshStandardMaterial({ color: 0x15171d, roughness: 0.36, metalness: 0.64 })
-  const silver = new T.MeshStandardMaterial({ color: 0x67696d, roughness: 0.36, metalness: 0.75 })
-  const led = new T.MeshBasicMaterial({ color: 0xf52822 })
+  const gray = new T.MeshStandardMaterial({ color: 0x242323, roughness: 0.39, metalness: 0.55 })
+  const silver = new T.MeshStandardMaterial({ color: 0x89847a, roughness: 0.32, metalness: 0.76 })
+  const inlay = new T.MeshStandardMaterial({ color: 0xc3a88a, roughness: 0.28, metalness: 0.74 })
   const make = (geo: T.BufferGeometry, mat: T.Material, y: number) => {
     const mesh = new T.Mesh(geo, mat)
     mesh.position.y = y
     s.add(mesh)
     return mesh
   }
-  make(new T.CylinderGeometry(3.54, 3.55, 0.18, 96), gray, -0.1)
-  make(new T.CylinderGeometry(3.535, 3.555, 0.035, 96), silver, -0.026)
+  // Lathe a shallow metal chamfer. The edge catches grazing studio light as the user orbits.
+  const profile = [
+    [0, -0.2], [3.48, -0.2], [3.53, -0.17], [3.55, -0.115],
+    [3.55, -0.055], [3.543, -0.025], [3.525, -0.007], [3.505, -0.001],
+  ].map(([x, y]) => new T.Vector2(x, y))
+  make(new T.LatheGeometry(profile, low ? 56 : 112), gray, 0)
+  make(new T.CylinderGeometry(3.534, 3.549, 0.015, low ? 56 : 112, 1, true), silver, -0.024)
   const face = make(
     new T.CircleGeometry(3.52, 96),
     new T.MeshStandardMaterial({ color: 0x818389, roughness: 0.41, metalness: 0.54, map: surface }),
@@ -93,7 +101,7 @@ function platform(s: T.Scene, low: boolean, redraw: () => void) {
   face.rotation.x = -PI / 2
   for (const radius of [3.26, 3.3, 3.45, 3.515])
     make(new T.TorusGeometry(radius, 0.006, 5, 96), silver, 0).rotation.x = PI / 2
-  const strips = new T.InstancedMesh(new T.BoxGeometry(0.27, 0.032, 0.016), led, 32)
+  const strips = new T.InstancedMesh(new T.BoxGeometry(0.27, 0.022, 0.012), inlay, 32)
   const m = new T.Matrix4()
   for (let i = 0; i < 32; i++) {
     const a = (PI * i) / 16
@@ -166,11 +174,12 @@ export default function Garage(props: Props) {
       canvas = el.querySelector('canvas')!,
       pins = [...el.querySelectorAll<HTMLButtonElement>('.sc-pin')]
     const markers = [...el.querySelectorAll<HTMLButtonElement>('.sc-bay')]
-    const low = quality === 'performance',
+    const renderProfile = governor(canvas, quality),
+      { low, ultra, interval } = renderProfile,
       mobile = innerWidth < 760
-    if (
-      !canvas.getContext('webgl2', { alpha: false, antialias: !low, powerPreference: 'high-performance' })
-    ) {
+    const powerPreference = low ? 'low-power' : 'high-performance'
+    const context = canvas.getContext('webgl2', { alpha: false, antialias: !low, powerPreference })
+    if (!context) {
       props.fallback(true)
       switchToImage(true)
       return
@@ -178,12 +187,19 @@ export default function Garage(props: Props) {
     delete canvas.dataset.ready
     props.fallback(false)
     switchToImage(false)
-    const renderer = new T.WebGLRenderer({ canvas, antialias: !low, alpha: false })
+    let renderer: T.WebGLRenderer
+    try {
+      renderer = new T.WebGLRenderer({ canvas, context })
+    } catch {
+      props.fallback(true)
+      switchToImage(true)
+      return
+    }
     renderer.toneMapping = T.ACESFilmicToneMapping
-    renderer.toneMappingExposure = 1.05
+    renderer.toneMappingExposure = 1.11
     const scene = new T.Scene(),
       camera = new T.PerspectiveCamera(mobile ? 47 : 30, 1, 0.04, 140)
-    scene.background = new T.Color('#141619')
+    scene.background = new T.Color('#17191c')
     let carReady = false,
       lightReady = false
     const car = createVehicle(
@@ -197,6 +213,8 @@ export default function Garage(props: Props) {
         props.fallback(true)
         switchToImage(true)
       },
+      false,
+      low,
     )
     scene.add(car.root)
     const floor = platform(scene, low, () => {
@@ -205,12 +223,12 @@ export default function Garage(props: Props) {
     let center: ReturnType<typeof makeCenter> | undefined,
       doors: ReturnType<typeof arrival> | undefined,
       reveal = 0
-    const hemi = new T.HemisphereLight(0xcddfff, 0x93929a, 0.32)
+    const hemi = new T.HemisphereLight(0xe4ecfa, 0xa39a8b, 0.42)
     scene.add(hemi)
     for (const [x, y, z, color, intensity] of [
-      [-5, 6, 3, 0xfffcf8, 0.91],
-      [3, 4, -3, 0xdbeeff, 1.14],
-      [1, 1, 6, 0xc3d6ff, 0.22],
+      [-5, 6, 3, 0xffe6ca, 1.16],
+      [3, 4, -3, 0xd5e6fc, 1.38],
+      [1, 1, 6, 0xe9eff5, 0.34],
     ]) {
       const light = new T.DirectionalLight(color, intensity)
       light.position.set(x, y, z)
@@ -233,7 +251,6 @@ export default function Garage(props: Props) {
     canvas.addEventListener('webglcontextrestored', onRestored)
     let alive = true,
       dirty = true,
-      still = 0,
       frame = 0,
       lastDraw = 0,
       w = 0,
@@ -242,10 +259,6 @@ export default function Garage(props: Props) {
       oy = 0,
       stageW = 0,
       stageH = 0
-    let pixel = Math.min(
-      Math.max(quality === 'ultra' ? 1.66 : 1.2, devicePixelRatio),
-      low ? 0.85 : quality === 'ultra' ? 2 : mobile ? 1.86 : 1.45,
-    )
     const releaseStudio = studioRig(
       scene,
       () => {
@@ -256,7 +269,7 @@ export default function Garage(props: Props) {
         dirty = true
       },
     )
-    const mirror = quality === 'ultra' || (!low && !mobile) ? brushedReflection(scene, renderer) : null
+    const mirror = ultra ? brushedReflection(scene, renderer) : null
     let preset = Math.max(0, shot)
     moveShot.current = (i) => {
       preset = i
@@ -297,7 +310,7 @@ export default function Garage(props: Props) {
         'px;top:' +
         -oy +
         'px;pointer-events:none'
-      renderer.setPixelRatio(pixel)
+      renderer.setPixelRatio(renderProfile.resize(w, h, mobile))
       renderer.setSize(w, h, false)
       const middle = ox + stageW / 2,
         cy = oy + stageH / 2
@@ -382,11 +395,13 @@ export default function Garage(props: Props) {
     const types = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'] as const
     for (const type of types) el.addEventListener(type, pointer)
     function wheel(ev: WheelEvent) {
+      if (ev.target !== el) return
       ev.preventDefault()
       stop()
       zoom(Math.exp(ev.deltaY * 0.001))
     }
     function keyboard(ev: KeyboardEvent) {
+      if (ev.target !== el) return
       if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', '+', '-', 'Home'].includes(ev.key)) return
       ev.preventDefault()
       stop()
@@ -423,6 +438,7 @@ export default function Garage(props: Props) {
         garage && view.explode,
         garage && preset % 2 && view.doors,
         garage && preset % 2 && view.hood,
+        garage && preset,
         stageH < 325,
       ].join('.')
       if (key !== setup) {
@@ -444,14 +460,15 @@ export default function Garage(props: Props) {
           : view.doors
             ? 1
             : 0.844
+        const detail = garage && !view.explode ? (preset === 4 ? wheelShot : preset === 5 ? glazingShot : null) : null
         const [angle, tilt, loc, k] = cfg.map
           ? [0, 1.14, [0, 0.78, 0] as V3, 1]
           : inspect
             ? inspection[part]
             : garage && view.inside
               ? inspection.interior
-              : ([
-                  garage ? [-0.871, -PI / 2, 0, PI / 2][preset] : -0.871,
+              : detail ?? ([
+                  garage ? ([-0.871, -PI / 2, 0, PI / 2][preset] ?? -0.871) : -0.871,
                   garage && preset ? 0.085 : 0.113,
                   [0, garage && view.explode ? 1.18 : 0.769, 0] as V3,
                   garage && view.explode ? 1.44 : garage && preset % 2 ? axialZoom : 1,
@@ -489,21 +506,9 @@ export default function Garage(props: Props) {
       }
       if (!dirty && !walk) return
       const dt = Math.max(0.001, Math.min(0.08, (now - lastDraw) / 1000))
-      if (lastDraw && now - lastDraw < (low ? 32 : 14)) return
-      if (
-        quality === 'auto' &&
-        lastDraw &&
-        still > 1 &&
-        still < 10 &&
-        dt > 0.057 &&
-        pixel > 0.92 &&
-        still % 4 === 0
-      ) {
-        pixel = Math.max(0.9, pixel * 0.85)
-        layout()
-      }
+      if (lastDraw && now - lastDraw < interval) return
+      if (lastDraw) renderProfile.sample(now - lastDraw, (dpr) => renderer.setPixelRatio(dpr))
       lastDraw = now
-      still = dirty ? still + 1 : 0
       const k = motion ? 1 - Math.exp(-dt * 8.9) : 1
       const move = (v: number, to: number) => (Math.abs(v - to) < 0.001 ? to : v + (to - v) * k)
       if (walk && reveal > 0.86) Ty += dt * 0.169
@@ -520,7 +525,7 @@ export default function Garage(props: Props) {
       b = move(b, tb)
       o = move(o, to)
       car.update({
-        paint: view.paint || lots[g.lot].color,
+        paint: view.paint || (garage ? champagne : lots[g.lot].color),
         technical: garage && view.technical,
         lights: view.lights,
         explode: e,
@@ -552,7 +557,7 @@ export default function Garage(props: Props) {
         focus,
         natural &&
           !(garage && view.technical) &&
-          (quality === 'ultra' || !motion || (yaw === Ty && d === Td && pitch === Tp) || dt < 0.034),
+          (!motion || (yaw === Ty && d === Td && pitch === Tp) || dt < 0.034),
       )
       renderer.render(scene, camera)
       if (!canvas.dataset.ready) canvas.dataset.ready = 'true'
@@ -635,10 +640,7 @@ export default function Garage(props: Props) {
   useEffect(() => {
     if (garage) moveShot.current(0)
   }, [garage])
-  const photo =
-    (inspecting || garage) && ['engine', 'rear', 'interior'].includes(part)
-      ? photoPath(part)
-      : '/star/showroom.jpg'
+  const photo = photoPath(garage ? props.still : inspecting ? part : 'front')
   return (
     <div
       ref={dom}
@@ -649,26 +651,24 @@ export default function Garage(props: Props) {
       <canvas aria-hidden="true" />
       {fallback ? (
         <>
-          <img src={photo} alt="BMW X5" />
+          <img src={photo} alt={'BMW X5 G05 · ' + zones(en)[garage ? props.still : inspecting ? part : 'front']} />
           <small>{t('Widok zastępczy · WebGL niedostępny', 'Still view · WebGL unavailable')}</small>
         </>
       ) : (
         <>
           {garage && !props.view.inside && !props.view.explode && (
-            <div className="sc-shots" role="group" aria-label={t('Ujęcie', 'Camera')}>
-              {['3/4', t('Przód', 'Front'), t('Bok', 'Side'), t('Tył', 'Rear')].map((s, i) => (
-                <button type="button" key={i} aria-pressed={shot === i} onClick={() => moveShot.current(i)}>
-                  {s}
-                </button>
-              ))}
-            </div>
-          )}
-          {((inspecting && part === 'engine') ||
-            (garage && props.view.hood && !props.view.explode && !props.view.inside)) && (
-            <button className="sc-motor" onClick={props.engineDetail}>
-              <img src={photoPath('engine')} alt="" />
-              {t('Silnik · archiwum', 'Engine · archive')}
-            </button>
+            <label className="sc-viewfinder">
+              <span>{t('Ujęcie', 'Camera')}</span>
+              <span className="sc-viewfinder-field">
+                <select aria-label={t('Ujęcie', 'Camera')} value={shot} onChange={(e) => moveShot.current(Number(e.target.value))}>
+                  <option value={-1} disabled>{t('Swobodne', 'Free orbit')}</option>
+                  {[t('¾ · nadwozie', '¾ · body'), t('Przód · światła', 'Front · lights'),
+                    t('Bok', 'Side'), t('Tył', 'Rear'), t('Felga i hamulec', 'Wheel and brake'),
+                    t('Szyby', 'Glazing')].map((s, i) => <option value={i} key={i}>{s}</option>)}
+                </select>
+                <ChevronDown size={14} aria-hidden="true" />
+              </span>
+            </label>
           )}
           <button
             className="sc-reset"

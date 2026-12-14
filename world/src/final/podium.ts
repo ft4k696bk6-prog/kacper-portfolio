@@ -2,7 +2,7 @@ import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { dispose } from '../museum/exhibit'
 const tau = 2 * Math.PI
-const steel = new T.Color('#59697b')
+const steel = new T.Color('#827e72')
 function disk(r: number, inside: number, y: number, w: number, start = 0, len = tau, segs = 92) {
   // Turned titanium profiles with an actual front, back and shooting bevel.
   const profile = [
@@ -54,9 +54,17 @@ export function pedestal(low: boolean) {
     const a = (i / 88) * tau
     inset.push(disk(1.835, i % 4 === 0 ? 1.751 : 1.777, 0.004, 0.05, a, 0.012, 1))
   }
-  combine(group, dark, flat('#111c28', 0.76, 0.37))
-  combine(group, satin, flat('#6c7983', 0.76, 0.32))
-  combine(group, inset, flat('#1c2b37', 0.52, 0.38))
+  // A machined skirt under each instrument, with a second recessed collar.
+  if (!low) {
+    for (let i=0; i<56; i++) {
+      const a=i*tau/56
+      satin.push(disk(1.931,1.844,-0.51,0.82,a,0.026,2))
+    }
+    satin.push(disk(1.961,1.88,-1.31,0.06), disk(1.953,1.77,-1.59,0.08))
+  }
+  combine(group, dark, flat('#171e24', 0.66, 0.32))
+  combine(group, satin, flat('#ab9c89', 0.83, 0.25))
+  combine(group, inset, flat('#28373e', 0.63, 0.265))
   const bars = new T.MeshBasicMaterial({ color: 0xffffff, toneMapped: false })
   combine(group, emit, bars)
   const lines = mergeGeometries([ring(1.65, 0.022), ring(1.935, -0.07), ring(1.975, -0.47)])

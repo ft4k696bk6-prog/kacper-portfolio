@@ -44,6 +44,7 @@ import {
   Hand,
   LockKeyhole,
   ChartNoAxesCombined,
+  Nfc,
 } from 'lucide-react'
 import QR from 'qrcode'
 import '../fonts.css'
@@ -53,12 +54,14 @@ import './district.css'
 import { isAudioEnabled, tone, toggleAudio } from '../sound'
 import { canPrefetch, travel, experiencePath } from '../routes'
 import { read, write } from '../data'
+import { resolveQuality } from '../quality'
 import { seq } from '../ops/shared'
 import { createGame, reduce, type Game, type Wallet, type Program } from './engine'
 import { useEarly, WalletSwitch, walletName, type Task, type Text } from './Early'
 import { later } from './Later'
 import { explore, missions, Project, type Area } from './Explore'
 import { gallery } from './gallery'
+import { Terminal } from './Terminal'
 
 const City = lazy(() => import('./City')),
   Product = lazy(() => import('./Product')),
@@ -159,11 +162,13 @@ function Sheet({
   node,
   close,
   en,
+  bench,
 }: {
   title: string
   node: ReactNode
   close: () => void
   en: boolean
+  bench?: boolean
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   useLayoutEffect(() => {
@@ -174,6 +179,7 @@ function Sheet({
   return (
     <dialog
       ref={ref}
+      className={bench ? "cd-bench-dialog" : undefined}
       aria-label={title}
       onCancel={close}
       onPointerDown={(e) => {
@@ -197,10 +203,12 @@ function App() {
   const [g, send] = useReducer(reduce, null, restore)
   const [en, lang] = useState(!read('pl', true)),
     [quality, level] = useState(read('quality', 'Auto') as string)
+  const activeProfile = resolveQuality(quality)
   const [motion, animate] = useState(!read('still', matchMedia('(prefers-reduced-motion: reduce)').matches))
   const [sound, audio] = useState(isAudioEnabled),
     [haptic, vibe] = useState(read('crm.vibrate', false))
-  const [sheet, show] = useState<{ title: string; node: ReactNode; id: number } | null>(null)
+  const [sheet, show] = useState<{ title: string; node: ReactNode; id: number; bench?: boolean } | null>(null)
+  const sceneMotion = motion && !sheet?.bench
   const sheetId = useRef(0)
   const [step, stage] = useState(Math.max(0, Math.min(4, read('cd.step', 0))))
   const [wallet, change] = useState<Wallet>(read('cd.wallet', 'apple'))
@@ -226,8 +234,8 @@ function App() {
   const counter = area === 'play' && !intro && (m === 2 || m === 3 || m === 7)
   const finish = m === 8
   const last = useRef(g.last.seq)
-  function detail(title: string, node: ReactNode) {
-    show({ title, node, id: ++sheetId.current })
+  function detail(title: string, node: ReactNode, bench?: boolean) {
+    show({ title, node, id: ++sheetId.current, bench })
     tone(325, 0.1)
   }
   const close = () => show(null)
@@ -294,7 +302,7 @@ function App() {
     dev,
     setDev: (d: boolean) => go(d ? 'dev' : 'play'),
     motion,
-    quality: quality.toLowerCase(),
+    quality: activeProfile.toLowerCase(),
   }
   const extra = explore(p, area, index, pick, go, reset)
   const laterTask = later(p)
@@ -559,8 +567,8 @@ function App() {
     amount: 0,
     code: 'DEMO',
     en,
-    motion,
-    quality: quality.toLowerCase(),
+    motion: sceneMotion,
+    quality: activeProfile.toLowerCase(),
   }
   function scene() {
     if (intro)
@@ -584,8 +592,8 @@ function App() {
             pick(k)
             extra.inspect(k)
           }}
-          motion={motion}
-          quality={quality}
+          motion={sceneMotion}
+          quality={activeProfile}
         />
       )
     if (area === 'gallery')
@@ -622,7 +630,7 @@ function App() {
               area === 'map' ? 'map' : m === 5 ? 'radius' : m === 6 ? 'updates' : m === 8 ? 'final' : 'map'
             }
             en={en}
-            motion={motion}
+            motion={sceneMotion}
             quality={product.quality}
             onCafe={() => {
               if (area === 'map') go('play')
@@ -708,6 +716,9 @@ function App() {
         )}
       </>
     )
+  }
+  function openTerminal() {
+    detail(t('Tabliczka Cardevo NFC', 'Cardevo NFC display'), <Terminal en={en} still={!motion} quality={activeProfile} />, true)
   }
   const project = () => detail(t('O projekcie', 'About Cardevo'), <Project t={t} go={go} />)
   const nav = [
@@ -867,6 +878,11 @@ function App() {
             {task.action}
           </button>
         </div>
+        {(area === 'lab' || (play && m === 2)) && (
+          <button type="button" className="cd-bench-entry" onClick={openTerminal}>
+            <Nfc /> {t('Sprawdź tabliczkę NFC', 'Try the NFC display')}
+          </button>
+        )}
       </section>
       <nav className="cd-nav" aria-label={t('Nawigacja', 'Navigation')}>
         {nav.map(([Icon, label, run, id]) => (

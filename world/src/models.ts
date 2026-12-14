@@ -39,6 +39,7 @@ class Assembly {
     ;(light ? this.lit : this.solid).push(a)
   }
   box(c: number, p: XYZ, w: number, h: number, d: number, r = 0, light = false, rot?: XYZ) {
+    if (!r && !light && Math.min(w,h,d) >= .16 && Math.max(w,h,d) > .72) r = .032
     this.put(r ? new RoundedBoxGeometry(w, h, d, 1, r) : new T.BoxGeometry(w, h, d), c, p, light, rot)
   }
   disc(c: number, p: XYZ, r: number, h: number, light = false, n = 40, rot?: XYZ, top = r) {

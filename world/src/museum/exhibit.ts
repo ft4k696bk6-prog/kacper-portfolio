@@ -1,12 +1,13 @@
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { tx, type Project } from './registry'
-import type { LabFrame } from './Lab'
+import type { LabFrame } from './Lab.tsx'
 
 export function dispose(group: T.Object3D) {
   const resources = new Set<{ dispose: () => void }>()
   group.traverse((o) => {
     if (o instanceof T.Mesh || o instanceof T.Line || o instanceof T.Points) {
+      if (o instanceof T.InstancedMesh) resources.add(o)
       resources.add(o.geometry)
       for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
         resources.add(m)
@@ -26,10 +27,16 @@ export function env() {
     c.fillStyle = color
     c.fillRect(x, y, w, h)
   }
-  stripe('#212933', 0, 0, 1024, 512)
+  const sky=c.createLinearGradient(0,0,0,512)
+  for(const [p,ink] of [[0,'#e5e9ef'],[.32,'#354956'],[.5,'#0e171c'],[.62,'#667276'],[1,'#0a1117']] as const)
+    sky.addColorStop(p,ink)
+  c.fillStyle=sky
+  c.fillRect(0,0,1024,512)
+  stripe('#ffdbb0', 828, 132, 118, 135)
+  stripe('#9dcfe5', 55, 134, 83, 153)
   stripe('#c4ced0', 0, 0, 1024, 154)
   stripe('#fcfbf2', 260, 55, 644, 89)
-  stripe('#777e83', 0, 288, 1024, 220)
+  stripe('#4d565d', 0, 288, 1024, 18)
   for (let i = 0; i < 18; i++) stripe(i % 3 ? '#d8e6e9' : '#fbeedb', i * 57, 165, i % 3 ? 5 : 34, 106)
   stripe('#e3d6c1', 0, 278, 1024, 5)
   stripe('#0e191d', 0, 307, 1024, 26)
@@ -149,9 +156,18 @@ export function panelStack(p: Project, en: boolean) {
     rect(o, 4.14, 0.272, 2.57, 0, 0, 0, plate)
     rect(o, 3.98, 0.058, 2.39, 0, 0.154, 0, mat('#1a2a31'))
     rect(o, 3.61, 0.045, 2.23, 0, 0.202, 0, mat('#233d41'))
-    for (const d of [-1, 1]) {
-      rect(o, 0.06, 0.12, 2.31, 1.98 * d, 0.105, 0, light('#88ffe2'))
-      for (let k = 0; k < 8; k++) rect(o, 0.07, 0.17, 0.028, d * (1.14 + k * 0.096), 0, 1.294, mat('#172124'))
+    const vents = new T.InstancedMesh(new RoundedBoxGeometry(.069,.17,.028,1,.012), mat('#142027'), 16)
+    const studs = new T.InstancedMesh(new T.CylinderGeometry(.036,.045,.04,10), mat('#ce9668', .78, .23), 4)
+    const edge = light('#6abcae')
+    o.userData.edge = edge
+    o.add(vents, studs)
+    const matrix = new T.Matrix4()
+    for (const [side, d] of [-1, 1].entries()) {
+      rect(o, 0.06, 0.12, 2.31, 1.98 * d, 0.105, 0, edge)
+      for (let k = 0; k < 8; k++)
+        vents.setMatrixAt(8 * side + k, matrix.makeTranslation(d * (1.14 + k * .096), 0, 1.294))
+      for (let k = 0; k < 2; k++)
+        studs.setMatrixAt(2 * side + k, matrix.makeTranslation(d * 1.87, .195, k ? 1.07 : -1.07))
     }
     const a = caption('0' + (i + 1) + '   /   ' + tx(l.title, en).toUpperCase(), ' ', 1.94, 0.229)
     a.position.set(0, 0, 1.295)
@@ -173,7 +189,9 @@ export function panelStack(p: Project, en: boolean) {
     group,
     layers,
     update: (t: number, f: number, active: number) => {
-      layers.forEach((g, i) => (g.position.z = active === i ? 0.36 : 0))
+      layers.forEach((g, i) => {
+        g.userData.edge.color.setHex(i === active ? 0xffc686 : 0x5cae9e)
+      })
       beams.forEach((rod, i) => {
         const a = layers[i],
           b = layers[i + 1]

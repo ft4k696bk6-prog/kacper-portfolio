@@ -1,3 +1,7 @@
+import { Experiment } from '../Experiment'
+import { useState, useMemo } from 'react'
+import { FlaskConical } from 'lucide-react'
+import { compareRoof } from './experiment'
 import { experiencePath } from '../routes'
 import { lazy, Suspense } from 'react'
 import {
@@ -42,6 +46,10 @@ import { weatherIcons } from './Panels'
 const Scene = lazy(() => import('./Scene'))
 const Vision = lazy(() => import('./Vision').then((m) => ({ default: m.Vision })))
 const Drawer = lazy(() => import('./Drawer'))
+const roofNumbers = {
+  pl: new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 2 }),
+  en: new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }),
+}
 function App() {
   const u = useSession()
   const {
@@ -73,6 +81,10 @@ function App() {
     vision,
     play,
   } = u
+  const [panels, count] = useState<number|null>(null)
+  const [clouds, cloud] = useState(false)
+  const test = useMemo(()=>panels===null?null:compareRoof(panels,clouds,48),[panels,clouds])
+  const roofNumber = roofNumbers[en ? 'en' : 'pl'].format
   const Sky = !f.online ? weatherIcons.rain : f.sun === 0 ? Moon : weatherIcons[weather]
   const nav = [
     [Map, t('Mapa', 'Map'), 'map'],
@@ -97,7 +109,7 @@ function App() {
     <div
       className={'cd eg' + (motion ? '' : ' cd-still') + (dev ? ' eg-dev' : '')}
       data-m={m}
-      data-view={view}
+      data-view={test ? 'roof' : view}
       data-night={!f.online}
     >
       <header className="cd-head">
@@ -163,16 +175,16 @@ function App() {
           <div className="eg-base" />
           <Suspense>
             <Scene
-              c={c}
-              frame={f}
+              c={test?.c ?? c}
+              frame={test?.frame ?? f}
               motion={motion}
               quality={quality.toLowerCase()}
               en={en}
-              weather={weather}
+              weather={test ? (clouds?'overcast':'sun') : weather}
               showEV={g.reached >= 6 || c.ev}
-              showFlow={flow}
+              showFlow={!!test || flow}
               mission={m}
-              view={view}
+              view={test ? 'roof' : view}
               cut={false}
               select={selected}
               reset={reset}
@@ -241,6 +253,10 @@ function App() {
             </div>
           </div>
           <div className="eg-cam">
+            <button className="bw-trigger" title={t('Porównaj uzysk','Compare output')} aria-label={t('Porównaj uzysk','Compare output')}
+              onClick={()=>{play(0);count(9);cloud(false)}}>
+              <FlaskConical/><span>{t('Test PV','Solar test')}</span>
+            </button>
             <button
               aria-label={t('Warstwy', 'Layers')}
               title={t('Warstwy', 'Layers')}
@@ -300,6 +316,22 @@ function App() {
           </button>
         ))}
       </nav>
+      {test && panels!==null && (
+        <Experiment title={t('Test dachu','Roof test')} en={en} close={()=>count(null)}>
+          <div className="bw-line"><label htmlFor="roof-count">{t('Panele','Panels')} · {panels}/18</label>
+            <b>{roofNumber(panels*test.c.watt/1000)} kWp</b>
+          </div>
+          <input type="range" min="0" max="18" id="roof-count" value={panels} onChange={e=>count(e.target.valueAsNumber)}/>
+          <div className="bw-pair">
+            <button aria-pressed={!clouds} onClick={()=>cloud(false)}>{t('Słońce','Sunny')}</button>
+            <button aria-pressed={clouds} onClick={()=>cloud(true)}>{t('Zachmurzenie','Overcast')}</button>
+          </div>
+          <div className="bw-line"><span>{t('Moc o 12.00','Power at noon')}</span><b>{roofNumber(test.frame.pv)} kW</b></div>
+          <p aria-live="polite">{t('Pobór z sieci w ciągu doby bez PV i z PV','Daily grid imports without and with PV')}<br/>
+            {roofNumber(test.base)} → {roofNumber(test.daily)} kWh</p>
+          <button className="bw-next" onClick={()=>count(null)}>{t('Wróć do misji','Back to mission')}</button>
+        </Experiment>
+      )}
       {toast && !mode && (
         <div className="eg-toast" role="status">
           {toast}

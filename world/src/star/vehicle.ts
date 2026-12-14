@@ -3,6 +3,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import type { Part } from './schema'
 import { binary } from './binary'
+import { champagne } from './shared'
 
 // All bodywork, rims, lamps, glazing, interior and badges are meshes from BMW Car IT.
 // See STAR-ASSETS.md and licenses/bmw-g05.txt for the CC BY 4.0 asset and changes.
@@ -63,22 +64,23 @@ function finishes(images: Resources, transport: boolean) {
       side: T.DoubleSide,
     })
   const paint = transport
-    ? std(0xa6acb4, 0.58, 0.29)
+    ? std(0xb7a792, 0.58, 0.3)
     : new T.MeshPhysicalMaterial({
-        color: 0xa9aeb3,
-        metalness: 0.71,
-        roughness: 0.161,
+        color: champagne,
+        metalness: 0.63,
+        roughness: 0.193,
         clearcoat: 1,
-        clearcoatRoughness: 0.052,
+        clearcoatRoughness: 0.074,
         vertexColors: true,
         side: T.DoubleSide,
         normalMap: images.flake || null,
         normalScale: new T.Vector2(0.006, 0.006),
       })
-  const bright = std(0xe4e9f0, 0.57, 0.148),
-    graphite = std(0x22242a, 0.91, 0.205),
-    shadow = std(0x181a1d, 0.49, 0.224)
-  const wheel = std(0x72787e, 0.81, 0.21)
+  const bright = std(0xe4e9f0, 0.82, 0.176),
+    graphite = std(0x32353a, 0.74, 0.24),
+    shadow = std(0x1b1c1e, 0.58, 0.28)
+  const wheel = std(0xb8b9b8, 0.91, 0.24, { envMapIntensity: 1.15 })
+  const lug = std(0x535351, 0.76, 0.35)
   const leather = std(0x3e302a, 0.035, 0.61)
   const dash = std(0x242528, 0.06, 0.52)
   const hard = std(0x151619, 0.12, 0.48),
@@ -104,11 +106,11 @@ function finishes(images: Resources, transport: boolean) {
   })
   const beam = std(0xbfd9f1, 0.68, 0.155, { emissive: 0xc2e3ff })
   const rear = std(0x9e0807, 0.36, 0.225, { emissive: 0xff1009 })
-  const covers = glass(0xa4b9d1, 0.16, 0.053, 0.51)
+  const covers = glass(0xcfdde9, 0.24, 0.067, 1)
   const tail = glass(0xa20b09, 0.53, 0.105, 0.62)
-  const shade = glass(0x040608, 0.84, 0.105, 0.42)
-  const cabin = glass(0x06080b, 0.74, 0.075, 0.49)
-  const sky = glass(0x10161b, 0.82, 0.127, 0.64)
+  const shade = glass(0x151b21, 0.72, 0.103, 1)
+  const cabin = glass(0x212932, 0.51, 0.094, 1.05)
+  const sky = glass(0x212936, 0.76, 0.112, 1)
   const black = std(0x121418, 0.6, 0.129)
   const steel = std(0x797f85, 0.78, 0.33)
   const disc = std(0x75797c, 0.66, 0.48)
@@ -162,7 +164,10 @@ function finishes(images: Resources, transport: boolean) {
       if (part === 0) return graphite
       if (part === 9) return cabin
     }
-    if (family === 'Wheels' && part === 1) return wheel
+    if (family === 'Wheels') {
+      if (part === 1) return wheel
+      if (part === 3) return lug
+    }
     if (family === 'Seats' && key === 'M_I_common_general') return leather
     if ((family === 'Tailgate' || family === 'Doors_B') && key === 'Glass_1sided') return shade
     return library[key] ?? hard
@@ -175,7 +180,7 @@ function finishes(images: Resources, transport: boolean) {
     rear,
     xray,
     dispose() {
-      new Set([...Object.values(library), leather, beam, covers, shade, xray, plate]).forEach((m) =>
+      new Set([...Object.values(library), leather, beam, covers, shade, xray, plate, lug]).forEach((m) =>
         m.dispose(),
       )
       plate.map?.dispose()
@@ -203,7 +208,7 @@ function release(root: Node) {
   used.forEach((g) => g.dispose())
 }
 
-export function createVehicle(ready: () => void, fail: () => void, transport = false) {
+export function createVehicle(ready: () => void, fail: () => void, transport = false, compact = transport) {
   const root = new T.Group()
   root.name = 'BMW X5 G05'
   const request = new AbortController()
@@ -212,7 +217,7 @@ export function createVehicle(ready: () => void, fail: () => void, transport = f
   let alive = true,
     apply: ((options: VehicleSettings) => void) | undefined
   let settings: VehicleSettings = {
-    paint: '#a7adb3',
+    paint: champagne,
     lights: true,
     hood: 0,
     doors: 0,
@@ -221,7 +226,7 @@ export function createVehicle(ready: () => void, fail: () => void, transport = f
   }
   let palette: ReturnType<typeof finishes> | undefined
   const resources: T.Texture[] = []
-  const variants = new Set<T.Material>()
+  const variants = new Map<Surface, Surface>()
   const texture = async (url: string, color = false) => {
     const t = await textures.loadAsync(url)
     if (!alive) {
@@ -236,11 +241,11 @@ export function createVehicle(ready: () => void, fail: () => void, transport = f
   }
   async function assemble() {
     const [car, badge, tire, flake] = await Promise.all([
-      binary(transport ? '/star/g05/transport.glb' : '/star/g05/bmw-x5.glb', request.signal)
+      binary(compact ? '/star/g05/transport.glb' : '/star/g05/bmw-x5.glb', request.signal)
         .then((buffer) => loader.parseAsync(buffer, '/star/g05/')),
       texture('/star/g05/badge.png', true),
-      transport ? undefined : texture('/star/g05/tire.png'),
-      transport ? undefined : texture('/star/g05/flake.png'),
+      compact ? undefined : texture('/star/g05/tire.png'),
+      compact ? undefined : texture('/star/g05/flake.png'),
     ])
     if (!alive) {
       release(car.scene)
@@ -287,7 +292,7 @@ export function createVehicle(ready: () => void, fail: () => void, transport = f
       if (!n.geometry.attributes.color && mat.vertexColors) {
         n.material = mat.clone()
         n.material.vertexColors = false
-        variants.add(n.material)
+        variants.set(n.material, mat)
       }
       if (n.userData.shell || mat === materials.paint || mat.transparent)
         swaps.push({ mesh: n, normal: n.material })
@@ -298,11 +303,21 @@ export function createVehicle(ready: () => void, fail: () => void, transport = f
     source.forEach((m) => m.dispose())
     root.add(car.scene)
     let wire = false
+    let activePaint = ''
+    let activeLights: boolean | undefined
     apply = ({ paint, lights, doors, hood: open, technical, explode: e }) => {
-      materials.paint.color.set(paint || '#a7adb3').multiplyScalar(0.79)
-      materials.led.emissiveIntensity = lights ? 4.2 : 0.015
-      materials.beam.emissiveIntensity = lights ? 4.7 : 0.013
-      materials.rear.emissiveIntensity = lights ? 0.86 : 0.011
+      if (paint !== activePaint || lights !== activeLights) {
+        activePaint = paint
+        activeLights = lights
+        materials.paint.color.set(paint || champagne).multiplyScalar(0.91)
+        materials.led.emissiveIntensity = lights ? 2.45 : 0.015
+        materials.beam.emissiveIntensity = lights ? 3.1 : 0.013
+        materials.rear.emissiveIntensity = lights ? 1.15 : 0.011
+        for (const [variant, material] of variants) {
+          variant.color.copy(material.color)
+          variant.emissiveIntensity = material.emissiveIntensity
+        }
+      }
       if (technical !== wire) {
         wire = technical
         swaps.forEach(({ mesh, normal }) => (mesh.material = wire ? materials.xray : normal))
@@ -343,7 +358,7 @@ export function createVehicle(ready: () => void, fail: () => void, transport = f
       root.removeFromParent()
       release(root)
       palette?.dispose()
-      variants.forEach((m) => m.dispose())
+      variants.forEach((_, material) => material.dispose())
       resources.forEach((t) => t.dispose())
     },
   }

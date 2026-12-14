@@ -234,8 +234,26 @@ function rackRoom(group: T.Group, low: boolean): Move {
   b.box('glass', black, [0, 0.389, 0.464], [1.271, 0.42, 0.48])
   b.box('alloy', silver, [0, 0.645, 0.462], [1.36, 0.093, 0.54])
   for (let i = -4; i <= 4; i++) b.box('status', cyan, [i * 0.137, 0.375, 0.712], [0.022, 0.291, 0.021])
+  // A sliding drive bay on aluminium guides. It stays above the crossbar.
+  const bay = new Workshop(), tray = new T.Group()
+  bay.box('alloy', silver, [0, 1.26, -.085], [.74, .16, .63])
+  bay.box('ink', black, [0, 1.26, .235], [.71, .128, .02])
+  for (const side of [-1, 1]) {
+    bay.box('alloy', 0xbb8254, [side * .35, 1.36, -.085], [.037, .043, .62])
+    bay.box('status', cyan, [side * .298, 1.263, .248], [.051, .067, .015])
+  }
+  for (let k = -5; k <= 5; k++)
+    bay.box('alloy', zinc, [k * .044, 1.26, .249], [.016, .08, .01])
+  if (!low) for (let k = 0; k < 7; k++)
+    bay.box('ink', black, [0, 1.351, .16 - k * .068], [.56, .023, .04])
+  group.add(tray)
   group.rotation.y = -0.31
-  return b.bake(group)
+  const body = b.bake(group), drawer = bay.bake(tray)
+  return (t, on, fault, apart) => {
+    tray.position.z = .48 * apart
+    body(t, on, fault, apart)
+    drawer(t, on, fault, apart)
+  }
 }
 function atrium(group: T.Group, low: boolean): Move {
   const b = new Workshop()
@@ -265,18 +283,27 @@ function atrium(group: T.Group, low: boolean): Move {
   b.box('shell', stone, [0, 0.958, 1.055], [0.671, 0.093, 0.455])
   for (let i = 0; i < 4; i++)
     b.box('shell', silver, [0, 0.058 + i * 0.05, 1.48 - i * 0.107], [0.784, 0.053, 0.144])
+  b.rim('alloy', 0xcd955e, [0, 1.275, 0], .87, .04)
   b.rod('alloy', black, [0, 1.318, 0], 1.292, 0.093, 56)
-  b.rod('status', aqua, [0, 1.385, 0], 1.324, 0.062, 56)
-  b.rod('shell', stone, [0, 1.476, 0], 1.385, 0.134, 56)
-  b.rod('ink', black, [0, 1.57, 0], 1.004, 0.065, 56)
-  b.rod('lamp', 0x77edf9, [0, 1.608, 0], 0.544, 0.029, 40)
-  b.rim('alloy', silver, [0, 1.632, 0], 0.568, 0.053)
+  const dome = new T.Group(), cap = new Workshop()
+  group.add(dome)
+  cap.rod('status', aqua, [0, 1.385, 0], 1.324, 0.062, 56)
+  cap.rod('shell', stone, [0, 1.476, 0], 1.385, 0.134, 56)
+  cap.rod('ink', black, [0, 1.57, 0], 1.004, 0.065, 56)
+  cap.rod('lamp', 0x77edf9, [0, 1.608, 0], 0.544, 0.029, 40)
+  cap.rim('alloy', silver, [0, 1.632, 0], 0.568, 0.053)
   for (let i = 0; i < 32; i++) {
     const a = (i / 16) * PI
-    b.box('alloy', i % 4 ? zinc : silver, [sin(a) * 0.789, 1.618, cos(a) * 0.789], [0.022, 0.029, 0.344], a)
+    cap.box('alloy', i % 4 ? zinc : silver, [sin(a) * 0.789, 1.618, cos(a) * 0.789], [0.022, 0.029, 0.344], a)
   }
   group.rotation.y = 0.27
-  return b.bake(group)
+  const animate = cap.bake(dome)
+  b.bake(group)
+  return (t, on, fault, apart) => {
+    dome.position.y = apart * .43
+    dome.rotation.y = apart * PI * .35
+    animate(t, on, fault, apart)
+  }
 }
 function screen(w: number, h: number, r: number, images: HTMLCanvasElement[], low: boolean) {
   const paper = document.createElement('canvas')
@@ -327,6 +354,18 @@ async function wallet(group: T.Group, low: boolean, signal: AbortSignal): Promis
     return new T.Mesh(geometry, new T.MeshStandardMaterial({ color: c, roughness: 0.236, metalness: 0.65 }))
   }
   phone.add(shell(1.088, 2.218, 0.158, 0.08, silver))
+  const fittings = new Workshop()
+  for (const [x, y, h] of [[-.546, .47, .16], [-.546, .23, .16], [.546, .28, .34]])
+    fittings.box('alloy', zinc, [x, y, 0], [.025, h, .065])
+  fittings.box('ink', black, [0, 1.085, .06], [.23, .012, .012])
+  for (const [x,y] of [[.339,.9],[.141,.804],[.339,.69]]) {
+    for (const [r,z,c] of [[.099,-.09,silver],[.085,-.105,black],[.052,-.118,0x243e56]]) {
+      const lens = new T.CylinderGeometry(r,r,.023, low ? 10 : 24)
+      fittings.paint(c === silver ? 'alloy' : 'glass', c, lens, new T.Matrix4().makeRotationX(PI/2).setPosition(x,y,z))
+      lens.dispose()
+    }
+  }
+  fittings.bake(phone)
   const face = screen(1.01, 2.145, 0.125, [art.screen.canvas], low)
   face.position.z = 0.087
   phone.add(face)
@@ -500,7 +539,7 @@ async function automotive(group: T.Group, low: boolean, signal: AbortSignal): Pr
           const move = b.bake(pose, low)
           ok((t, on, alert, xray) => {
             pose.rotation.y = -PI - 0.61 + 0.075 * sin(t * 0.4)
-            pose.position.y = 0.045 + 0.32 * xray
+            pose.position.y = 0.045
             move(t, on, alert, xray)
           })
         } catch (err) {
