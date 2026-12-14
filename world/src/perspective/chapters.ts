@@ -3,7 +3,7 @@ import type { Scene } from '../routes'
 type Chapter = Exclude<Scene, 'portfolio'>
 const chapters = {
   hub: {
-    path: '/world/', image: '/gate.webp',
+    path: '/world/', image: '/api/share-image?view=world&lang=pl&v=20261214',
     title: 'Bernecki World · Mapa świata',
     description: 'Interaktywne portfolio Kacpra Berneckiego. W siedmiu rozdziałach poznasz m.in. obsługę sprzedaży, programy lojalnościowe i pracę agentów AI.',
   },
@@ -43,7 +43,7 @@ const chapters = {
     description: 'Przejrzyj projekty Kacpra Berneckiego według technologii. Sprawdź, jaki problem rozwiązuje każda aplikacja i skąd pochodzą przykłady kodu.',
   },
   final: {
-    path: '/final/', image: '/images/projects/final-core.jpg',
+    path: '/final/', image: '/api/share-image?view=world&lang=pl&v=20261214',
     title: 'The Final Core · Systems United',
     description: 'W finale Bernecki World połącz sześć dzielnic. Przywróć przepływ danych między systemami i zdecyduj, które zadania można zatwierdzić.',
   },
