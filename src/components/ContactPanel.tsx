@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CalendarDays, Check, Mail, MessageSquareText } from "lucide-react";
+import { CalendarDays, Mail, MessageSquareText, ChevronRight } from "lucide-react";
 import { findAutomationKind, portfolioOrigin } from "@/content/automation-routes";
 import { commercialServiceDetails } from "@/content/commercial-services";
 import { en as english } from "@/i18n/en";
@@ -101,23 +101,25 @@ function PreviewBooking({ en, href }: { en: boolean; href: string }) {
   </>;
 }
 
-export default function ContactPanel({ en, url, booking, close, recruiting }: Props) {
+export default function ContactPanel({ en, url, booking, recruiting }: Props) {
   const copy = (en ? english : polish).contact;
   const { requested, plan, workflow, initialMessage, link } = contactOptions(en, url);
-  const [selected, select] = useState(requested);
+  const [formOpen, setFormOpen] = useState(false);
+  const selected = requested;
   const form = useRef<HTMLDivElement>(null);
-  useEffect(() => { select(requested); }, [requested]);
+  useEffect(() => {
+    setFormOpen(!booking && !recruiting && (new URL(url, portfolioOrigin).hash === '#zapytanie' || location.hash === '#zapytanie'));
+  }, [url, booking, recruiting]);
   useEffect(() => {
     const dialog = form.current?.querySelector("dialog.sc-quote-dialog");
-    dialog?.addEventListener("close", close);
-    return () => dialog?.removeEventListener("close", close);
-  }, [booking, close]);
+    const back = () => setFormOpen(false);
+    dialog?.addEventListener("close", back);
+    return () => dialog?.removeEventListener("close", back);
+  }, [formOpen, booking]);
   const production = useProductionHost();
   const calendar = link(selected, true);
   const quote = link(selected, false);
-  const extra = requested && !services.some(([id]) => id === requested);
-  const labels: {id: string; title: string}[] = services.map(([id, pl, eng]) => ({ id, title: en ? eng : pl }));
-  if (extra) labels.unshift({ id: requested, title: en ? topics.get(requested) || requested : requested });
+
   if(recruiting && !booking) return <section className="bernecki-contact" lang={en?'en':'pl'}>
     <h2 id="contact-panel-title">{en?'Recruiting contact':'Kontakt rekrutacyjny'}</h2>
     <p className="cp-copy">{en?'Tell me about the role, tech stack and working arrangements.':'Napisz, kogo szukasz, w jakich technologiach pracuje zespół i w jakim trybie.'}</p>
@@ -127,60 +129,28 @@ export default function ContactPanel({ en, url, booking, close, recruiting }: Pr
     <a className="cp-email" href={portfolioOrigin+quote} {...external}>{en?'Request a callback on bernecki.dev':'Poproś o telefon na bernecki.dev'}</a>
     <SocialLinks en={en}/>
   </section>;
+  if (!booking) return (
+    <section className="bernecki-contact cp-business" lang={en ? 'en' : 'pl'}>
+      <h2 id="contact-panel-title">{en ? 'Business contact' : 'Porozmawiajmy o projekcie'}</h2>
+      <p className="cp-copy">{en ? 'Tell me what you need. Email me, book a 30-minute call or request a callback.' : 'Opowiedz mi, czego potrzebujesz. Napisz, umów 30-minutową rozmowę albo zostaw numer telefonu.'}</p>
+      {plan && <p className="cp-context">{plan}</p>}
+      <a className="cp-primary" href={'mailto:kacper@bernecki.dev?subject='+encodeURIComponent(en?'Business enquiry':'Zapytanie biznesowe')}><Mail size={18} aria-hidden />kacper@bernecki.dev</a>
+      <BookingCTA en={en} href={calendar}/>
+      {production ? <button className="cp-secondary cp-form-action" type="button" aria-haspopup="dialog" aria-expanded={formOpen} onClick={() => setFormOpen(true)}>
+        <MessageSquareText size={18} aria-hidden/><span>{en ? 'Contact form' : 'Formularz kontaktowy'}</span><ChevronRight size={17} aria-hidden/>
+      </button> : <a className="cp-secondary cp-form-action" href={portfolioOrigin+quote} {...external}><MessageSquareText size={18} aria-hidden/><span>{en ? 'Contact form' : 'Formularz kontaktowy'}</span><ChevronRight size={17} aria-hidden/></a>}
+      {production && formOpen && <div ref={form}><LeadContactForm autoOpen standalone english={en} initialService={bundles.has(requested) ? 'Pakiety usług' : requested} initialMessage={initialMessage} workflow={workflow}/></div>}
+      <p className="cp-helper">{en ? 'Prefer a callback? Use the optional form — no technical brief required.' : 'Wolisz, żebym oddzwonił? Formularz jest opcjonalny, nie potrzebujesz gotowego briefu.'}</p>
+      <SocialLinks en={en}/>
+    </section>
+  );
   return (
-    <section className="bernecki-contact" lang={en ? "en" : "pl"}>
-      <h2 id="contact-panel-title">
-        {booking ? (en ? "Book a call" : "Umów rozmowę")
-          : (en ? "What would you like to improve?" : "Co chcesz usprawnić w swojej firmie?")}
-      </h2>
-      {plan && selected === requested && <p className="cp-copy">{plan}</p>}
-      {production ? (
-        booking ? <BookingCalendar
-          copy={copy.booking}
-          locale={en ? "en-US" : "pl-PL"}
-          topic={plan}
-          emptyMessage={en ? "No times available. Please use the enquiry form or email." : "Brak wolnych terminów. Skorzystaj z formularza lub napisz e-mail."}
-        /> : <div ref={form}>
-          <LeadContactForm
-            autoOpen
-            english={en}
-            initialService={bundles.has(requested) ? "Pakiety usług" : requested}
-            initialMessage={initialMessage}
-            workflow={workflow}
-          />
-        </div>
-      ) : booking ? <PreviewBooking en={en} href={portfolioOrigin + calendar} /> : (
-        <>
-          <p className="cp-copy">
-            {en ? "Choose a topic. The callback form will open on bernecki.dev in a new tab."
-              : "Wybierz temat. Formularz kontaktowy otworzy się na bernecki.dev w nowej karcie."}
-          </p>
-          <div className="cp-options" role="group" aria-labelledby="contact-panel-title">
-            {labels.map(({ id, title }) => (
-              <button
-                type="button"
-                key={id}
-                className="cp-option"
-                aria-pressed={selected === id}
-                onClick={() => select(id)}
-              >
-                <span>{title}</span>
-                {selected === id && <Check size={18} aria-hidden />}
-              </button>
-            ))}
-          </div>
-          <a className="cp-primary" href={portfolioOrigin + quote} {...external}>
-            {en ? "Continue to the contact form" : "Przejdź do formularza"}
-          </a>
-        </>
-      )}
-      {booking ? <a className="cp-secondary" href={quote}>
-        <MessageSquareText size={18} aria-hidden />
-        {recruiting ? (en?"Recruiting contact":"Kontakt rekrutacyjny") : (en ? "Request a callback" : "Poproś o telefon")}
-      </a> : <BookingCTA en={en} href={calendar}/>}
-      {production ? <ContactReveal plain copy={copy.reveal} /> : (
-        <a className="cp-email" href="mailto:kacper@bernecki.dev"><Mail size={16} aria-hidden />kacper@bernecki.dev</a>
-      )}
+    <section className="bernecki-contact" lang={en ? 'en' : 'pl'}>
+      <h2 id="contact-panel-title">{en ? 'Book a call' : 'Umów rozmowę'}</h2>
+      {plan && <p className="cp-copy">{plan}</p>}
+      {production ? <BookingCalendar copy={copy.booking} locale={en ? 'en-US' : 'pl-PL'} topic={plan} emptyMessage={en ? 'No times available. Please use the enquiry form or email.' : 'Brak wolnych terminów. Skorzystaj z formularza lub napisz e-mail.'}/> : <PreviewBooking en={en} href={portfolioOrigin + calendar}/>}
+      <a className="cp-secondary" href={quote}><MessageSquareText size={18} aria-hidden/>{recruiting ? (en ? 'Recruiting contact' : 'Kontakt rekrutacyjny') : (en ? 'Contact form' : 'Formularz kontaktowy')}</a>
+      {production ? <ContactReveal plain copy={copy.reveal}/> : <a className="cp-email" href="mailto:kacper@bernecki.dev"><Mail size={16} aria-hidden/>kacper@bernecki.dev</a>}
     </section>
   );
 }
