@@ -2,12 +2,21 @@
 const text = (pl: string, en: string) => ({ pl, en })
 export const contributions = [
   {
+    name: 'Prismic SDK',
+    number: 510,
+    href: 'https://github.com/prismicio/prismic-client/pull/510',
+    summary: {
+      pl: 'Scalono 14.12.2026. Lokalny test z fake timers: zbędne opóźnienie po osiągnięciu limitu zmniejszone z 500 ms do 0 ms; zachowany odstęp między kolejnymi stronami. Praca wspomagana przez Codex.',
+      en: 'Merged 14 Dec 2026. Local fake-timer verification: removed the unnecessary 500 ms wait after reaching the requested limit, retaining the delay between pages. Codex-assisted contribution.',
+    },
+  },
+  {
     name: 'Windmill',
     number: 13073,
     href: 'https://github.com/windmill-labs/windmill/pull/13073',
     summary: {
-      pl: 'Klient Python odczytuje i zapisuje postęp zadań w skonfigurowanym obszarze roboczym zamiast w domyślnym.',
-      en: 'The Python client now reads and writes job progress in its configured workspace rather than the default workspace.',
+      pl: 'Scalono 10.12.2026. Dwie metody klienta Python — get_progress i set_progress — używają właściwego workspace; zweryfikowano GET i POST z mockiem transportu HTTP.',
+      en: 'Merged 10 Dec 2026. Two Python client methods, get_progress and set_progress, use the configured workspace. GET and POST verified at a mocked HTTP boundary.',
     },
   },
   {
@@ -15,8 +24,8 @@ export const contributions = [
     number: 2949,
     href: 'https://github.com/shopware/frontends/pull/2949',
     summary: {
-      pl: 'Typy TypeScript w composables i szablonie React uwzględniają opcjonalny priorytet ładowania obrazów z CMS.',
-      en: 'TypeScript types in the composables and React starter now include the optional CMS image loading priority setting.',
+      pl: 'Scalono 10.12.2026. Dwa pakiety uwzględniają opcjonalny priorytet ładowania obrazów CMS. Lokalny fixture TypeScript: pięć błędów TS2339 przed zmianą, zero po niej; nie uruchomiono pełnego zestawu monorepo. Praca wspomagana przez Codex.',
+      en: 'Merged 10 Dec 2026. Two packages expose the optional CMS image fetch priority. Local TypeScript fixture: five TS2339 errors before the change, zero after; full monorepo suite not run. Codex-assisted contribution.',
     },
   },
 ]

@@ -5,6 +5,7 @@ import { cvDownload } from '@/lib/cv-download'
 import { SocialLinks, BookingCTA, profileURLs } from '../perspective/SocialLinks'
 import { Cover } from './Cover'
 import { caseStudies, type Case } from './projects'
+import { evidenceFor } from './evidence'
 import { competenceMap, contributions, credentials, topics } from './profile'
 import Playground from './Playground'
 import './engineering.css'
@@ -15,7 +16,7 @@ const person = (en: boolean) => ({
   '@type': 'Person',
   '@id': 'https://bernecki.dev/#person',
   name: 'Kacper Bernecki',
-  jobTitle: 'Full-Stack Engineer',
+  jobTitle: 'AI & Systems Implementation Engineer',
   knowsAbout: competenceMap(en).flatMap((group) => group.items.map((item) => item.name)),
   url: 'https://bernecki.dev' + (en ? '/en' : '') + '/engineering/',
   sameAs: profileURLs,
@@ -29,11 +30,11 @@ function Profile({ en }: Props) {
           <span />
           {en ? 'Engineering profile' : 'Profil techniczny'}
         </p>
-        <h2 className="eng-role">{en ? 'Full-stack systems & AI agents' : 'Systemy full-stack i agenci AI'}</h2>
+        <h2 className="eng-role">AI &amp; Systems Implementation Engineer</h2>
         <p className="eng-intro">
           {en
-            ? 'I take a workflow from the user interface to the database. In B-CRM, I designed the import so a sales rep can safely retry a batch when the connection drops after a commit.'
-            : 'Projektuję cały proces, od interfejsu po bazę danych. W B-CRM handlowiec może ponowić import po utracie połączenia, nawet jeśli baza zdążyła już zapisać kontakty.'}
+            ? 'I translate operational problems into working systems: AI-assisted workflows, API integrations, reliable data processing and human approval. B-CRM provides a production example, with 4,494 lead records and 51,697 history entries at the December 2026 snapshot.'
+            : 'Przekładam problemy operacyjne na działające systemy: procesy z AI, integracje API, niezawodne przetwarzanie danych i akceptację przez człowieka. Przykład produkcyjny to B-CRM z 4 494 rekordami leadów i 51 697 wpisami historii w zestawieniu z grudnia 2026.'}
         </p>
       </div>
       <div className="eng-recruit">
@@ -154,6 +155,61 @@ function Architecture({ en, list }: Listing) {
   )
 }
 
+function ProductionHighlights({ en }: Props) {
+  const bcrm = evidenceFor('b-crm', en)?.snapshot
+  if (!bcrm) return null
+  return (
+    <section className="eng-section eng-impact" id="production-evidence" aria-labelledby="production-evidence-title">
+      <h2 id="production-evidence-title">{en ? 'Production systems. Measured scale.' : 'Systemy produkcyjne. Zmierzona skala.'}</h2>
+      <p>{en ? 'B-CRM / Re-Energy System — production database snapshot, not demonstration data.' : 'B-CRM / Re-Energy System — stan bazy produkcyjnej, nie dane demonstracyjne.'}</p>
+      <dl className="eng-impact-grid">
+        {bcrm.metrics.slice(0, 4).map(metric => (
+          <div key={metric.label}>
+            <dt>{metric.label}</dt>
+            <dd>{en ? metric.value : metric.value.replaceAll(',', ' ')}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="eng-impact-note">{bcrm.source} {en ? 'Counts include repeated events.' : 'Zliczenia obejmują powtarzające się zdarzenia.'}</p>
+      <a className="eng-link" href={(en ? '/en' : '') + '/engineering/b-crm/'}>{en ? 'See architecture, results and methodology' : 'Zobacz architekturę, wyniki i metodę pomiaru'}</a>
+    </section>
+  )
+}
+
+function ProjectEvidence({ project, en }: { project: Case; en: boolean }) {
+  const evidence = evidenceFor(project.slug, en)
+  if (!evidence) return null
+  return (
+    <section className="eng-impact eng-case-impact" aria-label={en ? 'Evidence and measurement' : 'Dowody i pomiary'}>
+      <h2>{en ? 'Evidence and measurement' : 'Dowody i pomiary'}</h2>
+      {evidence.snapshot && <>
+        <h3>{en ? 'Observed records — 14 December 2026' : 'Zarejestrowane dane — 14 grudnia 2026'}</h3>
+        <dl className="eng-impact-grid">
+          {evidence.snapshot.metrics.map(metric => (
+            <div key={metric.label}>
+              <dt>{metric.label}</dt>
+              <dd>{en ? metric.value : metric.value.replaceAll(',', ' ')}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="eng-impact-note">{evidence.snapshot.source}</p>
+        <p className="eng-impact-note">{evidence.snapshot.scope}</p>
+      </>}
+      <h3>{en ? 'Implementation and test evidence' : 'Parametry implementacji i dowody testowe'}</h3>
+      <div className="eng-impact-spec">
+        <strong>{evidence.value}</strong>
+        <span>{evidence.title}</span>
+      </div>
+      <p>{evidence.detail}</p>
+      <p className="eng-impact-note">{evidence.limitation}</p>
+      <details className="eng-impact-method">
+        <summary>{en ? 'Further measurements' : 'Dalsze pomiary'}</summary>
+        <p>{evidence.measure}</p>
+      </details>
+    </section>
+  )
+}
+
 function Studies({ en, list }: Listing) {
   return (
     <section id="technical-projects" className="eng-studies">
@@ -172,6 +228,10 @@ function Studies({ en, list }: Listing) {
               <h3>{p.name}</h3>
               <p>{p.intro}</p>
               <small>{p.status}</small>
+              {p.slug === 'b-crm' && <p className="eng-card-proof">{en ? '4,494 production leads · 51,697 history entries' : '4 494 leady produkcyjne · 51 697 wpisów historii'}</p>}
+              {p.slug === 'cardevo' && <p className="eng-card-proof">{en ? '175 accessible programs, including demos' : '175 dostępnych programów, w tym dema'}</p>}
+              {p.slug === 'starcars' && <p className="eng-card-proof">{en ? '15-minute reconciliation · 4 delivery records' : 'Uzgadnianie co 15 min · 4 rekordy dostawy'}</p>}
+              {p.slug === 'b-ai' && <p className="eng-card-proof">{en ? '7 review criteria · 3 attempts · prototype' : '7 kryteriów oceny · 3 próby · prototyp'}</p>}
             </div>
           </a>
         ))}
@@ -338,7 +398,7 @@ function Experience({ en }: Props) {
         <div>
           <small>{en ? 'Roles of interest' : 'Kierunki zawodowe'}</small>
           <p>
-            Full-Stack Engineer · AI Engineer · AI Automation Engineer · Product Engineer · Forward Deployed Engineer
+            AI Implementation Engineer · Systems &amp; Integration Engineer · Automation Engineer
           </p>
         </div>
       </div>
@@ -418,7 +478,7 @@ export function EngineeringIdentity({ en }: Props) {
             '@context': 'https://schema.org',
             '@type': 'ProfilePage',
             url: 'https://bernecki.dev' + (en ? '/en' : '') + '/engineering/',
-            name: 'Kacper Bernecki — Full-Stack Engineer',
+            name: 'Kacper Bernecki — AI & Systems Implementation Engineer',
             inLanguage: en ? 'en' : 'pl',
             mainEntity: person(en),
           }),
@@ -433,6 +493,7 @@ export default function Engineering({ en }: Props) {
     <div className="eng-root">
       <Profile en={en} />
       <div className="eng-wrap">
+        <ProductionHighlights en={en} />
         <Studies en={en} list={list} />
         <CompetenceMap en={en} list={list} />
         <section className="eng-section" id="playground">
@@ -575,6 +636,7 @@ export function CaseArticle({ caseId, en, close }: CaseProps) {
         </div>
         <h2>{en ? 'Outcome' : 'Efekt'}</h2>
         <p>{p.effect}</p>
+        <ProjectEvidence project={p} en={en} />
         <div className="eng-faq">
           <details>
             <summary>{en ? 'How the technologies fit together' : 'Zastosowanie technologii'}</summary>
