@@ -1180,3 +1180,56 @@
 
 .eng-explore {display:flex;flex-wrap:wrap;gap:0 24px;margin-top:16px}
 .eng-explore a {min-height:44px;display:inline-flex;align-items:center}
+
+
+/* Evidence is deliberately static and uses the existing Engineering surface. */
+.eng-root .eng-impact { margin-block: 34px 40px; }
+.eng-root .eng-impact-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-block: 20px;
+}
+.eng-impact-grid > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+  padding: clamp(14px, 2vw, 22px);
+  border: 1px solid var(--stroke, #303945);
+  border-radius: 12px;
+  background: #101721;
+}
+.eng-impact-grid dd {
+  color: #b6d3ff;
+  font-size: clamp(23px, 3.2vw, 40px);
+  font-weight: 550;
+  line-height: 1.15;
+  letter-spacing: -.045em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: normal;
+}
+.eng-impact-grid dt { color: #d3dae4; font-size: 13px; line-height: 1.4; }
+.eng-root .eng-impact-note { color: #b5c1d2; font-size: 13px; line-height: 1.6; }
+.eng-root .eng-card-proof { color: #a8caff; font-size: 13px; line-height: 1.45; margin: 10px 0 0; }
+.eng-root .eng-case-impact h3 { margin-top: 24px; }
+.eng-impact-spec {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 18px;
+  margin-block: 16px;
+  padding: 18px;
+  background: #101721;
+  border-left: 2px solid #89b6ff;
+}
+.eng-impact-spec strong { color: #b6d3ff; font-size: 30px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.eng-impact-method summary { cursor: pointer; min-height: 44px; padding-block: 10px; color: #a8caff; }
+@media (max-width: 800px) {
+  .eng-root .eng-impact-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+}
+@media (max-width: 360px) {
+  .eng-impact-grid > div { padding: 10px; }
+  .eng-impact-grid dd { font-size: 23px; }
+}
