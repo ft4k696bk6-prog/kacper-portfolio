@@ -19,6 +19,7 @@ import {
   brands,
 } from './engine'
 import { guide, steps, number } from './controller'
+import { resolveQuality } from '../quality'
 import { sites, nodes, siteFor, districtName, path } from './map'
 import { tx, techName, findProject } from '../museum/registry'
 export type Panel =
@@ -335,6 +336,7 @@ export default function Room(p: Props) {
           {split(['PL', 'EN'], en ? 'EN' : 'PL', (v) => lang(v === 'EN'))}
           {eyebrow('Jakość grafiki~Graphics quality')}
           {split(['Auto', 'Performance', 'Balanced', 'Ultra'], quality, graphics)}
+          {quality === 'Auto' && <small>{t('Aktywny profil~Active profile')} · {resolveQuality(quality)}</small>}
           {eyebrow('Animacje i kamera~Animation & camera')}
           {power(motion, animate)}
           {eyebrow('Dźwięk~Audio')}
@@ -358,7 +360,7 @@ export default function Room(p: Props) {
     case 'map':
       body = (
         <>
-          <div className="fc-list">
+          <div className="fc-list fc-direct">
             {sites.map((s) => (
               <button
                 key={s.id}
@@ -373,7 +375,9 @@ export default function Room(p: Props) {
                 <ChevronRight />
               </button>
             ))}
+            {sites.map(s => <a key={s.id} aria-label={t('Otwórz~Open')+' '+name(s.id)} href={path('/'+s.route+'/')}>{t('Otwórz~Open')} <ArrowRight/></a>)}
           </div>
+          {link('Atlas 3D~3D atlas', '/world/')}
           {list('Wróć do centrali~Back to core', p.returnToCore)}
           {link('Recruiter Express', '/express/')}
           {link('Technical Overview', '/technical/')}

@@ -1,3 +1,4 @@
+import { governor } from '../quality'
 import { useEffect, useRef, useState } from 'react'
 import * as T from 'three'
 import { makeRotor } from './rotor'
@@ -56,16 +57,16 @@ function lighting(s: T.Scene) {
     l.position.set(x, y, z)
     s.add(l)
   }
-  light(0xffffff, 2.4, -3, 6, 6)
+  light(0xfff1de, 2.18, -3, 6, 6)
   light(0xff9f58, 1.35, 6, -1, -1)
-  light(0x93d5fd, 2.35, -4, 4, -3)
+  light(0x94d8ff, 2.6, -4, 4, -3)
   return tx
 }
 function boot(canvas: HTMLCanvasElement, r: React.MutableRefObject<Display>, fallback: () => void) {
   const s = new T.Scene(),
     camera = new T.PerspectiveCamera(36, 1, 0.1, 95)
-  const low = r.current.quality === 'Performance',
-    ultra = r.current.quality === 'Ultra'
+  const budget = governor(canvas, r.current.quality)
+  const { low } = budget
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
   renderer.toneMapping = T.ACESFilmicToneMapping
   renderer.toneMappingExposure = 1.02
@@ -105,6 +106,14 @@ function boot(canvas: HTMLCanvasElement, r: React.MutableRefObject<Display>, fal
     s.add(model.group, tube)
     return { id, end, model, path, tube, amount: 0, tag: target(id, model.group.position, 35) }
   })
+  // One draw for the packets in transit along all live agent links.
+  const perLink = low ? 2 : 5
+  const pulses = new T.InstancedMesh(new T.SphereGeometry(.052, 8, 6),
+    new T.MeshBasicMaterial({toneMapped:false}), agents.length * perLink)
+  pulses.boundingSphere = new T.Sphere(new T.Vector3(), 6)
+  pulses.instanceMatrix.setUsage(T.DynamicDrawUsage)
+  s.add(pulses)
+  const mark = new T.Matrix4(), position = new T.Vector3(), signal = new T.Color()
   const units = brands.map((b, i) => {
     const unit = proxy(i)
     unit.position.set((i - 1.5) * 2.12, -2.11, 4.1 - 0.25 * Math.abs(i - 1.5))
@@ -142,7 +151,6 @@ function boot(canvas: HTMLCanvasElement, r: React.MutableRefObject<Display>, fal
     time = 0,
     last = 0,
     frame = 0,
-    slow = 0,
     alive = true,
     dirty = true,
     started = false,
@@ -164,7 +172,7 @@ function boot(canvas: HTMLCanvasElement, r: React.MutableRefObject<Display>, fal
     W = w
     H = h
     mobile = (w < 761 && h > w) || h > w * 1.14
-    dpr = low ? 0.83 : min(max(devicePixelRatio, 1.06), ultra ? 2 : mobile ? 1.65 : 1.45)
+    dpr = budget.resize(W, H, mobile)
     renderer.setPixelRatio(dpr)
     renderer.setSize(W, H, false)
     key = ''
@@ -266,23 +274,19 @@ function boot(canvas: HTMLCanvasElement, r: React.MutableRefObject<Display>, fal
   function render(now: number) {
     if (!alive) return
     frame = requestAnimationFrame(render)
-    if (document.hidden || !W || !H || (started && document.querySelector('dialog[open]'))) return
+    if (document.hidden || !W || !H || (started && document.querySelector('dialog[open]:not(.bw-experiment)'))) return
     const p = r.current
     if (p !== prev) {
       dirty = true
       prev = p
     }
     if (!dirty && !p.motion) return
-    if (last && now - last < (dirty ? 15 : low ? 52 : mobile ? 34 : 27)) return
+    if (last && now - last < budget.interval) return
     const delta = (now - last) / 1000,
       dt = min(0.09, delta)
     last = now
     if (p.motion) time += dt
-    if (delta > 0.077 && delta < 1.6 && dpr > 0.86 && p.quality === 'Auto' && ++slow >= 9) {
-      dpr = max(0.85, dpr * 0.8)
-      renderer.setPixelRatio(dpr)
-      slow = 0
-    }
+    budget.sample(delta * 1000, (px) => renderer.setPixelRatio(px))
     const receiving = p.flow.some((a) => a.status === 'receive')
     const overview = p.dispatch && !p.gate
     const signature = [p.focus, p.gate, p.dev, p.sync, p.wide, p.reset, receiving, overview].join('-')
@@ -382,6 +386,7 @@ function boot(canvas: HTMLCanvasElement, r: React.MutableRefObject<Display>, fal
     lamp.intensity = 15 + load * 20 + sin(time * 2) * 2
     room.update(time, load, dev, alarm)
     rotor.update(time, load, dev, alarm, approve)
+    pulses.count = 0
     for (const a of agents) {
       const info = p.team.find((x) => x.role === a.id)!
       a.amount = ease(a.amount, +info.active)
@@ -391,7 +396,21 @@ function boot(canvas: HTMLCanvasElement, r: React.MutableRefObject<Display>, fal
       a.tube.visible = info.ok && a.amount > 0.5
       a.tube.material.opacity = (active === a ? 0.75 : 0.34) + 0.14 * sin(time * 2)
       a.tag.visible = info.active
+      const job = p.flow.find(job => job.agent === a.id && job.status !== 'receive')
+      if (!job || !info.active || job.status === 'gate' || job.status === 'approval') continue
+      const held = !info.ok || job.status === 'failed'
+      signal.set(held ? '#ff7258' : accents[agents.indexOf(a)])
+      for (let n = 0; n < perLink; n++) {
+        const d = held ? .48 - n * .042 : ((p.motion ? time * .55 : .13) + n / perLink) % 1
+        a.path.getPoint(job.status === 'done' ? 1 - d : d, position)
+        const scale = held ? 1.6 - n * .22 : .64 + .53 * sin(d * Math.PI)
+        pulses.setMatrixAt(pulses.count, mark.makeScale(scale,scale,scale).setPosition(position))
+        pulses.setColorAt(pulses.count++, signal)
+      }
     }
+    pulses.visible = pulses.count > 0
+    pulses.instanceMatrix.needsUpdate = true
+    if (pulses.instanceColor) pulses.instanceColor.needsUpdate = true
     for (const { unit, tag, wire } of units) {
       wire.visible = tag.visible = unit.visible = p.sync
       unit.rotation.y = 0.14 * sin(time * 0.8 + unit.position.x)
@@ -472,6 +491,7 @@ function boot(canvas: HTMLCanvasElement, r: React.MutableRefObject<Display>, fal
     canvas.removeEventListener('wheel', wheel)
     canvas.removeEventListener('webglcontextlost', lost)
     s.remove(room.root, rotor.root)
+    pulses.dispose()
     rotor.dispose()
     room.dispose()
     const free = new Set<T.Material>()

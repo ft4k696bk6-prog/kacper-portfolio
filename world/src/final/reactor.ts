@@ -6,15 +6,15 @@ const { sin, cos, PI } = Math,
 // a separate property of the finish, so all operating states use the same draws.
 type Finish = [number, number, number, number?]
 const frost: Finish = [0xe9ebeb, 0.46, 0.29],
-  pearl: Finish = [0xabb9c5, 0.58, 0.36],
+  pearl: Finish = [0xc0ad95, 0.66, 0.28],
   chrome: Finish = [0xc3c8ce, 0.87, 0.19],
-  zinc: Finish = [0x667488, 0.82, 0.29],
+  zinc: Finish = [0x897561, 0.84, 0.245],
   carbon: Finish = [0x132030, 0.62, 0.34],
   gap: Finish = [0x06090e, 0.51, 0.37],
   brass: Finish = [0xd19751, 0.78, 0.28],
   cobalt: Finish = [0x315275, 0.77, 0.24],
   trace: Finish = [0x0d2754, 0.2, 0.3, 1.3],
-  light: Finish = [0x89e2fa, 0.18, 0.24, 2.4],
+  light: Finish = [0x97e3f2, 0.18, 0.24, 1.68],
   ice: Finish = [0xf1ffff, 0.4, 0.21, 4.2]
 type Rim = [number, number, Finish]
 

@@ -32,6 +32,8 @@ export type Visual = {
   pulse: number
   reset: number
   zoom: number
+  probe: number
+  turn: number
   pathJob: string
   secret: boolean
 }

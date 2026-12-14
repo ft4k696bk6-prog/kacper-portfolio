@@ -8,11 +8,11 @@ export const bays = Array.from(
 // Nine work areas on the same circular floor. Reuse shared geometry across all desks.
 export function makeCenter(scene: T.Scene) {
   const assembly = new T.Group()
-  const steel = new T.MeshStandardMaterial({ color: 0x555d66, roughness: 0.36, metalness: 0.8 })
-  const dark = new T.MeshStandardMaterial({ color: 0x11151c, roughness: 0.56, metalness: 0.41 })
-  const red = new T.MeshBasicMaterial({ color: 0xec2c23 })
-  const display = new T.MeshBasicMaterial({ color: 0x9cadbd })
-  const cargo = new T.MeshStandardMaterial({ color: 0x94211a, roughness: 0.56, metalness: 0.21 })
+  const steel = new T.MeshStandardMaterial({ color: 0x827b71, roughness: 0.39, metalness: 0.74 })
+  const dark = new T.MeshStandardMaterial({ color: 0x25282b, roughness: 0.54, metalness: 0.43 })
+  const red = new T.MeshBasicMaterial({ color: 0xa9644b })
+  const display = new T.MeshBasicMaterial({ color: 0xc3cdd5 })
+  const cargo = new T.MeshStandardMaterial({ color: 0x8e4639, roughness: 0.56, metalness: 0.21 })
   const jacket = new T.MeshStandardMaterial({ color: 0x414753, roughness: 0.6 })
 
   const boxes = new Map<T.Material, T.Matrix4[]>()
@@ -105,8 +105,8 @@ export function makeCenter(scene: T.Scene) {
 // A short reveal bound to a delivered vehicle. The player can orbit to end it immediately.
 export function arrival(scene: T.Scene) {
   const unit = new T.Group()
-  const door = new T.MeshStandardMaterial({ color: 0x8e2221, roughness: 0.55, metalness: 0.22 })
-  const metal = new T.MeshStandardMaterial({ color: 0xb8bdc3, metalness: 0.87, roughness: 0.28 })
+  const door = new T.MeshStandardMaterial({ color: 0x844838, roughness: 0.57, metalness: 0.27 })
+  const metal = new T.MeshStandardMaterial({ color: 0xbab4ac, metalness: 0.87, roughness: 0.28 })
   const panels = [-1, 1].map((s) => {
     const pivot = new T.Group()
     pivot.position.set(-2.78, 1.23, s * 1.38)

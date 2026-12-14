@@ -1,3 +1,4 @@
+import { governor } from '../quality'
 import * as T from 'three'
 import { useEffect, useRef, useState } from 'react'
 import { dispose, env } from '../museum/exhibit'
@@ -17,8 +18,8 @@ const blue = new T.Color('#67e4ff'),
   red = new T.Color('#ff5945'),
   silver = new T.Color('#719aba')
 function build(canvas: HTMLCanvasElement, r: { current: SceneProps }, fail: () => void) {
-  const low = r.current.quality === 'Performance',
-    ultra = r.current.quality === 'Ultra'
+  const budget = governor(canvas, r.current.quality)
+  const { low } = budget
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
   renderer.toneMapping = T.ACESFilmicToneMapping
   renderer.toneMappingExposure = 1.12
@@ -26,7 +27,7 @@ function build(canvas: HTMLCanvasElement, r: { current: SceneProps }, fail: () =
     scene = new T.Scene()
   const envMap = env()
   scene.environment = envMap
-  scene.environmentIntensity = 0.94
+  scene.environmentIntensity = 1.08
   scene.background = new T.Color('#081526')
   const fog = (scene.fog = new T.FogExp2('#284467', 0.021))
   const light = (c: number, l: number, x: number, y: number, z: number) => {
@@ -34,8 +35,11 @@ function build(canvas: HTMLCanvasElement, r: { current: SceneProps }, fail: () =
     m.position.set(x, y, z)
     scene.add(m)
   }
-  light(0xfff9f2, 2.52, -5, 9, 6)
-  light(0x70defb, 2.6, 4, 4, -5)
+  light(0xffefdd, 2.18, -5, 9, 6)
+  light(0x97e2fc, 2.18, -5, 3, -5)
+  light(0xffb372, 3.55, 6, 3, -8)
+  const spill = new T.PointLight(0xffcc91, 0, 5.2, 2)
+  if (!low) scene.add(spill)
   scene.add(new T.HemisphereLight(0xcfe8ff, 0xa5abb9, 0.89))
   const root = new T.Group()
   const skyline = city(low),
@@ -56,7 +60,9 @@ function build(canvas: HTMLCanvasElement, r: { current: SceneProps }, fail: () =
         'varying vec3 dir;void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
       fragmentShader: `varying vec3 dir;uniform float vision;void main(){vec3 v=normalize(dir);float h=pow(max(0.,1.-abs(v.y+.05)),8.);
   float a=atan(v.x,v.z)*12.;float g=sin(64.*v.y+sin(2.*a)+2.*sin(a*.71))*.01;
-  vec3 c=mix(vec3(.016,.039,.096),vec3(.24,.42,.615),h)+vec3(g);
+  vec3 c=mix(vec3(.062,.126,.213),vec3(.545,.592,.637),h)+vec3(g);
+  float sun=max(0.,dot(v,normalize(vec3(.259,-.152,-1.))));
+  c+=vec3(1.,.524,.287)*(.66*pow(sun,36.)+.58*pow(sun,220.));
   gl_FragColor=vec4(c*(1.-.84*vision),1.);}`,
     }),
   )
@@ -77,8 +83,7 @@ function build(canvas: HTMLCanvasElement, r: { current: SceneProps }, fail: () =
     dirty = 8,
     first = true,
     t = 0,
-    last = 0,
-    slow = 0
+    last = 0
   const ports = sites.map((site, i) => {
     const pod = pedestal(low),
       art = station(site.id, low),
@@ -111,6 +116,8 @@ function build(canvas: HTMLCanvasElement, r: { current: SceneProps }, fail: () =
       beacon,
       on: 0,
       bad: 0,
+      detail: 0,
+      shrink: 1,
       tag: document.getElementById('pin-' + site.id)!,
       i,
     }
@@ -221,6 +228,7 @@ function build(canvas: HTMLCanvasElement, r: { current: SceneProps }, fail: () =
     curve = new T.CatmullRomCurve3(v)
   }
   let rot = 0,
+    isolation = 0,
     tilt = 0,
     magnify = 1,
     yaw = 0,
@@ -274,6 +282,11 @@ function build(canvas: HTMLCanvasElement, r: { current: SceneProps }, fail: () =
         new T.Vector2(((e.clientX - bb.x) * 2) / w - 1, 1 - ((e.clientY - bb.y) * 2) / h),
         camera,
       )
+      if (r.current.focus && !r.current.xray) {
+        if (ray.ray.distanceToPoint(find(r.current.focus).body.position.clone().setY(1)) < 1.45)
+          r.current.onPick(r.current.focus)
+        return
+      }
       if (ray.ray.distanceToPoint(react.group.position) < 2.44) {
         r.current.onPick('core')
         return
@@ -308,7 +321,7 @@ function build(canvas: HTMLCanvasElement, r: { current: SceneProps }, fail: () =
     w = W
     h = H
     phone = w <= 890 && h > w
-    dpr = low ? 0.83 : min(max(1, devicePixelRatio), ultra ? 2 : phone ? 1.62 : 1.38)
+    dpr = budget.resize(w, h, phone)
     renderer.setPixelRatio(dpr)
     renderer.setSize(w, h, false)
     dirty = 10
@@ -353,12 +366,8 @@ function build(canvas: HTMLCanvasElement, r: { current: SceneProps }, fail: () =
     if (prev !== p) dirty = 6
     if (!dirty && !p.motion && p.movie < 0) return
     const elapsed = now - last
-    if (!first && elapsed < (dirty ? 14 : low ? 52 : phone ? 34 : 27)) return
-    if (!first && elapsed > 69 && elapsed < 950 && p.quality === 'Auto' && dpr > 0.86 && ++slow >= 11) {
-      dpr = max(0.85, dpr * 0.82)
-      renderer.setPixelRatio(dpr)
-      slow = 0
-    }
+    if (!first && elapsed < budget.interval) return
+    budget.sample(elapsed, (px) => renderer.setPixelRatio(px))
     const dt = min(0.12, elapsed / 1000)
     last = now
     if (p.motion) t += dt
@@ -403,11 +412,22 @@ function build(canvas: HTMLCanvasElement, r: { current: SceneProps }, fail: () =
     const stalled = new Set(
       g.jobs.filter((o) => ['failed', 'blocked'].includes(o.status)).map((o) => o.district),
     )
+    isolation = s(isolation, focus && !cinema && !p.xray ? 1 : 0, 7)
+    spill.intensity = 9 * isolation
+    if (focus) spill.position.copy(find(focus).body.position).add(new V(2.2, 2.35, 1.25))
+    // Lower the unused stations out of the selected object’s orbit.
     for (const o of ports) {
       const isDown = failed && stalled.has(o.site.id),
         on = active.has(o.site.id)
       const high = p.highlight === o.site.id || focus === o.site.id
       o.on = s(o.on, on ? 1 : 0)
+      const inspecting = focus === o.site.id
+      const lift = inspecting ? p.probe : 0
+      o.detail = s(o.detail, lift, 10)
+      o.body.visible = isolation < 0.99 || inspecting || o.shrink > 0.018
+      o.shrink = s(o.shrink, inspecting ? 1 : 1 - isolation, 10)
+      o.body.scale.setScalar((phone ? .72 : 1) * max(.001, o.shrink))
+      o.art.group.rotation.y = s(o.art.group.rotation.y, inspecting ? p.turn : 0, 9)
       o.bad = s(o.bad, isDown ? 1 : 0)
       o.pod.bars.color
         .copy(o.ink)
@@ -417,11 +437,14 @@ function build(canvas: HTMLCanvasElement, r: { current: SceneProps }, fail: () =
       o.beacon.material.color.copy(o.ink).lerp(red, o.bad)
       o.beacon.material.opacity = (high || isDown ? 0.78 : 0.28) + 0.18 * sin(t * 3)
       o.beacon.scale.setScalar(1 + sin(t * 3) * 0.035 + vision * 0.05)
-      o.art.update(t, o.on, o.bad, vision)
-      o.art.group.position.y = 0.045 + vision * (0.65 + 0.08 * sin(t + o.i)) + (high ? 0.12 : 0)
+      o.art.update(t, max(o.on, o.detail), o.bad, max(vision, o.detail))
+      o.art.group.position.y = s(o.art.group.position.y, 0.035 + vision * (0.65 + 0.08 * sin(t + o.i)) + (high ? 0.045 : 0), 9)
       o.aura.material.opacity = 0.19 + 0.18 * o.on + (high ? 0.13 : 0)
       o.aura.material.color.copy(o.ink).lerp(red, o.bad)
     }
+    routeGroup.visible = isolation < .68
+    react.group.visible = base.group.visible = pool.visible = isolation < .8
+    for (const part of [react.group, base.group]) part.scale.setScalar(max(.001,1 - isolation))
     const pv = Number(g.jobs.find((j) => j.id === '03')?.data.pvKW) || 0
     energy.visible = pv > 0
     if (energy.visible) current.getPointAt((t * min(1, pv / 6)) % 1, power.position)
@@ -460,19 +483,19 @@ function build(canvas: HTMLCanvasElement, r: { current: SceneProps }, fail: () =
     const goal = focus ? find(focus).body.position : null
     const moving = curve && !cinema && !focus && job
     target.copy(pivot)
-    if (goal) target.copy(goal).setY(1.02)
+    if (goal) target.copy(goal).setY(phone ? .89 : 1.1)
     else if (moving && packet.visible) target.lerp(packet.position, 0.6)
     else if (p.highlight && !p.landing && !cinema && !p.xray)
       target.lerp(find(p.highlight).body.position, 0.155)
     if (cinema && packet.visible)
       target.lerp(packet.position, 0.69 * smooth(0, 0.55, movie) * (1 - smooth(4.35, 5.6, movie)))
     target.lerp(center, intro)
-    const size = max(phone ? 22 : 14.6, ((phone ? 12.4 : 23.1) * h) / w) * (1 + vision * 0.16)
-    let desired = goal ? max(6.7, (6.35 * h) / w) : moving ? size * 0.73 : size
+    const size = max(phone ? 22 : 14.95, ((phone ? 13.65 : 23.7) * h) / w) * (1 + vision * 0.16)
+    let desired = goal ? max(phone ? 5.15 : 4.65, ((phone ? 3.66 : 7.8) * h) / w) : moving ? size * 0.73 : size
     if (cinema) desired = size * (1 - 0.39 * sin(smooth(0, 5.4, movie) * PI) + 0.25 * smooth(4, 6.2, movie))
-    const overview = 1 - intro * 0.69
+    const overview = 1 - intro * 0.51
     desired *= clamp(magnify * p.zoom, 0.36, 1.5) * overview
-    const dist = phone ? 25 : 24
+    const dist = (phone ? 25 : 24) - isolation * 14
     yaw = s(yaw, rot + spin + (cinema ? movie * 0.235 : 0) - intro * 0.42 + 0.032 * sin(t * 0.18))
     pitch = s(
       pitch,
@@ -486,8 +509,8 @@ function build(canvas: HTMLCanvasElement, r: { current: SceneProps }, fail: () =
         1.29,
       ),
     )
-    x = s(x, phone || cinema ? 0.5 : 0.609)
-    y = s(y, cinema ? 0.5 : phone ? (p.landing ? 0.431 : 0.403) : 0.454)
+    x = s(x, phone || cinema ? 0.5 : goal ? 0.64 : 0.614)
+    y = s(y, cinema ? 0.5 : phone ? (goal ? 0.43 : p.landing ? 0.44 : 0.403) : goal ? 0.479 : 0.461)
     span = s(span, desired, 5.2)
     look.lerp(target, first || !p.motion ? 1 : 1 - Math.exp(-dt * 6.8))
     cam.set(dist * sin(yaw) * cos(pitch), dist * sin(pitch), dist * cos(yaw) * cos(pitch)).add(look)
@@ -509,17 +532,17 @@ function build(canvas: HTMLCanvasElement, r: { current: SceneProps }, fail: () =
     } else if (logo) logo.group.visible = false
     root.scale.setScalar(max(0.001, 1 - finish))
     root.visible = finish < 0.998
-    fog.color.set('#284467').lerp(new T.Color('#010714'), finish * 0.94)
-    fog.density = 0.021 + 0.012 * finish
+    fog.color.set('#354958').lerp(new T.Color('#010714'), finish * 0.94)
+    fog.density = 0.014 - 0.006 * isolation + 0.018 * finish
     for (const o of ports) {
-      const hide = cinema || intro > 0.26 || (!!focus && focus !== o.site.id)
+      const hide = cinema || intro > 0.26 || (!!focus && !p.xray)
       const v = o.body.position.clone()
       v.y += 0.015
       v.addScaledVector(new V(sin(yaw), 0, cos(yaw)), (phone ? 1.33 : 1.55) * o.body.scale.x)
       v.y -= phone ? 0.25 : 0.12
       toScreen(o.tag, v, !hide)
     }
-    toScreen(coreButton, react.group.position, !cinema && intro < 0.2)
+    toScreen(coreButton, react.group.position, !focus && !cinema && intro < 0.2)
     renderer.render(scene, camera)
     if (first) {
       canvas.dataset.ready = 'true'

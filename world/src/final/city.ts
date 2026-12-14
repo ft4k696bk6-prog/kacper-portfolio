@@ -50,7 +50,10 @@ uniform float time;
 vec3 haze(vec3 color, float d, float y){
   float air=1.-exp(-.00042*max(d-6.,0.)*max(d-6.,0.));
   float lower=1.-smoothstep(-6.5,2.,y);
-  vec3 mist=mix(vec3(.141,.23,.369),vec3(.223,.355,.509),lower);
+  // Skylight falls off between buildings. The amber horizon is fixed to west.
+  vec3 mist=mix(vec3(.226,.306,.402),vec3(.113,.198,.257),lower);
+  float veil=smoothstep(1.,11.,y)*smoothstep(20.,50.,d);
+  mist+=vec3(.31,.143,.056)*veil;
   color=mix(color,mist,air*.948);
   color+=lower*(1.-air)*vec3(.007,.036,.061);
   return mix(color,color*vec3(.19,.28,.36),xray);
@@ -191,7 +194,7 @@ void main(){
     vec3 glaze=vec3(.022,.046,.078)*(.7+sun*.75+sky*.46+fr*fr);
     vec3 rim=vec3(.107,.216,.33)*(fr*.47+veil*.16+.17)*(.32+sky*.75);
     vec3 base=glaze+rim;
-    float emission=.29+variant*.73;
+    float emission=.31+variant*.84;
     float shade=1.;
     if(style<.5){
       shade=1.-.77*max(corner,strut);
@@ -207,13 +210,21 @@ void main(){
       base+=.5*glaze*strut;
     }
     float grad=(.48+.52*sky)*(1.-floorMask*.42);
-    vec3 tint=mix(vec3(.68,.87,1.08),vec3(1.32,.93,.62),smoothstep(.45,.88,vParams.z));
+    vec3 tint=mix(vec3(.61,.86,1.04),vec3(1.43,.88,.44),smoothstep(.23,.77,vParams.z));
     col=base*grad+pane*shade*tint*emission*(.64+.43*sky);
     if(xray>.0){
       col+=xray*(vec3(.08,.27,.39)*max(corner,floorMask*.65));
     }
   }
-  gl_FragColor=vec4(haze(col,vSpace.w,vSpace.y),1.);
+  vec3 ray=normalize(vSpace.xyz-cameraPosition);
+  vec3 west=normalize(vec3(.259,-.152,-1.));
+  float glare=max(0.,dot(ray,west));
+  float distanceFade=smoothstep(20.,54.,vSpace.w);
+  float reflected=max(0.,dot(reflect(ray,n),normalize(vec3(.51,-.14,.86))));
+  float glaze=pow(reflected,38.)*smoothstep(-2.,12.,vSpace.y);
+  vec3 city=haze(col,vSpace.w,vSpace.y);
+  city+=vec3(1.,.51,.22)*(1.-xray)*(.25*glaze+distanceFade*(.43*pow(glare,46.)+.37*pow(glare,265.)));
+  gl_FragColor=vec4(city,1.);
 }
 `
 

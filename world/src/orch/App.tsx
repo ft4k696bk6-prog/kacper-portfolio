@@ -1,3 +1,7 @@
+import { Experiment } from '../Experiment'
+import { useState, useMemo } from 'react'
+import { FlaskConical } from 'lucide-react'
+import { handoff } from './experiment'
 import { experiencePath } from '../routes'
 import { lazy, Suspense } from 'react'
 import {
@@ -43,7 +47,7 @@ import { roles, titles, labels, terminal } from './engine'
 const Scene = lazy(() => import('./Scene'))
 const Drawer = lazy(() => import('./Drawer'))
 const Technical = lazy(() => import('./Technical'))
-const Factory = lazy(() => import('./Factory'))
+const Factory = lazy(() => import('./Factory.tsx'))
 function App() {
   const u = useSession()
   const { g, m, s, en, t, dev, lab, display: d, metrics, locked, job, open, mode, sound, wide } = u
@@ -63,6 +67,11 @@ function App() {
       : m === 10
         ? t('Wyniki', 'Results')
         : t('Inspektor', 'Inspector')
+  const [trace, setTrace] = useState<number|null>(null)
+  const [offline, disconnect] = useState(false)
+  const [repaired, setRepaired] = useState(false)
+  const resetTrace = () => { disconnect(false); setRepaired(false); setTrace(0) }
+  const labRun = useMemo(()=>trace===null ? null : handoff(trace,offline,en,repaired),[trace,offline,en,repaired])
   const subView = lab && !dev && !locked
   return (
     <div
@@ -126,7 +135,7 @@ function App() {
         <>
           <div className="oa-cover" />
           <Suspense>
-            <Scene {...d} />
+            <Scene {...d} {...labRun?.display} />
           </Suspense>
           <div className="oa-fade" />
           {dev ? (
@@ -171,6 +180,7 @@ function App() {
               </div>
               <button
                 className="oa-packet"
+                aria-label={chip}
                 onClick={() =>
                   job
                     ? open('inspect:' + job.id)
@@ -182,6 +192,10 @@ function App() {
                 <ChevronRight />
               </button>
               <div className="oa-camera">
+                <button className="bw-trigger" title={t('Prześledź zadanie','Trace a job')} aria-label={t('Prześledź zadanie','Trace a job')}
+                  onClick={resetTrace}>
+                  <FlaskConical/><span>{t('Ślad zadania','Job trace')}</span>
+                </button>
                 <button
                   title={t('Widok marek', 'Company view')}
                   aria-label={t('Widok marek', 'Company view')}
@@ -244,6 +258,35 @@ function App() {
           </button>
         ))}
       </nav>
+      {labRun && trace!==null && (
+        <Experiment title={t('Ślad zadania','Job trace')} en={en} close={()=>setTrace(null)}>
+          <div className="bw-line"><span>Gmail → Cardevo{labRun.j.retry>0 && t(' · ponowiono',' · retried')}</span><b>{labRun.j.paid} u · {trace}/6</b></div>
+          <div className="bw-route">
+            {['Gmail','Inbox','CRM','QA',t('Człowiek','Human')].map((label,i)=>
+              <i key={label} aria-current={i===(labRun.blocked?2:[0,1,1,2,1,3,4][trace])}>{i>0?'→ ':''}{label}</i>)}
+          </div>
+          <p aria-live="polite">{labRun.blocked ? t('CRM jest odłączony. Przywróć połączenie, żeby wznowić zadanie.','CRM is disconnected. Reconnect it to resume the job.') :
+            [t('Do skrzynki trafia pytanie o kartę lojalnościową.','A loyalty card enquiry arrives in the inbox.'),
+            t('Inbox odczytuje treść i sprawdza duplikaty.','Inbox reads the message and checks for duplicates.'),
+            t('Klasyfikator wskazuje Cardevo.','The classifier selects Cardevo.'),
+            t('Orkiestrator przekazuje zapytanie do CRM.','The orchestrator routes the enquiry to CRM.'),
+            t('CRM przydziela opiekuna. Inbox przygotuje odpowiedź.','CRM assigns an owner. Inbox will draft a reply.'),
+            t('Agent QA sprawdza szkic i zakres dostępu.','QA checks the draft and access scope.'),
+            t('Szkic czeka na człowieka. Nic nie wysłano.','The draft awaits human approval. Nothing was sent.')][trace]}</p>
+          <div className="bw-pair">
+            <button aria-pressed={offline} onClick={()=>{disconnect(!offline); setRepaired(false); if(trace>3)setTrace(3)}}>
+              {offline?t('Podłącz CRM','Connect CRM'):t('Odłącz CRM','Disconnect CRM')}
+            </button>
+            <button onClick={resetTrace}>{t('Od początku','Restart')}</button>
+          </div>
+          <button className="bw-next" onClick={()=>{
+            if (labRun.blocked) { disconnect(false); setRepaired(true) }
+            else setTrace(trace===6 ? null : trace+1)
+          }}>
+            {labRun.blocked?t('Połącz i ponów','Reconnect and retry'):trace===6?t('Wróć do misji','Back to mission'):labRun.title+' →'}
+          </button>
+        </Experiment>
+      )}
       {u.toast && !mode && (
         <div className="oa-toast" role="status">
           {u.toast}

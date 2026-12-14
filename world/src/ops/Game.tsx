@@ -1,3 +1,4 @@
+import { profiles, resolveQuality } from '../quality'
 import { experiencePath } from '../routes'
 import { useEffect, useRef, useState, lazy, Suspense } from 'react'
 import {
@@ -19,6 +20,7 @@ import {
   Users,
   FileCheck2,
   Activity,
+  ListTree,
   CircleAlert,
   RotateCcw,
   Boxes,
@@ -31,6 +33,7 @@ import '../fonts.css'
 import '@fontsource/ibm-plex-mono/latin-500.css'
 import '@fontsource/ibm-plex-mono/latin-ext-500.css'
 import './game.css'
+import './trace.css'
 import { read, write } from '../data'
 import { isAudioEnabled, tone, toggleAudio } from '../sound'
 import {
@@ -53,6 +56,7 @@ import { Journal } from './Journal'
 import type { Stage } from './stage'
 const Controls = lazy(() => import('./Controls'))
 const Developer = lazy(() => import('./Developer'))
+const LeadTrace = lazy(() => import('./LeadTrace'))
 const slot = (i: number) => 'crm.v3.' + i
 const restore = (i: number) => read<Game | null>(slot(i), null) ?? createGame(i)
 type Dialog =
@@ -66,6 +70,7 @@ type Dialog =
   | 'stats'
   | 'decision'
   | 'estimate'
+  | 'lead-trace'
 const intro = [
   [
     'Przywróć obsługę poczty i przygotuj ofertę dla studia jogi.',
@@ -103,7 +108,8 @@ function Operations() {
   const [still, motion] = useState(() =>
     read('still', matchMedia('(prefers-reduced-motion: reduce)').matches),
   )
-  const [quality, level] = useState(() => read('opsQuality', 1))
+  const [preference, level] = useState(() => read<number>('opsQuality', -1))
+  const quality = preference < 0 ? profiles.indexOf(resolveQuality('Auto')) : preference
   const [failed, fail] = useState(false)
   const [cursor, seek] = useState(-1)
   const replay = cursor >= 0 && panel === 'logs'
@@ -346,9 +352,9 @@ function Operations() {
     document.documentElement.toggleAttribute('data-still', still)
     write('pl', pl)
     write('still', still)
-    write('opsQuality', quality)
+    write('opsQuality', preference)
     document.title = 'B-CRM · ' + t('Centrum operacyjne', 'Operations center') + ' — Bernecki World'
-  }, [pl, still, quality])
+  }, [pl, still, preference])
   useEffect(() => {
     if (modal) win.current?.showModal()
     else win.current?.close()
@@ -411,6 +417,7 @@ function Operations() {
         ? t('Propozycja korekty', 'Proposed change')
         : t('Podgląd oferty', 'Quote preview'),
     decision: step.title,
+    'lead-trace': t('Ślad zgłoszenia', 'Enquiry trace'),
     project: t('O projekcie', 'About B-CRM'),
     stats: t('Stan firmy', 'Company status'),
     settings,
@@ -507,6 +514,14 @@ function Operations() {
             <CodeXml size={19} />
             <span>Developer Vision</span>
             <i />
+          </button>
+          <button
+            className="opicon op-trace-trigger"
+            title={dialogTitles['lead-trace']}
+            aria-label={dialogTitles['lead-trace']}
+            onClick={() => dialog('lead-trace')}
+          >
+            <ListTree size={19} />
           </button>
           <div className="barline" />
           <button className="opicon" onClick={audio} aria-label={t('Dźwięk', 'Sound')} aria-pressed={sound}>
@@ -815,7 +830,11 @@ function Operations() {
                 <X />
               </button>
             </div>
-            {modal === 'estimate' ? (
+            {modal === 'lead-trace' ? (
+              <Suspense fallback={<p role="status">{t('Odczytuję lokalne zdarzenia…', 'Reading local events…')}</p>}>
+                <LeadTrace game={game} pl={pl} />
+              </Suspense>
+            ) : modal === 'estimate' ? (
               <QuoteReview
                 {...{ game, step, pl }}
                 edit={() => {
@@ -965,7 +984,8 @@ function Operations() {
                 </label>
                 <label>
                   {t('Grafika', 'Graphics')}
-                  <select value={quality} onChange={(e) => level(+e.target.value)}>
+                  <select value={preference} onChange={(e) => level(+e.target.value)}>
+                    <option value={-1}>Auto · {profiles[quality]}</option>
                     {['Performance', 'Balanced', 'Ultra'].map((v, i) => (
                       <option value={i} key={v}>
                         {v}

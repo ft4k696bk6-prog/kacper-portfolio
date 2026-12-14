@@ -39,6 +39,7 @@ import '../card/district.css'
 import { isAudioEnabled, tone, toggleAudio } from '../sound'
 import { travel, experiencePath } from '../routes'
 import { read, write } from '../data'
+import { resolveQuality } from '../quality'
 import {
   createGame,
   reduce,
@@ -52,7 +53,7 @@ import {
   type Part,
 } from './engine'
 import {
-  photoPath,
+  champagne,
   local,
   tr,
   steps,
@@ -71,6 +72,7 @@ import Documents, { useDelivery } from './Delivery'
 import { useSide } from './Side'
 import { PriceNodes, pricing } from './Pricing'
 import { Inbox, useIntake } from './Intake'
+import { ImportPreview } from './ImportPreview'
 import './star.css'
 const Garage = lazy(() => import('./Garage')),
   Graph = lazy(() => import('./Graph')),
@@ -130,7 +132,7 @@ function ModelCredit({ en }: { en: boolean }) {
 }
 function App() {
   const [noGl, fallback] = useState(false),
-    [still, showPhoto] = useState<Part>('rear')
+    [still, showPhoto] = useState<Part | 'wheels'>('front')
   const [g, state] = useState(load),
     m = g.mission,
     lot = lots[g.lot],
@@ -542,8 +544,18 @@ function App() {
   }
   function vehicleDetails(zone?: Part | 'wheels') {
     const dmg = zone && zone !== 'wheels' ? damageFor(lot, zone) : null
+    const note: Record<Part | 'wheels', string> = {
+      front: t('Oddzielne soczewki, odbłyśniki i moduły LED umożliwiają zmianę oświetlenia.', 'Separate lenses, reflectors and LED assemblies let you switch the lamps.'),
+      rear: t('Klosze i światłowody świecą niezależnie od lakierowanej klapy.', 'Lamp covers and light guides operate independently from the painted tailgate.'),
+      left: t('Zawiasy drzwi korzystają z lokalnych osi w oryginalnym modelu.', 'Door hinges use the original model’s local axes.'),
+      right: t('Zawiasy drzwi korzystają z lokalnych osi w oryginalnym modelu.', 'Door hinges use the original model’s local axes.'),
+      roof: t('Przyciemnione szkło odbija lampy studia i odsłania elementy wnętrza.', 'Tinted glazing reflects the studio lights and reveals parts of the cabin.'),
+      interior: t('Tapicerka i tworzywa mają osobne materiały o różnej chropowatości.', 'Upholstery and plastics use separate materials with different roughness.'),
+      engine: t('Otwórz maskę, aby zobaczyć osłonę komory. Model obejmuje geometrię osłony.', 'Open the hood to reveal the underhood cover, which is part of the model geometry.'),
+      wheels: t('Tryb rozłożenia oddziela koła. Felga, tarcza, zacisk i opona reagują na światło niezależnie.', 'Exploded view separates the wheels. The rim, rotor, caliper and tire react to light independently.'),
+    }
     detail(
-      zone ? zones(en)[zone] : 'BMW X5 · ' + lot.year,
+      zone ? zones(en)[zone] : 'BMW X5 G05',
       <>
         <small>
           {lot.vin} · {lot.city}
@@ -558,27 +570,8 @@ function App() {
               {t('Naprawa', 'Repair')} {zl(dmg.repair)} · {t('Wymiana', 'Replacement')} {zl(dmg.replace)}
             </p>
           </>
-        ) : (
-          <p>
-            {zone
-              ? t('Ogumienie i felgi są sprawne w tym scenariuszu.', 'Tires and wheels pass this scenario.')
-              : l(lot.description)}
-          </p>
-        )}
-        {(!zone || zone === 'engine' || zone === 'interior' || zone === 'rear') && (
-          <>
-            <img src={zone ? photoPath(zone) : '/star/showroom.jpg'} alt="BMW X5" />
-            <small>{!zone||zone==='rear'?'BMW X5 G05 · WebGL':t('Archiwum StarCars · inny egzemplarz', 'StarCars archive · separate vehicle')}</small>
-          </>
-        )}
-        {zone === 'engine' && (
-          <small>
-            {t(
-              'Model BMW ma pod maską osłonę. Kadr z filmu pokazuje rzeczywistą komorę silnika.',
-              'The model has an underhood cover. The video still shows a real engine bay.',
-            )}
-          </small>
-        )}
+        ) : null}
+        <p>{zone ? note[zone] : l(lot.description)}</p>
         {!zone && <ModelCredit en={en} />}
         <button onClick={close}>{t('Wróć do pojazdu', 'Back to vehicle')}</button>
       </>,
@@ -596,34 +589,45 @@ function App() {
     }))
     tone(245, 0.08)
   }
-  const paints = ['#adb5c0', '#242933', '#1f406e', '#912020', '#e7e7e4']
+  const paints = [
+    [champagne, t('Szampański', 'Champagne')],
+    ['#242933', t('Grafit', 'Graphite')],
+    ['#1f406e', t('Granat', 'Navy')],
+    ['#912020', t('Burgund', 'Burgundy')],
+    ['#e7e7e4', t('Perła', 'Pearl')],
+  ] as const
+  const planImport = () => detail(t('Zaplanuj import', 'Plan an import'), <ImportPreview game={g} en={en} />)
   const workshop: Task = noGl
     ? {
-        title: 'BMW X5 · ' + lot.year,
-        hint: still==='rear'?'BMW X5 G05 · WebGL':t('Archiwum StarCars · inny egzemplarz', 'StarCars archive · separate vehicle'),
+        title: 'BMW X5 G05',
+        hint: t('Zobacz rendery tego modelu i oblicz koszt importu.', 'View renders of this model and estimate the import cost.'),
         controls: (
-          <div className="cd-pair sc-photos">
-            {(['interior', 'engine', 'rear'] as const).map((key) => (
-              <button key={key} aria-pressed={key === still} onClick={() => showPhoto(key)}>
-                {zones(en)[key]}
-              </button>
-            ))}
+          <div className="sc-shop">
+            <div className="cd-pair sc-photos">
+              {(['interior', 'front', 'wheels', 'rear', 'engine'] as const).map((key) => (
+                <button key={key} aria-pressed={key === still} onClick={() => showPhoto(key)}>
+                  {zones(en)[key]}
+                </button>
+              ))}
+            </div>
+            <button type="button" className="sc-plan" onClick={planImport}><Calculator size={16} /> {t('Zaplanuj import', 'Plan an import')}</button>
           </div>
         ),
         action: t('Wróć do kampanii', 'Back to campaign'),
         run: () => go('play'),
       }
     : {
-        title: 'BMW X5 · ' + lot.year,
-        hint: t('Obróć auto i dotknij wybranej części.', 'Orbit and tap a part.'),
+        title: 'BMW X5 G05',
+        hint: t('Obróć auto lub wybierz ujęcie.', 'Orbit the car or choose a camera angle.'),
         controls: (
           <div className="sc-shop">
-            <div>
-              {paints.map((color, i) => (
+            <div role="group" aria-label={t('Lakier', 'Paint')}>
+              {paints.map(([color, name], i) => (
                 <button
                   key={color}
-                  aria-label={t('Lakier', 'Paint') + ' ' + (i + 1)}
-                  aria-pressed={color === (view.paint || lot.color)}
+                  aria-label={t('Lakier', 'Paint') + ' ' + (i + 1) + ' · ' + name}
+                  title={name}
+                  aria-pressed={color === (view.paint || champagne)}
                   onClick={() => set('paint', color)}
                 >
                   <i style={{ background: color }} />
@@ -644,6 +648,7 @@ function App() {
                 </button>
               ))}
             </div>
+            <button type="button" className="sc-plan" onClick={planImport}><Calculator size={16} /> {t('Zaplanuj import', 'Plan an import')}</button>
           </div>
         ),
         action: t('Wróć do kampanii', 'Back to campaign'),
@@ -728,7 +733,7 @@ function App() {
                 : delivery
   const ActionIcon =
     area === 'map' ? MapIcon : dev ? CodeXml : garage ? ChevronLeft : area === 'crm' ? Contact : icons[m - 1]
-  const nextQuality = quality.toLowerCase()
+  const nextQuality = resolveQuality(quality).toLowerCase()
   function scene() {
     if (intro)
       return (
@@ -787,18 +792,18 @@ function App() {
     return (
       <>
         <Garage
-          engineDetail={() => vehicleDetails('engine')}
           en={en}
           map={area === 'map'}
           titles={station}
           selected={bay}
           select={markBay}
-          quality={nextQuality}
+          quality={quality}
           motion={motion}
           game={g}
           garage={garage}
           view={view}
-          part={garage && noGl ? still : part}
+          part={part}
+          still={still}
           fallback={fallback}
           pick={(zone) => {
             if (play && m === 3 && zone !== 'wheels') focus(zone)

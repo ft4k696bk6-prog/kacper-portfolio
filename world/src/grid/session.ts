@@ -191,6 +191,7 @@ export function useSession() {
     function key(e: KeyboardEvent) {
       if (
         mode ||
+        document.querySelector('dialog[open]') ||
         e.metaKey ||
         e.ctrlKey ||
         e.altKey ||

@@ -6,10 +6,10 @@ const PI = Math.PI,
   rubber = 0x11151c,
   rim = 0xb6bdc2,
   silver = 0xd4dadc,
-  paint = 0xe2211a
+  paint = 0xb24133
 const glass = 0x182732,
-  steel = 0x545e68,
-  orange = 0xff952f,
+  steel = 0x686660,
+  orange = 0xd89545,
   cream = 0xffe6be,
   teal = 0x17606b
 type Row = { matrix: T.Matrix4; color: number }
@@ -65,8 +65,8 @@ export function assembly(parent: T.Object3D, slow: boolean) {
   const cyl = new T.CylinderGeometry(0.5, 0.5, 1, slow ? 16 : 24)
   const round = slow ? block : new RoundedBoxGeometry(1, 1, 1, 1, 0.1)
   const emit = new T.MeshBasicMaterial()
-  const basic = new T.MeshStandardMaterial({ metalness: 0.16, roughness: 0.52 })
-  const soft = new T.MeshStandardMaterial({ metalness: 0.43, roughness: 0.31 })
+  const basic = new T.MeshStandardMaterial({ metalness: 0.2, roughness: 0.61 })
+  const soft = new T.MeshStandardMaterial({ metalness: 0.56, roughness: 0.35 })
   const pane = new T.MeshStandardMaterial({ metalness: 0.12, roughness: 0.21, color: 0xbbd8e6 })
   const c = document.createElement('canvas')
   c.width = c.height = 64

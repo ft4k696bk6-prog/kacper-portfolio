@@ -1015,10 +1015,24 @@
   }
   .oa .oa-packet > span + span {
     min-width: 0;
-    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
   }
   .oa-readings button {
     min-height: 44px;
+  }
+}
+@media (max-width: 360px) and (orientation: portrait) {
+  .oa .oa-packet {
+    width: 44px;
+    justify-content: center;
+    padding: 3px;
+  }
+  .oa .oa-packet > span + span,
+  .oa .oa-packet > svg {
+    display: none;
   }
 }
 @media (max-height: 740px) and (orientation: portrait) {

@@ -13,8 +13,8 @@ import {
 } from 'lucide-react'
 import { titles, roles, labels, names, gate, next, terminal, configure, ready, record } from './engine'
 import { type Session, steps } from './session'
-const Studio = lazy(() => import('./Studio'))
-const Surge = lazy(() => import('./Surge'))
+const Studio = lazy(() => import('./Studio.tsx'))
+const Surge = lazy(() => import('./Surge.tsx'))
 export function Mission({ u }: { u: Session }) {
   const {
     m,

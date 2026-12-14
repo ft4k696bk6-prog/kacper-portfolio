@@ -1,6 +1,6 @@
 import * as T from 'three'
 import land from './land.json'
-import type { Game } from './engine'
+import { modules, type Game } from './engine'
 
 const pi = Math.PI
 const point = (lon: number, lat: number, r: number) => {
@@ -55,7 +55,7 @@ export function hologram() {
    gl_FragColor=vec4(vec3(.015,.178,.185)+vec3(.11,.8,.76)*f+scan,.80+f*.2);
   }`,
   })
-  const sphere = new T.Mesh(new T.SphereGeometry(0.996, 96, 64), shader)
+  const sphere = new T.Mesh(new T.SphereGeometry(0.996, 72, 48), shader)
   sphere.renderOrder = 1
   globe.add(sphere)
   const points = new T.Points(
@@ -164,7 +164,7 @@ export function hologram() {
     [100, 1],
     [-5, 32],
     [56, 25],
-  ].map(([x, y], i) => {
+  ].map(([x, y]) => {
     const end = point(x, y, 1.03)
     const curve = new T.QuadraticBezierCurve3(
       hub,
@@ -175,13 +175,16 @@ export function hologram() {
         .multiplyScalar(1.52 + hub.distanceTo(end) * 0.26),
       end,
     )
-    const arc = line(globe, curve.getPoints(50), i % 3 ? 0x88ffec : 0xceff42, 0.7)
+    const arc = line(globe, curve.getPoints(44), 0x8bc4ce, 0.22)
     const bead = new T.Mesh(new T.SphereGeometry(0.019, 8, 6), new T.MeshBasicMaterial({ color: 0xecff97 }))
-    const pin = bead.clone()
+    const pin = new T.Mesh(bead.geometry, bead.material)
     pin.position.copy(end)
     globe.add(bead, pin)
     return { curve, bead, arc, pin }
   })
+  // One route per visible local record. Spare arcs provide a subdued grid;
+  // their dots cannot be mistaken for a moving lead.
+  const statusColor = { blocked: 0xffb77e, complete: 0xbaf5a3, active: 0xa2e9f2, guide: 0x6799a1 }
   return {
     group,
     update(t: number, game: Game, size: number) {
@@ -192,10 +195,18 @@ export function hologram() {
       globe.rotation.x = 0.18
       hoops.forEach((hoop, i) => (hoop.rotation.y = t * (i % 2 ? 0.35 : -0.27) + i * 2.15))
       paths.forEach(({ curve, bead, arc, pin }, i) => {
-        curve.getPoint((t * (0.13 + i * 0.007) + i * 0.28) % 1, bead.position)
-        const on = i < 4 + game.messages.length + Object.values(game.channels).filter(Boolean).length
-        arc.visible = pin.visible = bead.visible = on
-        arc.material.opacity = game.messages[i]?.fault ? 0.95 : 0.57
+        const message = game.messages[i]
+        arc.visible = !!message || i < 5
+        pin.visible = !!message
+        bead.visible = !!message && !message.done
+        const status = !message ? 'guide' : message.fault ? 'blocked' : message.done ? 'complete' : 'active'
+        arc.material.color.setHex(statusColor[status])
+        arc.material.opacity = status === 'guide' ? 0.23 : status === 'blocked' ? 0.88 : 0.63
+        if (!message) return
+        bead.material.color.setHex(statusColor[status])
+        const section = modules.indexOf(message.stage)
+        const progress = message.fault ? 0.12 + section * 0.135 : 0.10 + section * 0.135 + 0.12 * ((t * 0.7) % 1)
+        curve.getPoint(progress, bead.position)
       })
     },
   }

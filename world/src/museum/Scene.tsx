@@ -1,3 +1,4 @@
+import { governor } from '../quality'
 import { StaticMap } from './StaticMap'
 const plates = [
   '/museum/layers/0.webp',
@@ -14,7 +15,7 @@ import { makeModel } from './models'
 import { makeGalaxy } from './galaxy'
 import { nameFor, type Project, tx } from './registry'
 import { dais, env, screen, panelStack, dispose, labStage } from './exhibit'
-import type { LabFrame } from './Lab'
+import type { LabFrame } from './Lab.tsx'
 
 export type Mode = 'hall' | 'layers' | 'dna' | 'galaxy' | 'design' | 'code' | 'database' | 'api' | 'debug'
 export type Stage = {
@@ -44,8 +45,8 @@ const { sin, cos, min, max } = Math
 const clamp = T.MathUtils.clamp
 type Exhibit = { group: T.Group; dispose: () => void; update: (t: number, pan?: boolean) => void }
 function mount(canvas: HTMLCanvasElement, ref: { current: Stage }, fail: () => void) {
-  const quality = ref.current.quality,
-    low = quality === 'Performance'
+  const budget = governor(canvas, ref.current.quality)
+  const { low } = budget
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
   renderer.toneMapping = T.ACESFilmicToneMapping
   renderer.toneMappingExposure = 1.06
@@ -70,7 +71,7 @@ function mount(canvas: HTMLCanvasElement, ref: { current: Stage }, fail: () => v
   s.add(new T.HemisphereLight(0xd4e5f7, 0xc0ae9a, 0.84))
   light(0xffffff, 2.45, -4, 7, 5)
   light(0xa5ddff, 2.1, 5, 4, -4)
-  light(0xffedce, 0.75, 1, 1, 8)
+  light(0xffd3a6, 1.02, 1, 1, 8)
   const trail = new T.Mesh(
     new T.SphereGeometry(0.083, 12, 8),
     new T.MeshBasicMaterial({ color: '#a7fff5', toneMapped: false }),
@@ -110,7 +111,6 @@ function mount(canvas: HTMLCanvasElement, ref: { current: Stage }, fail: () => v
     cursor = 0,
     stageTime = 0,
     woke = true,
-    slow = 0,
     dirty = 8,
     tracking = false,
     paused = false
@@ -134,7 +134,7 @@ function mount(canvas: HTMLCanvasElement, ref: { current: Stage }, fail: () => v
     W = w
     H = h
     mobile = w <= 900 && h >= w
-    dpr = low ? 0.84 : min(max(1, devicePixelRatio), quality === 'Ultra' ? 2 : mobile ? 1.68 : 1.45)
+    dpr = budget.resize(W, H, mobile)
     renderer.setPixelRatio(dpr)
     renderer.setSize(W, H, false)
     dirty = 10
@@ -233,13 +233,9 @@ function mount(canvas: HTMLCanvasElement, ref: { current: Stage }, fail: () => v
     const p = ref.current
     if (prev !== p) dirty = 10
     if (!dirty && (!p.motion || p.paused)) return
-    if (!woke && now - last < (dirty ? 14 : low ? 52 : mobile ? 34 : 27)) return
+    if (!woke && now - last < budget.interval) return
     const dt = min(0.085, (now - last) / 1000)
-    if (now - last > 71 && now - last < 1400 && quality === 'Auto' && dpr > 0.86 && ++slow >= 12) {
-      dpr = max(0.85, dpr * 0.84)
-      renderer.setPixelRatio(dpr)
-      slow = 0
-    }
+    budget.sample(now - last, (px) => renderer.setPixelRatio(px))
     last = now
     prev = p
     paused = p.paused
@@ -352,6 +348,7 @@ function mount(canvas: HTMLCanvasElement, ref: { current: Stage }, fail: () => v
       stack.layers.forEach((g, i) => {
         g.visible = !detail || !p.hidden.includes(i)
         g.position.y = yAt(i)
+        if (!crm) g.position.z = ease(g.position.z, focused && selected === i ? .41 : 0, 10)
       })
       // Reversed UI numbering maps to the physical stack's bottom-up connector indices.
       if (crm) {
