@@ -1,3 +1,4 @@
+import { ChapterLink } from '../engineering/ChapterLink'
 import {
   useState,
   useEffect,
@@ -752,6 +753,7 @@ function App() {
           <img src="/cardevo-lockup.svg" alt="Cardevo" />
         </button>
         <div className="cd-tools">
+          <ChapterLink en={en} id="cardevo"/>
           <button
             className="cd-dev"
             title="Developer Vision (V)"

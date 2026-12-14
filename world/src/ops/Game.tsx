@@ -1,3 +1,4 @@
+import { ChapterLink } from '../engineering/ChapterLink'
 import { profiles, resolveQuality } from '../quality'
 import { experiencePath } from '../routes'
 import { useEffect, useRef, useState, lazy, Suspense } from 'react'
@@ -504,6 +505,7 @@ function Operations() {
           {t('Centrum operacyjne', 'Operations center')}
         </div>
         <div className="optools">
+          <ChapterLink en={!pl} id="b-crm"/>
           <button
             className="dv-switch"
             title="Developer Vision (V)"

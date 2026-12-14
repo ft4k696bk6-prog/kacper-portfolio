@@ -1,3 +1,4 @@
+import { engineeringPath } from '../engineering/bridge'
 import { experiencePath } from '../routes'
 import { SocialLinks } from '../perspective/SocialLinks'
 import { useEffect, useRef, useState, lazy, Suspense, type ReactNode } from 'react'
@@ -285,7 +286,8 @@ function App() {
     }
     layer(i)
   }
-  const detailAddress = path('/technical/?' + (technology ? 'technology=' + technology.id : 'project=' + id))
+  const technical = fileMode ? '/technical/' : engineeringPath(en, 'technical')
+  const detailAddress = path(technical + '?' + (technology ? 'technology=' + technology.id : 'project=' + id))
   useEffect(() => {
     if (!seen.includes(id)) {
       const a = [...seen, id]
@@ -437,8 +439,8 @@ function App() {
             {row('Design & Motion', () => enter('design'))}
             {row('Evolution Timeline', () => open('timeline'))}
             {row(headings.about, () => open('about'))}
-            <a className="mu-row" href={path('/technical/')}>
-              Technical Overview
+            <a className="mu-row" href={path(technical)}>
+              {t('Engineering · Projekty i kod~Engineering · Projects and code')}
             </a>
             <a className="mu-row" href={path(experiencePath)}>
               Bernecki World
@@ -515,8 +517,8 @@ function App() {
             <a className="mu-row" href="https://a4g.io/" target="_blank" rel="noreferrer">
               A4G · {t('osobny kontekst~separate context')}
             </a>
-            <a className="mu-row" href={path('/technical/')}>
-              Technical Overview
+            <a className="mu-row" href={path(technical)}>
+              {t('Engineering · Projekty i kod~Engineering · Projects and code')}
             </a>
           </>
         )
@@ -538,7 +540,7 @@ function App() {
             })}
             <p>{t('Przykłady z publicznych repozytoriów~Examples from public repositories')}</p>
             {['nutri', 'leasing'].map((x) => (
-              <a key={x} className="mu-row" href={path('/technical/?code=' + x)}>
+              <a key={x} className="mu-row" href={path(technical + '?code=' + x)}>
                 {nameFor(findProject(x), en)}
               </a>
             ))}
@@ -605,7 +607,7 @@ function App() {
                   ),
                 )}
             <a className="mu-row" href={detailAddress}>
-              Technical Overview
+              {t('Engineering · Projekty i kod~Engineering · Projects and code')}
             </a>
           </>
         )
@@ -783,8 +785,8 @@ function App() {
                 {t('Otwórz rozdział~Open chapter')}
               </a>
             )}
-            <a className="mu-row" href={path('/technical/?case=' + id)}>
-              Technical Overview
+            <a className="mu-row" href={path(technical + '?case=' + id)}>
+              {t('Engineering · Projekty i kod~Engineering · Projects and code')}
             </a>
             {p.url && (
               <a className="mu-row" href={p.url} target="_blank" rel="noreferrer">
@@ -875,9 +877,10 @@ function App() {
           <span>{t('Muzeum~Museum')}</span>
         </button>
         <div className="mu-top">
-          <a className="mu-recruit" href={path('/technical/')}>
+          <a className="mu-recruit" href={mode === 'hall' && !location.search ? path(technical) : detailAddress}
+            aria-label={t('Engineering · Projekty i kod~Engineering · Projects and code')}>
             <CodeXml />
-            <span>Technical Overview</span>
+            <span>Engineering</span>
           </a>
           <i />
           <button

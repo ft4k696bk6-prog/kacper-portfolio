@@ -1,27 +1,15 @@
-import { experiencePath } from '../routes'
-import { SocialLinks } from '../perspective/SocialLinks'
-import { useEffect, useRef, useState, type MouseEvent, type CSSProperties } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type CSSProperties } from 'react'
 import {
-  ArrowLeft,
-  ArrowRight,
-  ChevronLeft,
-  ChevronRight,
-  Braces,
-  CarFront,
-  CodeXml,
-  HousePlug,
-  Mail,
-  Orbit,
-  WalletCards,
-  Workflow,
-  LayoutGrid,
-  CirclePlay,
-  Scan,
-  Globe,
+  ArrowLeft, ArrowRight, ArrowUpRight, Braces, CarFront, ChevronLeft, ChevronRight, CirclePlay,
+  CodeXml, Download, HousePlug, LayoutGrid, Mail, Orbit, Scan, WalletCards, Workflow,
 } from 'lucide-react'
+import { cvDownload } from '@/lib/cv-download'
+import { SocialLinks } from '../perspective/SocialLinks'
+import { EngineeringHeader } from '../engineering/EngineeringHeader'
+import { casePath, engineeringPath, worldPath } from '../engineering/bridge'
 import { read, write } from '../data'
 import { identity, selectedWork } from '../work'
-import { findProject, nameFor, projects, states, techName, tx, type Tech } from '../museum/registry'
+import { findProject, nameFor, states, techName, tx, type Tech } from '../museum/registry'
 import '../fonts.css'
 import '@fontsource/ibm-plex-mono/latin-500.css'
 import '@fontsource/ibm-plex-mono/latin-ext-500.css'
@@ -29,11 +17,11 @@ import './express.css'
 
 // Exhibit links are editorial selections. Descriptions, chapter URLs and evidence stay in the shared catalogues.
 const guide = [
-  ['b-crm', Workflow, 'Systemy CRM~CRM design', '#87e0ff', ['next', 'ts', 'pg', 'rls']],
+  ['b-crm', Workflow, 'Systemy CRM~CRM design', '#87d7ff', ['next', 'ts', 'pg', 'rls']],
   ['cardevo', WalletCards, 'Produkt i UX~Product & UX', '#cbec72', ['next', 'apple', 'google', 'qr']],
   ['starcars', CarFront, 'Integracje API~API integration', '#ffa477', ['react', 'nbp', 'three', 'gsap']],
   ['energy', HousePlug, 'Wdrożenie CRM~CRM rollout', '#ffcf77', ['crm', 'meta']],
-  ['b-ai', Orbit, 'AI i automatyzacje~AI & automation', '#bca3fd', ['gmail', 'docker']],
+  ['b-ai', Orbit, 'AI i automatyzacje~AI & automation', '#a8bdfb', ['gmail', 'docker']],
   ['leasing', Braces, 'Full stack', '#7fe1d4', ['react', 'ts', 'vitest', 'hono', 'drizzle']],
 ] as const
 const exhibits = guide.map(([key, Icon, label, color, tools]) => {
@@ -46,224 +34,229 @@ const exhibits = guide.map(([key, Icon, label, color, tools]) => {
     tools: (tools as readonly Tech[]).filter((tool) => item.tech.includes(tool)),
   }
 })
-const offline =
-  location.hash.startsWith('#/express') ||
-  location.protocol === 'file:' ||
-  (location.pathname.endsWith('.html') && !location.pathname.endsWith('index.html'))
-const route = (path: string) => (offline ? '#' + path : path)
-const address = (i: number) => route('/express/' + (exhibits[i] ? '?project=' + exhibits[i].item.id : ''))
-const current = () => {
-  const values = new URLSearchParams(offline ? location.hash.split('?')[1] : location.search)
-  return exhibits.findIndex((a) => a.item.id === values.get('project'))
-}
 const two = (n: number) => String(n).padStart(2, '0')
 const target = { target: '_blank', rel: 'noopener noreferrer' }
+const positions = new Map<string, number>()
+
+function readScreen(restore: boolean) {
+  const offline = location.hash.startsWith('#/express') ||
+    location.protocol === 'file:' ||
+    (location.pathname.endsWith('.html') && !location.pathname.endsWith('index.html'))
+  const legacy = offline || /^\/express\/?$/.test(location.pathname)
+  const values = new URLSearchParams(offline ? location.hash.split('?')[1] : location.search)
+  const i = exhibits.findIndex(({ item }) => item.id === values.get('project'))
+  let id = history.state?.rxEntry as string | undefined
+  if (!id) {
+    id = crypto.randomUUID?.() || Math.random().toString(36).slice(2)
+    history.replaceState({ ...history.state, rxEntry: id }, '')
+  }
+  return { i, id, offline, legacy, en: location.pathname.startsWith('/en/'), restore, direction: 0 }
+}
+
 function Portrait() {
   return (
     <div className="rx-portrait" aria-hidden="true">
-      <div className="rx-orbits">
-        <svg viewBox="-270 -270 540 540" fill="none" stroke="currentColor">
-          <circle r={258} strokeDasharray="1 9" opacity=".42" />
-          <circle r={241} opacity=".23" />
-          <circle r={208} opacity=".47" />
-          <circle r={182} opacity=".15" strokeWidth="16" />
-          <circle r={182} strokeDasharray="1 6" opacity=".5" strokeWidth="5" />
-          <path d="M-257 0H257 M0 -257V257" opacity=".12" />
-          <g className="rx-measure">
-            <circle r={241} strokeDasharray="84 510 22 343 160 800" strokeWidth="2" opacity=".82" />
-            <circle r={208} strokeDasharray="18 554 122 668" strokeWidth="4" opacity=".9" />
-            {[0, 45, 135, 180, 254, 325].map((angle) => (
-              <g key={angle} transform={'rotate(' + angle + ')'}>
-                <circle cx="241" r="4" fill="currentColor" />
-                <path d="M225 0H261M241 -20V20" opacity=".6" />
-              </g>
-            ))}
-          </g>
-        </svg>
-      </div>
       <img width="750" height="938" src="/work/kacper.webp" alt="" fetchPriority="high" />
     </div>
   )
 }
+
 function Express() {
-  const [en, language] = useState(() => !read('pl', true)),
-    [i, choose] = useState(current)
+  const [legacyEn, language] = useState(() => !read('pl', true))
+  const [screen, setScreen] = useState(() => readScreen(true))
+  const { i, offline, legacy } = screen
+  const en = legacy ? legacyEn : screen.en
   const active = exhibits[i],
     profile = !active
   const p = active?.item
   const t = (s: string) => tx(s, en)
   const stage = useRef<HTMLElement>(null)
   const selected = selectedWork(!en).find((x) => x.title === p?.name)
-  const heading = p ? nameFor(p, en) : 'Kacper Bernecki'
-  const simulation = p && p.game ? route('/' + p.game + '/') : route('/technical/?code=leasing')
-  const catalog = route('/technical/')
-  const bg = { '--project': active?.color || '#8bdffe' } as CSSProperties
-  function visit(n: number, e?: MouseEvent<HTMLAnchorElement>) {
-    if (e?.metaKey || e?.ctrlKey || e?.shiftKey || e?.altKey) return
-    e?.preventDefault()
-    if (n !== i) {
-      history.pushState(null, '', address(n))
-      choose(n)
+  const heading = p ? nameFor(p, en) : 'AI & Systems Implementation Engineer'
+  const route = (path: string) => offline ? '#' + path : path
+  const catalog = legacy ? route('/technical/') : engineeringPath(en, 'technical')
+  const tech = (suffix: string) => catalog + '?' + suffix
+  const address = (index: number) => {
+    const project = exhibits[index]?.item.id
+    return legacy
+      ? route('/express/' + (project ? '?project=' + project : ''))
+      : engineeringPath(en, 'express', project)
+  }
+  const engineerCase = !offline && p ? casePath(en, p.id) : undefined
+  const technicalCase = p && (legacy ? tech('case=' + p.id) : engineeringPath(en, 'technical', p.id))
+  const simulation = p?.game
+    ? (legacy ? route('/' + p.game + '/') : worldPath(p.id))
+    : tech('code=leasing')
+  const bg = { '--project': active?.color || '#86adff' } as CSSProperties
+
+  function rememberPosition() {
+    positions.set(screen.id, window.scrollY)
+    if (positions.size > 80) {
+      const oldest = positions.keys().next()
+      if (!oldest.done) positions.delete(oldest.value)
     }
   }
+
+  function visit(next: number, event?: MouseEvent<HTMLAnchorElement>) {
+    if (event?.metaKey || event?.ctrlKey || event?.shiftKey || event?.altKey) return
+    event?.preventDefault()
+    if (next === i) return
+    rememberPosition()
+    const { rxEntry: _old, ...parent } = history.state || {}
+    history.pushState(parent, '', address(next))
+    const direction = next === -1 ? -1 : i === -1 || next > i ? 1 : -1
+    setScreen({ ...readScreen(false), direction })
+  }
+
   useEffect(() => {
     function back() {
-      choose(current())
+      if (!location.hash.startsWith('#/express') && !/^\/(?:express|(?:en\/)?engineering\/express)\/?$/.test(location.pathname)) return
+      setScreen(readScreen(true))
     }
     function key(e: KeyboardEvent) {
-      if (e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return
-      if (e.key === 'ArrowRight') visit(i === exhibits.length - 1 ? -1 : i + 1)
-      if (e.key === 'ArrowLeft') visit(i === -1 ? exhibits.length - 1 : i - 1)
-      if (e.key === 'Escape') visit(-1)
+      if (e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return
+      if (document.querySelector('dialog[open]')) return
+      const origin = e.target
+      if (origin instanceof HTMLElement && (origin.isContentEditable || origin.closest('header') || /^(INPUT|SELECT|TEXTAREA)$/.test(origin.tagName))) return
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'Escape') {
+        if (e.key === 'Escape' && i === -1) return
+        e.preventDefault()
+        if (e.key === 'ArrowRight') visit(i === exhibits.length - 1 ? -1 : i + 1)
+        if (e.key === 'ArrowLeft') visit(i === -1 ? exhibits.length - 1 : i - 1)
+        if (e.key === 'Escape') visit(-1)
+      }
     }
+    function record() { rememberPosition() }
     window.addEventListener('keydown', key)
     window.addEventListener('popstate', back)
+    window.addEventListener('scroll', record, { passive: true })
+    window.addEventListener('pagehide', record)
     return () => {
       window.removeEventListener('keydown', key)
       window.removeEventListener('popstate', back)
+      window.removeEventListener('scroll', record)
+      window.removeEventListener('pagehide', record)
     }
-  }, [i])
+  }, [screen])
+
   useEffect(() => {
     document.documentElement.lang = en ? 'en' : 'pl'
-    document.title = heading + ' · Recruiter Express — Bernecki World'
+    document.title = (profile ? 'Kacper Bernecki' : heading) + ' · Recruiter Express — Engineering'
     write('pl', !en)
-  }, [en, heading])
-  useEffect(() => {
-    window.scrollTo(0, 0)
-    stage.current?.scrollTo(0, 0)
-  }, [i])
+  }, [en, heading, profile])
+
+  useLayoutEffect(() => {
+    window.scrollTo({ top: screen.restore ? (positions.get(screen.id) ?? 0) : 0, behavior: 'instant' })
+    if (!screen.restore) stage.current?.querySelector('h1')?.focus({ preventScroll: true })
+  }, [screen.id])
+
+  const source = p && (p.url || p.sources[0])
   return (
-    <div className="rx" style={bg} data-view={profile ? 'author' : 'case'}>
-      <header className="rx-head">
-        <a className="rx-brand" href={route(experiencePath)} aria-label="Bernecki World">
-          <img width={36} height={28} src="/mark.svg" alt="" />
-          <span>
-            BERNECKI <b>WORLD</b>
-          </span>
-        </a>
-        <i />
-        <a className="rx-route" href={address(-1)} onClick={(e) => visit(-1, e)}>
-          Recruiter Express
-        </a>
-        <nav>
-          <a className="rx-catalog" href={catalog} aria-label="Technical Overview">
-            <CodeXml />
-            <span>Technical Overview</span>
-          </a>
-          <button
-            className="rx-locale"
-            type="button"
-            aria-label={t('Przełącz na angielski~Switch to Polish')}
-            onClick={() => language(!en)}
-          >
-            <Globe />
-            {en ? 'PL' : 'EN'}
-          </button>
-          <a className="rx-final" href={route('/final/')}>
-            <ArrowLeft /> <span>The Final Core</span>
-            <b>{t('Finał~Finale')}</b>
-          </a>
-        </nav>
-      </header>
-      <main className="rx-panel" ref={stage} aria-label={heading} aria-live="polite">
+    <div className="rx" style={bg} data-view={profile ? 'author' : 'case'} data-direction={screen.direction}>
+      <EngineeringHeader mode="express" en={en} onLanguage={legacy ? language : undefined} project={p?.id} />
+      <main className="rx-panel" ref={stage} aria-label={heading}>
         {profile ? (
           <section className="rx-author rx-fade">
             <Portrait />
             <div className="rx-bio">
-              <div className="rx-kicker">
-                <span />
-                The Architect
-              </div>
-              <h1>
-                Kacper
-                <br />
-                Bernecki<span>.</span>
-              </h1>
-              <p>
-                {t(
-                  'Tworzę aplikacje webowe, systemy CRM i automatyzacje. Łączę interfejsy z API i danymi, z których zespoły korzystają na co dzień.~I build web applications, CRM systems and automations. I connect interfaces to the APIs and data that teams use every day.',
-                )}
+              <p className="rx-kicker"><span />Kacper Bernecki</p>
+              <h1 tabIndex={-1}>AI &amp; Systems <span>Implementation Engineer</span></h1>
+              <p className="rx-intro">
+                {t('Wdrażam systemy AI, integracje API i automatyzacje procesów. Przeprowadzam je od ustalenia wymagań po uruchomienie produkcyjne.~I implement AI systems, API integrations and workflow automation, from requirements through production rollout.')}
               </p>
-              <nav className="rx-contact" aria-label={t('Kontakt~Contact')}>
-                <a className="rx-primary" href={'mailto:' + identity.mail}>
-                  <Mail />
-                  {identity.mail}
+              <div className="rx-downloads" role="group" aria-label={t('Życiorys w dwóch językach~CV in two languages')}>
+                <a className="rx-primary" {...cvDownload(en)}>
+                  <Download aria-hidden />
+                  {t('Pobierz CV~Download CV')} <span>{en ? 'EN' : 'PL'}</span>
                 </a>
-                <SocialLinks en={en} inline/>
+                <a className="rx-alt-cv" {...cvDownload(!en)} aria-label={t('Pobierz CV po angielsku~Download CV in Polish')}>
+                  CV {en ? 'PL' : 'EN'} <ArrowUpRight aria-hidden />
+                </a>
+              </div>
+              <nav className="rx-contact" aria-label={t('Kontakt~Contact')}>
+                <a className="rx-mail" href={'mailto:' + identity.mail} aria-label={identity.mail}>
+                  <Mail aria-hidden />
+                  <span className="rx-mail-address">{identity.mail}</span>
+                  <span className="rx-mail-short">{t('Kontakt~Contact')}</span>
+                </a>
+                <SocialLinks en={en} inline />
               </nav>
             </div>
           </section>
         ) : (
           <section className="rx-case rx-fade" key={p.id}>
             <div className="rx-case-nav">
-              <a href={address(-1)} onClick={(e) => visit(-1, e)}>
-                <ArrowLeft /> <span>Kacper Bernecki</span>
+              <a href={address(-1)} onClick={(event) => visit(-1, event)}>
+                <ArrowLeft aria-hidden /> <span>{t('Wszystkie projekty Express~All Express projects')}</span>
               </a>
-              <span className="rx-count">
+              <span className="rx-count" aria-label={t('Pozycja projektu~Project position')}>
                 {two(i + 1)} / {two(exhibits.length)}
               </span>
               <a
                 href={address(i === 0 ? exhibits.length - 1 : i - 1)}
-                onClick={(e) => visit(i === 0 ? exhibits.length - 1 : i - 1, e)}
+                onClick={(event) => visit(i === 0 ? exhibits.length - 1 : i - 1, event)}
                 aria-label={t('Poprzedni projekt~Previous project')}
               >
-                <ChevronLeft />
+                <ChevronLeft aria-hidden />
               </a>
               <a
                 href={address((i + 1) % exhibits.length)}
-                onClick={(e) => visit((i + 1) % exhibits.length, e)}
+                onClick={(event) => visit((i + 1) % exhibits.length, event)}
                 aria-label={t('Następny projekt~Next project')}
               >
-                <ChevronRight />
+                <ChevronRight aria-hidden />
               </a>
             </div>
             <div className="rx-story">
-              <div className="rx-kicker">
+              <p className="rx-kicker">
                 <span />
                 {t(active.label)}
-                <i>/</i>
+                <i aria-hidden>/</i>
                 {t(states[p.status])}
-              </div>
-              <h1>{heading}</h1>
-              <p>{p.id === 'cardevo' || !selected ? t(p.role) : selected.summary}</p>
+              </p>
+              <h1 tabIndex={-1}>{heading}</h1>
+              <p className="rx-intro">{p.id === 'cardevo' || !selected ? t(p.role) : selected.summary}</p>
               <div className="rx-tech">
                 {active.tools.map((tool) => (
-                  <a href={route('/technical/?technology=' + tool)} key={tool}>
+                  <a href={tech('technology=' + tool)} key={tool}>
                     {techName(tool, en)}
                   </a>
                 ))}
               </div>
-              <nav className="rx-choices">
+              <nav className="rx-choices" aria-label={t('Dowody projektu~Project evidence')}>
                 <a className="rx-primary" href={simulation}>
-                  {p.game ? <CirclePlay /> : <CodeXml />}
+                  {p.game ? <CirclePlay aria-hidden /> : <CodeXml aria-hidden />}
                   {p.game ? t('Uruchom symulację~Launch simulation') : t('Uruchom kod~Run the code')}
                 </a>
-                <a href={route('/technical/?case=' + p.id)}>
-                  Case study
-                </a>
+                {engineerCase && (
+                  <a className="rx-secondary" href={engineerCase}>
+                    {t('Pełna analiza projektu~Full case study')} <ArrowUpRight aria-hidden />
+                  </a>
+                )}
+                {(!engineerCase || legacy) && technicalCase && (
+                  <a className="rx-secondary" href={technicalCase}>
+                    {t('Szczegóły techniczne~Technical details')} <ArrowUpRight aria-hidden />
+                  </a>
+                )}
               </nav>
             </div>
             <div className="rx-visual">
-              <a href={p.url || p.sources[0]} {...target} className="rx-screen">
+              <a href={source} {...target} className="rx-screen">
                 <img
                   src={p.images[0]}
-                  alt={
-                    p.id === 'b-ai'
-                      ? t('Rdzeń symulacji B-AI w grze~B-AI simulation core from the game')
-                      : heading
-                  }
+                  alt={p.id === 'b-ai' ? t('Rdzeń symulacji B-AI w grze~B-AI simulation core from the game') : heading}
                   width={750}
                   height={422}
                 />
               </a>
-              <nav>
-                <a href={p.url || p.sources[0]} {...target}>
+              <nav aria-label={t('Widoki i źródła~Views and sources')}>
+                <a href={source} {...target}>
                   {p.id === 'b-ai'
-                    ? t('Kadr z gry · źródło opisu~Game render · reference')
-                    : new URL(p.url!).hostname}
+                    ? t('Kadr z symulacji · źródło opisu~Simulation render · reference')
+                    : (source ? new URL(source).hostname : t('Źródło~Source'))}
                 </a>
                 <a href={route('/museum/?view=layers&project=' + p.id)}>
-                  <Scan />
+                  <Scan aria-hidden />
                   {t('Architektura 3D~3D architecture')}
                 </a>
               </nav>
@@ -273,11 +266,9 @@ function Express() {
       </main>
       <footer className="rx-work">
         <div className="rx-title">
-          <h2>{t('Wybrane realizacje~Selected work')}</h2>
+          <h2>{t('Wybrane projekty~Selected projects')}</h2>
           <a href={catalog}>
-            <LayoutGrid />
-            {t('Wszystkie projekty~All projects')} <span>({projects.length})</span>
-            <ArrowRight />
+            {t('Katalog techniczny~Technical catalog')} <ArrowRight aria-hidden />
           </a>
         </div>
         <nav aria-label={t('Projekty i kompetencje~Projects and skills')}>
@@ -287,27 +278,26 @@ function Express() {
               className="rx-item"
               href={address(n)}
               aria-current={i === n ? 'page' : undefined}
-              onClick={(e) => visit(n, e)}
+              onClick={(event) => visit(n, event)}
               style={{ '--project': color } as CSSProperties}
             >
-              <div>
-                <Icon />
+              <img src={item.images[0]} width={94} height={59} alt="" loading={n < 3 ? 'eager' : 'lazy'} />
+              <div className="rx-item-label">
+                <strong>{nameFor(item, en)}</strong>
+                <span>{t(label)}</span>
               </div>
-              <strong>{nameFor(item, en)}</strong>
-              <span>{t(label)}</span>
+              <Icon className="rx-item-icon" aria-hidden />
+              <ArrowUpRight className="rx-item-arrow" aria-hidden />
             </a>
           ))}
         </nav>
       </footer>
       {!profile && (
         <div className="rx-mobile-nav">
-          <a href={address(-1)} onClick={(e) => visit(-1, e)}>
-            <LayoutGrid />
-            {t('Wróć do profilu~Back to profile')}
+          <a href={address(-1)} onClick={(event) => visit(-1, event)}>
+            <LayoutGrid aria-hidden /> {t('Wróć do profilu~Back to profile')}
           </a>
-          <a href={catalog}>
-            Technical Overview
-          </a>
+          <a href={catalog}>{t('Katalog techniczny~Technical catalog')}</a>
         </div>
       )}
     </div>

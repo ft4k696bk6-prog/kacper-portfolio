@@ -133,22 +133,7 @@
 .eng-card:hover h3 svg {
   color: var(--blue);
 }
-.eng-cover {
-  position: relative;
-  background:
-    radial-gradient(ellipse at 50% 85%, color-mix(in srgb, currentColor 18%, transparent), transparent 80%),
-    #0e1118;
-  overflow: hidden;
-}
-.eng-cover svg {
-  width: 100%;
-  display: block;
-  max-height: 210px;
-}
-.eng-cover svg > g:first-child {
-  stroke-width: 0.7;
-  mask-image: radial-gradient(ellipse, black 25%, transparent 85%);
-}
+.eng-cover {background:#0e1118;overflow:hidden}
 .eng-card > div + div {
   padding: 18px 20px 21px;
   display: flex;
@@ -342,19 +327,11 @@
   padding: 38px 0 60px;
   border-bottom: 1px solid var(--stroke);
 }
-.eng-lead .eng-cover,
 .eng-lead img {
   width: 100%;
   height: auto;
   border-radius: 12px;
   border: 1px solid var(--stroke);
-}
-.eng-lead .eng-cover svg {
-  max-height: 330px;
-}
-.eng-lead .eng-pass {
-  max-width: 320px;
-  justify-self: center;
 }
 .eng-uses > div {
   padding: 16px 18px;
@@ -459,9 +436,6 @@
   .eng-intro {
     font-size: 17px;
     max-width: 365px;
-  }
-  .eng-cover svg {
-    max-height: 185px;
   }
 }
 @media (max-width: 700px) {
@@ -575,9 +549,6 @@
   }
   .eng-card > div + div {
     padding: 16px 20px;
-  }
-  .eng-cover svg {
-    height: 160px;
   }
   .eng-card p {
     margin-bottom: 12px;
@@ -761,16 +732,12 @@
   display: grid;
   place-items: center;
 }
-.eng-card .eng-cover :is(img, svg) {
+.eng-card .eng-cover img {
   width: 100%;
   height: 100%;
   display: block;
   max-height: none;
   object-fit: cover;
-}
-.eng-card .eng-cover svg {
-  position: absolute;
-  inset: 0;
 }
 .eng-card h3 {
   line-height: 1.25;
@@ -1233,3 +1200,24 @@
   .eng-impact-grid > div { padding: 10px; }
   .eng-impact-grid dd { font-size: 23px; }
 }
+
+.eng-card .eng-cover {flex:none;border-bottom:1px solid #ffffff17}
+
+.eng-related {display:flex;gap:6px 24px;flex-wrap:wrap;margin-top:12px}
+.eng-related a {
+  display:inline-flex;align-items:center;gap:7px;min-height:44px;
+  color:#a3c4ff;font-size:14px;font-weight:500;line-height:1.35
+}
+.eng-related a:hover {color:white;text-decoration:underline;text-underline-offset:4px}
+@media (prefers-reduced-motion:no-preference) and (hover:hover) {
+  .eng-cover img {transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+  .eng-card:is(:hover,:focus-visible) .eng-cover img {transform:scale(1.035)}
+}
+.eng-card .eng-cover {position:relative}
+.eng-card .eng-cover span {
+  position:absolute;bottom:10px;right:12px;padding:4px 8px;
+  background:#08090bea;color:#e5e9f2;border-radius:5px;
+  font:500 12px/1.4 Geist,Arial,sans-serif
+}
+.eng-card[data-project=cardevo] .eng-cover img {object-position:50% 20%;scale:1.21}
+.eng-card[data-project=portfolio] .eng-cover img {scale:1.08;transform-origin:80% 45%}

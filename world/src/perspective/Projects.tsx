@@ -1,3 +1,4 @@
+import { projectLinks } from '../engineering/bridge'
 import { experiencePath } from '../routes'
 import { useEffect, useRef, useState } from 'react'
 import { Plus } from 'lucide-react'
@@ -205,7 +206,7 @@ export default function Projects({ engineering, en }: { engineering: boolean; en
                   <h3>{title}</h3>
                   <p className="book-description">{line(p.business, p.engineering, selected)}</p>
                   <div className="project-book-links">
-                    <a href={engineering && ['b-crm','cardevo','starcars','b-ai','portfolio','interactive-portfolio'].includes(p.path.split('/').pop()!) ? (en?'/en':'')+'/engineering/'+p.path.split('/').pop()+'/' : projectURL(p.path, en)} tabIndex={selected ? 0 : -1}>
+                    <a href={engineering ? projectLinks(p.path, en)?.engineering ?? projectURL(p.path, en) : projectURL(p.path, en)} tabIndex={selected ? 0 : -1}>
                       {engineering ? (en ? 'View project' : 'Zobacz projekt') : t(p.link)}
                     </a>
                     {!engineering && p.path === '/case-studies/b-crm' ? (

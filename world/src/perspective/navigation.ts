@@ -29,15 +29,13 @@ export type PageData = {
   path:string; search:string; en:boolean; engineering:boolean; meta:Meta;
   content?:ReactNode; caseId?:string; redirect?:string; notFound?:boolean
 }
-export type Panel = {kind:'contact'|'booking'|'menu'|'case'; url:string; caseId?:string}
+export type Panel = {kind:'contact'|'booking'|'menu'; url:string}
 export type View = { page:PageData; panel?:Panel; parent?:boolean }
 export const origin='https://bernecki.dev'
 export function panelAt(url:URL):Panel|undefined{
   const path=pathOf(url), address=url.pathname+url.search+url.hash
   if(url.searchParams.get('menu')==='1') return {kind:'menu',url:address}
   if(isContact(path)) return {kind:/^#(booking|kalendarz|calendar)$/.test(url.hash)?'booking':'contact',url:address}
-  const caseId=caseOf(path)
-  if(caseId)return {kind:'case',url:address,caseId}
 }
 export function homeMeta(en:boolean, engineering:boolean, caseId?:string):Meta{
   const base=portfolioMeta({en,engineering})
@@ -79,7 +77,7 @@ export async function pageAt(url:URL):Promise<PageData>{
   return {...base,meta:homeMeta(en,engineering,caseId)}
 }
 
-type Entry = { id:string; back?:string; under?:string; fromCore?:boolean }
+type Entry = { id:string; back?:string; under?:string; fromCore?:boolean; source?:string }
 const pages = new Map<string, View>()
 type Position = { x: number; y: number; reading?: ReadingPosition }
 const positions = new Map<string, Position>()
@@ -104,13 +102,18 @@ export function beginVisit(url:URL,push:boolean,isPanel:boolean){
   positions.set(current.id, {x:scrollX, y:scrollY, reading:departure})
   if(departure) lastRead.set(departure.engineering,departure)
   if(push) {
+    const previous = route(location.pathname)
+    const destination = route(url.pathname)
+    const crossWorld = previous?.engineering !== destination?.engineering &&
+      (previous?.scene !== 'portfolio' || destination?.scene !== 'portfolio')
+    const sourcePath = crossWorld ? location.pathname + location.search + location.hash : undefined
     const replace=!!current.under
     const back=replace?current.under:current.id
-    const fromCore=sceneRoute(location.pathname)?.scene==='final'
-    current={id:key(),back,under:isPanel?back:undefined,fromCore}
+    const fromCore=previous?.scene==='final'
+    current={id:key(),back,under:isPanel?back:undefined,fromCore,source:sourcePath}
     // Turning a focused district into a full chapter consumes its transient
     // map entry. Its parent is still the centered Final Core.
-    if(replace || (fromCore && history.state?.bwDistrict))history.replaceState({bw:current},'',url)
+    if(replace || (fromCore && !destination?.engineering && history.state?.bwDistrict))history.replaceState({bw:current},'',url)
     else history.pushState({bw:current},'',url)
   } else {
     current=history.state?.bw || {id:key()}
@@ -161,3 +164,12 @@ export function fromProjects(){
   return previous && !previous.page.content && !previous.page.caseId
 }
 export function returnPage(){history.back()}
+
+export function closeMenu() {
+  if (current.under) return history.back()
+  // A shared menu URL may be the first entry in this tab.
+  const clean = new URL(location.href)
+  clean.searchParams.delete('menu')
+  history.replaceState({ ...history.state, bw: {id:key()} }, '', clean)
+  window.dispatchEvent(new PopStateEvent('popstate', {state:history.state}))
+}

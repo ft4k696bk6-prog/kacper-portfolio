@@ -3,7 +3,7 @@ import { Component, Suspense, useEffect, useLayoutEffect, useRef, useState, type
 import { load, watchIntent, prepareBackdrop } from './loaders'
 import { chapterMeta } from './perspective/chapters'
 import { experiencePath, titles, type Route } from './routes'
-import { route, pageAt, homeMeta, beginVisit, startHistory, visit, fromProjects, panelAt, restorePosition, type View } from './perspective/navigation'
+import { route, pageAt, beginVisit, startHistory, visit, fromProjects, panelAt, restorePosition, type View } from './perspective/navigation'
 import { read, write } from './data'
 import { resumeAmbient, suspendAmbient } from './sound'
 import { switchView, interruptSwitch } from './perspective/switch'
@@ -18,17 +18,17 @@ const hubTargets: Record<string, number> = {
 function updateDocument(screen: Screen) {
   const html = document.documentElement
   html.dataset.scene = screen.scene
-  html.lang = screen.scene === 'portfolio' ? (screen.en ? 'en' : 'pl') : read('pl', true) ? 'pl' : 'en'
+  html.lang = screen.scene === 'portfolio' || screen.engineering ? (screen.en ? 'en' : 'pl') : read('pl', true) ? 'pl' : 'en'
   html.toggleAttribute('data-still', screen.scene !== 'portfolio' && read('still', false))
   const view=screen.view
-  const meta = view?.panel?.caseId ? homeMeta(view.page.en,true,view.panel.caseId) : view?.page.meta
+  const meta = view?.page.meta
   if(view)html.lang=view.page.path.startsWith('/uk')?'uk':view.page.en?'en':'pl'
   let robots=document.head.querySelector<HTMLMetaElement>('meta[name=robots]')
   if(meta?.robots) {
     if(!robots){robots=document.createElement('meta');robots.name='robots';document.head.append(robots)}
     robots.content=meta.robots
   }else robots?.remove()
-  const chapter = screen.scene === 'portfolio' ? null : chapterMeta(screen.scene)
+  const chapter = screen.scene === 'portfolio' ? null : chapterMeta(screen.scene, html.lang === 'en')
   const structured = document.head.querySelector<HTMLScriptElement>('script[data-chapter]')
   if (chapter) {
     const script = structured ?? document.createElement('script')
@@ -53,7 +53,7 @@ function updateDocument(screen: Screen) {
     ['property="og:description"', meta?.ogDescription || description],
     ['property="og:title"', meta?.ogTitle || title],
     ['property="og:type"', meta?.ogType || 'website'],
-    ['property="og:locale"', html.lang==='uk'?'uk_UA':meta && html.lang==='en'?'en_US':'pl_PL'],
+    ['property="og:locale"', html.lang==='uk'?'uk_UA':html.lang==='en'?'en_US':'pl_PL'],
     ['property="og:image"', imageURL],
     ['name="twitter:card"',meta?.twitter||'summary_large_image'],
     ['name="twitter:title"',title],
@@ -62,7 +62,7 @@ function updateDocument(screen: Screen) {
     ['property="og:url"', canonical],
   ]) document.querySelector<HTMLMetaElement>('meta[' + selector + ']')?.setAttribute('content', value)
   document.querySelectorAll('link[rel=canonical], link[hreflang]').forEach(el => el.remove())
-  for (const [hreflang, href] of [['',canonical], ...Object.entries(meta?.languages ?? {})]) {
+  for (const [hreflang, href] of [['',canonical], ...Object.entries(meta?.languages ?? chapter?.languages ?? {})]) {
     const link = document.createElement('link')
     link.rel = hreflang ? 'alternate' : 'canonical'
     if (hreflang) link.hreflang = hreflang
@@ -96,12 +96,12 @@ function ExperienceShell({ initial }: { initial: Screen }) {
     const prev = mounted.current
     mounted.current = screen
     if(screen===initial && screen.view && location.hash)restorePosition(screen.view,undefined,false)
-    if (screen !== initial) {
+    if (screen !== initial || screen.scene !== 'portfolio') {
       updateDocument(screen)
       if(screen.view)restorePosition(screen.view,prev.view,!!screen.push)
     }
-    if (prev.scene === 'portfolio' && screen.scene !== 'portfolio') resumeAmbient()
-    if (screen.scene === 'portfolio') suspendAmbient()
+    if (screen.scene === 'portfolio' || screen.engineering) suspendAmbient()
+    else if (prev.scene === 'portfolio' || prev.engineering) resumeAmbient()
     if (prev.scene !== screen.scene && !screen.view) window.scrollTo({ top: 0, behavior: 'instant' })
     if (!pending.current) return
     const signal = pending.current.signal
@@ -137,15 +137,17 @@ function ExperienceShell({ initial }: { initial: Screen }) {
       // The standalone pass preview and the playable district share a
       // bundle, but navigating between them switches the root component.
       const switchPass = current.scene === 'card' && current.key !== next.key
-      const same = current.scene === next.scene && !switchPass && !restart
+      const switchLocale = (next.scene === 'express' || next.scene === 'technical') && current.key !== next.key
+      const same = current.scene === next.scene && !switchPass && !switchLocale && !restart
       if (push && !restart && url.href === location.href) {
-        if (url.hash)document.getElementById(url.hash.slice(1))?.scrollIntoView()
+        if (url.hash) document.querySelectorAll<HTMLElement>('#' + CSS.escape(url.hash.slice(1))).forEach(el => {
+          if (!el.closest('[hidden]')) el.scrollIntoView()
+        })
         return
       }
       interruptSwitch()
       const panel=panelAt(url)
-      const sameArticle=panel?.kind==='case' && current.view?.page.caseId===panel.caseId
-      const overlay = same && next.scene==='portfolio' && !!panel && !sameArticle && !!current.view
+      const overlay = same && next.scene==='portfolio' && !!panel && !!current.view
       const entry=beginVisit(url,push && !restart,overlay)
       pending.current?.abort()
       pending.current = null
@@ -173,7 +175,7 @@ function ExperienceShell({ initial }: { initial: Screen }) {
       }
       if (current.scene === 'portfolio') {
         window.dispatchEvent(new Event('homecrew:skip'))
-        if (read('pl', null) === null) write('pl', !current.en)
+        write('pl', !current.en)
       }
       const still = matchMedia('(prefers-reduced-motion: reduce)').matches || read('still', false)
       const controller = new AbortController()
@@ -186,7 +188,11 @@ function ExperienceShell({ initial }: { initial: Screen }) {
       if (current.scene === 'hub') {
         window.dispatchEvent(new CustomEvent('world:depart', {detail: still ? -1 : hubTargets[next.scene]}))
       }
-      show('in')
+      // Reading views share a header and don't need a World loading transition.
+      const reading = (s: Route) => s.engineering || s.scene === 'portfolio'
+      const instant = reading(current) && reading(next)
+      if (instant) setPortal(null)
+      else show('in')
       const slow = setTimeout(() => show('slow'), 1250)
       signal.addEventListener('abort', () => clearTimeout(slow))
       try {
@@ -194,7 +200,7 @@ function ExperienceShell({ initial }: { initial: Screen }) {
           load(next.scene, next.key !== 'home'),
           next.scene==='portfolio'?visit(url,entry):undefined,
           prepareBackdrop(next.scene, signal),
-          new Promise(resolve => setTimeout(resolve, still ? 0 : current.scene === 'hub' ? 410 : 280)),
+          new Promise(resolve => setTimeout(resolve, still || instant ? 0 : current.scene === 'hub' ? 410 : 280)),
         ])
         if (!signal.aborted) {
           setPortal(p => p && { ...p, phase: 'covered' })
@@ -223,8 +229,12 @@ function ExperienceShell({ initial }: { initial: Screen }) {
       }
       if (url.origin !== location.origin || !route(url.pathname) || (mounted.current.scene!=='portfolio' && url.pathname === location.pathname && url.hash)) return
       event.preventDefault()
-      // A direct link has no known parent. Only pop when the preceding entry
-      // really is the core, so Back from the map doesn't bounce into the chapter.
+      // Restore the entry that opened this chapter, including any query and scroll state.
+      const source = history.state?.bw?.source
+      if (source && url.pathname + url.search + url.hash === source) {
+        history.back()
+        return
+      }
       if (mounted.current.scene !== 'portfolio' && url.pathname === experiencePath && !url.search && !url.hash && history.state?.bw?.fromCore) {
         history.back()
         return
@@ -254,7 +264,10 @@ function ExperienceShell({ initial }: { initial: Screen }) {
 
 async function start() {
   const first = route(location.pathname) ?? route('/')!
-  const [Page,view]=await Promise.all([load(first.scene),first.scene==='portfolio'?pageAt(new URL(location.href)).then(page=>({page})):undefined])
+  const initialURL = new URL(location.href)
+  const menu = first.scene === 'portfolio' && initialURL.searchParams.get('menu') === '1' ? panelAt(initialURL) : undefined
+  if (menu) initialURL.searchParams.delete('menu')
+  const [Page,view]=await Promise.all([load(first.scene),first.scene==='portfolio'?pageAt(initialURL).then(page=>({page, panel:menu})):undefined])
   if(view?.page.redirect){location.replace(view.page.redirect);return}
   startHistory(view)
   document.documentElement.dataset.scene = first.scene

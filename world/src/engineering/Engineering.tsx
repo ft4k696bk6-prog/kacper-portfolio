@@ -1,14 +1,15 @@
 import { experiencePath } from '../routes'
-import { useLayoutEffect, useRef, useState, type MouseEvent } from 'react'
-import { Box, FileText, FlaskConical, Mail, MapPin, ShieldCheck } from 'lucide-react'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { Box, CodeXml, FileText, FlaskConical, Mail, MapPin, ShieldCheck } from 'lucide-react'
 import { cvDownload } from '@/lib/cv-download'
 import { SocialLinks, BookingCTA, profileURLs } from '../perspective/SocialLinks'
-import { Cover } from './Cover'
+import { engineeringPath, projectForCase, worldPath } from './bridge'
 import { caseStudies, type Case } from './projects'
 import { evidenceFor } from './evidence'
 import { competenceMap, contributions, credentials, topics } from './profile'
 import Playground from './Playground'
 import './engineering.css'
+import './reading.css'
 
 type Props = { en: boolean }
 type Listing = Props & { list: Case[] }
@@ -215,15 +216,12 @@ function Studies({ en, list }: Listing) {
     <section id="technical-projects" className="eng-studies">
       <h2 className="eng-projects-heading">{en ? 'Engineering case studies' : 'Projekty techniczne'}</h2>
       <div className="eng-grid">
-        {list.map((p, i) => (
+        {list.map((p) => (
           <a key={p.slug} href={p.url} className="eng-card" data-track="project" data-project={p.slug}>
-            {p.slug === 'interactive-portfolio' ? (
-              <div className="eng-cover">
-                <img src={p.image?.src} alt={p.image?.alt} width="1600" height="900" loading="lazy" decoding="async" />
-              </div>
-            ) : (
-              <Cover index={i} />
-            )}
+            <div className="eng-cover">
+              <img src={p.image.src} alt={p.image.alt} width="1600" height="900" loading="lazy" decoding="async" />
+              {p.slug === 'b-ai' && <span>{en ? 'World simulation' : 'Symulacja World'}</span>}
+            </div>
             <div>
               <h3>{p.name}</h3>
               <p>{p.intro}</p>
@@ -238,7 +236,7 @@ function Studies({ en, list }: Listing) {
       </div>
       <p className="eng-explore">
         <a className="eng-link" href={experiencePath}>{en ? 'Explore Bernecki World' : 'Mapa Bernecki World'}</a>
-        <a className="eng-link" href="/technical/">{en ? 'Technologies by project' : 'Technologie w projektach'}</a>
+        <a className="eng-link" href={engineeringPath(en,'technical')}>{en ? 'All projects and code' : 'Wszystkie projekty i kod'}</a>
       </p>
       <Architecture en={en} list={list} />
     </section>
@@ -506,35 +504,17 @@ export default function Engineering({ en }: Props) {
   )
 }
 
-type CaseProps = Props & { caseId: string; close?: () => void }
-export function CaseArticle({ caseId, en, close }: CaseProps) {
+type CaseProps = Props & { caseId: string }
+export function CaseArticle({ caseId, en }: CaseProps) {
   const list = caseStudies(en)
   const p = list.find((item) => item.slug === caseId)
   if (!p) return null
+  const project = projectForCase(caseId)
   const finale = caseId === 'interactive-portfolio'
   const next = list[(list.indexOf(p) + 1) % list.length]
   const tech = competenceMap(en)
     .flatMap((row) => row.items)
     .filter((item) => item.slug === p.slug)
-  const fragment = (name: string) => (close ? 'case-' + name : name)
-  const casePlayground = fragment('playground')
-  // Drawer controls must not add another history entry. Standalone pages
-  // retain native fragment links and work with JavaScript disabled.
-  function jump(event: MouseEvent<HTMLAnchorElement>) {
-    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return
-    const target = event.currentTarget
-      .closest('article')
-      ?.querySelector<HTMLElement>(event.currentTarget.hash)
-    if (!target) return
-    const parent = target.closest('details')
-    if (parent) parent.open = true
-    if (close) {
-      event.preventDefault()
-      event.stopPropagation()
-      target.focus({ preventScroll: true })
-      target.scrollIntoView({ block: 'start' })
-    }
-  }
   return (
     <div key={p.slug} className="eng-root" data-case={p.slug}>
       <script
@@ -554,15 +534,6 @@ export function CaseArticle({ caseId, en, close }: CaseProps) {
         }}
       />
       <article className="eng-study eng-wrap">
-        {close ? (
-          <button type="button" className="eng-link" onClick={close}>
-            {en ? 'All projects' : 'Wszystkie projekty'}
-          </button>
-        ) : (
-          <a className="eng-link" href={(en ? '/en' : '') + '/engineering/#technical-projects'}>
-            {en ? 'All projects' : 'Wszystkie projekty'}
-          </a>
-        )}
         <div className="eng-lead">
           <div>
             <small>{p.status}</small>
@@ -582,12 +553,20 @@ export function CaseArticle({ caseId, en, close }: CaseProps) {
                   {en ? 'Open site' : 'Otwórz stronę'}
                 </a>
               ) : (
-                <a className="eng-button" href={'#' + casePlayground} onClick={jump}>
+                <a className="eng-button" href="#playground">
                   <FlaskConical size={16} aria-hidden />
                   {en ? 'Simulation' : 'Symulacja'}
                 </a>
               )}
             </div>
+            <nav className="eng-related" aria-label={en ? 'Explore this project' : 'Poznaj projekt'}>
+              <a href={engineeringPath(en, 'technical', project)}><CodeXml size={17} aria-hidden />
+                {en ? 'Architecture and code' : 'Architektura i kod'}
+              </a>
+              {!finale && <a href={worldPath(project)}><Box size={17} aria-hidden />
+                {en ? 'Explore in World' : 'Otwórz w World'}
+              </a>}
+            </nav>
             {p.extra && (
               <a
                 href={p.extra}
@@ -601,18 +580,19 @@ export function CaseArticle({ caseId, en, close }: CaseProps) {
               </a>
             )}
           </div>
-          {finale && p.image ? (
+          {finale ? (
             <FinalCoreGallery en={en} cover={p.image} />
-          ) : p.image ? (
-            <img
-              src={p.image.src}
-              alt={p.image.alt}
-              width={p.slug === 'cardevo' ? 1146 : p.slug === 'portfolio' ? 1600 : 760}
-              height={p.slug === 'cardevo' ? 1373 : p.slug === 'portfolio' ? 900 : 440}
-              className={p.slug === 'cardevo' ? 'eng-pass' : undefined}
-            />
+          ) : p.slug === 'cardevo' ? (
+            <div className="restored eng-wallet">
+              <div className="cardevo-coffee-crop">
+                <img className="cardevo-coffee-image" src={p.image.src} alt={p.image.alt} width={1146} height={1373}/>
+              </div>
+            </div>
           ) : (
-            <Cover index={3} />
+            <figure className="eng-lead-view">
+              <img src={p.image.src} alt={p.image.alt} width={1600} height={900} />
+              {p.slug === 'b-ai' && <figcaption>{en ? 'Agent workflow simulation in Bernecki World' : 'Symulacja pracy agentów w Bernecki World'}</figcaption>}
+            </figure>
           )}
         </div>
         <div className="eng-columns">
@@ -629,7 +609,7 @@ export function CaseArticle({ caseId, en, close }: CaseProps) {
         <Diagram en={en} project={p} />
         <div className="eng-stack">
           {tech.map((t) => (
-            <a key={t.id} href={'#' + fragment(t.id)} onClick={jump}>
+            <a key={t.id} href={'#' + t.id}>
               {t.name}
             </a>
           ))}
@@ -642,7 +622,7 @@ export function CaseArticle({ caseId, en, close }: CaseProps) {
             <summary>{en ? 'How the technologies fit together' : 'Zastosowanie technologii'}</summary>
             <dl className="eng-uses">
               {tech.map((t) => (
-                <div id={fragment(t.id)} tabIndex={-1} key={t.id}>
+                <div id={t.id} tabIndex={-1} key={t.id}>
                   <dt>{t.name}</dt>
                   <dd>{t.text}</dd>
                 </div>
@@ -651,7 +631,7 @@ export function CaseArticle({ caseId, en, close }: CaseProps) {
           </details>
         </div>
         {!finale && !p.publicCode && (
-          <section id={casePlayground} className="eng-section" tabIndex={-1}>
+          <section id="playground" className="eng-section" tabIndex={-1}>
             <h2>Playground</h2>
             <Playground en={en} initial={p.slug} />
           </section>

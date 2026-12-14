@@ -1,3 +1,4 @@
+import { engineeringPath } from './engineering/bridge'
 import { CodeXml } from 'lucide-react'
 import { lazy, Suspense, useRef, useEffect, useState } from 'react'
 import {
@@ -230,7 +231,7 @@ function App({ transitioned = false }: { transitioned?: boolean }) {
             <em>/</em>
             <span className={!pl ? 'dim' : ''}>PL</span>
           </button>
-          <button className="icon" title="Technical Overview" aria-label="Technical Overview" onClick={() => travel('/technical/')}>
+          <button className="icon" title="Technical Overview" aria-label="Technical Overview" onClick={() => travel(engineeringPath(!pl, 'technical'))}>
             <CodeXml size={21} />
           </button>
           <button className="icon" title={settings} aria-label={settings} onClick={() => see('settings')}>

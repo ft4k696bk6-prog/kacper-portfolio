@@ -1,3 +1,4 @@
+import { engineeringPath } from './engineering/bridge'
 import { districtPaths, travel } from './routes'
 import { Check, ChevronRight } from 'lucide-react'
 import { coords, places, number } from './data'
@@ -49,7 +50,7 @@ export function Atlas({ pl, ...props }: Props & { pl: boolean }) {
           <div>Engineering Museum<small>{pl ? 'Wystawa i laboratoria' : 'Exhibition and labs'}</small></div>
           <ChevronRight size={18} />
         </button>
-        <button data-destination="/technical/" onClick={() => travel('/technical/')}>
+        <button data-destination={engineeringPath(!pl, 'technical')} onClick={() => travel(engineeringPath(!pl, 'technical'))}>
           <span className="mono">&lt;/&gt;</span>
           <div>Technical Overview<small>{pl ? 'Katalog i kompetencje' : 'Projects and skills'}</small></div>
           <ChevronRight size={18} />
@@ -59,7 +60,7 @@ export function Atlas({ pl, ...props }: Props & { pl: boolean }) {
           <div>The Final Core<small>Systems United</small></div>
           <ChevronRight size={18} />
         </button>
-        <button className="new-world-link" data-destination="/express/" onClick={() => travel('/express/')}>
+        <button className="new-world-link" data-destination={engineeringPath(!pl, 'express')} onClick={() => travel(engineeringPath(!pl, 'express'))}>
           <span className="mono">CV</span>
           <div>Recruiter Express<small>Kacper Bernecki</small></div>
           <ChevronRight size={18} />

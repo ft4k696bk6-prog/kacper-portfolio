@@ -1,3 +1,4 @@
+import { engineeringPath } from '../engineering/bridge'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowRight, Check, ChevronRight, RotateCcw, X, Play } from 'lucide-react'
 import {
@@ -20,7 +21,7 @@ import {
 } from './engine'
 import { guide, steps, number } from './controller'
 import { resolveQuality } from '../quality'
-import { sites, nodes, siteFor, districtName, path } from './map'
+import { sites, nodes, siteFor, districtName, path, fileMode } from './map'
 import { tx, techName, findProject } from '../museum/registry'
 export type Panel =
   | 'mission'
@@ -267,6 +268,8 @@ export default function Room(p: Props) {
       </button>
     )
   }
+  const technical = fileMode ? '/technical/' : engineeringPath(en, 'technical')
+  const express = fileMode ? '/express/' : engineeringPath(en, 'express')
   const link = (title: string, to: string) => (
     <a className="fc-item" href={path(to)}>
       {t(title)}
@@ -277,7 +280,7 @@ export default function Room(p: Props) {
   const tech = (keys: Tech[]) => (
     <div className="fc-chips">
       {keys.map((k) => (
-        <a key={k} href={path('/technical/?technology=' + k)}>
+        <a key={k} href={path(technical + '?technology=' + k)}>
           {techName(k, en)}
         </a>
       ))}
@@ -379,8 +382,8 @@ export default function Room(p: Props) {
           </div>
           {link('Atlas 3D~3D atlas', '/world/')}
           {list('Wróć do centrali~Back to core', p.returnToCore)}
-          {link('Recruiter Express', '/express/')}
-          {link('Technical Overview', '/technical/')}
+          {link('Engineering · W skrócie~Engineering · Recruiter Express', express)}
+          {link('Engineering · Projekty i kod~Engineering · Projects and code', technical)}
         </>
       )
       break
@@ -399,7 +402,7 @@ export default function Room(p: Props) {
           {note(aim.description)}
           {list(titles.scenarios, () => open('scenarios'))}
           {list(titles.about, () => open('about'))}
-          {link('Recruiter Express', '/express/')}
+          {link('Engineering · W skrócie~Engineering · Recruiter Express', express)}
         </>
       )
       buttons = action(g.phase === 'done' ? 'Wynik~Results' : 'Wróć do rdzenia~Back to core', () =>
@@ -435,7 +438,7 @@ export default function Room(p: Props) {
             · {t('konwersja, materiały i kompresja~conversion, materials and compression')} — Bernecki World
           </p>
           {link('Engineering Museum', '/museum/')}
-          {link('The Architect · Kacper Bernecki', '/express/')}
+          {link('The Architect · Kacper Bernecki', express)}
         </>
       )
       break
@@ -841,7 +844,7 @@ export default function Room(p: Props) {
           {g.jobs
             .filter((x) => x.district === target)
             .map((x) => list(t(x.title), () => chooseJob(x.id), stageNames[x.status]))}
-          {link('Technical Overview', '/technical/?project=' + target)}
+          {link('Engineering · Architektura i kod~Engineering · Architecture and code', technical + '?project=' + target)}
         </>
       )
       buttons = (
@@ -951,7 +954,7 @@ export default function Room(p: Props) {
         </>
       )
       buttons = (
-        <a className="fc-main" href={path('/express/')}>
+        <a className="fc-main" href={path(express)}>
           {t('Poznaj autora~Meet the architect')}
         </a>
       )

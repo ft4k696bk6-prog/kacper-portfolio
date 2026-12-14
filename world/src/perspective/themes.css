@@ -66,17 +66,6 @@ html:has(.portfolio-home:not([hidden])) {scroll-padding-top:0}
 }
 .view-theme .brand-links svg {fill:currentColor;stroke:none;display:block}
 .view-theme .bernecki-contact .brand-links {justify-self:center}
-.view-theme .directory {display:grid;gap:18px}
-.directory h2 {font-size:25px;line-height:1.3;font-weight:560;letter-spacing:-.04em;color:var(--accent)}
-.directory-sections a {
-  display:flex;align-items:center;font-size:15px;line-height:1.3;letter-spacing:-.015em;
-  padding:12px 0;min-height:44px;border-top:1px solid #ffffff1a;
-}
-.directory-sections a:last-child {border-bottom:1px solid #ffffff1a}
-.directory-extra {display:flex;flex-wrap:wrap;gap:20px;font-size:14px;color:#bdbdbd}
-.directory-extra a {padding-block:6px}
-.directory .brand-links {justify-self:center}
-.directory-sections a:is(:hover,:focus-visible),.directory-extra a:hover,
 .compact-footer :is(a,button):hover {color:var(--accent)}
 .compact-footer {
   display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
@@ -91,7 +80,6 @@ html:has(.portfolio-home:not([hidden])) {scroll-padding-top:0}
   .view-theme {--offset:calc(123px + env(safe-area-inset-top))}
   .compact-footer {width:calc(100% - 40px);padding:16px 0 calc(74px + env(safe-area-inset-bottom));font-size:13px}
   .compact-footer nav {gap:0 16px}
-  .directory {gap:14px}
   .view-theme #projects {padding-block:42px}
   .book-shelf .book-filters {margin:20px 0 12px}
 }

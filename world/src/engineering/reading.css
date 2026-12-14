@@ -1,0 +1,33 @@
+/* Keep technical tokens and multiline examples within the reading column. */
+.direct-case .eng-study > .eng-lead ~ :is(pre, code),
+.direct-case .eng-study > .eng-lead ~ * :is(pre, code) {
+  overflow-wrap: anywhere;
+}
+
+.direct-case .eng-study > .eng-lead ~ pre,
+.direct-case .eng-study > .eng-lead ~ * pre {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  white-space: pre-wrap;
+}
+
+.direct-case .eng-study > .eng-lead ~ pre code,
+.direct-case .eng-study > .eng-lead ~ * pre code {
+  white-space: inherit;
+}
+
+@media (max-width: 440px) {
+  .direct-case .eng-study > .eng-lead ~ .eng-section .play-csv li {
+    grid-template-columns: 1.5em minmax(0, 1fr) fit-content(45%);
+    row-gap: 2px;
+  }
+
+  .direct-case .eng-study > .eng-lead ~ .eng-section .play-csv li > * {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .direct-case .eng-study > .eng-lead ~ .eng-section .play-csv code {
+    grid-area: 2 / 2 / 3 / 4;
+  }
+}
