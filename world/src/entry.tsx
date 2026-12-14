@@ -2,7 +2,7 @@ import { createRoot, hydrateRoot } from 'react-dom/client'
 import { Component, Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { load, watchIntent, prepareBackdrop } from './loaders'
 import { chapterMeta } from './perspective/chapters'
-import { experiencePath, titles, type Route } from './routes'
+import { experiencePath, shareImageMeta, titles, type Route } from './routes'
 import { route, pageAt, beginVisit, startHistory, visit, fromProjects, panelAt, restorePosition, type View } from './perspective/navigation'
 import { read, write } from './data'
 import { resumeAmbient, suspendAmbient } from './sound'
@@ -61,6 +61,13 @@ function updateDocument(screen: Screen) {
     ['name="twitter:image"',imageURL],
     ['property="og:url"', canonical],
   ]) document.querySelector<HTMLMetaElement>('meta[' + selector + ']')?.setAttribute('content', value)
+  document.querySelectorAll('meta[property="og:image:width"],meta[property="og:image:height"],meta[property="og:image:type"]').forEach(el => el.remove())
+  for (const [name, content] of Object.entries(shareImageMeta(imageURL))) {
+    const tag = document.createElement('meta')
+    tag.setAttribute('property', 'og:' + name)
+    tag.content = content
+    document.head.append(tag)
+  }
   document.querySelectorAll('link[rel=canonical], link[hreflang]').forEach(el => el.remove())
   for (const [hreflang, href] of [['',canonical], ...Object.entries(meta?.languages ?? chapter?.languages ?? {})]) {
     const link = document.createElement('link')

@@ -25,6 +25,20 @@ export const titles: Record<Scene, string> = {
   grid: 'Re-Energy System', orch: 'The Orchestrator', museum: 'Engineering Museum',
   technical: 'Technical Overview', final: 'The Final Core · Systems United', express: 'Recruiter Express',
 }
+export function portfolioShareImage(view: 'business' | 'engineering', en: boolean) {
+  return `/api/share-image?view=${view}&lang=${en ? 'en' : 'pl'}&v=20261214-2`
+}
+
+export function shareImageMeta(image: string) {
+  const url = new URL(image, 'https://bernecki.dev')
+  if (url.pathname !== '/api/share-image') return {}
+  return {
+    'image:width': '1200',
+    'image:height': '630',
+    'image:type': url.searchParams.get('view') === 'world' ? 'image/png' : 'image/jpeg',
+  }
+}
+
 export function portfolioMeta({ en, engineering }: Pick<Route, 'en'|'engineering'>) {
   const path = (english: boolean) => 'https://bernecki.dev' + (english ? '/en' : '') + (engineering ? '/engineering/' : english?'':'/')
   const title = engineering
@@ -35,7 +49,7 @@ export function portfolioMeta({ en, engineering }: Pick<Route, 'en'|'engineering
       : 'Kacper Bernecki — wdrożenia AI, integracje systemów i automatyzacja. Dane produkcyjne CRM, przepływy API, prototypy AI i wkład w open source.'
     : en ? 'I build business websites and custom CRM, manage Google, Facebook and Instagram advertising, and automate customer enquiries. Explore real projects and clear prices.'
       : 'Strony WWW, dedykowany CRM, prowadzenie reklam Google Ads i Facebook Ads oraz automatyzacja obsługi klientów. Przykłady prac, pakiety i cennik.'
-  return { title, description, canonical: path(en), plURL: path(false), enURL: path(true), image: '/api/share-image?view=' + (engineering ? 'engineering' : 'business') + '&lang=' + (en ? 'en' : 'pl') + '&v=20261214' }
+  return { title, description, canonical: path(en), plURL: path(false), enURL: path(true), image: portfolioShareImage(engineering ? 'engineering' : 'business', en) }
 }
 
 // Keep scene modules independent of the shell and each other.

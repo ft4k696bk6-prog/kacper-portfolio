@@ -1,6 +1,7 @@
 import { ImageResponse } from 'next/og'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import sharp from 'sharp'
 
 export const runtime = 'nodejs'
 const W = 1200, H = 630
@@ -12,25 +13,16 @@ const brand = (accent:string) => <div style={{display:'flex', alignItems:'center
   <div style={{display:'flex', alignItems:'center', justifyContent:'center', width:44, height:44, border:'1px solid '+accent, borderRadius:12, fontSize:17}}>KB</div>
   <span>bernecki.dev</span>
 </div>
-function screen(src:string, label:string, left:number, top:number, width:number, height:number, accent:string) {
-  return <div style={{position:'absolute', left, top, width, height, display:'flex', flexDirection:'column', border:'1px solid '+accent, borderRadius:15, overflow:'hidden', background:'#15171c', boxShadow:'0 18px 40px #0009'}}>
-    {/* eslint-disable-next-line @next/next/no-img-element */}
-    <img src={src} alt="" style={{width:'100%', height:height-39, objectFit:'cover', objectPosition:'top', display:'flex'}}/>
-    <div style={{height:39,display:'flex',alignItems:'center',padding:'0 13px',fontSize:15,color:'#f2f5fa'}}>{label}</div>
-  </div>
-}
 export async function GET(request: Request) {
   const params = new URL(request.url).searchParams
   const raw = params.get('view')
   const view:View = raw === 'engineering' || raw === 'world' ? raw : 'business'
   const en = params.get('lang') === 'en'
   const font = await readFile(join(root,'fonts/OpenSans-Regular.ttf'))
-  const accent = view === 'business' ? '#c8cbd2' : '#8db7ff'
-  const subtitle = view === 'business' ? (en ? 'Digital products for your business' : 'Cyfrowe rozwiązania dla firm') :
-    view === 'engineering' ? (en ? 'Real systems. Measured evidence.' : 'Działające systemy. Rzeczywiste dane.') :
-      (en ? 'An interactive engineering portfolio' : 'Interaktywne portfolio inżynierskie')
   const imageOptions = { width:W,height:H,fonts:[{name:'Open Sans',data:font,weight:400 as const,style:'normal' as const}],headers }
   if(view === 'world') {
+    const accent = '#8db7ff'
+    const subtitle = en ? 'An interactive engineering portfolio' : 'Interaktywne portfolio inżynierskie'
     const core = jpeg(await readFile(join(root,'images/projects/final-core.jpg')))
     return new ImageResponse(
       <div style={{width:W,height:H,display:'flex',position:'relative',background:'#070c17',color:'#f8fbff',fontFamily:'Open Sans',overflow:'hidden'}}>
@@ -47,34 +39,48 @@ export async function GET(request: Request) {
         <div style={{position:'absolute',left:56,bottom:37,display:'flex',fontSize:17,letterSpacing:2,color:'#8ca2c8'}}>SYSTEMS UNITED / EXPERIENCE</div>
       </div>,imageOptions)
   }
-  const [crm,star,card] = await Promise.all([
-    readFile(join(root,'images/projects/bcrm-admin-dashboard.jpg')).then(jpeg),
-    readFile(join(root,'images/projects/starcars-live-current.jpg')).then(jpeg),
-    readFile(join(root,'images/projects/cardevo-coffee-wallet.jpg')).then(jpeg),
-  ])
+
+  const portrait = await readFile(join(root, 'images/profile-3-cutout.png'))
   const engineering = view === 'engineering'
-  return new ImageResponse(
-    <div style={{width:W,height:H,display:'flex',position:'relative',overflow:'hidden',background:engineering?'#08101f':'#0b0c0e',fontFamily:'Open Sans',color:'#f9fafc'}}>
-      <div style={{position:'absolute',left:610,top:0,width:590,height:630,display:'flex',background:engineering?'radial-gradient(circle at 62% 40%, #254e93 0%, #0c1930 56%, #08101f 100%)':'radial-gradient(circle at 60% 40%, #42444d 0%, #1a1b20 53%, #0b0c0e 100%)'}}/>
-      <div style={{position:'absolute',left:56,top:42,right:56,display:'flex',alignItems:'center',justifyContent:'space-between'}}>
-        {brand(accent)}
-        <span style={{fontSize:16,letterSpacing:4,color:accent}}>{engineering?'ENGINEERING':'BUSINESS'}</span>
+  const accent = engineering ? '#85afff' : '#e5c586'
+  const heading = engineering
+    ? ['AI & Systems', 'Implementation', 'Engineer']
+    : en ? ['From idea', 'to business.'] : ['Od pomysłu', 'do biznesu.']
+  const signature = engineering
+    ? en ? 'API integrations and automation' : 'Integracje API i automatyzacje'
+    : en ? 'Websites, CRM and advertising' : 'Strony WWW, CRM i reklamy'
+  const size = engineering ? 79 : 99
+  const leading = engineering ? 87 : 110
+  const background = engineering
+    ? 'radial-gradient(circle at 79% 48%, #284c83 0%, #101c32 30%, #080e19 58%)'
+    : 'radial-gradient(circle at 79% 48%, #5b4b37 0%, #211e19 30%, #0c0c0c 58%)'
+
+  const card = new ImageResponse(
+    <div style={{ width: W, height: H, display: 'flex', position: 'relative', background, color: '#f9fafc', fontFamily: 'Open Sans', overflow: 'hidden' }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={'data:image/png;base64,' + portrait.toString('base64')} alt="" style={{ position: 'absolute', left: 682, top: 16, width: 526, height: 658 }} />
+      <div style={{ position: 'absolute', left: 62, top: 55, display: 'flex', alignItems: 'center', gap: 20 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 58, height: 58, border: '2px solid ' + accent, borderRadius: 13, fontSize: 24, color: accent }}>KB</div>
+        <div style={{ fontSize: 27, letterSpacing: 4 }}>KACPER BERNECKI</div>
       </div>
-      <div style={{position:'absolute',top:106,left:56,right:56,height:1,display:'flex',background:'#ffffff26'}}/>
-      <div style={{position:'absolute',left:56,top:158,width:570,display:'flex',flexDirection:'column'}}>
-        <div style={{display:'flex',fontSize:17,letterSpacing:2,color:accent,marginBottom:19}}>KACPER BERNECKI</div>
-        <div style={{display:'flex',flexDirection:'column',fontSize:engineering?52:67,lineHeight:1.1,letterSpacing:-2.3}}>
-          {engineering?<><span>AI & Systems</span><span>Implementation</span><span>Engineer</span></>:<><span>{en?'Websites. CRM.':'Strony. CRM.'}</span><span>{en?'AI. Automation.':'AI. Automatyzacja.'}</span></>}
-        </div>
-        <div style={{display:'flex',width:490,fontSize:21,color:'#c2c8d3',lineHeight:1.4,marginTop:22}}>{subtitle}</div>
-        {engineering?<div style={{display:'flex',gap:22,marginTop:24}}>
-          <div style={{display:'flex',flexDirection:'column'}}><span style={{fontSize:37,color:accent}}>{en?'4,494':'4 494'}</span><span style={{fontSize:15,color:'#c8d3e7'}}>{en?'production leads':'leady na produkcji'}</span></div>
-          <div style={{display:'flex',flexDirection:'column'}}><span style={{fontSize:37,color:accent}}>{en?'51,697':'51 697'}</span><span style={{fontSize:15,color:'#c8d3e7'}}>{en?'history entries':'wpisów historii'}</span></div>
-        </div>:<div style={{display:'flex',marginTop:30,padding:'12px 19px',border:'1px solid #ffffff50',borderRadius:9,alignSelf:'flex-start',fontSize:17,color:'#e6e9ef'}}>{en?'From idea to implementation':'Od pomysłu do wdrożenia'}</div>}
-      </div>
-      {screen(star,'StarCars',682,156,445,252,'#ffffff3b')}
-      {screen(card,'Cardevo / Wallet',952,282,190,255,'#ffffff3b')}
-      {screen(crm,'B-CRM / Operations',636,337,432,237,engineering?'#7295d8':'#ffffff65')}
-      <div style={{position:'absolute',left:56,bottom:36,display:'flex',fontSize:16,letterSpacing:1.5,color:'#929dad'}}>{engineering?'API / AI / AUTOMATION':'WEB / CRM / AI / MARKETING'}</div>
-    </div>,imageOptions)
+      {/* Satori lays out fragments as one row. Give each line its own box. */}
+      {heading.map((line, index) => {
+        const color = index === 0 ? '#f9fafc' : accent
+        return (
+          <div key={line} style={{
+            display: 'flex', position: 'absolute', left: 58, top: (engineering ? 165 : 186) + index * leading,
+            width: 650, height: leading, alignItems: 'center', whiteSpace: 'nowrap',
+            fontSize: size, letterSpacing: -size * 0.028, color, WebkitTextStroke: '2px ' + color,
+          }}>{line}</div>
+        )
+      })}
+      <div style={{ position: 'absolute', left: 62, top: 460, display: 'flex', fontSize: 34, color: '#d9dde6' }}>{signature}</div>
+      <div style={{ position: 'absolute', left: 62, bottom: 46, display: 'flex', fontSize: 24, color: accent }}>{engineering ? 'bernecki.dev/engineering' : 'bernecki.dev'}</div>
+    </div>, imageOptions)
+
+  // Keep the portrait light enough for messaging apps and preserve sharp letter edges.
+  const bytes = await sharp(await card.arrayBuffer())
+    .jpeg({ quality: 90, chromaSubsampling: '4:4:4' })
+    .toBuffer()
+  return new Response(new Uint8Array(bytes), { headers: { ...headers, 'Content-Type': 'image/jpeg' } })
 }

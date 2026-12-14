@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { route, portfolioMeta, canPrefetch, districtPaths } from '../src/routes.ts'
+import { route, portfolioMeta, shareImageMeta, canPrefetch, districtPaths } from '../src/routes.ts'
 import { places } from '../src/data.ts'
 
 test('Hub district identifiers keep their original direct links', () => {
@@ -44,6 +44,24 @@ import { projectLinks, engineeringPath, projectForCase, casePath, worldPath } fr
 import { chapterMeta } from '../src/perspective/chapters.ts'
 import { chapterGuide } from '../src/perspective/chapterGuide.ts'
 import { projects } from '../src/museum/registry.ts'
+
+test('Share cards keep the right view, language and image format across navigation', () => {
+  for (const en of [false, true]) {
+    for (const engineering of [false, true]) {
+      const { image, canonical } = portfolioMeta({ en, engineering })
+      const url = new URL(image, canonical)
+      assert.equal(url.searchParams.get('view'), engineering ? 'engineering' : 'business')
+      assert.equal(url.searchParams.get('lang'), en ? 'en' : 'pl')
+      assert.ok(url.searchParams.get('v'))
+      assert.deepEqual(shareImageMeta(image), { 'image:width': '1200', 'image:height': '630', 'image:type': 'image/jpeg' })
+      if (engineering) {
+        for (const scene of ['express', 'technical']) assert.equal(chapterMeta(scene, en).image, url.href)
+      }
+    }
+  }
+  assert.equal(shareImageMeta(chapterMeta('final').image)['image:type'], 'image/png')
+  assert.deepEqual(shareImageMeta('/images/projects/cardevo-coffee-wallet.jpg'), {})
+})
 
 test('Business, Engineering and World preserve the project in both languages', () => {
   for (const en of [false, true]) {
