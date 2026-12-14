@@ -1,5 +1,5 @@
 import { engineeringPath } from '../engineering/bridge.ts'
-import type { Scene } from '../routes'
+import { portfolioShareImage, type Scene } from '../routes.ts'
 
 type Chapter = Exclude<Scene, 'portfolio'>
 const chapters = {
@@ -39,7 +39,7 @@ const chapters = {
     description: 'Otwórz wystawę projektów Kacpra Berneckiego. Poznaj zależności między technologiami i sprawdź działanie kodu w interaktywnych laboratoriach.',
   },
   technical: {
-    path: engineeringPath(false, 'technical'), image: '/api/share-image?view=engineering&lang=pl&v=20261214',
+    path: engineeringPath(false, 'technical'), image: portfolioShareImage('engineering', false),
     title: 'Engineering · Projekty i kod · Kacper Bernecki',
     description: 'Przejrzyj projekty Kacpra Berneckiego według technologii. Sprawdź, jaki problem rozwiązuje każda aplikacja i skąd pochodzą przykłady kodu.',
   },
@@ -49,7 +49,7 @@ const chapters = {
     description: 'W finale Bernecki World połącz sześć dzielnic. Przywróć przepływ danych między systemami i zdecyduj, które zadania można zatwierdzić.',
   },
   express: {
-    path: engineeringPath(false, 'express'), image: '/api/share-image?view=engineering&lang=pl&v=20261214',
+    path: engineeringPath(false, 'express'), image: portfolioShareImage('engineering', false),
     title: 'Engineering · W skrócie · Kacper Bernecki',
     description: 'Sześć projektów dla rekrutera. Poznaj rolę Kacpra Berneckiego przy budowie CRM, integracjach API, aplikacjach webowych i automatyzacji z AI.',
   },
@@ -64,7 +64,7 @@ export function chapterMeta(scene: Chapter, en = false) {
   const english = mode && en
   const {path, image, title, description} = english ? {
     path: engineeringPath(true, mode),
-    image: '/api/share-image?view=engineering&lang=en&v=20261214',
+    image: portfolioShareImage('engineering', true),
     title: mode === 'express' ? 'Engineering · Recruiter Express · Kacper Bernecki' : 'Engineering · Projects and code · Kacper Bernecki',
     description: mode === 'express'
       ? 'Review Kacper Bernecki’s role in six selected projects covering CRM, API integrations, web applications and AI automation.'

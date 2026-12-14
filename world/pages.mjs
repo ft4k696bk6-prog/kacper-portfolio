@@ -1,6 +1,6 @@
 import { projects as records } from './src/museum/registry.ts'
 import { readFile, mkdir, writeFile } from 'node:fs/promises'
-import { scenes } from './src/routes.ts'
+import { scenes, shareImageMeta } from './src/routes.ts'
 import { chapterMeta } from './src/perspective/chapters.ts'
 const rootPage = await readFile('dist/index.html', 'utf8')
 const escape = (s) => s.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
@@ -84,8 +84,7 @@ for(const path of [...paths,...await allPaths()]){
     alternates(languages,'link'),
     '<meta name="description" content="'+xml(meta.description)+'"/>',
     meta.robots?'<meta name="robots" content="'+xml(meta.robots)+'"/>':'',
-    ...Object.entries({title:meta.ogTitle||meta.title,type:meta.ogType||'website',description:meta.ogDescription||meta.description,url:meta.canonical,image:url(meta.image),locale:language==='uk'?'uk_UA':en?'en_US':'pl_PL'}).map(([k,v])=>'<meta property="og:'+k+'" content="'+xml(v)+'"/>'),
-    ...(meta.image.includes('/api/share-image?') ? ['<meta property="og:image:width" content="1200"/>','<meta property="og:image:height" content="630"/>','<meta property="og:image:type" content="image/png"/>'] : []),
+    ...Object.entries({title:meta.ogTitle||meta.title,type:meta.ogType||'website',description:meta.ogDescription||meta.description,url:meta.canonical,image:url(meta.image),...shareImageMeta(meta.image),locale:language==='uk'?'uk_UA':en?'en_US':'pl_PL'}).map(([k,v])=>'<meta property="og:'+k+'" content="'+xml(v)+'"/>'),
     ...Object.entries({card:meta.twitter||'summary_large_image',title:meta.title,description:meta.description,image:url(meta.image)}).map(([k,v])=>'<meta name="twitter:'+k+'" content="'+xml(v)+'"/>'),
     home?'<script>'+portfolioIntro+'</script>':'',
     css,'<link rel="modulepreload" href="/'+portfolioEntry.file+'">',
@@ -110,9 +109,8 @@ for (const [key, scene] of Object.entries(scenes)) {
       '<link rel="canonical" href="'+canonical+'"/>',
       alternates(meta.languages,'link'),
       '<meta name="description" content="'+xml(description)+'"/>',
-      ...Object.entries({title,description,image,url:canonical,type:'website',locale:en?'en_US':'pl_PL'}).map(
+      ...Object.entries({title,description,image,...shareImageMeta(image),url:canonical,type:'website',locale:en?'en_US':'pl_PL'}).map(
         ([k,v])=>'<meta property="og:'+k+'" content="'+xml(v)+'"/>'),
-      ...(image.includes('/api/share-image?') ? ['<meta property="og:image:width" content="1200"/>','<meta property="og:image:height" content="630"/>','<meta property="og:image:type" content="image/png"/>'] : []),
       ...Object.entries({card:'summary_large_image',title,description,image}).map(
         ([k,v])=>'<meta name="twitter:'+k+'" content="'+xml(v)+'"/>'),
       schemaScript(schema),
