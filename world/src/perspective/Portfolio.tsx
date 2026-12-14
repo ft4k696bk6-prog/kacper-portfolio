@@ -44,8 +44,8 @@ const copy = {
     },
     engineering: {
       signature: 'TypeScript / Python / React / PostgreSQL',
-      title: ['Full-Stack Engineer', 'AI i automatyzacja.'],
-      intro: 'Buduję systemy CRM, integracje API i agentów AI z kontrolą kosztów.',
+      title: ['AI & Systems', 'Implementation Engineer'],
+      intro: 'Wdrażam systemy AI, integracje API i automatyzacje procesów — od wymagania do działania na produkcji.',
     },
   },
   en: {
@@ -56,8 +56,8 @@ const copy = {
     },
     engineering: {
       signature: 'TypeScript / Python / React / PostgreSQL',
-      title: ['Full-Stack Engineer', 'AI & Automation.'],
-      intro: 'I build CRMs, API integrations and AI agents with spending limits.',
+      title: ['AI & Systems', 'Implementation Engineer'],
+      intro: 'I implement AI systems, API integrations and workflow automation — from requirements to production.',
     },
   },
 }
