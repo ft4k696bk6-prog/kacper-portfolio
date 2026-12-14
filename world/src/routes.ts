@@ -33,7 +33,7 @@ export function portfolioMeta({ en, engineering }: Pick<Route, 'en'|'engineering
       : 'Kacper Bernecki — wdrożenia AI, integracje systemów i automatyzacja. Dane produkcyjne CRM, przepływy API, prototypy AI i wkład w open source.'
     : en ? 'I build business websites and custom CRM, manage Google, Facebook and Instagram advertising, and automate customer enquiries. Explore real projects and clear prices.'
       : 'Strony WWW, dedykowany CRM, prowadzenie reklam Google Ads i Facebook Ads oraz automatyzacja obsługi klientów. Przykłady prac, pakiety i cennik.'
-  return { title, description, canonical: path(en), plURL: path(false), enURL: path(true), image: '/images/profile-3-cutout.png' }
+  return { title, description, canonical: path(en), plURL: path(false), enURL: path(true), image: '/api/share-image?view=' + (engineering ? 'engineering' : 'business') + '&lang=' + (en ? 'en' : 'pl') + '&v=20261214' }
 }
 
 // Keep scene modules independent of the shell and each other.
