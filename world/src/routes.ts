@@ -26,11 +26,11 @@ export const titles: Record<Scene, string> = {
 export function portfolioMeta({ en, engineering }: Pick<Route, 'en'|'engineering'>) {
   const path = (english: boolean) => 'https://bernecki.dev' + (english ? '/en' : '') + (engineering ? '/engineering/' : english?'':'/')
   const title = engineering
-    ? en ? 'Kacper Bernecki — Full-Stack Engineer · AI & Automation' : 'Kacper Bernecki — Full-Stack Engineer · AI i automatyzacja'
+    ? 'Kacper Bernecki — AI & Systems Implementation Engineer'
     : en ? 'Business Websites, Custom CRM, Google & Meta Ads | bernecki.dev' : 'Strony WWW, CRM, reklamy i AI – Bernecki'
   const description = engineering
-    ? en ? 'Full-stack and AI engineering by Kacper Bernecki. Explore model routing in B-AI, transaction handling in B-CRM and concurrent Wallet updates in Cardevo.'
-      : 'Kacper Bernecki, Full-Stack Engineer. Dobór modeli w B-AI, transakcje w B-CRM i synchronizacja kart Wallet w Cardevo. Diagramy, integracje API i testy.'
+    ? en ? 'AI implementation, systems integration and automation by Kacper Bernecki. Production CRM evidence, API workflows, AI prototypes and open-source contributions.'
+      : 'Kacper Bernecki — wdrożenia AI, integracje systemów i automatyzacja. Dane produkcyjne CRM, przepływy API, prototypy AI i wkład w open source.'
     : en ? 'I build business websites and custom CRM, manage Google, Facebook and Instagram advertising, and automate customer enquiries. Explore real projects and clear prices.'
       : 'Strony WWW, dedykowany CRM, prowadzenie reklam Google Ads i Facebook Ads oraz automatyzacja obsługi klientów. Przykłady prac, pakiety i cennik.'
   return { title, description, canonical: path(en), plURL: path(false), enURL: path(true), image: '/images/profile-3-cutout.png' }
