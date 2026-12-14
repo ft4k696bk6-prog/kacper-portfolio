@@ -3,6 +3,8 @@ export const experiencePath = '/final/'
 export const districtPaths = ['/core/', '/cardevo/', '/b-crm/', '/starcars/', '/re-energy/', '/b-ai/', '/lab/']
 export const scenes = {
   '': 'portfolio', 'index.html': 'portfolio', engineering: 'portfolio', en: 'portfolio', 'en/engineering': 'portfolio',
+  'engineering/express': 'express', 'en/engineering/express': 'express',
+  'engineering/technical': 'technical', 'en/engineering/technical': 'technical',
   world: 'hub', home: 'hub', core: 'hub', lab: 'hub',
   'b-crm': 'ops', cardevo: 'card', 'pass.html': 'card', starcars: 'star', 're-energy': 'grid',
   'b-ai': 'orch', orchestrator: 'orch', museum: 'museum', technical: 'technical',
@@ -14,7 +16,7 @@ export function route(pathname: string) {
   if (!Object.hasOwn(scenes, key)) return null
   return {
     key, scene: scenes[key as keyof typeof scenes],
-    engineering: key.endsWith('engineering'), en: key === 'en' || key.startsWith('en/'),
+    engineering: key.split('/').includes('engineering'), en: key === 'en' || key.startsWith('en/'),
   }
 }
 export type Route = NonNullable<ReturnType<typeof route>>

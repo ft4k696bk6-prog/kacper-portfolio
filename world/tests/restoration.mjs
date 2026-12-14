@@ -40,6 +40,12 @@ const verify=async(before)=>{
   assert(await page.evaluate(()=>window.crew===document.querySelector('script[data-home-crew]')))
 }
 const open=async selector=>{await click(selector);await wait('dialog[open].portfolio-panel'); await page.waitForTimeout(250)}
+const openMenu=async()=>{
+  await click('.menu-toggle')
+  await wait('.menu-toggle[aria-expanded=true]')
+  await wait('.directory-panel:not([inert]) a')
+  assert.equal(await page.locator('dialog[open]').count(),0)
+}
 try{
   await page.goto(origin+base)
   await page.waitForFunction(()=>document.querySelector('.client-loop-track')?.style.transform)
@@ -91,10 +97,11 @@ try{
   await wait('.portfolio-home:not([hidden])')
   await page.waitForTimeout(180);await verify(pos)
   console.log('business project return ok')
-  await open('.menu-toggle')
+  await openMenu()
   await shot('menu')
   await click('.directory a[href="'+(en?'/en/pricing':'/cennik')+'"]')
   await wait('.portfolio-detail:not([hidden]) h1')
+  await wait('.menu-toggle[aria-expanded=false]')
   await closed()
   await shot('pricing')
   const query='.portfolio-detail:not([hidden]) a[href^="'+(en?'/en/contact':'/kontakt')+'"]'
@@ -104,9 +111,10 @@ try{
   await click('.panel-close')
   await closed();await verify(pos)
   console.log('pricing contact return ok')
-  await open('.menu-toggle')
+  await openMenu()
   await click('.directory a[href*="#'+(en?'booking':'kalendarz')+'"]')
   await wait('[data-kind=booking]')
+  await wait('.menu-toggle[aria-expanded=false]')
   await shot('calendar')
   await click('.bernecki-contact button.cp-secondary')
   assert.match(await page.locator('.cp-calendar').getAttribute('src'),/cal.com\/kacper-bernecki\/schedule-meeting/)

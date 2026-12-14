@@ -16,19 +16,67 @@ html[data-overlay], html[data-overlay] body {overflow:hidden;overscroll-behavior
 .portfolio-panel[open] {animation:panel-in .18s ease-out}
 .panel-content {padding:32px;position:relative;display:flow-root}
 .panel-close {position:sticky;z-index:15;top:14px;float:right;padding:8px;width:40px;height:40px;margin:-8px -8px -40px 0}
-.portfolio-panel[data-kind=case] {width:min(1200px,96vw);background:#080808}
-.portfolio-panel[data-kind=case] .panel-content {padding:24px 24px 16px}
 .portfolio-panel[data-kind=booking] {width:860px}
-.portfolio-panel[data-kind=menu] {width:425px;margin:12px max(12px,calc((100vw - 1420px)/2)) 12px auto;max-height:calc(100dvh - 24px)}
 @keyframes panel-in {from {transform:translateY(8px);opacity:0}}
 @media(max-width:767px){
  .return-line {top:calc(110px + env(safe-area-inset-top))}
  .direct-case {padding-top:148px}
  .panel-content {padding:22px}
- .portfolio-panel[data-kind=case] .panel-content {padding:18px 10px 12px}
- .portfolio-panel[data-kind=case] .panel-close {margin-right:0}
  .portfolio-panel {border-radius:16px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 24px)}
- .portfolio-panel[data-kind=menu] {margin:8px 8px 8px auto}
  .portfolio-detail .site-page {padding-top:166px}
 }
 @media(prefers-reduced-motion:reduce){.portfolio-panel[open]{animation:none}.restored *{scroll-behavior:auto!important}}
+
+/* The active perspective changes the story without changing the project's place in the navigation. */
+.portfolio-detail[data-study] {
+  --case-width:min(1152px,calc(100% - 64px));
+  padding-top:calc(106px + env(safe-area-inset-top));
+}
+.portfolio-detail[data-study] .case-navigation {
+  position:static;width:var(--case-width);margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding-bottom:14px;border-bottom:1px solid #ffffff20
+}
+.case-navigation a {
+  background:transparent;border:none;border-radius:6px;min-height:44px;
+  font-size:14px;color:#c4c6cc;line-height:1.35;padding:0;gap:8px
+}
+.case-navigation a:last-child {color:var(--accent);text-align:right}
+.case-navigation a:hover {color:white;text-decoration:underline;text-underline-offset:5px}
+.case-navigation svg {flex:none}
+.portfolio-detail[data-study] .direct-case,
+.portfolio-detail[data-study] .restored main.site-page {padding-top:0}
+.portfolio-detail[data-study] .site-page>div>[data-return-projects]:first-child {display:none}
+.direct-case .eng-root[data-case] {background:transparent}
+.direct-case .eng-study {width:var(--case-width);max-width:1152px;padding-top:0}
+.direct-case .eng-lead {
+  grid-template-columns:minmax(0,1.07fr) minmax(0,.93fr);
+  gap:clamp(24px,5vw,68px);padding:48px 0
+}
+.direct-case .eng-lead h1 {
+  font-size:clamp(40px,4.6vw,62px);line-height:1.075;letter-spacing:-.05em;
+  font-weight:550;margin:20px 0 24px;text-wrap:balance
+}
+.direct-case .eng-lead p {font-size:18px;line-height:1.75;color:#c1c3c8}
+.eng-lead-view {margin:0}
+.eng-lead-view figcaption {color:#b4bdcc;margin-top:8px;font-size:13px;line-height:1.5}
+.eng-lead .eng-wallet {width:min(100%,304px);justify-self:center}
+.eng-wallet .cardevo-coffee-crop {margin:auto}
+.eng-lead .eng-wallet .cardevo-coffee-image {border:none;border-radius:0}
+@media (max-width:767px) {
+  .portfolio-detail[data-study] {--case-width:calc(100% - 40px);padding-top:calc(118px + env(safe-area-inset-top))}
+  .portfolio-detail[data-study] .case-navigation {padding-bottom:8px}
+  .case-navigation a {font-size:13px;gap:5px}
+  .direct-case .eng-lead {grid-template-columns:100%;padding:32px 0}
+  .direct-case .eng-lead h1 {font-size:clamp(32px,8.85vw,46px);margin:17px 0}
+  .direct-case .eng-lead p {font-size:17px;line-height:1.65}
+  .direct-case .eng-related {gap:4px 16px}
+  .direct-case .eng-related a {font-size:13px}
+}
+@media (max-width:359px) {
+  .case-navigation a {font-size:12px}
+  .portfolio-detail[data-study] {--case-width:calc(100% - 30px)}
+}
+@media (max-width:767px) and (max-height:500px) and (orientation:landscape) {
+  .portfolio-detail[data-study] {padding-top:calc(70px + env(safe-area-inset-top))}
+}

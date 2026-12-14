@@ -1,3 +1,4 @@
+import { engineeringPath } from '../engineering/bridge.ts'
 import type { Scene } from '../routes'
 
 type Chapter = Exclude<Scene, 'portfolio'>
@@ -38,8 +39,8 @@ const chapters = {
     description: 'Otwórz wystawę projektów Kacpra Berneckiego. Poznaj zależności między technologiami i sprawdź działanie kodu w interaktywnych laboratoriach.',
   },
   technical: {
-    path: '/technical/', image: '/museum/atrium.jpg',
-    title: 'Technical Overview · Katalog projektów i kodu',
+    path: engineeringPath(false, 'technical'), image: '/api/share-image?view=engineering&lang=pl&v=20261214',
+    title: 'Engineering · Projekty i kod · Kacper Bernecki',
     description: 'Przejrzyj projekty Kacpra Berneckiego według technologii. Sprawdź, jaki problem rozwiązuje każda aplikacja i skąd pochodzą przykłady kodu.',
   },
   final: {
@@ -48,22 +49,32 @@ const chapters = {
     description: 'W finale Bernecki World połącz sześć dzielnic. Przywróć przepływ danych między systemami i zdecyduj, które zadania można zatwierdzić.',
   },
   express: {
-    path: '/express/', image: '/work/kacper.webp',
-    title: 'Recruiter Express · Kacper Bernecki',
+    path: engineeringPath(false, 'express'), image: '/api/share-image?view=engineering&lang=pl&v=20261214',
+    title: 'Engineering · W skrócie · Kacper Bernecki',
     description: 'Sześć projektów dla rekrutera. Poznaj rolę Kacpra Berneckiego przy budowie CRM, integracjach API, aplikacjach webowych i automatyzacji z AI.',
   },
 } satisfies Record<Chapter, {path:string; image:string; title:string; description:string}>
 
 // A scene can have legacy URLs. Use the same primary address for HTML,
 // share cards and navigation between scenes without a document reload.
-export function chapterMeta(scene: Chapter) {
-  const {path, image, title, description} = chapters[scene]
+export function chapterMeta(scene: Chapter, en = false) {
   const origin = 'https://bernecki.dev'
+  const mode = scene === 'technical' || scene === 'express' ? scene : undefined
+  const languages = mode ? { 'pl-PL': origin + engineeringPath(false, mode), en: origin + engineeringPath(true, mode) } : undefined
+  const english = mode && en
+  const {path, image, title, description} = english ? {
+    path: engineeringPath(true, mode),
+    image: '/api/share-image?view=engineering&lang=en&v=20261214',
+    title: mode === 'express' ? 'Engineering · Recruiter Express · Kacper Bernecki' : 'Engineering · Projects and code · Kacper Bernecki',
+    description: mode === 'express'
+      ? 'Review Kacper Bernecki’s role in six selected projects covering CRM, API integrations, web applications and AI automation.'
+      : 'Browse Kacper Bernecki’s projects by technology, explore architecture decisions and check the sources of code examples.',
+  } : chapters[scene]
   const canonical = origin + path
   const schema = {
     '@context':'https://schema.org', '@type': scene === 'hub' ? 'CollectionPage' : 'WebPage',
-    name:title, description, url:canonical, inLanguage:'pl', image:origin + image,
+    name:title, description, url:canonical, inLanguage:english ? 'en' : 'pl', image:origin + image,
     author:{'@type':'Person','@id':origin+'/#person',name:'Kacper Bernecki',url:origin+'/'},
   }
-  return { path, title, description, canonical, image:origin + image, schema }
+  return { path, title, description, canonical, image:origin + image, schema, languages }
 }

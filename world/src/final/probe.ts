@@ -1,3 +1,4 @@
+import { engineeringPath } from '../engineering/bridge.ts'
 import type { District } from './contract.ts'
 import * as crm from '../ops/engine.ts'
 import * as ai from '../orch/engine.ts'
@@ -71,7 +72,7 @@ export function probe(id:District, step:number, en:boolean) {
     case 'world': {
       const tech=technologies[step]
       return sample(technologies.length-1,'Technologia~Technology',t(tech.label),
-        t('Projekty~Projects')+' · '+tech.projects.length+'  ↗','/technical/?technology='+tech.id)
+        t('Projekty~Projects')+' · '+tech.projects.length+'  ↗',engineeringPath(en,'technical')+'?technology='+tech.id)
     }
   }
 }

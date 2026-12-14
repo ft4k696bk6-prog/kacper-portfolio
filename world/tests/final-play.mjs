@@ -92,7 +92,7 @@ try {
       await mode('hero')
       await get(process.env.WEBKIT ? 'canvas[data-ready]' : '.fc-flat').waitFor({ state: 'attached' })
       await p.evaluate(() => document.fonts.ready)
-      assert.equal(await get('.fc-express').getAttribute('href'), (process.env.HTML ? '#' : '') + '/express/')
+      assert.equal(await get('.fc-express').getAttribute('href'), process.env.HTML ? '#/express/' : (await p.locator('html').getAttribute('lang') === 'en' ? '/en' : '') + '/engineering/')
       // Developer Vision must be accessible without rendering a WebGL scene.
       await click('[data-nav="4"]')
       await mode('vision')

@@ -1,4 +1,3 @@
-import { experiencePath } from '../routes'
 import { SocialLinks } from '../perspective/SocialLinks'
 import { lazy, Suspense, useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import {
@@ -7,9 +6,12 @@ import {
   Box,
   Braces,
   Check,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   CircleDot,
+  ExternalLink,
+  FileText,
   Layers,
   Link2,
   Network,
@@ -18,6 +20,8 @@ import {
   ZoomIn,
 } from 'lucide-react'
 import { read, write } from '../data'
+import { EngineeringHeader } from '../engineering/EngineeringHeader'
+import { casePath, engineeringPath, worldPath } from '../engineering/bridge'
 import { identity } from '../work'
 import {
   areas,
@@ -40,22 +44,46 @@ import './overview.css'
 
 const Snippets = lazy(() => import('./Snippets'))
 const codeIds = ['leasing', 'nutri']
-const offline =
+const offline = () => typeof location !== 'undefined' && (
   location.hash.startsWith('#/technical') ||
   location.protocol === 'file:' ||
   (location.pathname.endsWith('.html') && !location.pathname.endsWith('index.html'))
-const route = (path: string) => (offline ? '#' + path : path)
+)
+const engineeringCatalogue = () => typeof location !== 'undefined' && /^\/(en\/)?engineering\/technical\/?$/.test(location.pathname)
+const locale = () => engineeringCatalogue() ? location.pathname.startsWith('/en/') : !read('pl', true)
+const route = (path: string) => (offline() ? '#' + path : path)
 type Mode = 'project' | 'technology' | 'case' | 'code'
 type View = { mode: Mode; id: string }
-const link = (v: View) =>
-  route(
-    '/technical/' +
-      (v.id ? '?' + v.mode + '=' + encodeURIComponent(v.id) : v.mode === 'project' ? '' : '?' + v.mode + '='),
-  )
+type IndexMode = Exclude<Mode, 'case'>
+type Filters = { query: string; area: string; status: string }
+type FilterMemory = Partial<Record<IndexMode, Filters>>
+const indexMode = (mode: Mode): IndexMode => mode === 'case' ? 'project' : mode
+const filterKey = 'bw:technical.filters'
+const noFilters: Filters = { query: '', area: '', status: '' }
+function recallFilters(): FilterMemory {
+  try {
+    const stored = JSON.parse(sessionStorage.getItem(filterKey) ?? '{}')
+    return Object.fromEntries((['project', 'technology', 'code'] as const).flatMap((mode) => {
+      const saved = stored?.[mode]
+      return saved && typeof saved.query === 'string' && typeof saved.area === 'string' && typeof saved.status === 'string'
+        ? [[mode, { query: saved.query, area: saved.area, status: saved.status }]]
+        : []
+    }))
+  } catch {
+    return {}
+  }
+}
+function link(view: View) {
+  const modern = engineeringCatalogue()
+  if (modern && view.mode === 'project') return engineeringPath(locale(), 'technical', view.id || undefined)
+  const base = modern ? engineeringPath(locale(), 'technical') : route('/technical/')
+  return view.mode !== 'project' || view.id ? base + '?' + view.mode + '=' + encodeURIComponent(view.id) : base
+}
 const techById = (id: string) => technologies.find((a) => a.id === id)
 const two = (n: number) => String(n).padStart(2, '0')
 function current(): View {
-  const query = new URLSearchParams(offline ? location.hash.split('?')[1] : location.search)
+  if (typeof location === 'undefined') return { mode: 'project', id: '' }
+  const query = new URLSearchParams(offline() ? location.hash.split('?')[1] : location.search)
   for (const mode of ['technology', 'case', 'code', 'project'] as Mode[]) {
     if (!query.has(mode)) continue
     const id = query.get(mode) || ''
@@ -112,7 +140,7 @@ function Share({ view, en }: { view: View; en: boolean }) {
     const id = setTimeout(() => set(''), 4500)
     return () => clearTimeout(id)
   }, [state])
-  if (offline) return null
+  if (offline()) return null
   return (
     <>
       <button
@@ -298,6 +326,8 @@ function ProjectDetail({ p, en, go, mode }: { p: Project; mode: Mode } & Context
   const milestones = changes.filter((a) => a.id === p.id)
   const frame = route('/museum/?project=' + p.id + '&view=')
   const renderable = p.id === 'world'
+  const fullCase = !offline() ? casePath(en, p.id) : undefined
+  const demo = p.status === 'demo' ? t('Zobacz demo', 'View demo') : t('Otwórz stronę', 'View site')
   return (
     <>
       <div className="tm-id">
@@ -312,18 +342,32 @@ function ProjectDetail({ p, en, go, mode }: { p: Project; mode: Mode } & Context
       <h2>{name}</h2>
       <div className="tm-leading">{tx(p.problem, en)}</div>
       <nav className="tm-actions" aria-label={t('Opcje projektu', 'Project actions')}>
-        {p.url && (
-          <External href={p.url}>
-            {p.status === 'demo' ? t('Zobacz demo', 'View demo') : t('Otwórz stronę', 'View site')}
-          </External>
+        {fullCase ? (
+          <a className="tm-primary" href={fullCase}><FileText /> {t('Pełne case study', 'Full case study')}</a>
+        ) : p.url ? <External href={p.url}>{demo} <ExternalLink /></External> : null}
+        {p.game ? (
+          <a href={route(worldPath(p.id))}><Box /> {t('Rozdział w World', 'World chapter')}</a>
+        ) : (
+          <a href={frame + (isCode ? 'code' : 'layers')}>
+            <Box /> {isCode ? t('Laboratorium 3D', '3D lab') : t('Architektura 3D', '3D architecture')}
+          </a>
         )}
-        {p.repo && <SocialLinks en={en} githubOnly={p.repo} inline/>}
-        <a href={frame + (isCode ? 'code' : 'layers')}>
-          <Box />
-          {isCode ? t('Laboratorium 3D', '3D lab') : t('Architektura 3D', '3D architecture')}
-        </a>
         <Share view={{ id: p.id, mode }} en={en} />
       </nav>
+      {(p.repo || (p.url && fullCase) || p.game) && (
+        <details className="tm-related">
+          <summary>{t('Dema i materiały projektu', 'Demos and project resources')} <ChevronDown size={16} /></summary>
+          <div>
+            {p.url && fullCase && <External href={p.url}>{demo} <ExternalLink size={16} /></External>}
+            {p.repo && <External href={p.repo}>{t('Kod na GitHubie', 'Source on GitHub')} <ExternalLink size={16} /></External>}
+            {p.game && (
+              <a href={frame + (isCode ? 'code' : 'layers')}>
+                <Box size={16} /> {isCode ? t('Laboratorium 3D', '3D lab') : t('Architektura 3D', '3D architecture')}
+              </a>
+            )}
+          </div>
+        </details>
+      )}
       <nav className="tm-panes" aria-label={t('Widoki projektu', 'Project views')}>
         <Jump go={go} to={{ mode: 'project', id: p.id }} active={!isCase && !isCode}>
           {t('Przegląd', 'Overview')}
@@ -419,7 +463,7 @@ function ProjectDetail({ p, en, go, mode }: { p: Project; mode: Mode } & Context
         </>
       )}
       {p.game && (
-        <a className="tm-play" href={route('/' + p.game + '/')}>
+        <a className="tm-play" href={route(worldPath(p.id))}>
           <Box />
           {renderable
             ? t('Wróć do świata', 'Return to world')
@@ -509,14 +553,14 @@ const labels = (list: Record<string, string>, en: boolean) =>
 
 export default function Overview() {
   const [view, setView] = useState(current),
-    [en, english] = useState(!read('pl', true))
-  const [query, filter] = useState(''),
-    [area, setArea] = useState(''),
-    [status, setStatus] = useState('')
+    [en, english] = useState(locale)
+  const [filterMemory, remember] = useState(recallFilters)
   const panel = useRef<HTMLElement>(null),
     index = useRef<HTMLDivElement>(null),
     menu = useRef<HTMLElement>(null)
-  const mode = view.mode === 'case' ? 'project' : view.mode
+  const mode = indexMode(view.mode)
+  const activeFilters = filterMemory[mode] ?? noFilters
+  const { query, area, status } = activeFilters
   const t = translate(en)
   const sections = [
     { mode: 'project', icon: Layers, name: t('Projekty', 'Projects') },
@@ -551,20 +595,23 @@ export default function Overview() {
             .filter((a) => norm(a.name + ' ' + a.tag + ' TypeScript').includes(needle))
         : search(query, area, '', status).map((p) => projectItem(p, en))
   const selected = view.id || items[0]?.id
-  const p = projects.find((a) => a.id === selected)
+  const p = mode === 'technology' ? undefined : projects.find((a) => a.id === selected)
   const key = view.mode + '/' + selected
   const heading = mode === 'technology' && selected ? techName(selected as Tech, en) : p ? nameFor(p, en) : ''
   const empty = t('Brak wyników', 'No matches')
-  function clear() {
-    filter('')
-    setArea('')
-    setStatus('')
+  function updateFilters(patch: Partial<Filters>) {
+    const saved = { ...filterMemory, [mode]: { ...activeFilters, ...patch } }
+    remember(saved)
+    try {
+      sessionStorage.setItem(filterKey, JSON.stringify(saved))
+    } catch {
+      // The filters still work when storage is disabled.
+    }
   }
+  const clear = () => updateFilters(noFilters)
   function go(next: View, replace = false) {
-    const nextMode = next.mode === 'case' ? 'project' : next.mode
-    if (nextMode !== mode || (next.id && !items.some((a) => a.id === next.id))) clear()
     if (next.mode !== view.mode || next.id !== view.id) {
-      history[replace ? 'replaceState' : 'pushState'](replace ? history.state : null, '', link(next))
+      history[replace ? 'replaceState' : 'pushState'](history.state, '', link(next))
     }
     setView(next)
     if (!replace) {
@@ -578,7 +625,7 @@ export default function Overview() {
   useEffect(() => {
     function sync() {
       setView(current())
-      clear()
+      english(locale())
     }
     window.addEventListener('popstate', sync)
     window.addEventListener('hashchange', sync)
@@ -588,6 +635,7 @@ export default function Overview() {
     }
   }, [])
   useEffect(() => {
+    write('pl', !en)
     document.documentElement.lang = en ? 'en' : 'pl'
     document.title = (view.id ? heading + ' · ' : '') + 'Technical Overview · Kacper Bernecki'
   }, [en, heading, view.id])
@@ -611,29 +659,7 @@ export default function Overview() {
         : t('Przykłady kodu', 'Code samples')
   return (
     <div className="tm-root" data-show={!!view.id}>
-      <header className="tm-bar">
-        <a className="tm-brand" href={route(experiencePath)} aria-label="Bernecki World">
-          <img width={32} height={26} src="/mark.svg" alt="" />
-          <span>BERNECKI WORLD</span>
-        </a>
-        <h1>Technical Overview</h1>
-        <button
-          type="button"
-          className="tm-lang"
-          aria-label={t('Zmień język na angielski', 'Switch to Polish')}
-          onClick={() => {
-            english(!en)
-            write('pl', en)
-          }}
-        >
-          {en ? 'PL' : 'EN'}
-        </button>
-        <a className="tm-museum" href={route('/museum/')}>
-          <Box size={17} />
-          {t('Muzeum', 'Museum')}
-          <span>3D</span>
-        </a>
-      </header>
+      <EngineeringHeader mode="technical" en={en} onLanguage={engineeringCatalogue() ? undefined : english} project={view.id && p ? p.id : undefined} />
       <main className="tm-layout">
         <aside
           className="tm-sidebar"
@@ -642,28 +668,15 @@ export default function Overview() {
           aria-label={t('Katalog projektów i technologii', 'Project and technology index')}
         >
           <section className="tm-person">
-            <a
-              className="tm-avatar"
-              href={identity.site}
-              aria-label="Kacper Bernecki · bernecki.dev"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <img width={60} height={60} src="/work/kacper.webp" alt="" />
-            </a>
-            <div>
-              <h2>Kacper Bernecki</h2>
-              <p>
-                {t(
-                  'Projektuję aplikacje biznesowe, systemy CRM i automatyzacje.',
-                  'I design business applications, CRM systems and process automation.',
-                )}
-              </p>
-            </div>
-            <nav aria-label={t('Kontakt', 'Contact')}>
-              <a href={'mailto:' + identity.mail}>{identity.mail}</a>
-              <SocialLinks en={en} inline/>
-            </nav>
+            <h1>{t('Katalog projektów', 'Project catalogue')}</h1>
+            <p>AI &amp; Systems Implementation Engineer</p>
+            <details className="tm-profile">
+              <summary>{t('Profile i kontakt', 'Profiles and contact')} <ChevronDown size={14} /></summary>
+              <nav aria-label={t('Kontakt', 'Contact')}>
+                <a href={'mailto:' + identity.mail}>{identity.mail}</a>
+                <SocialLinks en={en} inline/>
+              </nav>
+            </details>
           </section>
           <div className="tm-tools">
             <nav aria-label={t('Sekcje', 'Sections')} className="tm-tabs">
@@ -688,7 +701,7 @@ export default function Overview() {
                 type="search"
                 value={query}
                 onChange={(e) => {
-                  filter(e.target.value)
+                  updateFilters({ query: e.target.value })
                   browse()
                 }}
               />
@@ -699,7 +712,7 @@ export default function Overview() {
                   aria-label={t('Obszar', 'Area')}
                   value={area}
                   onChange={(e) => {
-                    setArea(e.target.value)
+                    updateFilters({ area: e.target.value })
                     browse()
                   }}
                 >
@@ -711,7 +724,7 @@ export default function Overview() {
                     aria-label="Status"
                     value={status}
                     onChange={(e) => {
-                      setStatus(e.target.value)
+                      updateFilters({ status: e.target.value })
                       browse()
                     }}
                   >

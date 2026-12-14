@@ -1,3 +1,5 @@
+import { engineeringPath } from '../engineering/bridge.ts'
+import { nameFor, projects, tx } from '../museum/registry.ts'
 import { experiencePath } from '../routes.ts'
 
 // Initial HTML for direct chapter requests. The game takes over the same root
@@ -18,8 +20,8 @@ const guides: Record<string, Guide> = {
       ['/b-ai/', '05 · B-AI · Koordynacja agentów'],
       ['/museum/', '06 · Engineering Museum · Architektura projektów'],
       ['/final/', '07 · The Final Core · Systems United'],
-      ['/express/', 'Recruiter Express · Sześć projektów dla rekrutera'],
-      ['/technical/', 'Technical Overview · Katalog technologii i kodu'],
+      ['/engineering/express/', 'Recruiter Express · Sześć projektów dla rekrutera'],
+      ['/engineering/technical/', 'Technical Overview · Katalog technologii i kodu'],
     ],
   },
   '/b-crm/': {
@@ -63,35 +65,21 @@ const guides: Record<string, Guide> = {
   '/museum/': {
     example: 'Na mapie technologii wybierz React, żeby znaleźć powiązane projekty. W laboratorium kodu możesz zmienić dane wejściowe i porównać wyniki funkcji używanych w grze.',
     links: [
-      ['/technical/', 'Przegląd techniczny bez sceny 3D'],
+      ['/engineering/technical/', 'Przegląd techniczny bez sceny 3D'],
       ['/engineering/', 'Mapa kompetencji i diagramy architektury'],
       ['/final/', 'The Final Core · Połączenie systemów'],
     ],
   },
-  '/technical/': {
-    example: 'W katalogu znajdziesz dwie funkcje z publicznych repozytoriów. Jedna oblicza procent realizacji celu żywieniowego, druga formatuje kwoty w kalkulatorze leasingu.',
-    links: [
-      ['/case-studies/kalkulator-leasingu', 'Kalkulator leasingu i szacowanie kosztów'],
-      ['/engineering/', 'Projekty techniczne, kod i doświadczenie'],
-      ['/museum/', 'Engineering Museum · Interaktywna wystawa'],
-    ],
-  },
+
   '/final/': {
     example: 'Gdy synchronizacja karty Wallet się opóźnia, w kolejce pozostaje zależne od niej zadanie. Sprawdź w dzienniku, które pozostałe szkice możesz już przekazać do oceny.',
     links: [
       ['/engineering/interactive-portfolio/', 'Jak działa kolejka zadań w The Final Core'],
       ['/case-studies/interactive-portfolio', 'Przebieg misji i decyzje gracza w The Final Core'],
-      ['/express/', 'Recruiter Express · Przegląd projektów dla rekrutera'],
+      ['/engineering/express/', 'Recruiter Express · Przegląd projektów dla rekrutera'],
     ],
   },
-  '/express/': {
-    example: 'Wybierz StarCars, żeby zobaczyć zastosowanie danych NBP w kalkulatorze importu, albo Re-Energy System, żeby prześledzić przekazanie zapytania z reklamy do CRM.',
-    links: [
-      ['/engineering/', 'Doświadczenie zawodowe, kompetencje i CV'],
-      ['/technical/', 'Pełny katalog technologii i źródeł'],
-      ['/kontakt', 'Kontakt z Kacprem Berneckim'],
-    ],
-  },
+
 }
 
 function guideFor(path: string) {
@@ -105,6 +93,19 @@ function escape(text: string) {
 }
 
 export function chapterGuide({path,title,description}: {path:string;title:string;description:string}): string {
+  if (path.includes('/engineering/')) {
+    const en = path.startsWith('/en/')
+    const mode = path.endsWith('/express/') ? 'express' : 'technical'
+    const records = projects.filter(p => engineeringPath(en, mode, p.id) !== path)
+    const items = records.map(p => {
+      const href = engineeringPath(en, 'technical', p.id)
+      return `<article><h2><a href="${escape(href)}">${escape(nameFor(p, en))}</a></h2><p>${escape(tx(p.problem, en))}</p></article>`
+    }).join('')
+    return `<main lang="${en ? 'en' : 'pl'}" style="max-width:740px;margin:auto;padding:5vh 5vw;color:#e8eff8;font:16px/1.6 system-ui,sans-serif">
+      <nav><a href="${engineeringPath(en)}">Engineering</a> · <a href="${engineeringPath(en, 'express')}">Recruiter Express</a> · <a href="${engineeringPath(en, 'technical')}">Technical Overview</a> · <a href="${experiencePath}">World</a></nav>
+      <h1>${escape(title)}</h1><p>${escape(description)}</p>${items}
+    </main>`
+  }
   const { example, links } = guideFor(path)
   const hub = path === '/world/'
   const entries = [...links]

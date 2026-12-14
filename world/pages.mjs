@@ -9,7 +9,7 @@ const catalogue =
   records
     .map(
       (p) =>
-        '<article><a href="/technical/?project=' +
+        '<article><a href="/engineering/technical/?project=' +
         p.id +
         '">' +
         escape(p.name.split('~')[0]) +
@@ -96,18 +96,21 @@ for(const path of [...paths,...await allPaths()]){
 }
 for (const [key, scene] of Object.entries(scenes)) {
   if (scene === 'portfolio') continue
-  const meta = chapterMeta(scene)
+  const en = key.startsWith('en/')
+  const meta = chapterMeta(scene, en)
   const {title,description,image,canonical,path,schema}=meta
   const folder=key.endsWith('.html')?'dist':'dist/'+key
   await mkdir(folder,{recursive:true})
   const file=folder+'/'+(key.endsWith('.html')?key:'index.html')
-  const listing=['technical','museum','express'].includes(scene)?'<noscript>'+catalogue+'</noscript>':''
+  const listing=scene==='museum'?'<noscript>'+catalogue+'</noscript>':''
   const chapter=templateHTML.replace('href="/favicon.svg"', 'href="/mark.svg"')
+    .replace('<html lang="pl">','<html lang="'+(en?'en':'pl')+'">')
     .replace('</head>',()=>[
       '<title>'+xml(title)+'</title>',
       '<link rel="canonical" href="'+canonical+'"/>',
+      alternates(meta.languages,'link'),
       '<meta name="description" content="'+xml(description)+'"/>',
-      ...Object.entries({title,description,image,url:canonical,type:'website',locale:'pl_PL'}).map(
+      ...Object.entries({title,description,image,url:canonical,type:'website',locale:en?'en_US':'pl_PL'}).map(
         ([k,v])=>'<meta property="og:'+k+'" content="'+xml(v)+'"/>'),
       ...(image.includes('/api/share-image?') ? ['<meta property="og:image:width" content="1200"/>','<meta property="og:image:height" content="630"/>','<meta property="og:image:type" content="image/png"/>'] : []),
       ...Object.entries({card:'summary_large_image',title,description,image}).map(
@@ -117,7 +120,7 @@ for (const [key, scene] of Object.entries(scenes)) {
     ].join('\n'))
     .replace('<div id="root"></div>',()=>'<div id="root">'+chapterGuide(meta)+listing+'</div>')
   await writeFile(file,chapter)
-  seo.set(path,{url:canonical})
+  seo.set(path,{url:canonical,alternates:{languages:meta.languages}})
 }
 const siteMapXml=Array.from(seo.values()).map(({url,lastModified,alternates:alts,changeFrequency,priority})=>
   '<url><loc>'+xml(url)+'</loc>'+(lastModified?'<lastmod>'+new Date(lastModified).toISOString()+'</lastmod>':'')+

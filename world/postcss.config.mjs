@@ -1,6 +1,8 @@
 // Each original scene assumed it owned the document. Dynamic CSS stays cached
 // after an import, so scope selectors without raising their specificity.
 const shared = {
+  'engineering/bridge.css': ['portfolio', 'express', 'technical'],
+  'engineering/ChapterLink.css': ['ops', 'card', 'grid', 'star', 'orch', 'museum', 'final'],
   'experiment.css': ['grid', 'orch'],
   'card/district.css': ['card', 'grid', 'orch', 'star'],
   'card/graph.css': ['card','star'],

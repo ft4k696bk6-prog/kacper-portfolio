@@ -1,3 +1,4 @@
+import { engineeringPath } from '../engineering/bridge'
 import { lazy, Suspense, useMemo, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import {
   ArrowRight,
@@ -30,7 +31,6 @@ import {
   Volume2,
   VolumeX,
   X,
-  Zap,
 } from 'lucide-react'
 import { read, write } from '../data'
 import { route as sceneAt } from '../routes'
@@ -47,7 +47,7 @@ import {
   scenarios,
 } from './engine'
 import { guide, steps, number } from './controller'
-import { sites, nodes, siteFor, districtName, path, movieLength } from './map'
+import { sites, nodes, siteFor, districtName, path, fileMode, movieLength } from './map'
 import { audio, play, disposeAudio } from './audio'
 import { suspendAmbient, resumeAmbient } from '../sound'
 import Room, { type Panel } from './Room'
@@ -102,8 +102,13 @@ function App({ returning = false }: { returning?: boolean }) {
     [target, setTarget] = useState<District>(focus ?? 'b-crm'),
     [job, inspect] = useState(''),
     [module, setMod] = useState<Module>('queue')
-  const [step, scrub] = useState(0)
-  const [turn, rotate] = useState(0)
+  const [step, scrub] = useState<number>(() => history.state?.bwProbe?.step ?? 0)
+  const [turn, rotate] = useState<number>(() => history.state?.bwProbe?.turn ?? 0)
+  useEffect(() => {
+    if (focus && focus === history.state?.bwDistrict) {
+      history.replaceState({ ...history.state, bwProbe: { step, turn } }, '')
+    }
+  }, [focus, step, turn])
   const reading = useMemo(() => focus && !xray ? probe(focus,step,en) : null,[focus,step,xray,en])
   const [reset, resetTo] = useState(0),
     [zoom, scale] = useState(1),
@@ -159,7 +164,7 @@ function App({ returning = false }: { returning?: boolean }) {
     // One temporary step for inspecting a district. Moving between pins
     // replaces that step, and opening a chapter consumes it in beginVisit.
     const action = history.state?.bwDistrict ? 'replaceState' : 'pushState'
-    history[action]({ ...history.state, bwDistrict: id }, '')
+    history[action]({ ...history.state, bwDistrict: id, bwProbe: undefined }, '')
     setTarget(id)
     scrub(0)
     rotate(0)
@@ -176,8 +181,8 @@ function App({ returning = false }: { returning?: boolean }) {
       const next = focusedDistrict()
       if (next === focus) return
       close()
-      scrub(0)
-      rotate(0)
+      scrub(history.state?.bwProbe?.step ?? 0)
+      rotate(history.state?.bwProbe?.turn ?? 0)
       look(next)
       if (next) setTarget(next)
       vision(false)
@@ -604,9 +609,10 @@ function App({ returning = false }: { returning?: boolean }) {
               <Orbit /> {t('Projekty~Projects')}
             </button>
             <div className="fc-actions">
-              <a className="fc-express" href={path('/express/')} title={t('Kompetencje i projekty bez 3D~Skills and projects without 3D')}>
-                <Zap />
-                {t('Dla rekrutera~Recruiter Express')}
+              <a className="fc-express" href={fileMode ? path('/express/') : focus ? engineeringPath(en, 'technical', focus) : engineeringPath(en)}
+                title={focus ? t('Projekt w Engineering~Project in Engineering') : t('Profil, CV i projekty~Profile, CV and projects')}>
+                <CodeXml />
+                {fileMode ? 'Recruiter Express' : 'Engineering'}
               </a>
               <i />
               {iconButton(
@@ -680,7 +686,7 @@ function App({ returning = false }: { returning?: boolean }) {
                       id="test-drive" aria-valuetext={reading.value} onChange={(e)=>scrub(e.target.valueAsNumber)}
                       style={{'--done':reading.progress*100+'%'} as CSSProperties} />
                     <output htmlFor="test-drive" aria-live="polite">
-                      {reading.href ? <a href={path(reading.href)}>{reading.result}</a> : <span key={reading.result}>{reading.result}</span>}
+                      {reading.href ? <a href={path(fileMode ? reading.href.replace(/^\/(en\/)?engineering\//, '/') : reading.href)}>{reading.result}</a> : <span key={reading.result}>{reading.result}</span>}
                     </output>
                     <div className="fc-dials">
                       <button aria-label={t('Obróć w lewo~Rotate left')} onClick={()=>rotate(v=>v-Math.PI/4)}><RotateCcw/></button>

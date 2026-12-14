@@ -573,7 +573,7 @@ const cases: Study[] = [
 ]
 const references: Record<
   string,
-  { src?: string; alt?: Copy; demo?: string; repository?: string; anchor?: string }
+  { src: string; alt: Copy; demo?: string; repository?: string; anchor?: string }
 > = {
   'b-crm': {
     src: 'bcrm-admin-dashboard.jpg',
@@ -601,7 +601,13 @@ const references: Record<
     demo: 'https://star-cars.us',
     anchor: '/#kalkulator',
   },
-  'b-ai': {},
+  'b-ai': {
+    src: 'bai-orchestrator.webp',
+    alt: text(
+      'Symulacja przepływu pracy między agentami B-AI w Bernecki World',
+      'Simulated workflow between B-AI agents in Bernecki World',
+    ),
+  },
   portfolio: {
     src: 'bernecki-assistant.jpg',
     alt: text(
@@ -612,7 +618,7 @@ const references: Record<
     repository: 'https://github.com/ft4k696bk6-prog/kacper-portfolio',
   },
   'interactive-portfolio': {
-    src: 'final-core.jpg',
+    src: 'final-core-astra.webp',
     alt: text(
       'The Final Core · Chapter 07 · Systems United. Niebieski rdzeń i sześć dzielnic Bernecki World',
       'The Final Core · Chapter 07 · Systems United. Blue core and six districts of Bernecki World',
@@ -644,7 +650,7 @@ export function caseStudies(en: boolean) {
       scenario: p.scenario[lang],
       sample: p.sample[lang],
       extra: p.extra,
-      image: media.src ? { src: '/images/projects/' + media.src, alt: media.alt?.[lang] } : undefined,
+      image: { src: '/images/projects/' + media.src, alt: media.alt[lang] },
       url: prefix + '/engineering/' + p.slug + '/',
       proof:
         media.demo?.startsWith('/')

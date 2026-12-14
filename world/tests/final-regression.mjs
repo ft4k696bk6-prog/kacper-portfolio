@@ -83,8 +83,10 @@ try {
         })
         assert(reachable, label + ' touch target obstructed or undersized')
         await hit(item)
+        const engineering = ['express', 'technical'].includes(slug) && !process.env.HTML
+        const destinationPath = (engineering ? '/engineering/' : '/') + slug + '/'
         await p.waitForURL(
-          (u) => (process.env.HTML ? u.hash.slice(1).split('?')[0] : u.pathname) === '/' + slug + '/',
+          (u) => (process.env.HTML ? u.hash.slice(1).split('?')[0] : u.pathname) === destinationPath,
         )
         await p.locator(destination).first().waitFor({ state: 'attached' })
         await fit(label)

@@ -1,3 +1,4 @@
+import { ChapterLink } from '../engineering/ChapterLink'
 import { useState, useEffect, useRef, lazy, Suspense, type ReactNode } from 'react'
 import {
   Activity,
@@ -917,6 +918,7 @@ function App() {
           <img src="/star/brand/logo.svg" alt="StarCars" />
         </button>
         <div className="cd-tools">
+          <ChapterLink en={en} id="starcars"/>
           <button
             className="cd-dev"
             title="Developer Vision (V)"

@@ -1,3 +1,4 @@
+import { ChapterLink } from '../engineering/ChapterLink'
 import { Experiment } from '../Experiment'
 import { useState, useMemo } from 'react'
 import { FlaskConical } from 'lucide-react'
@@ -124,6 +125,7 @@ function App() {
           <img src="/grid/logo.png" alt="Re-Energy System" />
         </button>
         <div className="cd-tools">
+          <ChapterLink en={en} id="energy"/>
           <button
             className="cd-dev"
             title="Developer Vision (V)"

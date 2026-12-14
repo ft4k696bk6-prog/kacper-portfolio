@@ -57,7 +57,7 @@ test('all six station probes can rewind without carrying state across chapters',
       for (let i=first.max; i>=0; i--) {
         const sample=probe(id,i,en)
         assert.doesNotMatch(sample.value+' '+sample.result,/undefined|NaN|~/)
-        if(id==='world') assert.equal(sample.href,'/technical/?technology='+technologies[i].id)
+        if(id==='world') assert.equal(sample.href,(en?'/en':'')+'/engineering/technical/?technology='+technologies[i].id)
       }
       assert.deepEqual(probe(id,0,en),first)
     }

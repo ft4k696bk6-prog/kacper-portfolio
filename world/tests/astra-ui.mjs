@@ -54,6 +54,8 @@ try {
     await photo('technical')
     await open('final')
     await click('.fc-express')
+    await page.waitForURL(new URL((en ? '/en' : '') + '/engineering/', origin).href)
+    await click('.kb-modes a[href$="/express/"]')
     await page.locator('.rx-author').first().waitFor({state:'attached'})
     assert.equal(await page.locator('canvas').count(), 0)
     await photo('express')
