@@ -142,3 +142,24 @@ html:has(.sc-quote-dialog[open]) { overflow: hidden; overscroll-behavior: none; 
 }
 @media(max-width:355px){.sc-quote-inner{padding:13px}.sc-quote-option{min-height:105px;padding:9px}.sc-quote-option strong{font-size:13px}.sc-quote-step h2{font-size:24px}}
 @media(prefers-reduced-motion:reduce){.sc-quote-dialog *{animation:none!important;transition:none!important}}
+
+
+/* Optional contact flow — same visual language as the contact hub. */
+.sc-quote-dialog { background:#121212; border-radius:18px; width:min(calc(100% - 32px),560px); }
+.sc-quote-options { gap:8px; }
+.sc-quote-option {
+  min-height:100px; padding:14px; gap:13px; border-radius:11px;
+  background:linear-gradient(150deg,#222326,#19191b);
+  border-color:#ffffff20;
+}
+.sc-quote-option .sc-quote-service-icon {
+  width:100%; display:flex; align-items:center; justify-content:space-between;
+  color:#d5d8e0;
+}
+.sc-quote-option .sc-quote-service-icon svg:last-child { color:#82858e; }
+.sc-quote-option strong { font-weight:550; }
+.sc-quote-requested { min-height:62px; }
+@media(max-width:600px){
+  .sc-quote-dialog { width:calc(100% - 24px); }
+  .sc-quote-option { min-height:88px; padding:12px; gap:9px; }
+}
