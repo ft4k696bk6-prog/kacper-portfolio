@@ -1,0 +1,42 @@
+:is(.fc,.kb-head) .perspective-menu-trigger {
+  min-width: 44px;
+  min-height: 44px;
+  gap: 7px;
+  padding: 0 11px;
+  border: 1px solid #ffffff30;
+  border-radius: 8px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+:is(.fc,.kb-head) .perspective-menu-trigger:hover,
+:is(.fc,.kb-head) .perspective-menu-close:hover { background: #ffffff12 }
+:is(.fc,.kb-head) .perspective-menu-dialog {
+  box-sizing: border-box;
+  width: min(384px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  color: #f0f3f8;
+  background: #10131b;
+  border: 1px solid #ffffff30;
+  border-radius: 12px;
+}
+.perspective-menu-dialog::backdrop { background: #05070bbd }
+.perspective-menu-content { padding: 12px 16px 16px }
+.perspective-menu-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px }
+.perspective-menu-heading h2 { margin: 0; font-size: 17px; font-weight: 600 }
+:is(.fc,.kb-head) .perspective-menu-close { min-width: 44px; min-height: 44px; border-radius: 8px; border: 0; background: transparent }
+.perspective-menu-dialog nav { display: grid; gap: 4px }
+:is(.fc,.kb-head) .perspective-menu-dialog nav a {
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid #ffffff20;
+  border-radius: 8px;
+}
+:is(.fc,.kb-head) .perspective-menu-dialog nav a:is(:hover,[aria-current=page]) { background: #ffffff14 }
+@media (max-width: 420px) {
+  :is(.fc,.kb-head) .perspective-menu-trigger { padding: 0; }
+  .perspective-menu-trigger span { display: none; }
+  .kb-head .kb-tools { gap: 4px; }
+}

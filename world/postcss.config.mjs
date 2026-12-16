@@ -2,6 +2,7 @@
 // after an import, so scope selectors without raising their specificity.
 const shared = {
   'engineering/bridge.css': ['portfolio', 'express', 'technical'],
+  'perspective/perspective-menu.css': ['express', 'technical', 'final'],
   'engineering/ChapterLink.css': ['ops', 'card', 'grid', 'star', 'orch', 'museum', 'final'],
   'experiment.css': ['grid', 'orch'],
   'card/district.css': ['card', 'grid', 'orch', 'star'],

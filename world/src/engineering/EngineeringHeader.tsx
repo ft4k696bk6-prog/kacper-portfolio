@@ -2,6 +2,7 @@ import { CodeXml, Globe2, Mail, UserRound, Zap } from 'lucide-react'
 import { engineeringPath, worldPath, type EngineeringMode } from './bridge'
 import { experiencePath } from '../routes'
 import './bridge.css'
+import { PerspectiveMenu } from '../perspective/PerspectiveMenu'
 
 type Props = {
   mode: EngineeringMode
@@ -44,6 +45,7 @@ export function EngineeringHeader({ mode, en, project, onLanguage }: Props) {
           ? <button className={language} aria-label={label} onClick={() => onLanguage(!en)}>{toggle}</button>
           : <a className={language} aria-label={label} href={engineeringPath(!en, mode) + location.search}>{toggle}</a>}
         <a className="kb-mail" href={en ? '/en/contact' : '/kontakt'}><Mail size={16} aria-hidden/>{en ? 'Contact' : 'Kontakt'}</a>
+        <PerspectiveMenu en={en} current="engineering" world={project ? worldPath(project) : experiencePath} />
       </div>
     </div>
     <EngineeringModes mode={mode} en={en} project={project}/>
