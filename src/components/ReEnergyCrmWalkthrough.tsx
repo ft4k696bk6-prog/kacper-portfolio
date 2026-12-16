@@ -2,6 +2,10 @@ import Link from "next/link";
 
 const copy = {
   pl: {
+    demoTag: "Demo produktu · 2 min",
+    demoTitle: "B-CRM w praktyce",
+    demoDescription: "Od ręcznego przepisywania leadów do automatycznego przypisania. Na końcu widać, jak CRM oznacza ponowne zgłoszenie zamiast tworzyć drugi rekord. Film po angielsku z angielskimi napisami. Dane przykładowe.",
+    demoLabel: "Odtwórz prezentację B-CRM",
     jump: "Zobacz, jak działa B-CRM",
     title: "Jak zgłoszenie trafia do handlowca",
     note: "Przykładowy przebieg. Bez danych prawdziwego klienta.",
@@ -14,6 +18,10 @@ const copy = {
     href: "/kontakt?usluga=CRM%20i%20aplikacja",
   },
   en: {
+    demoTag: "Product demo · 2 min",
+    demoTitle: "B-CRM technical walkthrough",
+    demoDescription: "See how B-CRM replaces manual lead entry with automatic assignment, then flags a returning enquiry without creating a duplicate record. English audio and captions. Sample data.",
+    demoLabel: "Play the B-CRM walkthrough",
     jump: "See how B-CRM works",
     title: "How an enquiry reaches a sales rep",
     note: "Example workflow. No real customer data.",
@@ -35,6 +43,23 @@ export function ReEnergyCrmWalkthrough({ locale }: { locale: keyof typeof copy }
       <a href="#bcrm-workflow" className="mt-6 inline-block rounded-lg border border-white/30 px-5 py-3 text-white hover:border-white/60">
         {content.jump}
       </a>
+      <section id="bcrm-demo" aria-labelledby="bcrm-demo-heading" className="mt-10 scroll-mt-32 rounded-2xl border border-white/15 p-5 md:p-8">
+        <p className="text-sm text-white/75">{content.demoTag}</p>
+        <h2 id="bcrm-demo-heading" className="mt-2 text-2xl md:text-3xl">{content.demoTitle}</h2>
+        <p className="mt-3 max-w-prose text-sm leading-6 text-white/80">{content.demoDescription}</p>
+        <video
+          aria-label={content.demoLabel}
+          className="mt-5 aspect-video w-full rounded-xl bg-black"
+          width={1920}
+          height={1080}
+          controls
+          playsInline
+          preload="none"
+          poster="/work/bcrm-walkthrough-poster.webp"
+        >
+          <source src="/work/bcrm-technical-walkthrough.mp4" type="video/mp4" />
+        </video>
+      </section>
       <section id="bcrm-workflow" aria-labelledby="bcrm-workflow-heading" className="mt-10 scroll-mt-32 rounded-2xl border border-white/15 p-5 md:p-8">
         <h2 id="bcrm-workflow-heading" className="text-2xl md:text-3xl">{content.title}</h2>
         <p className="mt-3 text-sm text-white/75">{content.note}</p>
