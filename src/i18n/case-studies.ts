@@ -73,7 +73,6 @@ export const enCaseStudies: CaseStudiesContent = {
         "B-CRM shows a practical business web app flow: auth, roles, leads, dashboards, activities, operations and deployment.",
       status: "Production-like CRM demo",
       liveUrl: "https://demo-crm.bernecki.dev/login",
-      repoUrl: "https://github.com/ft4k696bk6-prog/B-CRM",
       images: [
         {
           src: "/images/projects/bcrm-admin-dashboard.jpg",
@@ -615,7 +614,6 @@ export const plCaseStudies: CaseStudiesContent = {
         "B-CRM pokazuje praktyczny przepływ aplikacji biznesowej: auth, role, leady, dashboardy, aktywności, realizację i deploy.",
       status: "Production-like CRM demo",
       liveUrl: "https://demo-crm.bernecki.dev/login",
-      repoUrl: "https://github.com/ft4k696bk6-prog/B-CRM",
       images: [
         {
           src: "/images/projects/bcrm-admin-dashboard.jpg",

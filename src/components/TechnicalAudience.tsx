@@ -1,13 +1,12 @@
 "use client";
 
-import { SocialLinks } from "@world/perspective/SocialLinks";
 import Link from "next/link";
 import { Database, ShieldCheck } from "lucide-react";
 import { motion } from "framer-motion";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 export function TechnicalAudience() {
-  const { lang, t } = useLanguage();
+  const { t } = useLanguage();
 
   return (
     <section className="px-5 py-24 md:px-8">
@@ -68,7 +67,6 @@ export function TechnicalAudience() {
               >
                 {t.technicalAudience.links.demo}
               </a>
-              <SocialLinks en={lang === "en"} githubOnly="https://github.com/ft4k696bk6-prog/B-CRM" />
               <Link
                 href="/case-studies/b-crm"
                 className="inline-flex items-center gap-2 rounded-md border border-white/15 px-4 py-2 text-sm text-white transition-colors hover:border-[var(--brand-accent)] hover:text-white"

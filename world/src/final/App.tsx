@@ -1,4 +1,5 @@
 import { engineeringPath } from '../engineering/bridge'
+import { PerspectiveMenu } from '../perspective/PerspectiveMenu'
 import { lazy, Suspense, useMemo, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import {
   ArrowRight,
@@ -614,6 +615,7 @@ function App({ returning = false }: { returning?: boolean }) {
                 <CodeXml />
                 {fileMode ? 'Recruiter Express' : 'Engineering'}
               </a>
+              {!fileMode && <PerspectiveMenu en={en} current="world" />}
               <i />
               {iconButton(
                 t('Dźwięk~Sound'),

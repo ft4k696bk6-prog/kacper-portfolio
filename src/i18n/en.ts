@@ -218,7 +218,6 @@ export const en = {
         technologies: ["React", "TypeScript", "Next.js", "Supabase", "PostgreSQL", "Tailwind CSS", "Vercel"],
         status: "Production-like CRM demo",
         demoUrl: "https://demo-crm.bernecki.dev/login",
-        repoUrl: "https://github.com/ft4k696bk6-prog/B-CRM",
         caseStudyUrl: "/case-studies/b-crm",
         credentials: ["Admin: demo / demo", "Sales: demo-handlowiec / demo", "Manager: demo-menadzer / demo"],
         image: {
