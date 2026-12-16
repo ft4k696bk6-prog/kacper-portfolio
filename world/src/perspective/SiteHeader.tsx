@@ -28,6 +28,9 @@ export function SiteHeader({ page, menuURL, menuOpen: urlMenuOpen = false, world
     return () => observer.disconnect()
   }, [onReflow])
   const project = projectLinks(page.path, en)
+  const destination = project?.world ?? experiencePath
+  // Preserve the locale even if the native link is activated before React hydrates.
+  const worldHref = destination === experiencePath ? destination + (en ? '?lang=en' : '?lang=pl') : destination
   const base = en ? '/en/' : '/'
   const suffix = engineering ? 'engineering/' : ''
   const local=(url:string|undefined, fallback:string)=>url ? url.replace(/^https:\/\/bernecki\.dev/,'') || '/' : fallback
@@ -91,7 +94,7 @@ export function SiteHeader({ page, menuURL, menuOpen: urlMenuOpen = false, world
         <nav className="perspectives" aria-label={en ? 'Perspective' : 'Perspektywa'}>
           <a href={project?.business ?? base} aria-current={world || engineering ? undefined : 'page'}>Business</a>
           <a href={project?.engineering ?? engineeringPath(en)} aria-current={!world && engineering ? 'page' : undefined}>Engineering</a>
-          <a href={project?.world ?? experiencePath} data-destination={project?.world ?? experiencePath} title="Bernecki World" aria-current={world ? 'page' : undefined} onClick={world ? event => {
+          <a href={worldHref} data-destination={destination} title="Bernecki World" aria-current={world ? 'page' : undefined} onClick={world ? event => {
             if (!(event.metaKey || event.ctrlKey || event.altKey || event.shiftKey)) {
               event.preventDefault()
               if (menuOpen) dismiss(false)

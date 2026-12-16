@@ -17,7 +17,8 @@ try {
     await route.continue()
   })
   try {
-    await firstPaint.goto(origin+'/final/', {waitUntil:'domcontentloaded'})
+    await firstPaint.addInitScript(() => localStorage.setItem('bw:pl', 'true'))
+    await firstPaint.goto(origin+'/final/?lang=en', {waitUntil:'domcontentloaded'})
     const loading = firstPaint.locator('.site-nav[data-world-ready=false]')
     await loading.waitFor({state:'attached'})
     assert(await loading.evaluate(el=>el.inert && getComputedStyle(el).opacity==='0'), 'Header must stay hidden and inactive before the World renderer')
@@ -29,6 +30,7 @@ try {
     releaseStage()
     await firstPaint.locator('.site-nav[data-world-ready=true]').waitFor()
     await firstPaint.waitForFunction(()=>window.headerReveal)
+    assert.equal(await firstPaint.locator('.site-nav .perspectives a', {hasText:'Business'}).getAttribute('href'), '/en/')
     console.log('PASS header is hidden during load and slides in after World is ready')
   } finally { releaseStage(); await firstPaint.close() }
 
@@ -39,7 +41,12 @@ try {
       page.setDefaultTimeout(11000)
       await page.goto(origin+expected+'engineering/')
       const select = page.locator('.site-nav')
-      await select.locator('.perspectives a', {hasText:'World'}).click()
+      const worldLink = select.locator('.perspectives a', {hasText:'World'})
+      const worldHref = await worldLink.getAttribute('href')
+      assert.equal(worldHref, '/final/?lang=' + (en ? 'en' : 'pl'))
+      // Exercise the non-hydrated/native navigation path as well as the shell.
+      if (width === 667) await page.goto(origin+worldHref, {waitUntil:'domcontentloaded'})
+      else await worldLink.click()
       const header = page.locator('.site-nav[data-world-header]')
       await header.waitFor({timeout:8000})
       await page.locator('.fc :is(canvas[data-ready],.fc-flat)').first().waitFor({state:'attached'})

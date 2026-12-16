@@ -93,11 +93,20 @@ function App({ returning = false, portalCovered = false }: { returning?: boolean
     [g, setGame] = useState(initial.game),
     [seen, track] = useState(initial.tech),
     [landing, cover] = useState(!initial.started)
-  const [en, lang] = useState(!read('pl', true)),
+  const [en, lang] = useState(() => {
+    const locale = new URLSearchParams(location.search).get('lang')
+    return locale === 'en' || (locale !== 'pl' && !read('pl', true))
+  }),
     [quality, graphics] = useState(read('quality', 'Auto')),
     [motion, animate] = useState(!read('still', matchMedia('(prefers-reduced-motion: reduce)').matches)),
     [volume, level] = useState(read('final.volume', 0.48)),
     [sound, mute] = useState(false)
+  const selectLanguage = (english: boolean) => {
+    const url = new URL(location.href)
+    url.searchParams.set('lang', english ? 'en' : 'pl')
+    history.replaceState(history.state, '', url)
+    lang(english)
+  }
   const [intro, opening] = useState(landing && motion && !returning && !history.state?.bwDistrict),
     [movie, film] = useState(-1),
     [xray, vision] = useState(false),
@@ -513,7 +522,7 @@ function App({ returning = false, portalCovered = false }: { returning?: boolean
       <div className="view-theme world-header-theme" data-mode="engineering">
         <SiteHeader
           page={{ en, engineering: false, path: '/final/', search: '', meta: homeMeta(en, false) }}
-          world={{ ready: sceneReady && !portalCovered, reflow: setHeaderHeight, language: lang }}
+          world={{ ready: sceneReady && !portalCovered, reflow: setHeaderHeight, language: selectLanguage }}
         />
       </div>
     )}
