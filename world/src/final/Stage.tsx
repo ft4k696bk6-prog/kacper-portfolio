@@ -547,6 +547,7 @@ function build(canvas: HTMLCanvasElement, r: { current: SceneProps }, fail: () =
     if (first) {
       canvas.dataset.ready = 'true'
       first = false
+      p.onReady()
     }
     if (prev !== p || !canvas.dataset.draws) {
       canvas.dataset.draws = String(renderer.info.render.calls)
@@ -598,6 +599,7 @@ export default function Stage(props: SceneProps) {
       fail(true)
     }
   }, [props.quality])
+  useEffect(() => { if (flat) v.current.onReady() }, [flat])
   return (
     <>
       <canvas ref={c} className="fc-view" tabIndex={flat ? -1 : 0} aria-label="3D · WASD / + −" />

@@ -259,7 +259,7 @@ function ExperienceShell({ initial }: { initial: Screen }) {
   const { Page, engineering, en } = screen
   const pl = read('pl', true)
   return <>
-    <Boundary key={screen.version}><Suspense><Page engineering={engineering} en={en} transitioned={screen.version !== 0} returning={screen.push === false} view={screen.view}/></Suspense></Boundary>
+    <Boundary key={screen.version}><Suspense><Page engineering={engineering} en={en} transitioned={screen.version !== 0} returning={screen.push === false} portalCovered={!!portal} view={screen.view}/></Suspense></Boundary>
     {portal && <div className="bw-portal" data-phase={portal.phase} data-flight={portal.flight} data-static={portal.still} role="status">
       <div className="bw-ring"><i/><i/><i/></div>
       <span>{portal.label}</span>

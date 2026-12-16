@@ -67,7 +67,7 @@ try {
   assert(await page.evaluate(()=>window.initial === document.querySelector('.portrait img')))
   assert((await page.locator('link[rel=canonical]').getAttribute('href')).endsWith('/engineering/'))
   assert(!requests.some(r=>r.includes('three.module')))
-  await click('.perspectives [href="/final/"]')
+  await click('.perspectives [data-destination="/final/"]')
   await scene('final')
   assert.equal(new URL(page.url()).pathname,'/final/')
   assert.equal(await page.evaluate(()=>window.stamp),107)

@@ -1,8 +1,7 @@
 import { engineeringPath, projectLinks } from '../engineering/bridge'
 import { EngineeringModes } from '../engineering/EngineeringHeader'
-import { experiencePath } from '../routes'
 import { Line } from './Line'
-import { Activity, useCallback, useEffect, useRef, useState, lazy, Suspense, memo } from 'react'
+import { Activity, useEffect, useState, lazy, Suspense, memo } from 'react'
 import '../../business/styles.css'
 import { NavigationProvider } from '../../business/registry'
 import { LanguageProvider } from '@/contexts/LanguageContext'
@@ -11,16 +10,17 @@ import { SiteFooter as Footer } from '@/components/SiteFooter'
 import { AnalyticsConsent } from '@/components/AnalyticsConsent'
 import OriginalBusiness from '@/components/BusinessHome'
 import OriginalEngineering, {CaseArticle, EngineeringIdentity} from '../engineering/Engineering'
-import { closeMenu, homeMeta, isContact, returnPage, type PageData, type View } from './navigation'
+import { homeMeta, isContact, returnPage, type PageData, type View } from './navigation'
 import { BusinessIdentity } from './BusinessIdentity'
 import { RelatedReading } from './RelatedReading'
-import { Directory, Overlay } from './Overlay'
+import { Overlay } from './Overlay'
+import { SiteHeader } from './SiteHeader'
 import ContactPanel from '@/components/ContactPanel'
 import './restoration.css'
 export { allPaths, sitemap } from '../../business/registry'
 export { pageAt,homeMeta } from './navigation'
 const Assistant=lazy(()=>import('@/components/AIMascotAssistant').then(m=>({default:m.AIMascotAssistant})))
-import { ArrowLeft, ArrowRight, Globe2, Mail, RotateCcw } from 'lucide-react'
+import { ArrowLeft, ArrowRight, RotateCcw } from 'lucide-react'
 import { usePerspectiveDecode } from './decode'
 import { ClientMarquee } from './ClientMarquee'
 import './portfolio.css'
@@ -66,122 +66,6 @@ const copy = {
 
 const site = ''
 const contact = (en: boolean) => site + (en ? '/en/contact' : '/kontakt')
-
-function Header({ page, menuURL, menuOpen }: { page:PageData;menuURL:string;menuOpen:boolean }) {
-  const {en,engineering,meta}=page
-  const project = projectLinks(page.path, en)
-  const base = en ? '/en/' : '/'
-  const suffix = engineering ? 'engineering/' : ''
-  const local=(url:string|undefined, fallback:string)=>url ? url.replace(/^https:\/\/bernecki\.dev/,'') || '/' : fallback
-  const polish=local(meta.languages['pl-PL']||meta.languages.pl, '/'+suffix)
-  const english=local(meta.languages.en||meta.languages['en-US'], page.path.startsWith('/poradniki')?'/en/guides':'/en/'+suffix)
-  const toggle = useRef<HTMLAnchorElement>(null)
-  const restoreFocus = useRef(false)
-  const inside = useRef(false)
-  const closing = useRef(false)
-  const query = new URLSearchParams(page.search)
-  query.delete('menu')
-  const cleanURL = page.path + (query.size ? '?' + query.toString() : '')
-
-  const dismiss = useCallback((restore = true) => {
-    if (closing.current) return
-    closing.current = true
-    restoreFocus.current = restore
-    closeMenu()
-  }, [])
-
-  useEffect(() => {
-    if (!menuOpen) {
-      closing.current = false
-      if (restoreFocus.current || inside.current) toggle.current?.focus({ preventScroll: true })
-      restoreFocus.current = false
-      inside.current = false
-      return
-    }
-    const key = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !event.defaultPrevented) {
-        event.preventDefault()
-        dismiss()
-      }
-    }
-    window.addEventListener('keydown', key)
-    return () => window.removeEventListener('keydown', key)
-  }, [menuOpen, dismiss])
-
-  return (
-    <header
-      className="site-nav"
-      data-directory-open={menuOpen}
-      onBlur={event => {
-        if (menuOpen && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) {
-          inside.current = false
-          dismiss(false)
-        }
-      }}
-    >
-      <div className="site-nav-row">
-        <a className="signature" href={base+suffix+"#home"}>
-          <span className="brand-mark">KB</span>
-          <span>Kacper Bernecki</span>
-        </a>
-        <nav className="perspectives" aria-label={en ? 'Perspective' : 'Perspektywa'}>
-          <a href={project?.business ?? base} aria-current={engineering ? undefined : 'page'}>Business</a>
-          <a href={project?.engineering ?? engineeringPath(en)} aria-current={engineering ? 'page' : undefined}>Engineering</a>
-          <a href={project?.world ?? experiencePath} data-destination={project?.world ?? experiencePath} title="Bernecki World"><Globe2 size={16} aria-hidden />World</a>
-        </nav>
-        <div className="site-tools">
-          <nav className="nav-language" aria-label={en ? 'Language' : 'Język'}>
-            <a href={polish} lang="pl" aria-current={!en && !page.path.startsWith('/uk')}>PL</a>
-            <a href={english} lang="en" aria-current={en}>ENG</a>
-          </nav>
-          <a className="header-mail" href={contact(en)}><Mail size={16} aria-hidden/>{en ? 'Contact' : 'Kontakt'}</a>
-          <a
-            ref={toggle}
-            className="menu-toggle"
-            role="button"
-            aria-label={menuOpen ? (en ? 'Close menu' : 'Zamknij menu') : 'Menu'}
-            aria-expanded={menuOpen}
-            aria-controls="site-directory"
-            href={menuOpen ? cleanURL : menuURL}
-            onClick={event => {
-              if (menuOpen && !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey) {
-                event.preventDefault()
-                dismiss()
-              }
-            }}
-            onKeyDown={event => {
-              if (event.key === ' ') {
-                event.preventDefault()
-                event.currentTarget.click()
-              }
-            }}
-          >
-            <span className="directory-toggle-icon" aria-hidden="true"><i /><i /><i /></span>
-          </a>
-        </div>
-      </div>
-      <button className="directory-scrim" type="button" aria-hidden="true" tabIndex={-1} onClick={() => dismiss()} />
-      <div
-        id="site-directory"
-        className="directory-panel"
-        inert={!menuOpen}
-        aria-hidden={!menuOpen}
-        onFocusCapture={() => { inside.current = true }}
-        onBlur={event => {
-          if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) inside.current = false
-        }}
-        onClickCapture={event => {
-          const link = event.target instanceof Element && event.target.closest('a[href]')
-          if (link && !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey) inside.current = false
-        }}
-      >
-        <div className="directory-overflow">
-          <Directory en={en} engineering={engineering} />
-        </div>
-      </div>
-    </header>
-  )
-}
 
 function Portrait({ en, engineering }: Perspective) {
   const scene = useFloatingProjects()
@@ -331,7 +215,7 @@ export default function Portfolio({engineering,en,view}: Perspective & {view?:Vi
   return <NavigationProvider pathname={page.path} search={page.search}>
     <LanguageProvider key={en?'en':'pl'} initialLang={en?'en':'pl'}>
       <div className="view-theme" data-mode={page.engineering ? 'engineering' : 'business'}>
-      <Header page={page} menuURL={menuURL} menuOpen={panel?.kind==='menu'}/>
+      <SiteHeader page={page} menuURL={menuURL} menuOpen={panel?.kind==='menu'}/>
       {!detail && (page.engineering ? <EngineeringIdentity en={page.en}/> : <BusinessIdentity en={page.en}/>)}
       {lastHome && <div hidden={detail} className="portfolio-home">
         <StableHome en={lastHome.en} engineering={lastHome.engineering}/>
