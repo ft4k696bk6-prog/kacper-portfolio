@@ -1,0 +1,46 @@
+.world-header-theme {
+  --line: #ffffff26;
+  --accent: #568aff;
+  --accent-ink: #f7fbff;
+  --accent-line: #3068fb99;
+  --tint: #114dff30;
+  --offset: var(--world-topbar);
+  color: #f2f2f2;
+  font-family: Geist, Arial, sans-serif;
+}
+.world-header-theme *, .world-header-theme *::before { box-sizing: border-box }
+:where(.world-header-theme a) { color: inherit; text-decoration: none }
+:where(.world-header-theme button) { font: inherit; color: inherit; cursor: pointer }
+.world-header-theme :is(a,button):focus-visible { outline: 2px solid #fff; outline-offset: 3px }
+.world-header-theme .brand-mark,
+.world-header-theme .perspectives [aria-current=page] { color: #87afff; box-shadow: inset 0 0 0 1px var(--accent-line); background: var(--tint) }
+.world-header-theme .header-mail { color: #fff; background: linear-gradient(155deg,#2459eb,#0c39b9) }
+.world-header-theme .directory h2 { color: #87afff }
+.world-header-theme .directory svg { flex: none }
+.world-header-theme .brand-links { display: flex; gap: 8px }
+.world-header-theme .brand-links a { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 8px }
+.world-header-theme .book-call { display: flex; align-items: center; gap: 8px; border-radius: 8px; background: #2459eb; color: #fff; padding-inline: 12px }
+.site-nav[data-world-header] { transition: transform .42s cubic-bezier(.16,1,.3,1), opacity .24s ease; }
+.site-nav[data-world-ready=false] { transform: translateY(-100%); opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .site-nav[data-world-header] { transition: none } }
+.fc .fc-world-tools {
+  top: calc(var(--world-topbar) + 10px);
+  left: auto;
+  right: max(10px, env(safe-area-inset-right));
+  z-index: 1;
+  width: auto;
+  height: auto;
+  padding: 0 4px;
+  gap: 4px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.fc .fc-world-tools .fc-actions { margin: 0 }
+@media (min-width: 1081px) { .fc .fc-world-tools .fc-brand { display: none } }
+
+.world-shell:has(.world-header-theme) .fc { --head: var(--world-topbar) }
+@media (max-width: 890px) and (orientation: portrait) {
+  .world-shell:has(.world-header-theme) .fc-command { top: calc(var(--head) + 10px) }
+
+  .world-shell:has(.world-header-theme) .fc-lens { top: calc(var(--head) + 62px); }
+}

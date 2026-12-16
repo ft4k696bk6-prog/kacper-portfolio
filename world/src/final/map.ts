@@ -37,4 +37,4 @@ export type Visual = {
   pathJob: string
   secret: boolean
 }
-export type SceneProps = Visual & { onPick: (id: District | 'core') => void; onMove: () => void }
+export type SceneProps = Visual & { onPick: (id: District | 'core') => void; onMove: () => void; onReady: () => void }

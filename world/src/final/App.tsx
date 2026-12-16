@@ -1,6 +1,7 @@
-import { engineeringPath } from '../engineering/bridge'
-import { PerspectiveMenu } from '../perspective/PerspectiveMenu'
-import { lazy, Suspense, useMemo, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { SiteHeader } from '../perspective/SiteHeader'
+import { homeMeta } from '../perspective/navigation'
+import './world-header.css'
+import { lazy, Suspense, useMemo, useEffect, useRef, useState, useCallback, type CSSProperties, type ReactNode } from 'react'
 import {
   ArrowRight,
   RotateCcw,
@@ -84,7 +85,10 @@ function load() {
 function focusedDistrict() {
   return sites.find(site => site.id === history.state?.bwDistrict)?.id ?? null
 }
-function App({ returning = false }: { returning?: boolean }) {
+function App({ returning = false, portalCovered = false }: { returning?: boolean; portalCovered?: boolean }) {
+  const [sceneReady, setSceneReady] = useState(false)
+  const [headerHeight, setHeaderHeight] = useState(0)
+  const revealHeader = useCallback(() => setSceneReady(true), [])
   const [initial] = useState(load),
     [g, setGame] = useState(initial.game),
     [seen, track] = useState(initial.tech),
@@ -363,8 +367,10 @@ function App({ returning = false }: { returning?: boolean }) {
   useEffect(() => {
     const keyboard = (e: KeyboardEvent) => {
       if (
+        e.defaultPrevented ||
         e.repeat ||
         panel ||
+        (e.target instanceof Element && e.target.closest('.site-nav')) ||
         e.altKey ||
         e.ctrlKey ||
         e.metaKey ||
@@ -502,6 +508,15 @@ function App({ returning = false }: { returning?: boolean }) {
     [CodeXml, 'Developer Vision', 'Vision', toggle],
   ] as const
   return (
+    <div className="world-shell" style={{ '--world-topbar': headerHeight + 'px' } as CSSProperties}>
+    {!fileMode && (
+      <div className="view-theme world-header-theme" data-mode="engineering">
+        <SiteHeader
+          page={{ en, engineering: false, path: '/final/', search: '', meta: homeMeta(en, false) }}
+          world={{ ready: sceneReady && !portalCovered, reflow: setHeaderHeight, language: lang }}
+        />
+      </div>
+    )}
     <div
       className={'fc' + (!motion ? ' fc-still' : '')}
       data-mode={cinema ? 'film' : xray ? 'vision' : idle ? 'hero' : focus || pathJob ? 'inspect' : g.phase}
@@ -531,6 +546,7 @@ function App({ returning = false }: { returning?: boolean }) {
             highlight,
             onPick: pick,
             onMove: () => opening(false),
+            onReady: revealHeader,
           }}
         />
       </Suspense>
@@ -598,25 +614,24 @@ function App({ returning = false }: { returning?: boolean }) {
         </section>
       ) : (
         <>
-          <header className="fc-head">
-            <Home className="fc-brand" aria-label={homeLabel} {...homeProps}>
-              <img src="/mark.svg" alt="" />
-              <span>
-                BERNECKI <b>WORLD</b>
-              </span>
-            </Home>
-            <i />
+          <header className={fileMode ? "fc-head" : "fc-head fc-world-tools"} aria-label={t("Sterowanie World~World controls")}>
+            {(fileMode || inspecting) && (
+              <Home className="fc-brand" aria-label={homeLabel} title={homeLabel} {...homeProps}>
+                {fileMode ? <img src="/mark.svg" alt="" /> : <Compass />}
+                {fileMode && <span>BERNECKI <b>WORLD</b></span>}
+              </Home>
+            )}
+            {fileMode && <i />}
             <button className="fc-mark" onClick={() => open('map')}>
               <Orbit /> {t('Projekty~Projects')}
             </button>
             <div className="fc-actions">
-              <a className="fc-express" href={fileMode ? path('/express/') : focus ? engineeringPath(en, 'technical', focus) : engineeringPath(en)}
-                title={focus ? t('Projekt w Engineering~Project in Engineering') : t('Profil, CV i projekty~Profile, CV and projects')}>
-                <CodeXml />
-                {fileMode ? 'Recruiter Express' : 'Engineering'}
-              </a>
-              {!fileMode && <PerspectiveMenu en={en} current="world" />}
-              <i />
+              {fileMode && <>
+                <a className="fc-express" href={path('/express/')} title={t('Profil, CV i projekty~Profile, CV and projects')}>
+                  <CodeXml />Recruiter Express
+                </a>
+                <i />
+              </>}
               {iconButton(
                 t('Dźwięk~Sound'),
                 sound ? <Volume2 /> : <VolumeX />,
@@ -624,10 +639,10 @@ function App({ returning = false }: { returning?: boolean }) {
                 sound ? 'on' : '',
               )}
               {iconButton(t('Ustawienia~Settings'), <Settings2 />, () => open('settings'))}
-              <Home className="fc-home" {...homeProps}>
+              {(fileMode || inspecting) && <Home className="fc-home" {...homeProps}>
                 <Compass />
                 {homeLabel}
-              </Home>
+              </Home>}
             </div>
           </header>
           <main className="fc-command" key={xray ? 'vision' : idle ? 'hero' : display}>
@@ -872,6 +887,7 @@ function App({ returning = false }: { returning?: boolean }) {
           )}
         </>
       )}
+    </div>
     </div>
   )
 }

@@ -1,17 +1,3 @@
-@font-face {
-  font-family: Geist;
-  src: url(/fonts/geist-latin-ext.woff2) format('woff2');
-  font-weight: 100 900;
-  font-display: swap;
-  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F;
-}
-@font-face {
-  font-family: Geist;
-  src: url(/fonts/geist-latin.woff2) format('woff2');
-  font-weight: 100 900;
-  font-display: swap;
-  unicode-range: U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215;
-}
 :root {
   --brand-black:#080808;
   --brand-white:#f2f2f2;
@@ -29,50 +15,6 @@ body {overflow-x:clip}
 :where(button):where(:not(.restored *)) {border:none;background:none;padding:0}
 a,button,summary {touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 a:focus-visible,button:focus-visible,summary:focus-visible {outline:2px solid #fff;outline-offset:3px}
-.site-nav {
-  position:fixed;inset:0 0 auto;z-index:50;
-  background:rgb(8 8 8 / .94);
-  -webkit-backdrop-filter:blur(22px);
-  backdrop-filter:blur(22px);
-  border-bottom:1px solid var(--line);
-  padding-top:env(safe-area-inset-top);
-}
-.site-nav-row {
-  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
-  width:min(1420px,calc(100% - 84px));height:80px;margin:auto;font-size:14px;
-}
-.signature,.perspectives,.nav-language,.site-tools,.menu-toggle,.header-mail,
-.perspectives a,.nav-language a,.brand-mark {
-  display:flex;align-items:center;justify-content:center;
-}
-.signature {justify-self:start;gap:12px;letter-spacing:.24em;text-transform:uppercase;white-space:nowrap}
-.brand-mark {height:40px;width:40px;letter-spacing:normal;font-weight:550}
-.brand-mark,.nav-language,.perspectives,.menu-toggle {border:1px solid var(--line);border-radius:8px}
-.perspectives,.nav-language {padding:3px;gap:2px}
-.perspectives a,.nav-language a {
-  min-height:36px;gap:7px;padding:0 16px;
-  color:#bebebe;transition:background .18s,color .18s;
-  border-radius:5px;
-}
-.perspectives a:hover,.nav-language a:hover,.menu-toggle:hover,.site-menu a:hover {
-  background:#ffffff0e;color:#fff;
-}
-.perspectives [aria-current=page],.nav-language [aria-current=true] {
-  background:#ffffff1a;box-shadow:inset 0 0 0 1px #ffffff12;color:white;
-}
-.site-tools {justify-self:end;gap:12px}
-.nav-language a {padding:0 11px;font-size:13px}
-.header-mail {gap:8px;padding:0 16px;height:42px;font-weight:550;color:#101010;background:#dedede;border-radius:8px}
-.header-mail:hover {background:#fff}
-
-.menu-toggle {height:42px;width:42px;list-style:none}
-
-.site-menu nav {
-  position:absolute;right:0;top:calc(100% + 10px);min-width:236px;max-height:70svh;
-  overflow:auto;background:#111;border-radius:12px;border:1px solid var(--line);
-  padding:8px;box-shadow:0 24px 60px #000a;z-index:1;
-}
-.site-menu nav a {display:block;padding:12px;border-radius:6px}
 .portfolio-footer {
   display:flex;flex-wrap:wrap;gap:24px;
   width:min(1280px,calc(100% - 80px));margin:auto;
@@ -120,43 +62,11 @@ html[data-home-intro=armed] [data-build] {opacity:0}
 [data-tech=true] .client-slot {transform:translateY(-8px);opacity:0;pointer-events:none}
 [data-tech=false] .tech-slot {transform:translateY(8px);opacity:0;pointer-events:none}
 
-@media(max-width:1099px) {
-  .site-nav-row {width:calc(100% - 48px)}
-  .signature {font-size:12px;letter-spacing:.18em}
-  .header-mail {display:none}
-  .perspectives a {padding:0 12px}
-}
-@media(min-width:768px) and (max-width:850px) {
-  .signature span:last-child {display:none}
-  .site-nav-row {grid-template-columns:auto 1fr auto}
-  .perspectives {justify-self:center}
-}
 @media(max-width:767px) {
-  .site-nav-row {
-    height:auto;width:calc(100% - 40px);
-    grid-template-columns:1fr auto;row-gap:8px;
-    padding:10px 0;
-  }
-  .signature {gap:8px;font-size:11px;letter-spacing:.13em}
-  .brand-mark,.menu-toggle {width:36px;height:36px}
-  .perspectives {grid-row:2;grid-column:1 / -1}
-  .perspectives a {min-height:34px;padding:0 8px;flex:auto;font-size:13px}
-  .nav-language a {padding:0 8px;font-size:12px;min-height:28px}
-  .site-tools {gap:8px}
   .client-wordmark {width:210px}
   #collaborations h2,.portfolio-footer {width:calc(100% - 40px)}
   .portfolio-footer {gap:16px}
   .studio section#projects {scroll-margin-top:114px}
-}
-@media(max-width:359px) {
-  .site-nav-row {width:calc(100% - 24px)}
-  .signature {letter-spacing:.07em}
-  .perspectives a {font-size:12px;padding:0 5px}
-}
-@media(max-width:767px) and (max-height:500px) and (orientation:landscape) {
-  .site-nav-row {display:flex;justify-content:space-between}
-  .signature span:last-child,.nav-language {display:none}
-  .perspectives a {padding:0 8px;font-size:12px}
 }
 @media(prefers-reduced-motion:reduce) {
   .site-nav *, .studio * {transition:none!important;animation:none!important}

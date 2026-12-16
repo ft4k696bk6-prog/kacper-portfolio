@@ -53,7 +53,7 @@ try {
     await page.locator('.tm-person').first().waitFor({state:'attached'})
     await photo('technical')
     await open('final')
-    await click('.fc-express')
+    await click(process.env.HTML ? '.fc-express' : '.site-nav .perspectives a:nth-child(2)')
     await page.waitForURL(new URL((en ? '/en' : '') + '/engineering/', origin).href)
     await click('.kb-modes a[href$="/express/"]')
     await page.locator('.rx-author').first().waitFor({state:'attached'})
