@@ -60,6 +60,9 @@ describe('public B-AI chat boundary', () => {
     const data = JSON.parse(payload.messages[1].content)
     expect(data.dialogue).toEqual(body.messages)
     expect(data.sampleDashboard.cards[0].total).toBe(1284)
+    expect(data.sampleDashboard.cards[0].title).toBe('Wiadomości')
+    const en = completionRequest({ ...body, language: 'en' })
+    expect(JSON.parse(en.messages[1].content).sampleDashboard.cards[0].title).toBe('Messages')
     expect(completionRequest(input('Dopasuj panel do salonu')).messages[0].content).toContain('max 8')
   })
   it('rejects invalid requests, wrong origins, non-JSON and oversized bodies before a paid call', async () => {

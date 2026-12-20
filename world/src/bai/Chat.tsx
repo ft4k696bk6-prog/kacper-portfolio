@@ -10,6 +10,28 @@ import History from './History'
 import { contactUrl, Dialog, privacyUrl } from './Dialog'
 import type { Message, Session } from './session'
 
+// Render emphasis and lists as React text nodes. The chat has no HTML,
+// image or external link renderer. Links to the quote form are app-owned.
+function prose(text: string) {
+  const inline = (line: string) => line.split(/\*\*([^*\n]+)\*\*/g)
+    .map((part, i) => i % 2 ? <strong key={i}>{part}</strong> : part)
+  const groups: { list: boolean; rows: string[] }[] = []
+  for (const section of text.trim().split(/\n\s*\n/)) {
+    let group: (typeof groups)[number] | undefined
+    for (const row of section.split('\n')) {
+      const item = row.match(/^\s*[-*•]\s+(.+)$/)
+      if (!group || group.list !== !!item) {
+        group = { list: !!item, rows: [] }
+        groups.push(group)
+      }
+      group.rows.push(item ? item[1] : row)
+    }
+  }
+  return groups.map(({ list, rows }, i) => list
+    ? <ul key={i}>{rows.map((row, j) => <li key={j}>{inline(row)}</li>)}</ul>
+    : <p key={i}>{inline(rows.join('\n'))}</p>)
+}
+
 function Answer({ en, message, goPanel, retry }: {
   en: boolean; message: Message; goPanel: () => void; retry?: () => void
 }) {
@@ -17,7 +39,7 @@ function Answer({ en, message, goPanel, retry }: {
   const [failed, fail] = useState(false)
   async function copyAnswer() {
     try {
-      await navigator.clipboard.writeText(message.content)
+      await navigator.clipboard.writeText(message.content.replace(/\*\*([^*\n]+)\*\*/g, '$1'))
       copy(true)
       window.setTimeout(() => copy(false), 2000)
     } catch { fail(true) }
@@ -26,7 +48,7 @@ function Answer({ en, message, goPanel, retry }: {
     <img src="/bai/orbit.svg" width="32" height="32" alt="B-AI"/>
     <div>
       {message.fallback && <small>{en ? 'Chat temporarily unavailable · Example answer' : 'Czat chwilowo niedostępny · Przykładowa odpowiedź'}</small>}
-      <p>{message.content}</p>
+      <div className="ba-prose">{prose(message.content)}</div>
       <div className="ba-answer-actions">
         {message.board && <button className="ba-text" onClick={goPanel}>{en ? 'View dashboard' : 'Zobacz panel'}<ArrowDown/></button>}
         {message.contact && <a className="ba-text" href={contactUrl(en)}>{en ? 'Discuss your project' : 'Omów wdrożenie'}<ArrowUpRight/></a>}
@@ -77,9 +99,15 @@ export default function Chat({ en, session, still, goPanel, goChat, field, toggl
   useEffect(() => {
     const node = feed.current
     if (!node) return
-    // Keep the first line of a long response visible on short phone screens.
+    // Keep the visitor's last question in view when the first few lines of
+    // a long reply still fit underneath it.
     const bottom = node.lastElementChild as HTMLElement | null
-    if (bottom) node.scrollTop = Math.min(node.scrollHeight - node.clientHeight, bottom.offsetTop)
+    if (bottom) {
+      const previous = bottom.previousElementSibling as HTMLElement | null
+      const start = previous?.matches('.ba-question') ? previous.offsetTop : bottom.offsetTop
+      node.scrollTop = Math.min(node.scrollHeight - node.clientHeight,
+        Math.max(0, start - 14, bottom.offsetTop - node.clientHeight * .48))
+    }
   }, [events, pending])
   function open(id?: string) {
     show(null)

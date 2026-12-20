@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { changeBoard, initialBoard, metricKeys, metrics, newCard, periods, validBoard, type Edit } from './board'
 import { chartData } from './data'
 import { examples, offlineReply } from './examples'
-import { directReply, outsideScope, wantsEdit } from './intent'
+import { directReply, editedChart, followUp, outsideScope, wantsEdit } from './intent'
 
 describe('public sample dashboard', () => {
   it('keeps edits atomic, including when a later operation becomes invalid', () => {
@@ -75,6 +75,30 @@ describe('local conversation shortcuts', () => {
     expect(run('Usuń wykres umów')?.edits).toEqual([{ op: 'remove', id: 3 }])
     expect(run('Cofnij')?.undo).toBe(true)
     expect(run('Open dashboard')?.reveal).toBe(true)
+  })
+  it('keeps short follow-ups tied to the single chart just changed', () => {
+    const edits: Edit[] = [{ op: 'period', days: 7 }, { op: 'update', id: 3, metric: 'bookings', colour: 'cyan' }]
+    const next = changeBoard(b, edits)!
+    const last = editedChart(b, next, edits)
+    expect(last).toBeTruthy()
+    for (const q of ['A teraz na zielono', 'Zmień go na zielony.', 'Now make it green', 'Green, please']) {
+      expect(followUp(q, next, false, last)?.edits).toMatchObject([{ op: 'update', id: 3, colour: 'mint' }])
+    }
+    for (const q of ['Przenieś go na początek', 'Move it to the top']) {
+      expect(followUp(q, next, false, last)?.edits).toEqual([{ op: 'move', id: 3, index: 0 }])
+    }
+    expect(followUp('Now a line chart', next, true, last)?.edits?.[0]).toMatchObject({ style: 'line' })
+    expect(followUp('Teraz na słupki', next, false, last)?.edits?.[0]).toMatchObject({ style: 'bars' })
+    for (const q of ['Koniec', 'Nie zmieniaj go na niebieski', 'Niebieski?', 'I have a green shop', 'Czy umiesz zmienić kolor?']) {
+      expect(followUp(q, next, false, last)).toBeUndefined()
+    }
+    expect(followUp('Teraz na różowo', next, false)).toBeUndefined()
+    expect(followUp('A teraz na zielono', b, false, last)).toBeUndefined()
+    const many: Edit[] = [{ op: 'update', id: 2, style: 'bars' }, ...edits]
+    expect(editedChart(b, changeBoard(b, many)!, many)).toBeUndefined()
+    const add: Edit[] = [{ op: 'add', metric: 'leads' }, { op: 'move', id: 6, index: 0 }]
+    const added = changeBoard(b, add)!
+    expect(followUp('Make it purple', added, true, editedChart(b, added, add))?.edits?.[0]).toMatchObject({ id: 6, colour: 'violet' })
   })
   it('answers about sample figures without editing or scrolling away from the reply', () => {
     for (const [q, value] of [
