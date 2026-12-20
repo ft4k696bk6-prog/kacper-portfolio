@@ -161,12 +161,60 @@ export function directReply(question: string, board: Board, en: boolean): Reply 
   return { answer: status + ' ' + data, edits, showBoard: true }
 }
 
+// A short command can refer to the one chart just edited in this thread.
+// Check the saved chart against the current dashboard before interpreting
+// a pronoun. A changed, removed or reused card must never be guessed.
+export function editedChart(before: Board, after: Board, edits: Edit[]) {
+  const targets = new Set<number>()
+  for (const edit of edits) {
+    if (edit.op === 'reset' || edit.op === 'remove') return
+    if (edit.op === 'update' || edit.op === 'move') targets.add(edit.id)
+    if (edit.op === 'add') {
+      for (const c of after.cards) if (!before.cards.some(p => p.id === c.id)) targets.add(c.id)
+    }
+  }
+  if (targets.size !== 1) return
+  return JSON.stringify(after.cards.find(c => targets.has(c.id)))
+}
+
+export function followUp(question: string, board: Board, en: boolean, last?: string): Reply | undefined {
+  if (!last) return
+  const target = board.cards.find(c => JSON.stringify(c) === last)
+  if (!target) return
+  const q = plain(question).replace(/[.!]+$/, '').trim()
+  const short = q.replace(/^(?:(?:a )?teraz |a |and now |now |then )/, '')
+    .replace(/^(?:zmien|ustaw|daj|przenies|przesun|zrob|switch|change|make|move|put) (?:go |ten wykres |it |this one )?/, '')
+    .replace(/^(?:na |jako |w kolorze |to |to the |as |as a )/, '')
+    .replace(/^(?:the |a )/, '')
+    .replace(/,? (?:prosze|please)$/, '')
+  // Only short, unambiguous colour, type or position requests are local.
+  // Additional words (including negations) leave the command unhandled.
+  const id = target.id
+  let edit: Edit
+  if (q !== short && /^(poczatek|pierwsze miejsce|gore|first|top|front)$/.test(short)) edit = { op: 'move', id, index: 0 }
+  else if (q !== short && /^(koniec|ostatnie miejsce|dol|last|bottom|end)$/.test(short)) edit = { op: 'move', id, index: board.cards.length - 1 }
+  else {
+    const colour = /^(?:(?:niebiesk|blekitn|zielon|fioletow|mietow|turkusow|rozow|czerwon|zolt|pomaranczow)(?:i|a|o|y|e|ym|im)|violet|purple|blue|green|mint|cyan|teal|pink|rose|red|amber|gold|orange|yellow)$/.test(short)
+      && colourTerms.find(([, re]) => re.test(short))?.[0]
+    const style = /^(?:wykres )?(?:slupki|slupkowy|kolumnowy|linie|linia|liniowy|kolowy|pierscien|obszarowy|bars?|area|line|ring|donut|pie)(?: chart)?$/.test(short)
+      && styleTerms.find(([, re]) => re.test(short))?.[0]
+    if (!colour && !style) return
+    edit = { op: 'update', id, colour: colour || undefined, style: style || undefined }
+  }
+  const title = titleOf(target, en)
+  const answer = edit.op === 'move'
+    ? en ? 'Moved “' + title + '” to position ' + (edit.index + 1) + '.' : 'Wykres „' + title + '” jest teraz na pozycji ' + (edit.index + 1) + '.'
+    : en ? 'I changed the ' + (edit.colour ? 'colour' : 'style') + ' of “' + title + '”.'
+      : 'Zmieniłem ' + (edit.colour ? 'kolor' : 'rodzaj') + ' wykresu „' + title + '”.'
+  return { answer, edits: [edit], showBoard: true }
+}
+
 export function boardContext(board: Board, en: boolean) {
   return {
     days: board.days,
     cards: board.cards.map(card => {
       const data = chartData(card, board.days, en)
-      return { ...card, total: data.total, breakdown: data.series.map(s => [s.name, s.total]) }
+      return { ...card, title: titleOf(card, en), total: data.total, breakdown: data.series.map(s => [s.name, s.total]) }
     }),
   }
 }

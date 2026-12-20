@@ -12,7 +12,7 @@ The public product pages live at [/b-ai/](https://bernecki.dev/b-ai/) and [/en/b
 
 The server renders the landing and its metadata during the World build. The page hydrates using its own entry in `world/src/bai`. Keep shared logic in `src/lib/bai`. The build copies shared code into the World workspace. Edit the sources only. The artwork uses Three.js math and a canvas renderer with a static fallback. Chart credits and licensing live in `world/licenses/evilcharts.txt`.
 
-The browser stores the sample dashboard and up to 24 local threads with 60 messages each. The selected thread belongs to the current tab. The visitor can rename or delete conversations. There is no account or cross-device sync.
+The browser stores the sample dashboard and up to 24 local threads with 60 messages each. The selected thread and last 15 undo steps belong to the current tab. Reloading restores undo only if the dashboard still matches. After editing a single chart, “A teraz na zielono” or “Move it to the top” can refer to that chart in the same conversation. The visitor can rename or delete conversations. There is no account or cross-device sync.
 
 Simple chart commands, in-scope sample counts, greetings and common out-of-scope requests are handled locally. The server independently checks requests. For conversational replies, `POST /api/b-ai` uses the existing server-side `OPENROUTER_API_KEY`. It accepts a message of up to 900 characters, at most six prior turns and sample dashboard settings. Conversation text is limited to 3,600 characters and the request to 18,000 bytes. Do not send customer records or secrets.
 

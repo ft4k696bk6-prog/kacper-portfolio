@@ -50,9 +50,10 @@ async function exercise(en, width, height) {
     calls.push(req)
     const change = /salon/i.test(req.messages.at(-1).content)
     const reply = change
-      ? { answer: 'OK', edits: [{ op: 'add', metric: 'bookings', colour: 'mint' }, { op: 'move', id: 6, index: 0 }], showBoard: true }
+      ? { answer: 'OK', edits: [{ op: 'add', metric: 'bookings', colour: 'cyan' }, { op: 'move', id: 6, index: 0 }], showBoard: true }
       : { answer: (en ? 'I can check stock and answer customers on Instagram.' : 'Mogę sprawdzić dostępność i odpowiedzieć klientom na Instagramie.') + '\n\n' +
-        (en ? 'A member of your team can approve an exception. ' : 'Wyjątki może zatwierdzić osoba z Twojego zespołu. ').repeat(9), contact: true }
+        (en ? 'A member of your team can approve an exception. ' : 'Wyjątki może zatwierdzić osoba z Twojego zespołu. ').repeat(19) +
+        '\n\n- **Instagram**\n- Facebook\n\n' + (en ? 'Which channel first?' : 'Od którego kanału zaczniemy?'), contact: true }
     await route.fulfill({ json: reply })
   })
   const path = en ? '/en/b-ai/' : '/b-ai/'
@@ -142,10 +143,16 @@ async function exercise(en, width, height) {
   assert.equal(calls.length, 1)
   assert.equal(calls[0].language, en ? 'en' : 'pl')
   assert.equal(calls[0].messages.length, 7)
+  assert.ok(calls[0].messages.every(m => Object.keys(m).length === 2))
+  assert.equal(await p.locator('.ba-answer li').count(), 2)
+  assert.equal(await p.locator('.ba-answer strong').innerText(), 'Instagram')
+  assert.doesNotMatch(await p.locator('.ba-answer').last().innerText(), /\*\*/)
   assert.equal(await p.locator('.ba-answer a').count(), 1)
   await check(p, tag + 'chat')
   await send(p, loc('Dopasuj panel do salonu z nowym wykresem rezerwacji na początku.', 'Build a dashboard for a salon with a new bookings chart first.'))
   await p.waitForSelector('.ba-cards .ba-slot[data-card="6"]')
+  assert.ok(calls[1].messages.at(-2).content.endsWith(loc('Od którego kanału zaczniemy?', 'Which channel first?')))
+  assert.ok(calls[1].messages.reduce((n, m) => n + m.content.length, 0) <= 3600)
   assert.equal((await board(p)).cards[0].metric, 'bookings')
   await p.locator('.ba-toast button').last().click()
   await p.locator('.ba-thread-head button').last().click()
@@ -163,6 +170,16 @@ async function exercise(en, width, height) {
   await p.waitForSelector('.ba-feed')
   assert.equal((await board(p)).cards[0].metric, 'bookings')
   assert.equal(await p.locator('.ba-answer').count(), 5)
+  await send(p, loc('A teraz na zielono', 'Now make it green'))
+  await p.waitForFunction(() => JSON.parse(localStorage.getItem('bernecki:bai:dashboard:1')).cards[0].colour === 'mint')
+  await send(p, loc('Przenieś go na koniec', 'Move it to the end'))
+  await p.waitForFunction(() => JSON.parse(localStorage.getItem('bernecki:bai:dashboard:1')).cards.at(-1).metric === 'bookings')
+  await p.reload()
+  await p.locator('.ba-feed').waitFor()
+  await send(p, loc('Cofnij ostatnią zmianę', 'Undo last change'))
+  await p.waitForFunction(() => JSON.parse(localStorage.getItem('bernecki:bai:dashboard:1')).cards[0].metric === 'bookings')
+  assert.equal(calls.length, 2)
+  await p.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
   await p.locator('.ba-thread-head button').first().click()
   await history.locator('.ba-thread .ba-icon').last().click()
   await history.locator('.ba-confirm button').first().click()
@@ -192,7 +209,41 @@ async function exercise(en, width, height) {
   await p.close()
   console.log('passed', tag, browser.version())
 }
+// The dashboard is shared. The active chat and undo history are tab-local.
+// Closing a thread in one tab must not resurrect it in another.
+async function twoTabs() {
+  const context = await browser.newContext({ reducedMotion: 'reduce' })
+  const first = await context.newPage()
+  const second = await context.newPage()
+  for (const p of [first, second]) {
+    p.setDefaultTimeout(7500)
+    const url = new URL(await playURL(p))
+    await p.route('**/api/b-ai', r => r.abort())
+    await p.goto(url.origin + '/b-ai/')
+    await p.waitForSelector('.ba-mark canvas[data-ready]')
+  }
+  await send(first, 'Pokaż wiadomości jako niebieskie słupki za 7 dni.')
+  await second.waitForFunction(() => document.querySelector('.ba-range [aria-pressed=true]')?.textContent.includes('7'))
+  await second.locator('.ba-greeting').waitFor()
+  await second.locator('.ba-composer .ba-text').click()
+  await second.locator('.ba-history .ba-thread > button').first().click()
+  await second.locator('.ba-feed').waitFor()
+  await send(second, 'A teraz na zielono')
+  await first.waitForFunction(() => document.querySelectorAll('.ba-answer').length === 2)
+  await first.waitForFunction(() => document.querySelector('.ba-toolbar > .ba-icon')?.disabled)
+  assert.equal((await board(first)).cards[0].colour, 'mint')
+  await second.locator('.ba-thread-head button').first().click()
+  await second.locator('.ba-history .ba-thread .ba-icon').last().click()
+  await second.locator('.ba-history .ba-confirm button').first().click()
+  await first.locator('.ba-greeting').waitFor()
+  await first.reload()
+  await first.locator('.ba-mark canvas[data-ready]').waitFor()
+  assert.equal(await first.evaluate(() => localStorage.getItem('bernecki:bai:history:1')), null)
+  await context.close()
+  console.log('passed two tabs', browser.version())
+}
 try {
+  await twoTabs()
   for (const [en,w,h] of [[false,1440,900], [true,390,844], [false,320,640], [true,768,1024]]) {
     await exercise(en,w,h)
   }

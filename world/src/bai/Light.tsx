@@ -3,8 +3,7 @@ import { mountProjector } from './projector'
 import { signals, type Signal } from './signals'
 
 export function useStill() {
-  // Start on the poster. A reduced-motion or data-saving client never needs
-  // to fetch or play the film.
+  // Keep the first render still until the visitor's preferences are known.
   const [still, setStill] = useState(true)
   useEffect(() => {
     const query = matchMedia('(prefers-reduced-motion: reduce)')
