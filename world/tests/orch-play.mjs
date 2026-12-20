@@ -73,7 +73,7 @@ try {
     const mission = (n) => p.waitForSelector('.oa[data-m="' + n + '"]')
     const surge = (id) => click('[data-surge="' + id + '"]')
     try {
-      await p.goto(new URL(process.env.HTML ? '#/b-ai/' : '/b-ai/', url).href, { timeout: 35000 })
+      await p.goto(new URL(process.env.HTML ? '#/b-ai/' : '/orchestrator/', url).href, { timeout: 35000 })
       await mission(1)
       await p.waitForTimeout(gpu ? 1400 : 200)
       await shot('home')

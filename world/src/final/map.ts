@@ -3,7 +3,7 @@ import { tx, findProject } from '../museum/registry.ts'
 
 export const sites: { id: District; label: string; color: string; x: number; z: number; route: string }[] = [
   { id: 'b-crm', label: 'B-CRM', color: '#69dfff', x: -4.98, z: -5.28, route: 'b-crm' },
-  { id: 'b-ai', label: 'B-AI', color: '#bb9aff', x: 4.98, z: -5.28, route: 'b-ai' },
+  { id: 'b-ai', label: 'B-AI', color: '#bb9aff', x: 4.98, z: -5.28, route: 'orchestrator' },
   { id: 'cardevo', label: 'Cardevo', color: '#c6ed3e', x: -6.24, z: 0.05, route: 'cardevo' },
   { id: 'energy', label: 'Re-Energy', color: '#ffce65', x: 6.24, z: 0.05, route: 're-energy' },
   { id: 'starcars', label: 'StarCars', color: '#ff9d67', x: -4.06, z: 4.17, route: 'starcars' },

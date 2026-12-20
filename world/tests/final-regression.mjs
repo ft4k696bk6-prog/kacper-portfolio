@@ -9,7 +9,7 @@ const routes = [
   ['Cardevo', 'cardevo', '.cd-task'],
   ['StarCars', 'starcars', '.cd-intro'],
   ['Re-Energy', 're-energy', '.eg-cta'],
-  ['B-AI', 'b-ai', '.oa-main'],
+  ['B-AI', 'orchestrator', '.oa-main'],
   ['Engineering Museum', 'museum', '.mu-cta'],
   ['Technical Overview', 'technical', '.tm-person'],
 ].filter(([, slug]) => !process.env.ROUTES || process.env.ROUTES.split(',').includes(slug))

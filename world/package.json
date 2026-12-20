@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Bernecki.dev · Business, Engineering and Bernecki World",
   "scripts": {
-    "build": "tsc --noEmit && vite build && vite build --ssr src/perspective/Portfolio.tsx --outDir .ssr && node pages.mjs",
+    "build": "tsc --noEmit && vite build && vite build --ssr src/site.ts --outDir .ssr && node pages.mjs",
     "preview": "vite preview --host 0.0.0.0 --port 3010 --strictPort",
     "test": "node --test tests/*.test.mjs && node tests/layout.mjs && node tests/game.mjs && node tests/guided.mjs && node tests/resume.mjs && node tests/pilot-scenes.mjs && node tests/navigation.mjs && node tests/scene.mjs",
     "test:chapter": "node tests/chapter.mjs && node tests/district.mjs",

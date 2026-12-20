@@ -17,7 +17,7 @@ const guides: Record<string, Guide> = {
       ['/cardevo/', '02 · Cardevo · Karty lojalnościowe'],
       ['/starcars/', '03 · StarCars · Import samochodu'],
       ['/re-energy/', '04 · Re-Energy · Bilans energii'],
-      ['/b-ai/', '05 · B-AI · Koordynacja agentów'],
+      ['/orchestrator/', '05 · B-AI · Koordynacja agentów'],
       ['/museum/', '06 · Engineering Museum · Architektura projektów'],
       ['/final/', '07 · The Final Core · Systems United'],
       ['/engineering/express/', 'Recruiter Express · Sześć projektów dla rekrutera'],
@@ -54,7 +54,7 @@ const guides: Record<string, Guide> = {
       ['/case-studies/re-energy-meta-ads', 'Pozyskiwanie zapytań o instalacje z kampanii Meta Ads'],
     ],
   },
-  '/b-ai/': {
+  '/orchestrator/': {
     example: 'Zmień treść szkicu tuż przed akceptacją i prześledź w dzienniku, jak wraca do weryfikacji. Wynik symulacji zostaje w przeglądarce.',
     links: [
       ['/engineering/b-ai/', 'Jak B-AI kontroluje koszty modeli i ponowienia zadań'],

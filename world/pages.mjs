@@ -23,20 +23,24 @@ const catalogue =
 // Preserve the original Final Core URL above, now that / is the Business view.
 import { createElement, Suspense } from 'react'
 import { renderToString } from 'react-dom/server'
-import Portfolio, {pageAt, allPaths, sitemap, homeMeta} from './.ssr/Portfolio.js'
+import Portfolio, {pageAt, allPaths, sitemap, homeMeta, Bai} from './.ssr/site.js'
 import { portfolioIntro } from './src/perspective/bootstrap.ts'
 import { caseSlugs } from './src/engineering/projects.ts'
 import { rm } from 'node:fs/promises'
 const manifest = JSON.parse(await readFile('dist/.vite/manifest.json', 'utf8'))
 const portfolioEntry = manifest['src/perspective/Portfolio.tsx']
-const sheets=new Set()
-function visitChunk(item){
-  if(!item||sheets.has(item))return
-  sheets.add(item)
-  for(const name of item.imports||[])visitChunk(manifest[name])
+function styleLinks(entry){
+  const sheets=new Set()
+  function visitChunk(item){
+    if(!item||sheets.has(item))return
+    sheets.add(item)
+    for(const name of item.imports||[])visitChunk(manifest[name])
+  }
+  visitChunk(entry)
+  return Array.from(new Set([...sheets].flatMap(item=>item.css||[]))).map(file=>'<link rel="stylesheet" href="/'+file+'">').join('')
 }
-visitChunk(portfolioEntry)
-const css=Array.from(new Set([...sheets].flatMap(item=>item.css||[]))).map(file=>'<link rel="stylesheet" href="/'+file+'">').join('')
+const css=styleLinks(portfolioEntry)
+const baiEntry=manifest['src/bai/App.tsx']
 const origin='https://bernecki.dev'
 const xml=s=>escape(String(s)).replaceAll('"','&quot;')
 const url=s=>new URL(s,origin).href
@@ -102,8 +106,13 @@ for (const [key, scene] of Object.entries(scenes)) {
   await mkdir(folder,{recursive:true})
   const file=folder+'/'+(key.endsWith('.html')?key:'index.html')
   const listing=scene==='museum'?'<noscript>'+catalogue+'</noscript>':''
-  const chapter=templateHTML.replace('href="/favicon.svg"', 'href="/mark.svg"')
-    .replace('<html lang="pl">','<html lang="'+(en?'en':'pl')+'">')
+  const bai = scene === 'bai'
+  const contents = bai
+    ? renderToString(createElement(Suspense, null, createElement(Bai,{en})))
+    : chapterGuide(meta)+listing
+  if(contents.includes('<!--$!'))throw Error(path+' '+contents.slice(0,420))
+  const chapter=templateHTML.replace('href="/favicon.svg"', bai ? 'href="/bai/orbit.svg"' : 'href="/mark.svg"')
+    .replace('<html lang="pl">','<html lang="'+(en?'en':'pl')+'"'+(bai?' data-scene="bai"':'')+'>')
     .replace('</head>',()=>[
       '<title>'+xml(title)+'</title>',
       '<link rel="canonical" href="'+canonical+'"/>',
@@ -114,9 +123,10 @@ for (const [key, scene] of Object.entries(scenes)) {
       ...Object.entries({card:'summary_large_image',title,description,image}).map(
         ([k,v])=>'<meta name="twitter:'+k+'" content="'+xml(v)+'"/>'),
       schemaScript(schema),
+      bai ? styleLinks(baiEntry)+'<link rel="modulepreload" href="/'+baiEntry.file+'">' : '',
       '</head>',
     ].join('\n'))
-    .replace('<div id="root"></div>',()=>'<div id="root">'+chapterGuide(meta)+listing+'</div>')
+    .replace('<div id="root"></div>',()=>'<div id="root">'+contents+'</div>')
   await writeFile(file,chapter)
   seo.set(path,{url:canonical,alternates:{languages:meta.languages}})
 }

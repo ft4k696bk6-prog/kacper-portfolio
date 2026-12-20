@@ -53,7 +53,7 @@ try {
     const main = () => click('.oa-actions .oa-main')
     const next = () => click('.om-next')
     const studio = () => p.evaluate(() => JSON.parse(localStorage['bw:orch.1']).studio)
-    await p.goto(new URL(process.env.HTML ? '#/b-ai/' : '/b-ai/', url).href)
+    await p.goto(new URL(process.env.HTML ? '#/b-ai/' : '/orchestrator/', url).href)
     await p.waitForFunction(() => localStorage['bw:orch.1'])
     await p.evaluate((en) => {
       const state = JSON.parse(localStorage['bw:orch.1'])

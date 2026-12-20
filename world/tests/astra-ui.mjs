@@ -34,7 +34,7 @@ try {
     await page.locator('.fc-flat').waitFor({state:'attached'})
     await page.evaluate(() => document.fonts.ready)
     await photo('fallback')
-    const routes = ['b-crm','b-ai','cardevo','re-energy','starcars','museum']
+    const routes = ['b-crm','orchestrator','cardevo','re-energy','starcars','museum']
     for (const [index, slug] of routes.entries()) {
       await click('.fc-foot [data-nav="0"]')
       const row = page.locator('.fc-direct a').nth(index)
@@ -59,11 +59,11 @@ try {
     await page.locator('.rx-author').first().waitFor({state:'attached'})
     assert.equal(await page.locator('canvas').count(), 0)
     await photo('express')
-    for (const slug of ['b-ai', 're-energy']) {
+    for (const slug of ['orchestrator', 're-energy']) {
       await open(slug)
       await click('.bw-trigger')
       const outcome = page.locator('.bw-experiment p')
-      if (slug === 'b-ai') {
+      if (slug === 'orchestrator') {
         await click('.bw-pair button')
         for (let i=0; i<4; i++) await click('.bw-next')
         assert.match(await outcome.innerText(), /CRM/)

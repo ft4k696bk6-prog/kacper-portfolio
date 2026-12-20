@@ -71,7 +71,7 @@ export function Directory({ en, engineering, world = false }: Pick<PageData, 'en
       label: en ? 'Systems & exhibits' : 'Systemy i wystawy',
       links: [
         ['/re-energy/', 'Re-Energy', 'Re-Energy'],
-        ['/b-ai/', 'B-AI', 'B-AI'],
+        [en ? '/en/b-ai/' : '/b-ai/', 'B-AI', 'B-AI'],
         ['/museum/', 'Muzeum', 'Museum'],
         [profile, 'Profil i CV', 'Profile and CV'],
       ],
