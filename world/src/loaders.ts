@@ -10,6 +10,7 @@ const entries: Record<Scene, () => Promise<{ default: Page }>> = {
   star: () => import('./star/App'),
   grid: () => import('./grid/App'),
   orch: () => import('./orch/App'),
+  bai: () => import('./bai/App'),
   museum: () => import('./museum/App'),
   technical: () => import('./museum/Recruit'),
   final: () => import('./final/App'),

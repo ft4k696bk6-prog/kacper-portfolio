@@ -17,9 +17,10 @@ export function casePath(en: boolean, id: string) {
 }
 
 export function worldPath(id: string) {
+  if (id === 'b-ai') return '/orchestrator/'
   if (id === 'energy') return '/re-energy/'
   if (['world', 'interactive-portfolio', 'desktop'].includes(id)) return '/final/'
-  if (['b-crm', 'cardevo', 'starcars', 'b-ai'].includes(id)) return '/' + id + '/'
+  if (['b-crm', 'cardevo', 'starcars'].includes(id)) return '/' + id + '/'
   return '/museum/?project=' + encodeURIComponent(id) + '&view=layers'
 }
 

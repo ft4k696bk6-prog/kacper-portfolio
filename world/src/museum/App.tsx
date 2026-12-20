@@ -781,7 +781,7 @@ function App() {
             <p>{t(p.role)}</p>
             {chips(p.tech)}
             {p.game && (
-              <a className="mu-row" href={path('/' + p.game + '/')}>
+              <a className="mu-row" href={path(p.game === 'b-ai' ? '/orchestrator/' : '/' + p.game + '/')}>
                 {t('Otwórz rozdział~Open chapter')}
               </a>
             )}

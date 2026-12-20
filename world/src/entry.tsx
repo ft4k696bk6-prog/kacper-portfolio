@@ -18,7 +18,7 @@ const hubTargets: Record<string, number> = {
 function updateDocument(screen: Screen) {
   const html = document.documentElement
   html.dataset.scene = screen.scene
-  html.lang = screen.scene === 'portfolio' || screen.engineering ? (screen.en ? 'en' : 'pl') : read('pl', true) ? 'pl' : 'en'
+  html.lang = screen.scene === 'portfolio' || screen.scene === 'bai' || screen.engineering ? (screen.en ? 'en' : 'pl') : read('pl', true) ? 'pl' : 'en'
   html.toggleAttribute('data-still', screen.scene !== 'portfolio' && read('still', false))
   const view=screen.view
   const meta = view?.page.meta
@@ -107,8 +107,8 @@ function ExperienceShell({ initial }: { initial: Screen }) {
       updateDocument(screen)
       if(screen.view)restorePosition(screen.view,prev.view,!!screen.push)
     }
-    if (screen.scene === 'portfolio' || screen.engineering) suspendAmbient()
-    else if (prev.scene === 'portfolio' || prev.engineering) resumeAmbient()
+    if (screen.scene === 'portfolio' || screen.scene === 'bai' || screen.engineering) suspendAmbient()
+    else if (prev.scene === 'portfolio' || prev.scene === 'bai' || prev.engineering) resumeAmbient()
     if (prev.scene !== screen.scene && !screen.view) window.scrollTo({ top: 0, behavior: 'instant' })
     if (!pending.current) return
     const signal = pending.current.signal
@@ -144,7 +144,7 @@ function ExperienceShell({ initial }: { initial: Screen }) {
       // The standalone pass preview and the playable district share a
       // bundle, but navigating between them switches the root component.
       const switchPass = current.scene === 'card' && current.key !== next.key
-      const switchLocale = (next.scene === 'express' || next.scene === 'technical') && current.key !== next.key
+      const switchLocale = (next.scene === 'express' || next.scene === 'technical' || next.scene === 'bai') && current.key !== next.key
       const same = current.scene === next.scene && !switchPass && !switchLocale && !restart
       if (push && !restart && url.href === location.href) {
         if (url.hash) document.querySelectorAll<HTMLElement>('#' + CSS.escape(url.hash.slice(1))).forEach(el => {
@@ -196,7 +196,7 @@ function ExperienceShell({ initial }: { initial: Screen }) {
         window.dispatchEvent(new CustomEvent('world:depart', {detail: still ? -1 : hubTargets[next.scene]}))
       }
       // Reading views share a header and don't need a World loading transition.
-      const reading = (s: Route) => s.engineering || s.scene === 'portfolio'
+      const reading = (s: Route) => s.engineering || s.scene === 'portfolio' || s.scene === 'bai'
       const instant = reading(current) && reading(next)
       if (instant) setPortal(null)
       else show('in')
@@ -279,7 +279,7 @@ async function start() {
   startHistory(view)
   document.documentElement.dataset.scene = first.scene
   const shell = <ExperienceShell initial={{ ...first, Page, version: 0, view }}/>
-  if (root.hasChildNodes() && first.scene === 'portfolio' && !location.search) hydrateRoot(root, shell)
+  if (root.hasChildNodes() && ((first.scene === 'portfolio' && !location.search) || first.scene === 'bai')) hydrateRoot(root, shell)
   else createRoot(root).render(shell)
 }
 start().catch(() => createRoot(root).render(<Recovery />))

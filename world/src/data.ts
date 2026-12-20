@@ -45,7 +45,7 @@ export const places = [
     'Autonomiczne operacje',
     'Human-in-the-loop AI',
     'Nadzór człowieka nad AI',
-    'b-ai',
+    'orchestrator',
   ],
   [
     'The Lab',

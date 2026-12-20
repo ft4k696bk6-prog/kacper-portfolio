@@ -74,7 +74,8 @@ try {
   assert.match(await page.title(),/The Final Core.*Systems United/)
   await page.waitForSelector('.fc[data-mode=hero]')
   await page.waitForSelector('canvas[data-ready],.fc-flat',{state:'attached'})
-  assert.match(await page.locator('.fc-brow').innerText(),/07.*Systems United/is)
+  assert.match(await page.locator('.fc-brow').innerText(),/ASTRA.*Rozdział 07/is)
+  assert.match(await page.locator('.fc-command h1').innerText(),/The Final\s+Core/i)
   await shot('experience')
   await click('.fc-command [data-main]')
   await mission()
@@ -90,8 +91,8 @@ try {
   await shot('hub')
   for(const [name,path,district] of [
     ['ops','b-crm','B-CRM'], ['card','cardevo','Cardevo'], ['star','starcars','StarCars'],
-    ['grid','re-energy','Re-Energy'], ['orch','b-ai','B-AI'], ['museum','museum','Muzeum'],
-    ['technical','technical'], ['express','express'],
+    ['grid','re-energy','Re-Energy'], ['orch','orchestrator','B-AI'], ['museum','museum','Muzeum'],
+    ['technical','engineering/technical'], ['express','engineering/express'],
   ]) {
     if(district) {
       await focusDistrict(district)

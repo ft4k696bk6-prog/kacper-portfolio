@@ -1,13 +1,13 @@
 // All districts return to The Final Core. Keep /world/ for old bookmarks and the original atlas.
 export const experiencePath = '/final/'
-export const districtPaths = ['/core/', '/cardevo/', '/b-crm/', '/starcars/', '/re-energy/', '/b-ai/', '/lab/']
+export const districtPaths = ['/core/', '/cardevo/', '/b-crm/', '/starcars/', '/re-energy/', '/orchestrator/', '/lab/']
 export const scenes = {
   '': 'portfolio', 'index.html': 'portfolio', engineering: 'portfolio', en: 'portfolio', 'en/engineering': 'portfolio',
   'engineering/express': 'express', 'en/engineering/express': 'express',
   'engineering/technical': 'technical', 'en/engineering/technical': 'technical',
   world: 'hub', home: 'hub', core: 'hub', lab: 'hub',
   'b-crm': 'ops', cardevo: 'card', 'pass.html': 'card', starcars: 'star', 're-energy': 'grid',
-  'b-ai': 'orch', orchestrator: 'orch', museum: 'museum', technical: 'technical',
+  'b-ai': 'bai', 'en/b-ai': 'bai', orchestrator: 'orch', museum: 'museum', technical: 'technical',
   final: 'final', 'final-core': 'final', express: 'express',
 } as const
 export type Scene = (typeof scenes)[keyof typeof scenes]
@@ -22,7 +22,7 @@ export function route(pathname: string) {
 export type Route = NonNullable<ReturnType<typeof route>>
 export const titles: Record<Scene, string> = {
   portfolio: 'Bernecki.dev', hub: 'World Hub', ops: 'B-CRM', card: 'Cardevo', star: 'StarCars',
-  grid: 'Re-Energy System', orch: 'The Orchestrator', museum: 'Engineering Museum',
+  grid: 'Re-Energy System', orch: 'The Orchestrator', bai: 'B-AI', museum: 'Engineering Museum',
   technical: 'Technical Overview', final: 'The Final Core · Systems United', express: 'Recruiter Express',
 }
 export function portfolioShareImage(view: 'business' | 'engineering', en: boolean) {
@@ -31,7 +31,7 @@ export function portfolioShareImage(view: 'business' | 'engineering', en: boolea
 
 export function shareImageMeta(image: string) {
   const url = new URL(image, 'https://bernecki.dev')
-  if (url.pathname !== '/api/share-image') return {}
+  if (url.pathname !== '/api/share-image' && !/^\/bai\/share-(pl|en)\.jpg$/.test(url.pathname)) return {}
   return {
     'image:width': '1200',
     'image:height': '630',

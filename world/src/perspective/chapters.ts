@@ -28,8 +28,13 @@ const chapters = {
     title: 'Re-Energy System · Dom z magazynem energii',
     description: 'Prześledź bilans energii w domu z fotowoltaiką. Zmieniaj pogodę, zużycie i godzinę, żeby sprawdzić, kiedy dom pobiera prąd z sieci.',
   },
+  bai: {
+    path: '/b-ai/', image: '/bai/share-pl.jpg',
+    title: 'B-AI dla firm · Wdrożenia na zamówienie | Kacper Bernecki',
+    description: 'Połącz obsługę klientów, sprzedaż i realizację zamówień. Opisz swój proces w czacie, dopasuj panel do firmy i porozmawiaj z Kacprem Berneckim o wdrożeniu.',
+  },
   orch: {
-    path: '/b-ai/', image: '/orch/core.jpg',
+    path: '/orchestrator/', image: '/orch/core.jpg',
     title: 'B-AI · The Orchestrator',
     description: 'Połącz agentów obsługujących wiadomości, CRM i kontrolę jakości. Zdecyduj, kiedy szkic odpowiedzi wymaga akceptacji człowieka.',
   },
@@ -60,9 +65,13 @@ const chapters = {
 export function chapterMeta(scene: Chapter, en = false) {
   const origin = 'https://bernecki.dev'
   const mode = scene === 'technical' || scene === 'express' ? scene : undefined
-  const languages = mode ? { 'pl-PL': origin + engineeringPath(false, mode), en: origin + engineeringPath(true, mode) } : undefined
-  const english = mode && en
-  const {path, image, title, description} = english ? {
+  const languages = scene === 'bai' ? { 'pl-PL': origin + '/b-ai/', en: origin + '/en/b-ai/' } : mode ? { 'pl-PL': origin + engineeringPath(false, mode), en: origin + engineeringPath(true, mode) } : undefined
+  const english = (mode || scene === 'bai') && en
+  const {path, image, title, description} = scene === 'bai' && en ? {
+    path: '/en/b-ai/', image: '/bai/share-en.jpg',
+    title: 'B-AI for business · Custom implementations | Kacper Bernecki',
+    description: 'Bring customer support, sales and fulfilment together. Describe your workflow in the chat, customise a dashboard and discuss a tailored setup with Kacper Bernecki.',
+  } : mode && en ? {
     path: engineeringPath(true, mode),
     image: portfolioShareImage('engineering', true),
     title: mode === 'express' ? 'Engineering · Recruiter Express · Kacper Bernecki' : 'Engineering · Projects and code · Kacper Bernecki',
@@ -74,6 +83,10 @@ export function chapterMeta(scene: Chapter, en = false) {
   const schema = {
     '@context':'https://schema.org', '@type': scene === 'hub' ? 'CollectionPage' : 'WebPage',
     name:title, description, url:canonical, inLanguage:english ? 'en' : 'pl', image:origin + image,
+    ...(scene === 'bai' ? { mainEntity: {
+      '@type': 'Service', name: 'B-AI', description,
+      provider: { '@type': 'Person', '@id': origin + '/#person', name: 'Kacper Bernecki' },
+    } } : {}),
     author:{'@type':'Person','@id':origin+'/#person',name:'Kacper Bernecki',url:origin+'/'},
   }
   return { path, title, description, canonical, image:origin + image, schema, languages }

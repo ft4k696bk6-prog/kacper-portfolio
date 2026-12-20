@@ -33,6 +33,7 @@ const bundles = new Map([
   ["Automatyzacja zapytań", "Lead-handling automation"],
 ]);
 const topics = new Map([
+  ["B-AI", "B-AI"],
   ["Reklamy Google Ads", "Google Ads"],
   ["Reklamy Facebook i Instagram", "Facebook and Instagram ads"],
   ["Marketing i reklamy", "Marketing and advertising"],

@@ -9,7 +9,9 @@ test('Hub district identifiers keep their original direct links', () => {
   assert.equal(route('/technical/').scene, 'technical')
   assert.equal(route('/express/').scene,'express')
   assert.equal(route('/final/').scene,route('/final-core').scene)
-  assert.equal(route('/orchestrator/').scene,route('/b-ai').scene)
+  assert.equal(route('/orchestrator/').scene, 'orch')
+  assert.equal(route('/b-ai').scene, 'bai')
+  assert.equal(route('/en/b-ai/').scene, 'bai')
   assert.equal(route('/case-studies/b-crm'),null)
 })
 
