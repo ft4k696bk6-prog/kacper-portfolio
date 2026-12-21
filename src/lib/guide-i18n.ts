@@ -1,7 +1,10 @@
+import { englishSourceLabels } from "../content/guide-references";
+import { guideServices } from "../content/guide-services";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex } from "@noble/hashes/utils.js";
 import englishCorpus from "../content/pseo/guide-translations.en.json";
 import automationGuidesEn from "../content/automation-guides.en.json";
+import workflowEditions from "../content/sales-en-workflows.json";
 import salesEnA from "../content/sales-en-a.json";
 import salesEnB from "../content/sales-en-b.json";
 import salesEnC from "../content/sales-en-c.json";
@@ -35,6 +38,7 @@ const manuallyTranslatedSalesGuides:Record<string, Omit<EnglishEdition,"sourceHa
 };
 const english:Record<string,EnglishEdition> = {
   ...(englishCorpus as Record<string,EnglishEdition>),
+  ...(workflowEditions as Record<string, EnglishEdition>),
   ...Object.fromEntries(Object.entries(manuallyTranslatedSalesGuides).map(([slug,translation])=>{
     const source=getGuide(slug);
     return [slug,{
@@ -71,20 +75,10 @@ function validateEdition(slug:string):EnglishGuide | undefined {
   if(!t.title||!t.description||!t.intro)return undefined;
   return {
     slug, title:t.title,description:t.description,intro:t.intro,
-    sections:t.sections,service:({
-      "/wdrozenia-ai-dla-firm":"/en/services/ai-implementation",
-      "/reklamy-online":"/en/advertising",
-      "/reklamy-meta-ads-dla-firm":"/en/meta-ads",
-      "/google-ads-dla-firm":"/en/services/google-ads",
-      "/crm-dla-firm-handlowych":"/en/services/sales-crm",
-      "/crm-i-aplikacje-webowe":"/en/services/crm",
-      "/automatyzacja-leadow-i-sprzedazy":"/en/services/automation",
-      "/tworzenie-stron-internetowych":"/en/services/websites",
-      "/pozyskiwanie-klientow":"/en/customer-acquisition"
-    } as Record<string,string>)[original.service] || "/en/customer-acquisition",serviceLabel:t.serviceLabel,
+    sections:t.sections,service:guideServices[original.service]?.[0] ?? "/en/services", serviceLabel:t.serviceLabel,
     sources:"sources" in original ? original.sources?.map(source=>({
       ...source,
-      label:source.label.replace("Zasady bezpieczeństwa", "Safety best practices").replace("Wdrożenia produkcyjne", "Production best practices"),
+      label: englishSourceLabels[source.label] ?? source.label,
     })) : undefined,status:t.status
   };
 }

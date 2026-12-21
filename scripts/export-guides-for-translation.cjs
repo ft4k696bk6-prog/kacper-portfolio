@@ -39,6 +39,10 @@ const data = raw.map(g => ({
 }));
 const slugs = new Set(data.map(g=>g.slug));
 if (slugs.size !== data.length) throw Error("Duplicate published guide slug detected");
-const filename = process.argv[2] || "/tmp/bernecki-guide-source-pl.json";
-fs.writeFileSync(filename, JSON.stringify(data,null,2)+"\n","utf8");
-process.stdout.write("Exported "+data.length+" published Polish guides to "+filename+"\n");
+if (process.argv[2] === "-") {
+  process.stdout.write(JSON.stringify(data));
+} else {
+  const filename = process.argv[2] || "/tmp/bernecki-guide-source-pl.json";
+  fs.writeFileSync(filename, JSON.stringify(data,null,2)+"\n","utf8");
+  process.stdout.write("Exported "+data.length+" published Polish guides to "+filename+"\n");
+}

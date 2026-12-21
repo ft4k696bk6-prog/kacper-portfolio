@@ -1,4 +1,6 @@
-import { GuideDecision, GuideContactLink } from "@/components/BuyerGuideLinks";
+import { adjacentTopics, guideSearchCopy } from "@/content/guide-discovery";
+import { guideEnquiryPath } from "@/content/guide-services";
+import { GuideDecision, GuideActions } from "@/components/BuyerGuideLinks";
 import { buyerGuide } from "@/content/buyer-guides";
 import Link from "next/link";
 import Image from "next/image";
@@ -24,7 +26,10 @@ export async function generateMetadata({params}: Props) {
   if (!guide) notFound();
   const evidence = [guide.intro, guide.sections[0]?.paragraphs?.[0]].filter(Boolean).join(" ");
   const focus = buyerGuide(slug);
-  const metadata = serviceMetadata(focus?.title[0] ?? guide.title, focus?.summary[0] ?? guide.description, `poradniki/${slug}`, focus ? "" : evidence);
+  const copy = guideSearchCopy(slug, false);
+  const title = focus?.title[0] ?? copy?.title ?? guide.title;
+  const summary = focus?.summary[0] ?? copy?.description;
+  const metadata = serviceMetadata(title, summary ?? guide.description, `poradniki/${slug}`, summary ? "" : evidence);
   const englishEdition = getEnglishGuide(slug);
   const polishUrl = `https://bernecki.dev/poradniki/${slug}`;
   return {
@@ -46,12 +51,12 @@ export default async function GuidePage({params}: Props) {
   const screenshots = guideScreenshots[slug] ?? [];
   const deepDive = metaAdsDeepDives[slug];
   const currentCategory = guideCategory(guide);
-  const nearbyCategories = getGuideCounts().filter(item => item.slug !== currentCategory && item.count > 0).sort((a,b)=>b.count-a.count).slice(0,5);
+  const nearbyCategories = adjacentTopics(currentCategory, getGuideCounts());
   const relatedGuides = getRelatedGuides(slug, 10);
   const connectedBlogPosts=blogPostsForGuideCategory(currentCategory,1);
   const url = `https://bernecki.dev/poradniki/${slug}`;
   const data = {"@context":"https://schema.org", "@graph":[
-    {"@type":"Article", "@id":`${url}#article`, headline:guide.title, description:focus?.summary[0] ?? guide.description, articleSection:("category" in guide ? guide.category : getCategory(guideCategory(guide))?.label), mainEntityOfPage:url, inLanguage:"pl-PL", isAccessibleForFree:true, author:isAuto ? {"@type":"Organization",name:"bernecki.dev",url:"https://bernecki.dev/"} : {"@type":"Person", "@id":"https://bernecki.dev/#person", name:"Kacper Bernecki", url:"https://bernecki.dev/"}, image: screenshots.length ? `https://bernecki.dev${screenshots[0].src}` : "https://bernecki.dev/opengraph-image"},
+    {"@type":"Article", "@id":`${url}#article`, headline:guide.title, description:focus?.summary[0] ?? guideSearchCopy(slug, false)?.description ?? guide.description, articleSection:("category" in guide ? guide.category : getCategory(guideCategory(guide))?.label), mainEntityOfPage:url, inLanguage:"pl-PL", isAccessibleForFree:true, author:isAuto ? {"@type":"Organization",name:"bernecki.dev",url:"https://bernecki.dev/"} : {"@type":"Person", "@id":"https://bernecki.dev/#person", name:"Kacper Bernecki", url:"https://bernecki.dev/"}, image: screenshots.length ? `https://bernecki.dev${screenshots[0].src}` : "https://bernecki.dev/opengraph-image"},
     {"@type":"BreadcrumbList",itemListElement:[{"@type":"ListItem",position:1,name:"Kacper Bernecki",item:"https://bernecki.dev/"},{"@type":"ListItem",position:2,name:"Poradniki",item:"https://bernecki.dev/poradniki"},{"@type":"ListItem",position:3,name:guide.title,item:url}]}
   ]};
   return <main className="site-page editorial-page mx-auto max-w-4xl px-5 pb-24 pt-36 md:px-8">
@@ -65,7 +70,7 @@ export default async function GuidePage({params}: Props) {
       <GuideDecision slug={slug} en={false} />
       {!focus && ["crm-leady","meta-ads","google-ads","automatyzacje","rozwoj-firmy"].includes(currentCategory) && <aside className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-white/15 bg-white/[0.035] p-5">
         <p className="max-w-xl leading-7 text-white/75">Wolisz zlecić to wykonawcy? Zobacz zakres usług i ceny, zanim podejmiesz decyzję.</p>
-        <div className="flex flex-wrap gap-4"><Link href={guide.service} className="underline underline-offset-4">Zobacz usługę</Link><Link href="/cennik" className="underline underline-offset-4">Pakiety i cennik</Link><Link href="/kontakt" className="underline underline-offset-4">Zapytaj o pomoc</Link></div>
+        <div className="flex flex-wrap gap-4"><Link href={guide.service} className="underline underline-offset-4">Zobacz usługę</Link><Link href="/cennik" className="underline underline-offset-4">Pakiety i cennik</Link><Link href={guideEnquiryPath(guide.service, false)} className="underline underline-offset-4">Zapytaj o pomoc</Link></div>
       </aside>}
       {slug === "zwrot-vat-8-23-przyklad-50000" ? <VatComparison lang="pl" /> : null}
       {screenshots.length > 0 && <section className="mt-10" aria-labelledby="real-screenshots-heading">
@@ -83,7 +88,11 @@ export default async function GuidePage({params}: Props) {
       {deepDive && <section className="mt-12 border-t border-white/15 pt-10"><h2 className="text-2xl md:text-3xl">{deepDive.heading}</h2><ol className="mt-6 list-decimal space-y-5 pl-6 leading-8">{deepDive.points.map((point,i)=><li key={i}>{point}</li>)}</ol><p className="mt-6 rounded-xl border border-white/15 p-5 leading-8 text-white/80">{deepDive.outcome}</p></section>}
       {"sources" in guide && guide.sources && <aside className="surface-card mt-12 rounded-xl border border-white/15 p-5"><h2 className="text-lg">Dokumentacja i źródła</h2><ul className="mt-3 space-y-2">{guide.sources.map((source)=><li key={source.url}><a className="text-sm text-[var(--brand-accent)] underline underline-offset-4" href={source.url} target="_blank" rel="noopener noreferrer">{source.label}</a></li>)}</ul></aside>}
     </article>
-    <aside className="surface-card mt-14 rounded-2xl border border-white/30 bg-[var(--brand-black)] p-7"><h2 className="text-2xl">{!focus && currentCategory === "meta-ads" ? "Nie działa kampania Meta Ads? Sprawdźmy przyczynę." : "Przełóżmy to na Twoją firmę."}</h2><p className="mt-4 leading-7 text-white/70">{!focus && currentCategory === "meta-ads" ? "Prześlij komunikat błędu i wskaż etap kampanii. Ustalimy, czy problem dotyczy dostarczania, konta, płatności czy integracji." : "Opisz swój cel, obecne rozwiązanie i termin. Ustalimy, czego potrzebujesz na start."}</p><div className="mt-6 flex flex-wrap gap-5">{focus ? <GuideContactLink en={false} service={guide.service} /> : <a href={`mailto:kacper@bernecki.dev?subject=${encodeURIComponent(guide.title)}`} className="rounded-lg brand-action px-5 py-3 text-black">Napisz o projekcie</a>}<Link href={guide.service} className="py-3 text-white">{guide.serviceLabel}</Link><Link href="/cennik" className="py-3 text-white underline underline-offset-4">Zobacz ceny orientacyjne</Link></div></aside>
+    <aside className="surface-card mt-14 rounded-2xl border border-white/30 bg-[var(--brand-black)] p-7"><h2 className="text-2xl">{!focus && currentCategory === "meta-ads" ? "Nie działa kampania Meta Ads? Sprawdźmy przyczynę." : "Przełóżmy to na Twoją firmę."}</h2><p className="mt-4 leading-7 text-white/70">{!focus && currentCategory === "meta-ads" ? "Opisz problem i wskaż etap kampanii. Pomiń dane klientów i dane logowania. Ustalimy, czy problem dotyczy dostarczania, konta, płatności czy integracji." : "Opisz swój cel, obecne rozwiązanie i termin. Ustalimy, czego potrzebujesz na start."}</p>{!isLowValueTechnicalGuide(guide) ? (
+     <GuideActions en={false} slug={slug} service={guide.service} serviceLabel={guide.serviceLabel} />
+    ) : (
+     <div className="mt-6 flex flex-wrap gap-5"><a href={`mailto:kacper@bernecki.dev?subject=${encodeURIComponent(guide.title)}`} className="rounded-lg brand-action px-5 py-3 text-black">Napisz o projekcie</a><Link href={guide.service} className="py-3 text-white">{guide.serviceLabel}</Link><Link href="/cennik" className="py-3 text-white underline underline-offset-4">Zobacz ceny orientacyjne</Link></div>
+    )}</aside>
     {!focus && currentCategory === "meta-ads" && <p className="mt-5 text-sm leading-7 text-white/70">Zobacz także <Link href="/case-studies/re-energy-meta-ads" className="underline underline-offset-4">rzeczywisty przykład kampanii i obsługi leadów w Re-Energy System</Link>.</p>}
     {connectedBlogPosts.length>0&&<nav aria-label="Temat szerzej na blogu" className="mt-12 border-t border-white/20 pt-9">
       <h2 className="text-2xl">Temat szerzej na blogu</h2>

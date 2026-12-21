@@ -144,16 +144,29 @@ function keywords(guide: Guide) {
   return new Set(normalizeGuideText(`${guide.slug} ${guide.title}`).split(" ").filter((word) => word.length > 3 && !stopWords.has(word)));
 }
 
-export function getRelatedGuides(slug: string, limit = 10) {
+// Some next steps share few literal words with the starting article.
+const nextReads: Readonly<Record<string, readonly string[]>> = {
+  "jak-zrobic-automatyczne-przypomnienia-w-crm": ["crm-pwa-powiadomienia-nie-przychodza"],
+  "facebook-vs-instagram-reklamy-firmy": ["meta-ads-frequency-high"],
+  "meta-reklama-aktywna-nie-wydaje-budzetu": ["meta-ads-campaign-schedule-timezone"],
+  "reklama-lokalnej-firmy-strona-i-social-media": ["restauracja-reklama-kolejki-obsluga"],
+  "audyt-wcag-strony-jak-zaczac": ["seo-mobile-viewport-clipped-text"],
+  "jak-zrobic-dashboard-sprzedazy": ["crm-licznik-leadow-nie-zgadza-sie-z-lista", "jak-przyspieszyc-przygotowanie-ofert"],
+  "jak-wybrac-agencje-marketingowa": ["jak-zwiekszyc-zasieg-postow-firmowych"],
+  "ile-kosztuje-pozyskanie-klienta-z-reklamy": ["jak-wybrac-agencje-marketingowa"],
+};
+
+export function getRelatedGuides(slug: string, limit = 10, available?: (slug: string) => boolean) {
   const current = getGuide(slug);
   if (!current) return [];
+  const suggested = nextReads[slug];
   const currentKeywords = keywords(current);
   const currentCategory = guideCategory(current);
-  return guideIndex.filter(({guide}) => guide.slug !== slug)
+  return guideIndex.filter(({ guide }) => guide.slug !== slug && (!available || available(guide.slug)))
     .map(({ guide, category, words }) => {
       let shared = 0
       for (const word of words) if (currentKeywords.has(word)) shared++
-      return { guide, score: (category === currentCategory ? 10 : 0) + shared };
+      return { guide, score: (suggested?.includes(guide.slug) ? 100 : 0) + (category === currentCategory ? 10 : 0) + shared };
     })
     .sort((a, b) => b.score - a.score || a.guide.title.localeCompare(b.guide.title, "pl"))
     .slice(0, Math.max(0, Math.min(16, limit)))
