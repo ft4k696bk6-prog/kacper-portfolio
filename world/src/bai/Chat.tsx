@@ -12,7 +12,7 @@ import type { Signal } from './signals'
 import { activity, poseFor, type Pose } from './poses'
 import History from './History'
 import ShapeStudio from './ShapeStudio'
-import { contactUrl, Dialog, privacyUrl } from './Dialog'
+import { Dialog, privacyUrl } from './Dialog'
 import type { Message, Session } from './session'
 
 const References = lazy(() => import('./References'))
@@ -61,8 +61,8 @@ function ProposalCard({ proposal, session, en }: { proposal: Proposal; session: 
   </section>
 }
 
-function Answer({ en, message, goPanel, retry, session, respond }: {
-  en: boolean; message: Message; goPanel: () => void; retry?: () => void; session: Session; respond?: (choice: string) => void
+function Answer({ openContact, en, message, goPanel, retry, session, respond }: {
+  openContact: () => void; en: boolean; message: Message; goPanel: () => void; retry?: () => void; session: Session; respond?: (choice: string) => void
 }) {
   const [copied, copy] = useState(false)
   const [failed, fail] = useState(false)
@@ -99,7 +99,7 @@ function Answer({ en, message, goPanel, retry, session, respond }: {
         <button key={choice} onClick={() => respond?.(choice)}>{choice}<ArrowUpRight/></button>)}</div>}
       <div className="ba-answer-actions">
         {message.board && <button className="ba-text" onClick={goPanel}>{en ? 'View dashboard' : 'Zobacz panel'}<ArrowDown/></button>}
-        {message.contact && <a className="ba-text" href={contactUrl(en)}>{en ? 'Discuss your project' : 'Omów wdrożenie'}<ArrowUpRight/></a>}
+        {message.contact && <button className="ba-text" onClick={openContact} aria-haspopup="dialog">{en ? 'Discuss your project' : 'Omów wdrożenie'}</button>}
         {retry && <button className="ba-text" onClick={retry}><RotateCw/>{en ? 'Try again' : 'Spróbuj ponownie'}</button>}
         {failed ? <span>{en ? 'Select the text to copy it.' : 'Zaznacz tekst, by go skopiować.'}</span>
           : <button className="ba-icon" onClick={copyAnswer} title={en ? 'Copy reply' : 'Kopiuj odpowiedź'}
@@ -110,12 +110,13 @@ function Answer({ en, message, goPanel, retry, session, respond }: {
 }
 
 type Props = {
+  openContact: () => void
   en: boolean; session: Session; still: boolean; goPanel: () => void; goChat: () => void
   field: RefObject<HTMLTextAreaElement | null>
   toggleMotion?: () => void
 }
 
-export default function Chat({ en, session, still, goPanel, goChat, field, toggleMotion }: Props) {
+export default function Chat({ openContact, en, session, still, goPanel, goChat, field, toggleMotion }: Props) {
   const [draft, type] = useState('')
   const [focused, focus] = useState(false)
   const [preview, hint] = useState<Signal>()
@@ -207,7 +208,7 @@ export default function Chat({ en, session, still, goPanel, goChat, field, toggl
         <div className="ba-feed" ref={feed} role="log" tabIndex={0} aria-label={en ? 'Conversation' : 'Przebieg rozmowy'}>
           {events.map((message, i) => message.role === 'user'
             ? <div className="ba-question" key={i}>{message.content}</div>
-            : <Answer key={current?.id + '-' + i} en={en} message={message} goPanel={goPanel} session={session}
+            : <Answer openContact={openContact} key={current?.id + '-' + i} en={en} message={message} goPanel={goPanel} session={session}
               respond={!pending && i === events.length - 1 ? submit : undefined}
               retry={!pending && message.retry && i === events.length - 1 ? () => submit(events[i - 1]?.content || '', true) : undefined}/>)}
           {pending ? <div className="ba-thinking" role="status"><img src="/bai/orbit.svg" alt="" width="32" height="32"/>

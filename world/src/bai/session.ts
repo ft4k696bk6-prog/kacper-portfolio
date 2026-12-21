@@ -64,8 +64,8 @@ async function ask(messages: Message[], board: Board, en: boolean, controller: A
     if (response.status === 429) return {
       ...(guide && guideFallback(en, draft, question)),
       answer: en
-        ? 'Please wait a few minutes before asking another question. You can still customise the charts here or contact Kacper.'
-        : 'Kolejne pytanie możesz zadać za kilka minut. Nadal możesz edytować wykresy i skontaktować się z Kacprem.',
+        ? 'Please wait a few minutes before asking another question. You can still customise the charts here or request a custom quote.'
+        : 'Kolejne pytanie możesz zadać za kilka minut. Nadal możesz edytować wykresy i poprosić o wycenę.',
       contact: true, retry: true,
     }
     const result = response.ok && await response.json()

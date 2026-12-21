@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowUpRight, Box, CalendarCheck, ChevronRight, ClipboardCheck, MessageCircle, Package, ScanLine, WalletCards } from 'lucide-react'
+import { Box, CalendarCheck, ChevronRight, ClipboardCheck, MessageCircle, Package, ScanLine, WalletCards } from 'lucide-react'
 import { examples } from '@/lib/bai/examples'
 import './examples.css'
 
@@ -81,7 +81,7 @@ export default function Capabilities({ en, ask, pending }: { en: boolean; ask: (
             <h3>{story.title[pos]}</h3>
             <p>{stories[selected][pos]}</p>
             <button disabled={pending} className="ba-outline" onClick={() => ask(story.question[pos])}>
-              {en ? 'Ask about this' : 'Zapytaj o to w czacie'}<ArrowUpRight/>
+              {en ? 'Ask about this' : 'Zapytaj o to w czacie'}
             </button>
           </div>
         </div>

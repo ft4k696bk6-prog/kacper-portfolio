@@ -1,18 +1,22 @@
 import '../fonts.css'
 import './landing.css'
-import { ArrowUp, ArrowUpRight, Globe2, Menu } from 'lucide-react'
+import { ArrowUp, Globe2, Menu } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSession } from './session'
 import { useStill } from './Light'
 import Chat from './Chat'
 import Dashboard from './Dashboard'
 import Capabilities from './Capabilities'
-import { Dialog, contactUrl, privacyUrl } from './Dialog'
+import { Dialog, privacyUrl } from './Dialog'
+
+import Contact from './Contact'
 
 const sections = ['chat', 'panel', 'examples'] as const
 type Section = typeof sections[number]
 export default function App({ en }: { en: boolean }) {
   const field = useRef<HTMLTextAreaElement>(null)
+  const [quote, setQuote] = useState(false)
+  const [chatId, resetChat] = useState(0)
   const [menu, setMenu] = useState(false)
   const [active, setActive] = useState<Section>('chat')
   const reduced = useStill()
@@ -50,11 +54,23 @@ export default function App({ en }: { en: boolean }) {
       {labels[i]}
     </button>)}
   </nav>
-  const contact = <a className="ba-light" href={contactUrl(en)}><span>{en ? 'Discuss your project' : 'Omów wdrożenie'}</span>
-    <span>{en ? 'Contact' : 'Kontakt'}</span><ArrowUpRight/></a>
-  const brand = <a className="ba-brand" href={en ? '/en/' : '/'} aria-label={en ? 'B-AI · Kacper Bernecki home' : 'B-AI · Strona Kacpra Berneckiego'}>
+  function openContact() {
+    setMenu(false)
+    setQuote(true)
+  }
+  function newChat() {
+    session.select()
+    resetChat(value => value + 1)
+    if (location.hash) history.replaceState(history.state, '', location.pathname + location.search)
+    go('chat')
+    requestAnimationFrame(() => field.current?.focus({ preventScroll: true }))
+  }
+  const contact = <button className="ba-light" type="button" onClick={openContact} aria-haspopup="dialog">
+    <span>{en ? 'Discuss your project' : 'Omów wdrożenie'}</span><span>{en ? 'Contact' : 'Kontakt'}</span>
+  </button>
+  const brand = <button className="ba-brand" type="button" onClick={newChat} aria-label={en ? 'B-AI · New chat' : 'B-AI · Nowa rozmowa'}>
     <img width="34" height="34" src="/bai/orbit.svg" alt=""/><span>B-AI</span>
-  </a>
+  </button>
   return <div className="ba" data-still={still} data-section={active}>
     <header className="ba-header" data-lower={active !== 'chat' || !!session.current}>
       {brand}
@@ -68,26 +84,27 @@ export default function App({ en }: { en: boolean }) {
       </div>
     </header>
     <main>
-      <Chat en={en} session={session} still={still} goPanel={goPanel} goChat={goChat} field={field}
+      <Chat key={chatId} openContact={openContact} en={en} session={session} still={still} goPanel={goPanel} goChat={goChat} field={field}
         toggleMotion={reduced ? undefined : () => pause(value => !value)}/>
       <Dashboard en={en} session={session} goChat={goChat}/>
       <Capabilities en={en} ask={question => { goChat(); void session.askFromPage(question) }} pending={session.pending}/>
       <section className="ba-end">
         <img src="/bai/orbit.svg" width="68" height="68" loading="lazy" alt=""/>
         <h2>{en ? 'B-AI, built around your business.' : 'B-AI na zamówienie.'}</h2>
-        <p>{en ? 'Start with one task. Kacper Bernecki will plan the rollout and quote for your tools, workload and the decisions you want to keep. Setup, running costs and support are priced separately.'
-        : 'Zacznij od jednego zadania. Kacper Bernecki dobierze zakres i wycenę do Twoich narzędzi, liczby spraw i decyzji, które chcesz zachować dla siebie. Uruchomienie, bieżące opłaty i wsparcie wycenimy osobno.'}</p>
-        <a className="ba-light" href={contactUrl(en)}>{en ? 'Talk to Kacper' : 'Porozmawiaj z Kacprem'}<ArrowUpRight/></a>
+        <p>{en ? 'Tell us which task takes up the most time. Your quote will reflect the tools you use and the volume of work. We’ll show setup, running costs and support separately.'
+        : 'Opisz zadanie, które zabiera Ci najwięcej czasu. W wycenie uwzględnimy Twoje narzędzia i liczbę spraw. Osobno podamy koszty wdrożenia, użytkowania i wsparcia.'}</p>
+        <button className="ba-light" onClick={openContact} aria-haspopup="dialog">{en ? 'Get a custom quote' : 'Indywidualna wycena'}</button>
       </section>
     </main>
     <footer>{brand}
       <nav aria-label={en ? 'More information' : 'Dodatkowe informacje'}>
         <a href={en ? '/en/' : '/'}>bernecki.dev</a>
         <a href={privacyUrl(en)}>{en ? 'Privacy' : 'Prywatność'}</a>
-        <a href={contactUrl(en)}>{en ? 'Contact' : 'Kontakt'}</a>
+        <button onClick={openContact} aria-haspopup="dialog">{en ? 'Contact' : 'Kontakt'}</button>
       </nav>
       <button className="ba-icon" onClick={() => go('chat')} aria-label={en ? 'Back to top' : 'Wróć na górę'}><ArrowUp/></button>
     </footer>
+    {quote && <Contact en={en} close={() => setQuote(false)}/>}
     {menu && <Dialog en={en} title="B-AI" type="ba-menu" close={() => setMenu(false)}>{nav}{contact}</Dialog>}
   </div>
 }

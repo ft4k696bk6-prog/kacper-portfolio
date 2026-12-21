@@ -54,7 +54,7 @@ html[data-scene=bai]:has(dialog[open]) { overflow: hidden; }
 .ba .ba-text svg { width: 17px; height: 17px; }
 .ba .ba-small { color: var(--ba-dim); font-size: 13px; line-height: 1.66; }
 .ba .ba-small a { text-decoration: underline; text-underline-offset: 3px; }
-.ba .ba-brand { color: white; letter-spacing: -.05em; font-weight: 630; font-size: 22px; white-space: nowrap; gap: 11px; justify-self: start; }
+.ba .ba-brand { min-height:44px; color: white; letter-spacing: -.05em; font-weight: 630; font-size: 22px; white-space: nowrap; gap: 11px; justify-self: start; }
 .ba-brand img { display: block; width: 34px; height: auto; }
 .ba .ba-brand > span {
   display:block; width: 2.64em; height: .91em; font-size: inherit; line-height: 1;
@@ -305,8 +305,8 @@ html[data-scene=bai]:has(dialog[open]) { overflow: hidden; }
 .ba-end .ba-light { font-size: 16px; padding: 0 25px; min-height: 52px; }
 .ba > footer, .ba > footer nav { display:flex; align-items:center; justify-content:space-between; gap: 24px; }
 .ba > footer { border-top: 1px solid var(--ba-line); padding: 26px var(--ba-sides); }
-.ba > footer nav a { min-height: 44px; font-size: 14px; color: var(--ba-copy); }
-.ba > footer nav a:hover { color:white; }
+.ba > footer nav :is(a,button) { min-height: 44px; font-size: 14px; color: var(--ba-copy); }
+.ba > footer nav :is(a,button):hover { color:white; }
 
 @media (max-width: 1000px) {
   .ba-header { grid-template-columns: 1fr auto; }
@@ -371,7 +371,7 @@ html[data-scene=bai]:has(dialog[open]) { overflow: hidden; }
   .ba-end p { font-size: 15px; }
   .ba > footer { display:grid; grid-template-columns:1fr auto; gap: 12px; }
   .ba > footer nav { grid-row: 2; grid-column:1/-1; justify-content: flex-start; gap: 18px; }
-  .ba > footer nav a { font-size:13px; }
+  .ba > footer nav :is(a,button) { font-size:13px; }
 }
 @media (max-width: 365px) {
   .ba-actions { gap: 8px; }

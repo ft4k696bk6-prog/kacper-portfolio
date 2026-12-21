@@ -1,4 +1,5 @@
 "use client";
+import { newSession, post, proof, type Session } from '@/lib/guided-contact';
 import { actionClass, contactPath, useProductionHost } from "./PreviewServices";
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
@@ -15,7 +16,6 @@ function attributionData() { return null }
 const BRAND = 'bernecki.dev';
 const OPEN_EVENT = 'bernecki:open-contact';
 const HASH = '#contact';
-const ENDPOINT = '/api/contact/send?guided=1';
 const SERVICES = [
  {id:'website',pl:'Potrzebuję strony lub sklepu',en:'I need a website or shop',desc:'Strona, landing page, sklep.'},
  {id:'crm',pl:'Chcę uporządkować klientów i leady',en:'I need a better CRM',desc:'CRM, sprzedaż, aplikacja dla zespołu.'},
@@ -51,28 +51,6 @@ const copy={
 };
 type OpenOptions={context?:string;source?:string};
 type Props={initialService?:string;initialMessage?:string;english?:boolean;buildCrew?:boolean;workflow?:Workflow;autoOpen?:boolean;globalTrigger?:boolean;standalone?:boolean};
-type Phase='capture'|'category'|'details';
-type Proof={nonce:string;expiresAt:number;signature:string;difficulty:number;solution:number};
-type Session={requestId:string;editToken:string;startedAt:number};
-const newSession=():Session=>({requestId:crypto.randomUUID(),editToken:Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join(''),startedAt:Date.now()});
-async function proof():Promise<Proof>{
- const r=await fetch(ENDPOINT+'&challenge=1',{cache:'no-store'});
- if(!r.ok)throw Error('challenge_unavailable');
- const v=await r.json() as Partial<Proof>;
- if(typeof v.nonce!=='string'||!/^[a-f0-9]{32}$/.test(v.nonce)||typeof v.expiresAt!=='number'||typeof v.signature!=='string'||!/^[a-f0-9]{64}$/.test(v.signature)||v.difficulty!==14)throw Error('challenge_invalid');
- const enc=new TextEncoder();
- for(let solution=0;solution<=500000;solution++){
-  const d=new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(v.nonce+':'+solution)));
-  if(d[0]===0&&(d[1]&0xfc)===0)return {...v,solution} as Proof;
- }
- throw Error('challenge_failed');
-}
-async function post(phase:Phase,session:Session,payload:Record<string,unknown>){
- const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({phase,requestId:session.requestId,editToken:session.editToken,...payload})});
- const data=await r.json().catch(()=>null);
- if(!r.ok||data?.ok!==true||data?.saved!==true)throw Error('not_saved');
- return data;
-}
 function GuidedDialog({initialService='',initialMessage='',english=false,buildCrew=false,workflow,autoOpen=false,globalTrigger=false,standalone=false}:Props){
  const t=copy[english?'en':'pl'];
  const reduced=useReducedMotion();

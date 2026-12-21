@@ -4,7 +4,7 @@ The public product pages live at [/b-ai/](https://bernecki.dev/b-ai/) and [/en/b
 
 ## What the visitor can do
 
-- Type a business question in either language, continue an earlier thread or try one of the illustrated examples. The contact links preselect B-AI in the existing quote form. Chat text is never attached to an enquiry.
+- Type a business question in either language, continue an earlier thread or try one of the illustrated examples. The B-AI logo starts a new chat and keeps saved conversations and the dashboard. Contact opens a dedicated callback form with a phone number and optional details. The form uses the shared guided contact endpoint with B-AI as the selected service. Chat text is never attached to an enquiry.
 - Rotate the mark, scatter the dots, use arrow keys to browse 52 shapes, or pause animation. The mark reacts locally to typing, signals a pending response and can take on a symbol from the answer. Only the greeting rotates languages. The language switch links to the equivalent page.
 - Open the shapes icon to draw, enter short lettering or a pictogram, or generate a new sculpture. The drawing and lettering stay in memory on this device. They are never uploaded.
 - Edit one to eight sample charts, apply a preset, drag and drop widgets and undo changes. Use the drag handle on touch screens or focus it and use arrows, Home or End. Resize using the diagonal arrow, editor or chat. Small, medium and large adapt to the available space. On narrow screens the height changes.
@@ -44,7 +44,7 @@ Run the project release gates in `AGENTS.md` and `docs/RELEASE-CHECKLIST.md`. Af
 (cd world && node --test tests/*.test.mjs)
 (cd world && node tests/bai-ui.mjs)
 (cd world && WEBKIT=1 node tests/bai-ui.mjs)
-(cd world && for feature in reactions guide ring widgets photos; do node tests/bai-$feature.mjs || exit 1; done)
+(cd world && for feature in reactions guide ring widgets photos contact; do node tests/bai-$feature.mjs || exit 1; done)
 (cd world && WEBKIT=1 node tests/bai-widgets.mjs)
 (cd world && MOTION=1 node tests/bai-reactions.mjs)
 (cd world && NOGL=1 STILL=1 node tests/integrated.mjs)
@@ -52,4 +52,4 @@ Run the project release gates in `AGENTS.md` and `docs/RELEASE-CHECKLIST.md`. Af
 
 The browser suite uses the built pages and simulated model replies by default. It takes an optional `BASE_URL`, `CHROME`, `WK_PATH` or `SHOTS` directory. When the mark or its shape order changes, start the built site and regenerate the PL/EN share images and gallery with `BASE_URL=http://localhost:3111 CHROME=/usr/bin/chromium node world/scripts/bai-share.mjs`.
 
-Check the production chat separately using fictitious business details, including a follow-up question and a compound chart edit. Confirm there is no fallback label. Verify reciprocal language links, sitemap entries, social previews and both quote form pre-selections. Use a test transport for enquiry delivery unless a real submission has been authorised.
+Check the production chat separately using fictitious business details, including a follow-up question and a compound chart edit. Confirm there is no fallback label. Verify reciprocal language links, sitemap entries, social previews and the callback dialog in both languages. Use a test transport for enquiry delivery unless a real submission has been authorised.
