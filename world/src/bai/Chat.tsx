@@ -68,6 +68,10 @@ function Answer({ en, message, goPanel, retry, session, respond }: {
   const [failed, fail] = useState(false)
   const proposal = respond && proposalOf(message.proposal)
   const choices = respond && choicesOf(message.choices)
+  // Keep the question next to the possible answers, even when the preview
+  // fills the phone screen. Copy and chat history use the full transcript.
+  const prompt = choices && message.content.match(/\n\n([^\n?？]{5,178}[?？])$/)
+  const body = prompt ? message.content.slice(0, prompt.index) : message.content
   const photos = isTopic(message.topic) && <Suspense fallback={<div className="ba-photo-loading" aria-hidden="true"/>}>
     <References topic={message.topic} en={en} articlePhoto={message.topic === message.reference ? message.articlePhoto : undefined}/>
   </Suspense>
@@ -83,13 +87,14 @@ function Answer({ en, message, goPanel, retry, session, respond }: {
     <div>
       {message.fallback && <small>{en ? 'Chat temporarily unavailable · Example answer' : 'Czat chwilowo niedostępny · Przykładowa odpowiedź'}</small>}
       {message.visual && photos}
-      <div className="ba-prose">{prose(message.content)}</div>
+      <div className="ba-prose">{prose(body)}</div>
       {!message.visual && photos}
       {isTopic(message.reference) && <a className="ba-text ba-source"
         href={'https://en.wikipedia.org/wiki/' + topics[message.reference][3]} target="_blank" rel="noopener noreferrer">
         {en ? 'Source' : 'Źródło'} · Wikipedia (EN) · {topics[message.reference][en ? 2 : 1]}<ArrowUpRight/>
       </a>}
       {proposal && <ProposalCard session={session} en={en} proposal={proposal}/>}
+      {prompt && <p className="ba-followup">{prompt[1]}</p>}
       {choices && <div className="ba-replies">{choices.map(choice =>
         <button key={choice} onClick={() => respond?.(choice)}>{choice}<ArrowUpRight/></button>)}</div>}
       <div className="ba-answer-actions">

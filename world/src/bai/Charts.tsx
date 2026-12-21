@@ -1,7 +1,7 @@
 import { useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
 import { ArrowDownRight, ArrowUpRight, BadgeDollarSign, CalendarDays, ClipboardCheck, Factory, Inbox, Layers3, MessageCircle, Package, ShoppingBag, UserRoundPlus, WalletCards } from 'lucide-react'
 import { titleOf, type Card, type Colour, type Days } from '@/lib/bai/board'
-import { chartData, format, type ChartData } from '@/lib/bai/data'
+import { chartData, format, ringBreakdown, type ChartData } from '@/lib/bai/data'
 
 // SVG patterns, the one-shot reveal mask, glow and staggered bar entrances
 // adapted from EvilCharts (Gurbinder, MIT, world/licenses/evilcharts.txt).
@@ -104,32 +104,42 @@ function Timeline({ card, data, cursor, select, en, days, today, shades, preview
   </span>
 }
 
-function Ring({ card, data, cursor, select, en, shades }: PlotProps) {
-  const selected = data.series[cursor]
+function Ring({ card, data, cursor, select, en, shades, ring }: PlotProps & { ring: ReturnType<typeof ringBreakdown> }) {
+  const selected = ring.series[cursor]
+  const currency = card.metric === 'revenue'
+  const share = (n: number) => format(n / ring.total * 100, en) + '%'
+  const centre = selected ? share(selected.total) : format(data.total, en)
+  const denominator = (en ? 'of ' : 'z ') + format(ring.total, en, currency)
+  const breakdown = ring.series.map(s => format(s.total, en, currency))
+  const caption = selected ? selected.name : ring.focused
+    ? denominator.length <= 8 ? denominator : share(data.total)
+    : currency ? 'PLN' : en ? 'Total' : 'Łącznie'
   let start = 0
-  const sectors = data.series.map((s, i) => {
-    const size = s.total / Math.max(data.total, 1) * 100
+  const sectors = ring.series.map((s, i) => {
+    const size = s.total / Math.max(ring.total, 1) * 100
     const offset = start
     start += size
-    const arc = size - Math.min(size * .25, data.series.length > 1 ? 1.08 : 0)
+    const arc = size - Math.min(size * .25, 1.08)
+    const focus = !selected && ring.focused && i === 0
     return <circle key={s.name} cx="100" cy="100" r="79" pathLength="100" fill="none"
-      stroke={shades[i]} strokeWidth={cursor === i ? 30 : 23} strokeDasharray={arc + ' ' + (100 - arc)}
-      strokeDashoffset={-offset} opacity={selected && cursor !== i ? .38 : 1}
+      stroke={shades[i]} strokeWidth={cursor === i || focus ? 30 : 23} strokeDasharray={arc + ' ' + (100 - arc)}
+      strokeDashoffset={-offset} opacity={selected ? cursor !== i ? .38 : 1 : ring.focused && !focus ? .55 : 1}
       style={{ animationDelay: .1 * i + 's' }} onPointerMove={() => select(i)} onPointerDown={() => select(i)}/>
   })
-  return <span className="ba-ring-plot" onPointerLeave={() => select(-1)}>
+  return <span className="ba-ring-plot" data-long={breakdown.some(v => v.length > 6)} onPointerLeave={() => select(-1)}>
     <span className="ba-ring">
       <svg viewBox="0 0 200 200" aria-hidden="true">
         <circle cx="100" cy="100" r="79" fill="none" stroke="#ffffff07" strokeWidth="23"/>
         <g className="ba-arcs">{sectors}</g>
         <circle cx="100" cy="100" r="60" fill="none" stroke="#ffffff3d" strokeDasharray=".8 4.43" strokeWidth="4"/>
       </svg>
-      <span role="status"><strong>{selected ? format(selected.total / data.total * 100, en) + '%' : format(data.total, en)}</strong>
-        <small>{selected ? selected.name : card.metric === 'revenue' ? 'PLN' : en ? 'Total' : 'Łącznie'}</small></span>
+      <span role="status" title={ring.focused ? format(data.total, en) + ' ' + denominator : undefined}>
+        <strong style={{ '--digits': centre.length } as CSSProperties}>{centre}</strong>
+        <small>{caption}</small></span>
     </span>
     <span className="ba-legend">
-      {data.series.map((s, i) => <span key={s.name} onPointerMove={() => select(i)} onPointerDown={() => select(i)} data-muted={!!selected && cursor !== i}>
-        <i style={{ background: shades[i] }}/>{s.name}<strong>{format(s.total, en, card.metric === 'revenue')}</strong>
+      {ring.series.map((s, i) => <span key={s.name} onPointerMove={() => select(i)} onPointerDown={() => select(i)} data-muted={!!selected && cursor !== i}>
+        <i style={{ background: shades[i] }}/>{s.name}<strong>{breakdown[i]}</strong>
       </span>)}
     </span>
   </span>
@@ -142,11 +152,11 @@ export function Chart({ en, card, days, today, edit, highlight = false, wide = f
   const shades = colours(card.colour)
   const Icon = icons[card.metric]
   const data = chartData(card, days, en)
-  const isRing = card.style === 'ring'
+  const ring = card.style === 'ring' ? ringBreakdown(card, days, en, data) : undefined
   const up = Number(data.change) >= 0
   const title = titleOf(card, en)
   const props: PlotProps = { card, en, data, days, today, cursor, select, shades }
-  const last = isRing ? data.series.length - 1 : days - 1
+  const last = ring ? ring.series.length - 1 : days - 1
   const display = format(data.total, en, card.metric === 'revenue')
   function onKey(e: KeyboardEvent) {
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
@@ -162,13 +172,13 @@ export function Chart({ en, card, days, today, edit, highlight = false, wide = f
     aria-describedby={edit ? 'ba-chart-help' : undefined}>
     {edit && <span className="ba-sr">{en ? 'Edit chart' : 'Edytuj wykres'}</span>}
     <span className="ba-chart-top"><Icon/><span>{title}</span></span>
-    {!isRing && <span className="ba-figure">
+    {!ring && <span className="ba-figure">
       <strong>{display}</strong>
       {data.change !== null && <span data-up={up} title={(en ? 'Previous period · ' : 'Poprzedni okres · ') + format(data.prior, en, card.metric === 'revenue')}>
         {up ? <ArrowUpRight/> : <ArrowDownRight/>}{format(Math.abs(data.change), en)}%
       </span>}
     </span>}
-    {isRing ? <Ring {...props}/> : <>
+    {ring ? <Ring {...props} ring={ring}/> : <>
       <Timeline {...props} preview={!edit}/>
       <span className="ba-legend">
         {data.series.map((s, i) => <span key={s.name}>
