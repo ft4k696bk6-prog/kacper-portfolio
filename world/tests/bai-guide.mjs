@@ -75,6 +75,12 @@ async function exercise(en, width, height) {
     return box.top < innerHeight * .55 && box.bottom > innerHeight * .45
   })
   await shot('saved')
+  await page.waitForFunction(() => {
+    const toast = document.querySelector('.ba-toast')?.getBoundingClientRect()
+    const command = document.querySelector('.ba-command').getBoundingClientRect()
+    return toast && toast.width && toast.left >= 0 && toast.right <= innerWidth && toast.bottom <= command.top
+      && toast.top > 0 && toast.bottom <= innerHeight
+  })
   await page.locator('.ba-toast button').first().click()
   assert.deepEqual(await board(), before)
   if (width === 1440 || width === 390) {
@@ -83,6 +89,28 @@ async function exercise(en, width, height) {
     await page.locator('#ba-command').fill(t('Powiększ wykres wiadomości', 'Enlarge the messages chart'))
     await page.locator('#ba-command').press('Enter')
     await page.waitForSelector('.ba-slot[data-card="1"][data-size="large"]')
+    assert.equal(calls.length, 1)
+    const full = { ...before, cards: [...before.cards, ...[6, 7, 8].map(id => ({ ...before.cards[0], id }))] }
+    await page.evaluate(full => localStorage.setItem('bernecki:bai:dashboard:1', JSON.stringify(full)), full)
+    await page.reload()
+    await page.waitForSelector('.ba-slot[data-card="8"]')
+    await page.locator('.ba-design').click()
+    await choice(t('Prowadzę sklep', 'I run a shop'))
+    await choice(t('Zwroty', 'Returns'))
+    const save = page.locator('.ba-proposal .ba-light')
+    assert.ok(await save.isDisabled())
+    await send(t('Dodaj do panelu', 'Add to my dashboard'))
+    assert.deepEqual(await board(), full)
+    await shot('replace')
+    await page.locator('.ba-proposal select').selectOption('8')
+    await save.click()
+    const replaced = await board()
+    assert.equal(replaced.cards.length, 8)
+    assert.deepEqual(replaced.cards.slice(0, 7), full.cards.slice(0, 7))
+    assert.equal(replaced.cards[7].metric, 'parcels')
+    assert.equal(replaced.cards[7].part, 4)
+    await page.locator('.ba-toast button').first().click()
+    assert.deepEqual(await board(), full)
     assert.equal(calls.length, 1)
   }
   await page.close()

@@ -211,6 +211,12 @@ export default function Dashboard({ session, en, goChat }: DashboardProps) {
         <span className="ba-small" role="status">{note || (session.storageError
           ? t('Ustawienia tymczasowe', 'Temporary settings') : t('Ustawienia na tym urządzeniu', 'Settings saved on this device'))}</span>
       </div>
+      {note && <div className="ba-confirmation">
+        <div className="ba-toast"><Check/><span>{note}</span>
+          {canUndo && <button onClick={undo}>{t('Cofnij', 'Undo')}</button>}
+          <button onClick={goChat}>{t('Czat', 'Chat')}<ArrowUpRight/></button>
+        </div>
+      </div>}
       <form className="ba-command" onSubmit={e => {
         e.preventDefault()
         if (!request.trim() || session.pending) return
@@ -227,10 +233,6 @@ export default function Dashboard({ session, en, goChat }: DashboardProps) {
         {request.trim() ? <button className="ba-light" disabled={session.pending} type="submit">{t('Zastosuj', 'Apply')}<CornerDownLeft/></button>
           : <button className="ba-outline" type="button" onClick={goChat}>{t('Wróć do czatu', 'Back to chat')}<ArrowUp/></button>}
       </form>
-      {note && <div className="ba-toast"><Check/>{note}
-        {canUndo && <button onClick={undo}>{t('Cofnij', 'Undo')}</button>}
-        <button onClick={goChat}>{t('Czat', 'Chat')}<ArrowUpRight/></button>
-      </div>}
       {editing && <Editor current={editing} en={en} session={session} today={today} close={() => edit(null)}/>}
     </div>
   </section>
