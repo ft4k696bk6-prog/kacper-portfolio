@@ -79,7 +79,7 @@ async function check(width, height, en) {
   assert.deepEqual(await state(),original)
   await loc('.ba-end').evaluate(x=>x.scrollIntoView({behavior:'instant'}))
   await shot('end')
-  await loc('.ba > footer nav button').click()
+  await loc('.ba > footer nav button[aria-haspopup]').click()
   await modal.locator('header button').click()
   await loc('.ba-end .ba-light').click()
   const phone=modal.locator('input[type=tel]')

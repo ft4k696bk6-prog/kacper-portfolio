@@ -44,7 +44,7 @@ Run the project release gates in `AGENTS.md` and `docs/RELEASE-CHECKLIST.md`. Af
 (cd world && node --test tests/*.test.mjs)
 (cd world && node tests/bai-ui.mjs)
 (cd world && WEBKIT=1 node tests/bai-ui.mjs)
-(cd world && for feature in reactions guide ring widgets photos contact; do node tests/bai-$feature.mjs || exit 1; done)
+(cd world && for feature in reactions guide ring widgets photos contact analytics; do node tests/bai-$feature.mjs || exit 1; done)
 (cd world && WEBKIT=1 node tests/bai-widgets.mjs)
 (cd world && MOTION=1 node tests/bai-reactions.mjs)
 (cd world && NOGL=1 STILL=1 node tests/integrated.mjs)
@@ -53,3 +53,17 @@ Run the project release gates in `AGENTS.md` and `docs/RELEASE-CHECKLIST.md`. Af
 The browser suite uses the built pages and simulated model replies by default. It takes an optional `BASE_URL`, `CHROME`, `WK_PATH` or `SHOTS` directory. When the mark or its shape order changes, start the built site and regenerate the PL/EN share images and gallery with `BASE_URL=http://localhost:3111 CHROME=/usr/bin/chromium node world/scripts/bai-share.mjs`.
 
 Check the production chat separately using fictitious business details, including a follow-up question and a compound chart edit. Confirm there is no fallback label. Verify reciprocal language links, sitemap entries, social previews and the callback dialog in both languages. Use a test transport for enquiry delivery unless a real submission has been authorised.
+
+## Project, measurement and bot controls
+
+The project shelf links to /case-studies/b-ai and /en/case-studies/b-ai. The chat and dashboard each have a separate image for each language and device under public/bai/showcase. The three original silent recordings show the Polish UI. Their summaries, the five FAQ answers, service and video metadata are shared with the HTML content. Recheck the gallery, project links, language switch and video playback using BASE_URL=http://localhost:3111 node tests/bai-showcase.mjs from world after a production build.
+
+The landing uses the portfolio GA4 tag only after an affirmative site-cookie-consent choice. The Cookies button in the footer reopens that choice. Filter GA4 Pages and screens by /b-ai/ and /en/b-ai/. The landing drops query strings from manual page views. The case study uses the normal portfolio reporting path. The offline analytics test checks the event queue and never contacts Google.
+
+- bai_try identifies a trial CTA. bai_video_start counts the first playback of a selected gallery video.
+- bai_chat_start counts the first user message in a thread. bai_message counts submissions, including locally handled commands. Neither is a billing counter.
+- bai_dashboard_view counts entry into the panel. bai_dashboard_edit marks a change to the board.
+- bai_contact_open records opening the dialog by a button. Only a confirmed number capture counts as generate_lead.
+- Report only the fixed event names and surface labels. Keep prompts, message history, phone numbers and chart content out of event parameters.
+
+Production model requests require Vercel BotID Basic verification before research or paid inference. An unsuccessful verification returns 403. The SDK runs separately from optional analytics. It can block automated smoke tests. Check a normal browser as well as a simulated rejection. The project and landing remain accessible from search results, messages and direct links. A referrer is not proof of identity. The per-instance request caps do not represent a global billing limit.

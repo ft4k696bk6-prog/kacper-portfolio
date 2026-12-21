@@ -11,7 +11,7 @@ declare global {
   }
 }
 
-export function GoogleAnalytics() {
+export function GoogleAnalytics({ privatePath = false }: { privatePath?: boolean }) {
   const measurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "G-9T1ZPCK96T";
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -20,8 +20,8 @@ export function GoogleAnalytics() {
     if (!measurementId) return;
     (window as unknown as Record<string, boolean>)[`ga-disable-${measurementId}`] = false;
 
-    const queryString = searchParams.toString();
-    const pagePath = queryString ? `${pathname}?${queryString}` : pathname;
+    const queryString = privatePath ? "" : searchParams.toString();
+    const pagePath = privatePath ? pathname.replace(/\/?$/, "/") : queryString ? `${pathname}?${queryString}` : pathname;
     let retry: ReturnType<typeof setTimeout> | undefined;
 
     function sendPageView() {
@@ -33,7 +33,7 @@ export function GoogleAnalytics() {
       if (window.localStorage.getItem("site-cookie-consent") !== "accepted") return;
       window.gtag("event", "page_view", {
         page_title: document.title,
-        page_location: window.location.href,
+        page_location: privatePath ? window.location.origin + pagePath : window.location.href,
         page_path: pagePath,
       });
     }
@@ -44,7 +44,7 @@ export function GoogleAnalytics() {
       if (retry) clearTimeout(retry);
       (window as unknown as Record<string, boolean>)[`ga-disable-${measurementId}`] = true;
     };
-  }, [measurementId, pathname, searchParams]);
+  }, [measurementId, pathname, searchParams, privatePath]);
 
   if (!measurementId) return null;
 
@@ -59,7 +59,7 @@ export function GoogleAnalytics() {
           window.dataLayer = window.dataLayer || [];
           function gtag(){window.dataLayer.push(arguments);}
           gtag('js', new Date());
-          gtag('config', '${measurementId}', { send_page_view: false });
+          gtag('config', '${measurementId}', { send_page_view: false, ${privatePath ? "page_location: location.origin + location.pathname.replace(/\\/?$/, '/'), allow_google_signals: false, allow_ad_personalization_signals: false" : ""} });
         `}
       </Script>
     </>

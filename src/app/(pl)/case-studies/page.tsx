@@ -1,3 +1,4 @@
+import { BaiProject } from "@/components/BAIShowcase";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -26,7 +27,7 @@ export default function CaseStudiesIndex() {
       "@type": "ItemList",
       itemListOrder: "https://schema.org/ItemListOrderAscending",
       numberOfItems: pl.projects.items.length + 3 + realizations.length,
-      itemListElement: [{title:cardevoPl.title,caseStudyUrl:cardevoCasePath.pl},{title:"B-AI – automatyzacja wiadomości i zadań",caseStudyUrl:"/case-studies/b-ai"},...realizations.map(p=>({title:p.title,caseStudyUrl:`/realizacje/${p.slug}`})),{title:"Re-Energy System — Meta Ads", caseStudyUrl:"/case-studies/re-energy-meta-ads"}, ...pl.projects.items].map((p, index) => ({
+      itemListElement: [{title:cardevoPl.title,caseStudyUrl:cardevoCasePath.pl},{title:"B-AI dla firm – czat i panel sterowania",caseStudyUrl:"/case-studies/b-ai"},...realizations.map(p=>({title:p.title,caseStudyUrl:`/realizacje/${p.slug}`})),{title:"Re-Energy System — Meta Ads", caseStudyUrl:"/case-studies/re-energy-meta-ads"}, ...pl.projects.items].map((p, index) => ({
         "@type": "ListItem",
         position: index + 1,
         name: p.title,
@@ -48,7 +49,7 @@ export default function CaseStudiesIndex() {
         i które rozwiązania mogą przydać się w Twojej firmie.
       </p>
       <Link href={cardevoCasePath.pl} className="surface-card mt-12 block rounded-2xl border border-white/25 bg-white/[0.04] p-7 transition hover:border-white/60 md:p-10"><p className="text-xs uppercase tracking-widest text-white/65">Produkt i wejście na rynek</p><h2 className="mt-4 text-3xl">{cardevoPl.title}</h2><p className="mt-4 max-w-3xl leading-7 text-white/75">{cardevoPl.summary}</p><span className="mt-5 inline-block text-sm underline underline-offset-4">Zobacz realizację</span></Link>
-      <Link href="/case-studies/b-ai" className="surface-card mt-12 block rounded-2xl border border-white/25 bg-white/[0.04] p-7 transition hover:border-white/60 md:p-10"><p className="text-xs uppercase tracking-widest text-white/65">Projekt własny · Automatyzacja AI</p><h2 className="mt-4 text-3xl">B-AI – wiadomości i zadania w jednym procesie</h2><p className="mt-4 max-w-3xl leading-7 text-white/75">Zobacz udokumentowany zakres projektu i dwie interaktywne symulacje: wspólną skrzynkę oraz przygotowanie i akceptację publikacji.</p><span className="mt-5 inline-block text-sm underline underline-offset-4">Case study i demo</span></Link>
+      <BaiProject en={false} />
       <Link href="/case-studies/re-energy-meta-ads" className="surface-card mt-12 block rounded-2xl border border-white/25 bg-white/[0.04] p-7 transition hover:border-white/60 md:p-10">
         <p className="text-xs uppercase tracking-[0.2em] text-white/65">Nowe case study · Meta Ads / OZE</p>
         <h2 className="mt-3 text-3xl text-white md:text-4xl">Re-Energy System — kampanie leadowe napędzające sprzedaż</h2>

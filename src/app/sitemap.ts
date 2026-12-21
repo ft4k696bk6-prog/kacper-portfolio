@@ -40,7 +40,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       Object.values(automationRoutes[kind]).map(path => ({
         url: siteUrl + path,
         changeFrequency: "monthly" as const,
-        lastModified: new Date("2026-12-09"),
+        lastModified: new Date(kind === "case" ? "2026-12-21" : "2026-12-09"),
         alternates: { languages: automationAlternates(kind) },
       }))
     ),
@@ -131,11 +131,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       alternates:{languages:{"pl-PL":siteUrl+"/reklamy-meta-ads-dla-firm",en:siteUrl+"/en/meta-ads"}} },
     { url: siteUrl + "/en/meta-ads",changeFrequency:"monthly",priority:0.9,
       alternates:{languages:{"pl-PL":siteUrl+"/reklamy-meta-ads-dla-firm",en:siteUrl+"/en/meta-ads"}} },
-    {url:siteUrl+"/",lastModified:new Date("2026-11-16"),changeFrequency:"monthly",priority:1,alternates:{languages:{"pl-PL":siteUrl+"/",en:siteUrl+"/en"}}},
-    {url:siteUrl+"/en",lastModified:new Date("2026-11-16"),changeFrequency:"monthly",priority:1,alternates:{languages:{"pl-PL":siteUrl+"/",en:siteUrl+"/en"}}},
-    {url:`${siteUrl}/case-studies`,changeFrequency:"monthly",priority:0.8,
+    {url:siteUrl+"/",lastModified:new Date("2026-12-21"),changeFrequency:"monthly",priority:1,alternates:{languages:{"pl-PL":siteUrl+"/",en:siteUrl+"/en"}}},
+    {url:siteUrl+"/en",lastModified:new Date("2026-12-21"),changeFrequency:"monthly",priority:1,alternates:{languages:{"pl-PL":siteUrl+"/",en:siteUrl+"/en"}}},
+    {url:`${siteUrl}/case-studies`,lastModified:new Date("2026-12-21"),changeFrequency:"monthly",priority:0.8,
       alternates:{languages:{"pl-PL":`${siteUrl}/case-studies`,en:`${siteUrl}/en/case-studies`}}},
-    {url:`${siteUrl}/en/case-studies`,changeFrequency:"monthly",priority:0.8,
+    {url:`${siteUrl}/en/case-studies`,lastModified:new Date("2026-12-21"),changeFrequency:"monthly",priority:0.8,
       alternates:{languages:{"pl-PL":`${siteUrl}/case-studies`,en:`${siteUrl}/en/case-studies`}}},
     ...Object.entries(englishServices).flatMap(([kind,service])=>{
       const pl=siteUrl+service.original;

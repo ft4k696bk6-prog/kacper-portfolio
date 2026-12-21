@@ -3,6 +3,10 @@ import { completionRequest, readReply, requestSchema } from './adviser'
 import { initialBoard } from './board'
 import { respond } from './respond'
 
+import { checkBotId } from 'botid/server'
+
+vi.mock('botid/server', () => ({ checkBotId: vi.fn() }))
+
 const origin = 'https://bernecki.dev'
 const board = initialBoard()
 const question = 'Prowadzę sklep z butami. Czy możesz pomóc przy zwrotach?'
@@ -31,6 +35,22 @@ afterEach(() => {
 })
 
 describe('public B-AI chat boundary', () => {
+  it('keeps automated or unverifiable production requests away from the paid model', async () => {
+    vi.stubEnv('VERCEL_ENV', 'production')
+    vi.stubEnv('NODE_ENV', 'production')
+    const call = provider()
+    vi.mocked(checkBotId)
+      .mockResolvedValueOnce({ isBot: true, isHuman: false, isVerifiedBot: false, bypassed: false })
+      .mockRejectedValueOnce(new Error('unavailable'))
+      .mockResolvedValueOnce({ isBot: false, isHuman: true, isVerifiedBot: false, bypassed: false })
+    expect((await respond(request())).status).toBe(403)
+    expect((await respond(request())).status).toBe(403)
+    expect(call).not.toHaveBeenCalled()
+    expect((await respond(request(input(), { 'x-vercel-forwarded-for': '192.0.2.29' }))).status).toBe(200)
+    expect(call).toHaveBeenCalledTimes(1)
+    expect(checkBotId).toHaveBeenCalledWith({ advancedOptions: { checkLevel: 'basic' } })
+  })
+
   it('only accepts user/assistant turns ending with a short question and a known board', () => {
     expect(requestSchema.safeParse(input()).success).toBe(true)
     for (const invalid of [

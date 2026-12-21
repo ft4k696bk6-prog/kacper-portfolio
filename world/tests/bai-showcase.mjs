@@ -1,0 +1,82 @@
+import { chromium, webkit } from 'playwright'
+import assert from 'node:assert/strict'
+const base = process.env.BASE_URL || 'http://localhost:3111'
+const browser = process.env.WEBKIT ? await webkit.launch({ executablePath: process.env.WK_PATH })
+  : await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/chromium', args:['--disable-webgl'] })
+async function exercise(width,height,en) {
+  const page = await browser.newPage({ viewport:{width,height}, hasTouch: width < 1000, isMobile:width < 700,
+    reducedMotion:process.env.MOTION ? 'no-preference' : 'reduce', locale: en?'en-GB':'pl-PL' })
+  const errors = []
+  page.on('pageerror',e=>errors.push(e.message))
+  page.setDefaultTimeout(13000)
+  await page.addInitScript(()=>localStorage.setItem('site-cookie-consent','rejected'))
+  await page.route('**/api/**',r=>r.request().method()==='POST'?r.abort():r.continue())
+  const url = base+(en?'/en':'')
+  const tag=width+(en?'-en':'-pl')
+  const loc=s=>page.locator(s)
+  async function shot(id) {
+    await page.evaluate(()=>document.fonts.ready)
+    await page.waitForTimeout(process.env.MOTION?720:160)
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1),tag+' '+id+' overflow')
+    if(process.env.SHOTS)await page.screenshot({path:process.env.SHOTS+'/'+tag+'-'+id+'.png'})
+  }
+  await page.goto(url+'/case-studies/b-ai')
+  await loc('.bcs-frame img').first().evaluate(img=>img.decode())
+  await shot('study')
+  assert.equal(await loc('h1').count(),1)
+  assert.equal(await loc('.bcs-intro .bcs-try').getAttribute('href'),(en?'/en':'')+'/b-ai/')
+  const group = loc('.bcs-toolbar div')
+  const tab=i=>group.first().locator('button').nth(i).click()
+  const device=i=>group.last().locator('button').nth(i).click()
+  await tab(1)
+  await loc('.bcs-frame img[src*="desktop-panel"]').evaluate(e=>e.decode())
+  await loc('.bcs-frame').click()
+  await loc('.bcs-zoom[open]').waitFor()
+  await page.keyboard.press('Escape')
+  await loc('.bcs-zoom[open]').waitFor({state:'detached'})
+  await device(1)
+  await loc('.bcs-frame img[src*="mobile-panel"]').evaluate(e=>e.decode())
+  await loc('.bcs-toolbar').evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}))
+  await shot('mobile')
+  await tab(0)
+  await loc('.bcs-frame img[src*="mobile-chat"]').evaluate(e=>e.decode())
+  await tab(2)
+  const video=loc('.bcs video')
+  for(const name of ['mobile','desktop','shapes']){
+    if(name==='desktop')await device(0)
+    if(name==='shapes')await loc('.bcs-caption button').click()
+    assert.ok((await video.getAttribute('src')).endsWith('/'+name+'.mp4'))
+    if(!process.env.WEBKIT && width===1440){
+      await video.evaluate(async v=>{ v.muted=true;await v.play() })
+      await page.waitForFunction(()=>document.querySelector('.bcs video').currentTime > .1)
+      await video.evaluate(v=>v.pause())
+    }
+  }
+  await loc('.bcs-intro .bcs-try').click()
+  await loc('.ba-mark canvas[data-ready]').waitFor()
+  assert.equal(page.url(),url+'/b-ai/')
+  await page.goto(url+'/case-studies')
+  await loc('.bcs-project').evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}))
+  await shot('index')
+  await loc('.bcs-project a').first().click()
+  await loc('.bcs-intro').waitFor()
+  await loc('.bcs-end a').last().click()
+  await loc('.ba-contact[open]').waitFor()
+  await page.goto(url+'/#projects')
+  const book=loc('.project-book').filter({has:loc('h3').filter({hasText:/^B-AI$/})})
+  await page.waitForFunction(()=>document.querySelector('.portfolio-home') && document.fonts.status==='loaded')
+  await page.waitForTimeout(500)
+  await book.locator('button').scrollIntoViewIfNeeded()
+  await book.locator('button').click()
+  await book.locator('img[src*="panel"]').evaluate(img=>img.decode())
+  await book.evaluate(e=>e.scrollIntoView({block:'center',inline:'center',behavior:'instant'}))
+  await shot('book')
+  assert.equal(await book.locator('a').first().getAttribute('href'),(en?'/en':'')+'/case-studies/b-ai')
+  assert.equal(await book.locator('a').last().getAttribute('href'),(en?'/en':'')+'/b-ai/')
+  assert.deepEqual(errors,[])
+  console.log('passed',tag,await page.evaluate(()=>performance.getEntriesByName('first-contentful-paint')[0]?.startTime))
+  await page.close()
+}
+try {
+  for(const [w,h] of [[1440,900],[390,844],[320,640],[768,1024],[844,390]])for(const en of [false,true])await exercise(w,h,en)
+}finally{await browser.close()}

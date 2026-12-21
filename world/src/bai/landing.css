@@ -429,3 +429,18 @@ html[data-scene=bai]:has(dialog[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .ba *, .ba *::before, .ba *::after { animation: none !important; transition-duration: 0s !important; }
 }
+
+.ba .ba-consent {
+  position:fixed; z-index:52; left:18px; bottom:max(16px, env(safe-area-inset-bottom)); width:min(340px, calc(100vw - 36px));
+  border:1px solid #ffffff27; background:linear-gradient(115deg,#171726,#101019); color:#d5d5e5;
+  border-radius:20px; box-shadow:0 12px 50px #0006; padding:16px; font-size:13px; line-height:1.55;
+}
+.ba .ba-consent a {display:inline;text-decoration:underline;color:#ccc4ff}
+.ba-consent div {display:flex;gap:8px;margin-top:12px}
+.ba .ba-consent button {flex:1;min-height:42px;border-radius:26px;border:1px solid #ffffff38;background:#ffffff09;color:#fff;font-weight:550}
+.ba .ba-consent button:hover {background:#ffffff18}
+@media(max-width:700px) {
+  .ba .ba-consent { left:10px;width:calc(100vw - 20px);padding:12px;font-size:12px;bottom:max(8px,env(safe-area-inset-bottom)) }
+  .ba-consent div {margin-top:8px}
+  .ba footer nav {flex-wrap:wrap}
+}

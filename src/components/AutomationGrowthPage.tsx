@@ -1,3 +1,5 @@
+import { BaiShowcase, TryBai } from "@/components/BAIShowcase";
+import { baiScreens, baiFilms, baiMedia } from "@/content/bai-media";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
@@ -41,7 +43,7 @@ export function automationMetadata(kind: AutomationKind, lang: AutomationLanguag
       type: isArticle ? "article" : "website",
       locale: lang === "pl" ? "pl_PL" : "en_US",
       alternateLocale: lang === "pl" ? "en_US" : "pl_PL",
-      images: ["/opengraph-image"],
+      images: [kind === "case" ? "/bai/share-" + lang + ".jpg" : "/opengraph-image"],
     },
   };
 }
@@ -60,8 +62,22 @@ export function AutomationGrowthPage({ kind, lang, demos }: { kind: AutomationKi
   const names = [en ? "Home" : "Portfolio", ...(parent ? [parent.label] : []), kind === "case" ? "B-AI" : page.h1];
   const urls = [portfolioOrigin + root, ...(parent ? [portfolioOrigin + parent.href] : []), canonical];
   const provider = { "@type": "Person", "@id": portfolioOrigin + "/#person", name: "Kacper Bernecki", url: portfolioOrigin };
+  const isBai = kind === "case";
+  const product = (en ? "/en" : "") + "/b-ai/";
+  const videos = isBai ? baiFilms(lang).map(film => ({
+    "@type": "VideoObject", "@id": canonical + "#film-" + film.id,
+    name: film.name, description: film.text, inLanguage: "pl",
+    uploadDate: "2026-12-21T00:00:00Z", duration: "PT" + film.duration + "S",
+    thumbnailUrl: portfolioOrigin + baiMedia + "pl-" + film.poster + ".jpg",
+    contentUrl: portfolioOrigin + baiMedia + film.id + ".mp4",
+  })) : [];
   const entity = kind === "case" || kind === "cost"
-    ? { "@type": "Article", "@id": canonical + "#article", headline: page.h1, description: page.desc, mainEntityOfPage: canonical, inLanguage: lang, dateModified: "2026-12-09", author: provider }
+    ? { "@type": "Article", "@id": canonical + "#article", headline: page.h1, description: page.desc, mainEntityOfPage: canonical, inLanguage: lang, dateModified: isBai ? "2026-12-21" : "2026-12-09", author: provider,
+        ...(isBai && {
+          image: baiScreens(lang).map(s => portfolioOrigin + s.src), video: videos,
+          about: { "@type": "Service", name: page.h1, url: portfolioOrigin + product, provider,
+            serviceType: en ? "Customer service automation and dashboards" : "Automatyzacja obsługi klienta i panele sterowania" }
+        }) }
     : kind === "author"
       ? { "@type": "ProfilePage", "@id": canonical + "#profile", mainEntity: provider, inLanguage: lang, url: canonical }
       : { "@type": "Service", "@id": canonical + "#service", name: page.h1, description: page.desc, url: canonical, provider, areaServed: { "@type": "Country", name: "Poland" } };
@@ -69,12 +85,14 @@ export function AutomationGrowthPage({ kind, lang, demos }: { kind: AutomationKi
     "@context": "https://schema.org",
     "@graph": [
       entity,
+      ...(isBai ? [{ "@type": "FAQPage", "@id": canonical + "#faq", inLanguage: lang,
+        mainEntity: page.faq.map(([name, text]) => ({ "@type": "Question", name, acceptedAnswer: { "@type": "Answer", text } })) }] : []),
       { "@type": "BreadcrumbList", itemListElement: names.map((name, i) => ({ "@type": "ListItem", position: i + 1, name, item: urls[i] })) },
     ],
   };
 
   return (
-    <main lang={lang} className="site-page min-h-screen bg-[var(--brand-black)] text-white">
+    <main lang={lang} className={"site-page min-h-screen bg-[var(--brand-black)] text-white" + (isBai ? " bcs-page" : "")}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\u003c") }} />
       <div className="mx-auto max-w-6xl px-5 pb-24 pt-28 sm:pt-32 md:px-8 md:pt-36">
         <nav className="flex flex-wrap gap-x-2 gap-y-1 text-sm text-white/65" aria-label={en ? "Breadcrumb" : "Ścieżka strony"}>
@@ -84,7 +102,22 @@ export function AutomationGrowthPage({ kind, lang, demos }: { kind: AutomationKi
           <span aria-current="page">{names.at(-1)}</span>
         </nav>
 
-        <header className="grid gap-8 border-b border-white/15 pb-12 pt-8 md:pb-16 md:pt-12 lg:grid-cols-[1.15fr_.85fr] lg:items-start">
+        {isBai ? <header className="bcs-intro">
+          <div>
+            <p className="bcs-by">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/bai/orbit.svg" width="34" height="34" alt=""/>
+              <Link href={automationRoutes.author[lang]}>Kacper Bernecki</Link>
+            </p>
+            <h1>{page.h1} <span>{en ? "Chat and dashboard" : "Czat i panel sterowania"}</span></h1>
+            <p>{page.intro}</p>
+            <div className="bcs-actions">
+              <TryBai en={en} place="hero"/>
+              <a href="#demo">{en ? "Explore workflows" : "Zobacz przykłady"}</a>
+            </div>
+          </div>
+          <BaiShowcase en={en}/>
+        </header> : <header className="grid gap-8 border-b border-white/15 pb-12 pt-8 md:pb-16 md:pt-12 lg:grid-cols-[1.15fr_.85fr] lg:items-start">
           <div>
             {kind !== "author" && <Link href={automationRoutes.author[lang]} className="text-sm font-medium text-white/70 underline-offset-4 hover:underline">{en ? "Kacper Automates" : "Kacper automatyzuje"}</Link>}
             <h1 className="mt-3 max-w-3xl text-4xl font-semibold leading-[1.12] tracking-tight md:text-6xl">{page.h1}</h1>
@@ -104,24 +137,17 @@ export function AutomationGrowthPage({ kind, lang, demos }: { kind: AutomationKi
               </div>
             ))}
           </section>
-        </header>
+        </header>}
 
-        {kind === "case" && (
-          <section className="border-b border-white/15 py-12 md:py-16">
-            <h2 className="text-3xl font-semibold">{en ? "B-AI implementation and test status" : "Stan wdrożenia i testów B-AI"}</h2>
-            <dl className="mt-6 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-              {caseEvidence[lang].map(([label, body]) => (
-                <div key={label} className="rounded-xl border border-white/15 p-5">
-                  <dt className="font-semibold">{label}</dt>
-                  <dd className="mt-3 text-sm leading-7 text-white/75">{body}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-        )}
-
-        {demos && <section id="demo" className="scroll-mt-24 space-y-12 border-b border-white/15 py-12 md:py-16">{demos}</section>}
-
+        {!isBai && demos && <section id="demo" className="scroll-mt-24 space-y-12 border-b border-white/15 py-12 md:py-16">{demos}</section>}
+        {isBai && <details className="bcs-films">
+          <summary>{en ? "Watch the three recordings" : "Obejrzyj trzy nagrania z B-AI"}</summary>
+          <div>{baiFilms(lang).map(film => <article key={film.id}>
+            <h2><a href={baiMedia + film.id + ".mp4"} target="_blank" rel="noopener noreferrer">{film.name} · 0:{film.duration}</a></h2>
+            <p>{film.text}</p>
+          </article>)}</div>
+          {en && <p>These silent recordings show the Polish interface.</p>}
+        </details>}
         <section id="zastosowania" className="scroll-mt-24 border-b border-white/15 py-12 md:py-16">
           <h2 className="text-3xl font-semibold">{kind === "booking" ? page.sections[0][0] : en ? "How it works in practice" : "Jak to wygląda w praktyce"}</h2>
           <div className="mt-6 grid gap-4 md:grid-cols-2">
@@ -132,7 +158,23 @@ export function AutomationGrowthPage({ kind, lang, demos }: { kind: AutomationKi
           </div>
         </section>
 
-        <section className="grid gap-7 border-b border-white/15 py-12 md:py-16 lg:grid-cols-[.65fr_1.35fr]">
+        {isBai && demos && <section id="demo" className="scroll-mt-24 space-y-12 border-b border-white/15 py-12 md:py-16">{demos}</section>}
+
+        {kind === "case" && (
+          <section className="border-b border-white/15 py-12 md:py-16">
+            <details><summary className="cursor-pointer text-2xl font-semibold">{en ? "B-AI implementation and test status" : "Stan wdrożenia i testów B-AI"}</summary>
+            <dl className="mt-6 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+              {caseEvidence[lang].map(([label, body]) => (
+                <div key={label} className="rounded-xl border border-white/15 p-5">
+                  <dt className="font-semibold">{label}</dt>
+                  <dd className="mt-3 text-sm leading-7 text-white/75">{body}</dd>
+                </div>
+              ))}
+            </dl></details>
+          </section>
+        )}
+
+        <section id="faq" className="grid gap-7 border-b border-white/15 py-12 md:py-16 lg:grid-cols-[.65fr_1.35fr]">
           <h2 className="text-3xl font-semibold">{en ? "Common questions" : "Najczęstsze pytania"}</h2>
           <div className="space-y-3">{page.faq.map(([question, answer]) => <details key={question} className="rounded-xl border border-white/15 p-5">
             <summary className="cursor-pointer font-medium">{question}</summary>
@@ -165,8 +207,11 @@ export function AutomationGrowthPage({ kind, lang, demos }: { kind: AutomationKi
           <p className="mb-6 mt-3 max-w-2xl leading-7 text-white/75">{en
             ? "Tell me where the workflow starts, what your team handles manually and which tools you use. I'll help define a first implementation."
             : "Napisz, gdzie zaczyna się proces, co zespół robi ręcznie i jakich narzędzi używa. Na tej podstawie ustalimy zakres pierwszego wdrożenia."}</p>
-          <AutomationContactLink kind={kind} lang={lang} position="footer" />
-          <p className="mt-5 text-sm text-white/65">{en ? "Kacper Bernecki · Updated 9 December 2026" : "Kacper Bernecki · Aktualizacja 9 grudnia 2026"}</p>
+          {isBai ? <div className="bcs-end">
+            <TryBai en={en} place="footer"/>
+            <Link href={product + "#contact"}>{en ? "Request a custom quote" : "Indywidualna wycena"}</Link>
+          </div> : <AutomationContactLink kind={kind} lang={lang} position="footer" />}
+          <p className="mt-5 text-sm text-white/65">{isBai ? (en ? "Kacper Bernecki · Updated 21 December 2026" : "Kacper Bernecki · Aktualizacja 21 grudnia 2026") : en ? "Kacper Bernecki · Updated 9 December 2026" : "Kacper Bernecki · Aktualizacja 9 grudnia 2026"}</p>
         </section>
       </div>
     </main>

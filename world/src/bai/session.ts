@@ -1,3 +1,4 @@
+import { baiEvent } from '@/lib/bai/analytics'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { changeBoard, initialBoard, maxCards, validBoard, type Board, type Card, type Edit } from '@/lib/bai/board'
 import { choicesOf, coach, guideFallback, introduction, proposalOf, type Proposal } from '@/lib/bai/guide'
@@ -56,11 +57,16 @@ async function ask(messages: Message[], board: Board, en: boolean, controller: A
   const timer = window.setTimeout(() => controller.abort('timeout'), 22000)
   try {
     const response = await fetch('/api/b-ai', {
-      method: 'POST', cache: 'no-store', credentials: 'omit',
+      method: 'POST', cache: 'no-store', credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ messages: turns, language: en ? 'en' : 'pl', board, ...(guide && { guide, draft }) }),
       signal: controller.signal,
     })
+    if (response.status === 403) return {
+      answer: en ? 'We could not verify this browser. Reload the page and try again, or request a callback.'
+        : 'Nie udało się zweryfikować przeglądarki. Odśwież stronę i spróbuj ponownie lub poproś o kontakt.',
+      contact: true, retry: true,
+    }
     if (response.status === 429) return {
       ...(guide && guideFallback(en, draft, question)),
       answer: en
@@ -167,6 +173,7 @@ export function useSession(en: boolean, revealPanel: (cardId?: number) => void) 
     if (JSON.stringify(next) !== JSON.stringify(previous)) {
       setUndo(list => [...list.slice(1 - undoLimit), previous])
       writeBoard(next)
+      baiEvent('bai_dashboard_edit')
     }
     announce(message || (en ? 'Dashboard updated' : 'Panel zaktualizowany'), changed)
     return true
@@ -258,6 +265,10 @@ export function useSession(en: boolean, revealPanel: (cardId?: number) => void) 
     // A command from the dashboard must not get trapped in chart design.
     const thread: Thread = (regular && current?.guide ? undefined : current) || {
       id: Date.now().toString(36), title: question.slice(0, 65), messages: [], updated: Date.now(),
+    }
+    if (!retry) {
+      if (!thread.messages.some(m => m.role === 'user')) baiEvent('bai_chat_start')
+      baiEvent('bai_message')
     }
     const before = retry ? thread.messages.slice(0, thread.messages.at(-1)?.role === 'assistant' ? -2 : -1) : thread.messages
     const draft = !regular && !retry && proposalOf(before.at(-1)?.proposal)

@@ -10,6 +10,13 @@ import Capabilities from './Capabilities'
 import { Dialog, privacyUrl } from './Dialog'
 
 import Contact from './Contact'
+import { Analytics } from './Analytics'
+import { baiEvent } from '@/lib/bai/analytics'
+import { initBotId } from 'botid/client/core'
+
+if (typeof window !== 'undefined' && location.hostname === 'bernecki.dev') {
+  initBotId({ protect: [{ path: '/api/b-ai', method: 'POST', advancedOptions: { checkLevel: 'basic' } }] })
+}
 
 const sections = ['chat', 'panel', 'examples'] as const
 type Section = typeof sections[number]
@@ -43,6 +50,10 @@ export default function App({ en }: { en: boolean }) {
       setActive(current?.id as Section || 'chat')
     }
     const hash = location.hash.slice(1) as Section
+    if (location.hash === '#contact') {
+      setQuote(true)
+      history.replaceState(history.state, '', location.pathname + location.search)
+    }
     if (sections.includes(hash)) document.getElementById(hash)?.scrollIntoView({ behavior: 'instant' })
     scroll()
     addEventListener('scroll', scroll, { passive: true })
@@ -54,7 +65,11 @@ export default function App({ en }: { en: boolean }) {
       {labels[i]}
     </button>)}
   </nav>
+  useEffect(() => {
+    if (active === 'panel') baiEvent('bai_dashboard_view')
+  }, [active])
   function openContact() {
+    baiEvent('bai_contact_open')
     setMenu(false)
     setQuote(true)
   }
@@ -100,10 +115,12 @@ export default function App({ en }: { en: boolean }) {
       <nav aria-label={en ? 'More information' : 'Dodatkowe informacje'}>
         <a href={en ? '/en/' : '/'}>bernecki.dev</a>
         <a href={privacyUrl(en)}>{en ? 'Privacy' : 'Prywatność'}</a>
+        <button onClick={() => window.dispatchEvent(new Event('portfolio-open-cookie-settings'))}>Cookies</button>
         <button onClick={openContact} aria-haspopup="dialog">{en ? 'Contact' : 'Kontakt'}</button>
       </nav>
       <button className="ba-icon" onClick={() => go('chat')} aria-label={en ? 'Back to top' : 'Wróć na górę'}><ArrowUp/></button>
     </footer>
+    <Analytics en={en}/>
     {quote && <Contact en={en} close={() => setQuote(false)}/>}
     {menu && <Dialog en={en} title="B-AI" type="ba-menu" close={() => setMenu(false)}>{nav}{contact}</Dialog>}
   </div>
