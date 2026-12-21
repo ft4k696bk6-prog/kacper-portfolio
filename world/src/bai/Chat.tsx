@@ -1,14 +1,21 @@
-import { useEffect, useRef, useState, type RefObject } from 'react'
-import { ArrowDown, ArrowUp, ArrowUpRight, Check, ChevronDown, Copy, History as HistoryIcon, LayoutGrid, MessageCircle, Package, Pause, Play, Plus, RotateCw, Shapes, ShieldCheck, SlidersHorizontal, Square, SquarePen } from 'lucide-react'
+import { lazy, Suspense, useEffect, useRef, useState, type RefObject } from 'react'
+import { ArrowDown, ArrowUp, ArrowUpRight, Check, ChevronDown, Copy, History as HistoryIcon, LayoutGrid, MessageCircle, Package, Plus, RotateCw, Shapes, ShieldCheck, SlidersHorizontal, Square, SquarePen } from 'lucide-react'
 import { examples } from '@/lib/bai/examples'
 import { layouts } from '@/lib/bai/layouts'
-import { label, metrics } from '@/lib/bai/board'
+import { label, maxCards, metrics, titleOf } from '@/lib/bai/board'
+import { choicesOf, proposalOf, type Proposal } from '@/lib/bai/guide'
+import { isTopic, topics } from '@/lib/bai/references'
 import { questionLimit } from '@/lib/bai/intent'
 import { Greeting, Sculpture } from './Light'
-import { signalFor, signalNames, signals, type Signal } from './signals'
+import { Chart } from './Charts'
+import type { Signal } from './signals'
+import { activity, poseFor, type Pose } from './poses'
 import History from './History'
+import ShapeStudio from './ShapeStudio'
 import { contactUrl, Dialog, privacyUrl } from './Dialog'
 import type { Message, Session } from './session'
+
+const References = lazy(() => import('./References'))
 
 // Render emphasis and lists as React text nodes. The chat has no HTML,
 // image or external link renderer. Links to the quote form are app-owned.
@@ -32,11 +39,38 @@ function prose(text: string) {
     : <p key={i}>{inline(rows.join('\n'))}</p>)
 }
 
-function Answer({ en, message, goPanel, retry }: {
-  en: boolean; message: Message; goPanel: () => void; retry?: () => void
+function ProposalCard({ proposal, session, en }: { proposal: Proposal; session: Session; en: boolean }) {
+  const [replace, select] = useState('')
+  const [today] = useState(() => Date.now())
+  const { cards, days } = session.board
+  const full = cards.length >= maxCards
+  const previous = full ? cards.find(c => String(c.id) === replace) : undefined
+  return <section className="ba-proposal" aria-label={en ? 'Suggested chart' : 'Proponowany wykres'}>
+    <p>{en ? 'Preview · sample data' : 'Podgląd · dane przykładowe'} · {days} {en ? 'days' : 'dni'}</p>
+    {full && <label>{en ? 'All eight slots are in use. Choose a chart to replace.' : 'Masz już osiem wykresów. Wybierz, który zastąpić.'}
+      <select value={replace} onChange={e => select(e.target.value)}>
+        <option value="">{en ? 'Select chart' : 'Wybierz wykres'}</option>
+        {cards.map((c, i) => <option key={c.id} value={c.id}>{i + 1}. {titleOf(c, en)}</option>)}
+      </select>
+    </label>}
+    <button className="ba-light" disabled={full && !previous} onClick={() => session.accept(proposal, previous)}>
+      {full ? <RotateCw/> : <Plus/>}
+      {full ? en ? 'Replace selected chart' : 'Zastąp wybrany wykres' : en ? 'Add to dashboard' : 'Dodaj do panelu'}
+    </button>
+    <Chart card={{ ...proposal, id: 0 }} en={en} days={days} today={today}/>
+  </section>
+}
+
+function Answer({ en, message, goPanel, retry, session, respond }: {
+  en: boolean; message: Message; goPanel: () => void; retry?: () => void; session: Session; respond?: (choice: string) => void
 }) {
   const [copied, copy] = useState(false)
   const [failed, fail] = useState(false)
+  const proposal = respond && proposalOf(message.proposal)
+  const choices = respond && choicesOf(message.choices)
+  const photos = isTopic(message.topic) && <Suspense fallback={<div className="ba-photo-loading" aria-hidden="true"/>}>
+    <References topic={message.topic} en={en} articlePhoto={message.topic === message.reference ? message.articlePhoto : undefined}/>
+  </Suspense>
   async function copyAnswer() {
     try {
       await navigator.clipboard.writeText(message.content.replace(/\*\*([^*\n]+)\*\*/g, '$1'))
@@ -48,7 +82,16 @@ function Answer({ en, message, goPanel, retry }: {
     <img src="/bai/orbit.svg" width="32" height="32" alt="B-AI"/>
     <div>
       {message.fallback && <small>{en ? 'Chat temporarily unavailable · Example answer' : 'Czat chwilowo niedostępny · Przykładowa odpowiedź'}</small>}
+      {message.visual && photos}
       <div className="ba-prose">{prose(message.content)}</div>
+      {!message.visual && photos}
+      {isTopic(message.reference) && <a className="ba-text ba-source"
+        href={'https://en.wikipedia.org/wiki/' + topics[message.reference][3]} target="_blank" rel="noopener noreferrer">
+        {en ? 'Source' : 'Źródło'} · Wikipedia (EN) · {topics[message.reference][en ? 2 : 1]}<ArrowUpRight/>
+      </a>}
+      {proposal && <ProposalCard session={session} en={en} proposal={proposal}/>}
+      {choices && <div className="ba-replies">{choices.map(choice =>
+        <button key={choice} onClick={() => respond?.(choice)}>{choice}<ArrowUpRight/></button>)}</div>}
       <div className="ba-answer-actions">
         {message.board && <button className="ba-text" onClick={goPanel}>{en ? 'View dashboard' : 'Zobacz panel'}<ArrowDown/></button>}
         {message.contact && <a className="ba-text" href={contactUrl(en)}>{en ? 'Discuss your project' : 'Omów wdrożenie'}<ArrowUpRight/></a>}
@@ -72,7 +115,7 @@ export default function Chat({ en, session, still, goPanel, goChat, field, toggl
   const [focused, focus] = useState(false)
   const [preview, hint] = useState<Signal>()
   const [drawer, show] = useState<'history' | 'ideas' | 'privacy' | 'shapes' | 'layouts' | null>(null)
-  const [chosen, choose] = useState<{ name: Signal }>()
+  const [chosen, choose] = useState<{ name: Pose }>()
   const gallery = en ? 'B-AI shapes' : 'Kształty B-AI'
   const privacy = en ? 'How chat data is used' : 'Co dzieje się z treścią rozmowy?'
   const feed = useRef<HTMLDivElement>(null)
@@ -81,14 +124,21 @@ export default function Chat({ en, session, still, goPanel, goChat, field, toggl
   const last = events?.at(-1)
   const active = !!events?.length
   const question = last?.role === 'assistant' ? events?.at(-2) : last
-  const reaction = signalFor(draft.trim() || question?.content || '')
-  const cue = preview || (reaction === 'alert' ? 'alert' : !draft && pending ? 'brain'
-    : reaction !== 'orbit' && reaction !== 'question' ? reaction
-    : last?.role === 'assistant' && !draft ? last.board ? 'chart' : signalFor(last.content) : reaction)
+  const waiting = pending ? activity(question?.content || '', en) : null
+  const cue = waiting?.kind || (typeof chosen?.name === 'object' ? chosen.name : undefined) || (draft.trim() ? poseFor(draft)
+    : preview || (last?.role === 'user' ? 'clock' : last?.proposal || (current?.guide && !question) ? 'chart' : poseFor(question?.content || '', last)))
   const anticipate = (name: Signal) => ({
     onPointerEnter: () => hint(name), onPointerLeave: () => hint(undefined),
     onFocus: () => hint(name), onBlur: () => hint(undefined),
   })
+  useEffect(() => {
+    if (current?.guide && current.messages.length === 1) {
+      choose(undefined)
+      type('')
+      hint(undefined)
+      if (matchMedia('(pointer:coarse)').matches) field.current?.blur()
+    }
+  }, [current?.id, current?.guide, current?.messages.length, field])
 
   useEffect(() => {
     const area = field.current
@@ -111,12 +161,14 @@ export default function Chat({ en, session, still, goPanel, goChat, field, toggl
   }, [events, pending])
   function open(id?: string) {
     show(null)
+    choose(undefined)
     type('')
     session.select(id)
     requestAnimationFrame(() => field.current?.focus({ preventScroll: true }))
   }
   function submit(question: string, retry = false) {
     if (!question.trim() || !ready || pending) return
+    choose(undefined)
     type('')
     hint(undefined)
     show(null)
@@ -128,6 +180,7 @@ export default function Chat({ en, session, still, goPanel, goChat, field, toggl
     : en ? 'Show all charts in violet for 30 days.' : 'Zmień wszystkie wykresy na fioletowe za 30 dni.'
   function guidedChange() {
     show(null)
+    if (current?.guide) session.select()
     type(example)
     requestAnimationFrame(() => {
       field.current?.focus({ preventScroll: true })
@@ -140,7 +193,7 @@ export default function Chat({ en, session, still, goPanel, goChat, field, toggl
   const next = <button type="button" className="ba-text" onClick={() => open()}><SquarePen/>{en ? 'New chat' : 'Nowa rozmowa'}</button>
   return <section className="ba-hero" data-active={active} id="chat" aria-label={en ? 'Chat with B-AI' : 'Rozmowa z B-AI'}>
     <div className="ba-center">
-      <Sculpture still={still} en={en} cue={cue} active={active} chosen={chosen}/>
+      <Sculpture still={still} en={en} cue={cue} active={active} chosen={typeof chosen?.name === 'string' ? chosen : undefined}/>
       {active ? <>
         <div className="ba-thread-head">
           <h1 className="ba-sr">{en ? 'Chat with B-AI' : 'Rozmowa z B-AI'}</h1>
@@ -149,10 +202,11 @@ export default function Chat({ en, session, still, goPanel, goChat, field, toggl
         <div className="ba-feed" ref={feed} role="log" tabIndex={0} aria-label={en ? 'Conversation' : 'Przebieg rozmowy'}>
           {events.map((message, i) => message.role === 'user'
             ? <div className="ba-question" key={i}>{message.content}</div>
-            : <Answer key={i} en={en} message={message} goPanel={goPanel}
+            : <Answer key={current?.id + '-' + i} en={en} message={message} goPanel={goPanel} session={session}
+              respond={!pending && i === events.length - 1 ? submit : undefined}
               retry={!pending && message.retry && i === events.length - 1 ? () => submit(events[i - 1]?.content || '', true) : undefined}/>)}
           {pending ? <div className="ba-thinking" role="status"><img src="/bai/orbit.svg" alt="" width="32" height="32"/>
-            <span className="ba-sr">{en ? 'Preparing a reply' : 'Przygotowuję odpowiedź'}</span><i/><i/><i/></div>
+            <span>{waiting?.label}</span><i/><i/><i/></div>
           : last?.role === 'user' && <button className="ba-text" onClick={() => submit(last.content, true)}><RotateCw/>{en ? 'Try again' : 'Spróbuj ponownie'}</button>}
         </div>
       </> : <>
@@ -162,9 +216,10 @@ export default function Chat({ en, session, still, goPanel, goChat, field, toggl
       <form className="ba-composer" onSubmit={e => { e.preventDefault(); submit(draft) }}>
         <textarea ref={field} rows={1} maxLength={questionLimit} value={draft}
           aria-label={en ? 'Message B-AI' : 'Wiadomość do B-AI'} autoComplete="off"
-          placeholder={active ? en ? 'Ask a follow-up or change the dashboard…' : 'Dopytaj lub zmień coś w panelu…'
+          placeholder={current?.guide ? en ? 'Describe your business or refine the chart…' : 'Opisz firmę lub doprecyzuj wykres…'
+            : active ? en ? 'Ask a follow-up or change the dashboard…' : 'Dopytaj lub zmień coś w panelu…'
             : en ? 'What takes up too much of your time?' : 'Co zajmuje Ci za dużo czasu?'}
-          onChange={e => type(e.target.value)} onFocus={() => focus(true)} onBlur={() => focus(false)}
+          onChange={e => { choose(undefined); type(e.target.value) }} onFocus={() => focus(true)} onBlur={() => focus(false)}
           onKeyDown={e => {
             if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && !matchMedia('(pointer:coarse)').matches) {
               e.preventDefault()
@@ -199,31 +254,24 @@ export default function Chat({ en, session, still, goPanel, goChat, field, toggl
     {drawer === 'layouts' && <Dialog en={en} title={en ? 'Customise dashboard' : 'Dopasuj panel'} close={() => show(null)} type="ba-ideas ba-layouts">
       <p className="ba-small">{en ? 'Choose a business to replace the first five charts with examples. You can undo the change.'
         : 'Wybierz branżę, żeby zastąpić pierwsze pięć wykresów przykładami. Możesz cofnąć zmianę.'}</p>
-      {layouts.map(layout => <button key={layout.title[0]} onClick={() => submit(label(layout.request, en))}>
+      {layouts.map(layout => <button key={layout.title[0]} onClick={() => { show(null); type(''); void session.askFromPage(label(layout.request, en)) }}>
         <span>{label(layout.title, en)}<small>{layout.cards.slice(0, 3).map(key => label(metrics[key].title, en)).join(' · ')}</small></span><ArrowUpRight/>
       </button>)}
       <button onClick={guidedChange}><span>{en ? 'Describe your own changes' : 'Opisz własne zmiany'}<small>{example}</small></span><SquarePen/></button>
+      <button onClick={() => { show(null); session.startGuide(); goChat() }}>
+        <span>{en ? 'Design a chart with B-AI' : 'Stwórz wykres z B-AI'}<small>{en ? 'Answer a few questions and preview your chart.' : 'Odpowiedz na kilka pytań i zobacz podgląd.'}</small></span><ArrowUpRight/>
+      </button>
     </Dialog>}
-    {drawer === 'shapes' && <Dialog en={en} title={gallery} close={() => show(null)} type="ba-library">
-      <p>{en ? 'The mark reacts as you type. Pick a shape or tap the mark to see the next one.' : 'Znak reaguje, kiedy piszesz. Wybierz kształt lub dotknij znaku, żeby zobaczyć kolejny.'}</p>
-      {toggleMotion && <button className="ba-text" onClick={toggleMotion}>
-        {still ? <Play/> : <Pause/>}
-        {still ? en ? 'Resume motion' : 'Wznów animacje' : en ? 'Pause motion' : 'Zatrzymaj animacje'}
-      </button>}
-      <div className="ba-gallery">
-        {signalNames.map((name, i) => <button key={name} onClick={() => {
-          choose({ name })
-          show(null)
-          document.getElementById('chat')?.scrollIntoView({ block: 'start', behavior: still ? 'instant' : 'smooth' })
-        }}>
-          <span aria-hidden="true" style={{ backgroundPosition: (i % 8) * 100 / 7 + '% ' + Math.floor(i / 8) * 100 / 6 + '%' }}/>
-          {signals[name][en ? 1 : 0]}
-        </button>)}
-      </div>
-    </Dialog>}
+    {drawer === 'shapes' && <ShapeStudio en={en} still={still} toggleMotion={toggleMotion} last={chosen?.name}
+      close={() => show(null)} use={name => {
+        choose({ name })
+        show(null)
+        document.getElementById('chat')?.scrollIntoView({ block: 'start', behavior: still ? 'instant' : 'smooth' })
+      }}/>}
     {drawer === 'privacy' && <Dialog en={en} title={privacy} close={() => show(null)} type="ba-data">
       <p>{en ? 'Leave out names, contact details, passwords and confidential company data. You can describe your situation with an example.' : 'Pomiń nazwiska, dane kontaktowe, hasła i poufne informacje firmowe. Swoją sytuację możesz opisać na przykładzie.'}</p>
       <p>{en ? 'This browser stores your dashboard and up to 24 chats. You can delete chats from History. To prepare a reply, the chat may send your question, up to six earlier messages and sample dashboard settings to an external service.' : 'Ta przeglądarka przechowuje układ panelu i do 24 rozmów. Rozmowy możesz usunąć w historii. W celu przygotowania odpowiedzi czat może przekazać zewnętrznej usłudze pytanie, do sześciu wcześniejszych wiadomości i ustawienia przykładowego panelu.'}</p>
+      <p>{en ? 'For research, the server can check a public Wikipedia article using only a preset topic. It keeps your chat out of that request. Photos load from this site.' : 'Podczas wyszukiwania serwer może sprawdzić artykuł w Wikipedii. Przekazuje jej wyłącznie temat z gotowej listy. Zdjęcia wczytują się z tej strony.'}</p>
       <a className="ba-outline" href={privacyUrl(en)}>{en ? 'Privacy policy' : 'Polityka prywatności'}<ArrowUpRight/></a>
     </Dialog>}
     {drawer === 'ideas' && <Dialog en={en} title={en ? 'Try a question' : 'Wybierz pytanie'} close={() => show(null)} type="ba-ideas">

@@ -1,5 +1,8 @@
 import { completionRequest, readReply, requestSchema } from './adviser'
 import { directReply, scopeReply, wantsEdit } from './intent'
+import { evidenceFor } from './research'
+import { researchRequest, topicFor } from './references'
+import { coach, guideFallback } from './guide'
 import { offlineReply } from './examples'
 
 const maxBytes = 18_000
@@ -73,13 +76,17 @@ export async function respond(request: Request) {
   const en = language === 'en'
   if (website) return json(scopeReply(en))
   const question = messages.at(-1)!.content
-  const local = directReply(question, board, en)
+  const local = input.data.guide ? coach(question, en, input.data.draft) : directReply(question, board, en)
   if (local) return json(local)
+  const fallback = () => json(input.data.guide ? guideFallback(en, input.data.draft) : offlineReply(messages, en))
   const key = process.env.OPENROUTER_API_KEY?.trim()
-  if (!key) return json(offlineReply(messages, en))
+  if (!key) return fallback()
   if (throttled(headers)) return json({ error: 'limit' }, 429)
 
   try {
+    const topic = researchRequest(question) && !wantsEdit(question)
+      ? messages.filter(m => m.role === 'user').reverse().map(m => topicFor(m.content)).find(Boolean) : undefined
+    const evidence = topic ? await evidenceFor(topic) : undefined
     const upstream = await fetch('https://openrouter.ai/api/v1/chat/completions', {
       method: 'POST', cache: 'no-store',
       signal: AbortSignal.any([request.signal, AbortSignal.timeout(18_000)]),
@@ -87,14 +94,15 @@ export async function respond(request: Request) {
         Authorization: 'Bearer ' + key, 'Content-Type': 'application/json',
         'HTTP-Referer': 'https://bernecki.dev/b-ai/', 'X-Title': 'B-AI for business',
       },
-      body: JSON.stringify(completionRequest(input.data)),
+      body: JSON.stringify(completionRequest(input.data, evidence)),
     })
     if (upstream.ok) {
       const result = await upstream.json()
       const rawAnswer = result?.choices?.[0]?.message?.content
       if (typeof rawAnswer === 'string') {
-        const reply = readReply(rawAnswer, board, en, wantsEdit(question))
-        if (reply) return json(reply)
+        const reply = readReply(rawAnswer, board, en, !input.data.guide && wantsEdit(question))
+        if (reply) return json(evidence && reply.answer !== scopeReply(en).answer
+          ? { ...reply, reference: evidence.topic, articlePhoto: evidence.articlePhoto } : reply)
       }
       console.warn('B-AI rejected the response format')
     } else {
@@ -104,5 +112,5 @@ export async function respond(request: Request) {
     // Keep diagnostics free of questions, history, account errors and raw output.
     if (!request.signal.aborted) console.warn('B-AI provider unavailable')
   }
-  return json(offlineReply(messages, en))
+  return fallback()
 }

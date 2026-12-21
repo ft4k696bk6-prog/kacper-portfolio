@@ -43,8 +43,13 @@ try {
       .ba .ba-greeting { width: 1150px; font-size: 80px; }
       .ba .ba-tagline { font-size: 32px; color: #bfbede; letter-spacing: -.03em; margin-top: 20px; }
     ` })
-    await page.locator('.ba-greeting [aria-hidden]').evaluate((node, text) => { node.textContent = text },
-      en ? 'B-AI for your business' : 'B-AI dla Twojej firmy')
+    await page.locator('.ba-greeting [aria-hidden]').evaluate(async (node, text) => {
+      const wordmark = document.createElement('img')
+      wordmark.src = '/bai/wordmark.svg'
+      wordmark.style.cssText = 'display:inline-block;width:154px;height:auto;vertical-align:-1px;margin-right:22px'
+      await wordmark.decode()
+      node.replaceChildren(wordmark, text)
+    }, en ? 'for your business' : 'dla Twojej firmy')
     await page.locator('.ba-tagline').evaluate((node, text) => { node.textContent = text },
       en ? 'Custom implementations  ·  bernecki.dev' : 'Wdrożenia na zamówienie  ·  bernecki.dev')
     await page.evaluate(() => document.fonts.ready)

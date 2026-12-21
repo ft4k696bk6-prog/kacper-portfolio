@@ -1,193 +1,263 @@
-// Use the Three.js rotation and vector modules only. The same perspective
-// projection runs on phones with WebGL disabled and in the print preview.
+// The same CPU projection runs on phones with WebGL disabled. Only points
+// are painted, including at the endpoints of a morph and in reduced motion.
 import { Euler } from 'three/src/math/Euler.js'
 import { Quaternion } from 'three/src/math/Quaternion.js'
 import { Vector3 } from 'three/src/math/Vector3.js'
-import { count, createShape, orbit, samples, type Shape } from './geometry'
+import { createShape, limit, orbit, symbolShape, type Shape } from './geometry'
+import { flow, kindOf, samePose, tintOf, type Pose } from './poses'
 import { signalNames, signals, type Signal } from './signals'
 
 const { PI, min, max, sin, cos, abs } = Math
 const clamp = (x: number) => min(1, max(0, x))
 const smooth = (x: number) => x * x * (3 - 2 * x)
 const palettes = {
-  ice: ['#548afa', '#86beff', '#d2eeff', '#76b4ff', '#397fff'],
-  lilac: ['#6852fc', '#b490ff', '#f4eaff', '#b5c6ff', '#7466ff'],
-  gold: ['#ff9447', '#ffbc73', '#fff8d5', '#ffda82', '#f89659'],
-  rose: ['#f44587', '#ff87bc', '#fff1fd', '#f99ede', '#dc5ea4'],
-  coral: ['#ff4a42', '#ff8b67', '#fff3df', '#ffa382', '#ff5344'],
-  mint: ['#06b5ca', '#42eacd', '#cbfff4', '#78eeff', '#35bed1'],
+  ice: ['#376bfd', '#538efd', '#75baff', '#a4d5ff', '#e4f6ff'],
+  lilac: ['#6748e9', '#8365fc', '#b08bff', '#d2bdff', '#faf3ff'],
+  gold: ['#ed6f2c', '#ff9b40', '#ffbd64', '#ffdb91', '#fff9e0'],
+  rose: ['#bd2b77', '#f54996', '#ff76b3', '#ffadd8', '#fff0f8'],
+  coral: ['#ed3a37', '#ff574e', '#ff8966', '#ffb28e', '#fff2db'],
+  mint: ['#108bc5', '#16bbd1', '#43e7cf', '#86ffed', '#ddfff9'],
 }
 const idle: Signal[] = ['brain', 'infinity', 'bulb', 'globe', 'heart', 'atom', 'cube', 'knot', 'dna', 'rocket']
-const spring = Float32Array.from({ length: count }, (_, i) => (Math.sin((i + 1) * 127.1) + 1) * .5)
-const starts = Float32Array.from({ length: count }, (_, i) => ((i * 331) % 71) / 71)
-const fuzz = Float32Array.from({ length: count }, (_, i) => Math.cos(i * 83.97))
+const spring = Float32Array.from({ length: limit }, (_, i) => (Math.sin((i + 1) * 127.1) + 1) * .5)
+const starts = Float32Array.from({ length: limit }, (_, i) => ((i * 331) % 71) / 71)
+const fuzz = Float32Array.from({ length: limit }, (_, i) => Math.cos(i * 83.97))
 
 export function mountProjector(canvas: HTMLCanvasElement, button: HTMLButtonElement, still: boolean,
-  initial: Signal, notify: (name: Signal) => void) {
+  notify: (name: Pose) => void, preview = false) {
   const ctx = canvas.getContext('2d')
   if (!ctx) return
   const camera = new Quaternion()
   const euler = new Euler()
   const v = new Vector3()
-  const cache = new Map<Signal, Shape>()
-  const object = (name: Signal) => {
-    const saved = cache.get(name)
-    if (saved) return saved
+  const cache = new Map<string, Shape>()
+  const put = (key: string, value: Shape) => {
     if (cache.size >= 12) cache.delete(cache.keys().next().value!)
-    const built = createShape(name)
-    cache.set(name, built)
-    return built
+    cache.set(key, value)
+    return value
   }
-  let cue = initial, current = initial
-  let shape = object(initial)
-  const previous = new Float32Array(count * 3)
-  const positions = new Float32Array(count * 3)
-  const screen = new Float32Array(count * 3)
+  let cue: Pose = 'orbit', current: Pose = 'orbit', requested: Pose = 'orbit'
+  let shape = put('orbit', createShape('orbit'))
+  const previous = new Float32Array(limit * 3)
+  const positions = new Float32Array(limit * 3)
+  const brightness = new Float32Array(limit)
+  const priorLight = new Float32Array(limit)
+  const screen = new Float32Array(limit * 3)
+  const sizes = new Float32Array(limit)
+  const layers = new Int8Array(limit)
+  const front = new Float32Array(40 * 40)
+  const offset = new Float32Array(limit * 3)
+  const velocity = new Float32Array(limit * 3)
+  let pointerX = 0, pointerY = 0, force = 0, drift = 0, delta = 0, turn = 0
   let time = 0, last = 0, frame = 0, progress = 1, visible = true
   let dx = 0, dy = 0, pitch = 0, yaw = 0, roll = 0, twist = 0, holding = false
-  let width = 0, manual = -1, index = 0, idleIndex = 0, next = 11
+  let width = 0, manual = -1, idleIndex = 0, next = 11
   let enter = false, pointer = -1, startX = 0, startY = 0, dragged = false
+  let before = 0, count = 0, changed = 0, disposed = false
 
   function paint() {
     if (!ctx || !width) return
     const radius = width * .432
-    const isOrbit = current === 'orbit'
-    const isBrain = current === 'brain'
-    const icon = !!signals[current][3]
-    if (isOrbit) orbit(shape, time)
-    const [dark, base, light, tint, end] = palettes[signals[current][2]]
-    const dt = smooth(progress)
-    const lift = sin(PI * dt)
-    const fade = smooth(clamp((progress - .55) / .45))
-    const zspin = !icon && !isBrain && !isOrbit && current !== 'infinity' && current !== 'dna'
-    const amplitude = icon ? .075 : isBrain ? .285 : .12
+    const kind = kindOf(current)
+    const ring = kind === 'orbit', brain = kind === 'brain', torch = kind === 'torch'
+    const solid = shape.surface > 0 || kind === 'heart' || kind === 'chart' || kind === 'box'
+    const icon = solid || (typeof current === 'string' ? !!signals[current][3] : kind !== 'flow')
+    const tilted = icon && !solid
+    if (ring) orbit(shape, time)
+    const colours = palettes[tintOf(current)]
+    const lift = sin(PI * smooth(progress))
+    const spin = !icon && !brain && !ring && kind !== 'infinity' && kind !== 'dna'
+    const amplitude = icon ? .13 : brain ? .34 : .17
+    const age = max(0, time - changed - .44)
+    const shake = kind === 'alert' ? .17 * sin(age * 21) * Math.exp(-age * 2.8) : 0
+    const sweep = torch ? .26 * sin(time * 2.26) : 0
+    const pulse = .5 + .5 * sin(time * 4.25)
+    const beat = kind === 'heart' ? .085 * max(0, sin(time * 5.2)) ** 4 + .045 * max(0, sin(time * 5.2 - 1.28)) ** 6 : 0
     camera.setFromEuler(euler.set(
-      pitch + .064 * sin(time * .65),
-      yaw + amplitude * sin(time * .76) + (zspin ? .38 * sin(time * .36) : 0),
-      roll + .036 * sin(time * .64) + lift * .39,
+      (tilted ? .48 * Math.tanh(pitch * 2) : pitch) + .064 * sin(time * .65) + (solid ? -.14 : 0),
+      (tilted ? .60 * Math.tanh((yaw + turn) * 1.65) : yaw + turn) + amplitude * sin(time * .76)
+        + (spin ? .38 * sin(time * .36) : solid ? .20 : 0),
+      (tilted ? .18 * Math.tanh(roll * 3) : roll * .36) + .036 * sin(time * .64) + lift * .34 + shake + sweep,
     ))
-    // Use real z for foreshortening. Preserve the subject's proportions
-    // while threading the old points into the new shape.
+    const distance = ring || brain ? 8.5 : 6.2
+    // View direction in object space. Light the rims of surfaces of
+    // revolution in the current view, even after turning them through 90°.
+    const vx = 2 * (camera.x * camera.z - camera.w * camera.y)
+    const vy = 2 * (camera.y * camera.z + camera.w * camera.x)
+    const horizontal = torch ? (vx + vy) * Math.SQRT1_2 : vx
+    const vz = 1 - 2 * (camera.x ** 2 + camera.y ** 2)
+    const damping = Math.exp(-8 * delta)
     const dest = shape.points
+    count = progress === 1 ? shape.count : max(shape.count, before)
+    if (brain) front.fill(-2)
     for (let i = 0; i < count; i++) {
       const n = i * 3
       if (progress === 1) {
         v.fromArray(dest, n)
+        brightness[i] = shape.light[i]
       } else {
+        // Match large and small clouds in either direction. Surplus particles
+        // travel to a real destination while gently appearing or disappearing.
         const f = smooth(clamp((progress - starts[i] * .18) / .82))
         const scatter = 4 * f * (1 - f) * .22
-        v.set(previous[n] + (dest[n] - previous[n]) * f + scatter * fuzz[i],
-          previous[n + 1] + (dest[n + 1] - previous[n + 1]) * f + scatter * (spring[i] - .5) * 2,
-          previous[n + 2] + (dest[n + 2] - previous[n + 2]) * f + scatter * (starts[i] - .5) * 3)
+        const src = (i % (before || 1)) * 3
+        const dst = (i % (shape.count || 1)) * 3
+        v.set(previous[src] + (dest[dst] - previous[src]) * f + scatter * fuzz[i],
+          previous[src + 1] + (dest[dst + 1] - previous[src + 1]) * f + scatter * (spring[i] - .5) * 2,
+          previous[src + 2] + (dest[dst + 2] - previous[src + 2]) * f + scatter * (starts[i] - .5) * 3)
+        brightness[i] = (i < before ? priorLight[i] * (1 - f) : 0) + (i < shape.count ? shape.light[i] * f : 0)
       }
       v.toArray(positions, n)
+      if (i < shape.surface) {
+        const x = torch ? (v.x + v.y) * Math.SQRT1_2 : v.x
+        const across = x * vz - v.z * horizontal
+        const edge = min(1, across * across / max(.0001, x * x + v.z * v.z))
+        brightness[i] += .96 * edge ** 4 * smooth(progress)
+      }
+      if (torch && i >= shape.accent) {
+        const sweep = sin(i * .15 + time * 3.8) * .018
+        v.x += sweep
+        v.y -= sweep
+        brightness[i] *= .92 + .34 * sin(time * 6.4 - (v.x - v.y) * 9)
+      } else if (kind === 'cup' && i >= shape.accent) {
+        v.x += .048 * sin(v.y * 11 + time * 3)
+        v.y -= .044 * sin(i * .145 - time * 2.4)
+      } else if (kind === 'chart' && v.y < .57) {
+        const h = .90 + .10 * cos(time * 3 + Math.round(v.x * 2) * 2.1)
+        v.y = .49 - (.49 - v.y) * h
+      } else if (kind === 'bulb') {
+        const ray = v.y < .33 && abs(v.x) > .57
+        if (ray) v.multiplyScalar(.95 + .09 * pulse)
+        brightness[i] *= (ray ? .6 : .88) + (ray ? .7 : .33) * pulse
+      } else if (kind === 'rocket') {
+        v.x += .048 * sin(time * 2.32)
+        v.y -= .048 * sin(time * 2.32)
+      } else if (kind === 'flow' || kind === 'infinity' || kind === 'sketch') {
+        v.z += .074 * sin(time * 1.83 + v.x * 4 + v.y * 3)
+      }
       v.applyQuaternion(camera)
-      const distance = isOrbit ? 8.5 : 5.2
-      const scale = distance / (distance - v.z) * radius
+      // Damped 3D springs tether each particle to its own moving target.
+      // The hit test runs in camera space, including during a morph.
+      if (drift > .001 && delta) {
+        const rx = v.x + offset[n] - pointerX, ry = v.y + offset[n + 1] - pointerY
+        const d = rx * rx + ry * ry
+        const push = force * max(0, 1 - d / (.21 + force * .47)) ** 2 * (.57 + starts[i])
+        if (push) {
+          velocity[n] += (rx * 3 + .24 * fuzz[i]) * push
+          velocity[n + 1] += (ry * 3 + .45 * (spring[i] - .5)) * push
+          velocity[n + 2] += (starts[i] - .4) * push * 2
+        }
+        for (let k = n; k < n + 3; k++) {
+          velocity[k] = (velocity[k] - offset[k] * 83 * delta) * damping
+          offset[k] += velocity[k] * delta
+        }
+        v.x += offset[n]
+        v.y += offset[n + 1]
+        v.z += offset[n + 2]
+      }
+      const scale = distance / (distance - v.z) * radius * (1 + beat)
       screen[n] = v.x * scale
       screen[n + 1] = v.y * scale
       screen[n + 2] = v.z
+      if (brain) {
+        const slot = cell(screen[n] / radius, screen[n + 1] / radius)
+        front[slot] = max(front[slot], v.z)
+      }
+    }
+    const size = max(.60, .27 + radius * (brain ? .0117 : icon ? .0108 : ring ? .0097 : .0092))
+    const density = width >= 175 ? 1 : max(.21, (width / 175) ** 1.45)
+    const thin = width < 150 && icon
+    for (let i = 0; i < count; i++) {
+      const n = i * 3
+      const x = screen[n] / radius, y = screen[n + 1] / radius, z = screen[n + 2]
+      // Retain every primary bead on small icons. Thin secondary layers and
+      // dense bodies deterministically so individual dots do not flicker.
+      let strength = brightness[i]
+      if ((!icon || solid) && (!brain || strength < .8) && strength < 1.18 && starts[i] > density) strength *= max(0, 1 - progress * 1.3)
+      if (thin && strength < .86 && starts[i] > density) strength *= 1 - progress * .89
+      if (brain) {
+        const depth = front[cell(x, y)] - z
+        strength *= 1 - progress * smooth(clamp((depth - .065) * 4.8))
+        const wave = cos(y * 4 + abs(x) * 4 - time * 3.45)
+        strength *= .99 + .40 * max(0, wave) ** 6
+      }
+      const ripple = .5 + .5 * cos(x * 3.1 - y * 4.75 - time * 2.45 + fuzz[i] * .73)
+      const intensity = strength * (.76 + .29 * ripple + .27 * z + .18 * spring[i])
+      layers[i] = intensity < .12 ? -1 : intensity < .44 ? 0 : intensity < .74 ? 1
+        : intensity < .98 ? 2 : intensity < 1.24 ? 3 : 4
+      sizes[i] = size * (.42 + .48 * min(1.38, intensity) + .21 * starts[i])
     }
     ctx.clearRect(-width / 2, -width / 2, width, width)
-    const grad = ctx.createLinearGradient(-radius, -radius * .69, radius, radius * .77)
-    grad.addColorStop(0, dark)
-    grad.addColorStop(.21, base)
-    grad.addColorStop(.42 + .17 * sin(time * .78), light)
-    grad.addColorStop(.79, tint)
-    grad.addColorStop(1, end)
-    ctx.lineJoin = 'round'
-    ctx.lineCap = 'round'
-    if (fade > 0) {
-      ctx.strokeStyle = grad
-      ctx.lineWidth = max(.72, radius * (isOrbit ? .021 : isBrain ? .006 : icon ? .014 : .0125))
-      let start = 0
+    // Five batches of unconnected circles, plus sparse soft halos.
+    for (let pass = 0; pass < 5; pass++) {
+      ctx.fillStyle = colours[pass]
+      ctx.globalAlpha = [.38, .68, .87, .96, 1][pass]
+      ctx.beginPath()
       for (let i = 0; i < count; i++) {
-        const n = i * 3
-        if (shape.breaks[i]) {
-          start = i
-          ctx.beginPath()
-          ctx.moveTo(screen[n], screen[n + 1])
-        } else ctx.lineTo(screen[n], screen[n + 1])
-        if (i === count - 1 || shape.breaks[i + 1]) {
-          const depth = screen[(start + Math.floor((i - start) / 2)) * 3 + 2]
-          const ridge = isBrain && start % (count / 2) >= 13 * samples
-          if (isBrain) ctx.lineWidth = max(.6, radius * (ridge ? .024 : .0065))
-          const lightness = isOrbit ? .695 + .128 * cos(start * .4 + time * .93)
-            : ridge ? .94 : isBrain ? .20 : icon ? .5 : .53
-          ctx.globalAlpha = fade * clamp(lightness + .31 * depth)
-          ctx.stroke()
-        }
+        if (layers[i] !== pass) continue
+        const x = screen[i * 3], y = screen[i * 3 + 1], r = sizes[i]
+        ctx.moveTo(x + r, y)
+        ctx.arc(x, y, r, 0, PI * 2)
       }
-      if (shape.edges.length) {
-        ctx.beginPath()
-        for (let e = 0; e < shape.edges.length; e += 2) {
-          const a = shape.edges[e] * 3, b = shape.edges[e + 1] * 3
-          if (screen[a + 2] < -.19) continue
-          ctx.moveTo(screen[a], screen[a + 1])
-          ctx.lineTo(screen[b], screen[b + 1])
-        }
-        ctx.lineWidth = max(.55, radius * .006)
-        ctx.globalAlpha = .57 * fade
-        ctx.stroke()
-      }
+      ctx.fill()
     }
-
-    // Batch the luminous dots by depth. The brain is a triangulated surface,
-    // the ring only has a few moving glints and all forms become particles mid-flight.
-    const dots = isOrbit ? 1 - fade : 1
-    if (dots > 0) {
-      for (let pass = 0; pass < 3; pass++) {
-        ctx.fillStyle = pass === 2 ? light : pass === 1 ? base : dark
-        ctx.globalAlpha = (.42 + pass * .21) * dots
-        ctx.beginPath()
-        for (let i = 0; i < count; i++) {
-          const n = 3 * i
-          const depth = screen[n + 2]
-          const bucket = spring[i] + depth * .58
-          if ((bucket > .89 ? 2 : bucket > .47 ? 1 : 0) !== pass) continue
-          if (isBrain && fade === 1 && i % 3 && pass < 2) continue
-          const size = max(.4, radius * (isBrain ? .009 : .0072)) * (.62 + starts[i] * .9)
-          const sx = screen[n], sy = screen[n + 1]
-          ctx.moveTo(sx + size, sy)
-          ctx.arc(sx, sy, size, 0, PI * 2)
-        }
-        ctx.fill()
-      }
+    ctx.fillStyle = colours[3]
+    ctx.globalAlpha = .15
+    ctx.beginPath()
+    for (let i = 0; i < count; i++) {
+      if (layers[i] < 4 || starts[i] < .81) continue
+      const x = screen[i * 3], y = screen[i * 3 + 1], r = sizes[i] * 2.25
+      ctx.moveTo(x + r, y)
+      ctx.arc(x, y, r, 0, PI * 2)
     }
-    ctx.fillStyle = light
-    const sparks = isOrbit ? 14 : isBrain ? 75 : 32
-    for (let i = 0; i < sparks; i++) {
-      const k = Math.floor((time * (14 + i % 7) + i * 583.6) % count)
-      const n = 3 * k
-      const x = screen[n], y = screen[n + 1]
-      const power = .5 + .5 * sin(i * 9.82 + time * 2.64)
-      const r = max(.54, radius * .011) * (.8 + .72 * power)
-      for (let j = 0; j < 3; j++) {
-        ctx.globalAlpha = power * (.96 / (1 + j * 9))
-        ctx.beginPath()
-        ctx.arc(x, y, (1 + j * 1.72) * r, 0, PI * 2)
-        ctx.fill()
-      }
-    }
+    ctx.fill()
     ctx.globalAlpha = 1
     if (!canvas.dataset.ready) canvas.dataset.ready = 'true'
   }
 
-  function display(name: Signal) {
-    if (name === current) return
+  function cell(x: number, y: number) {
+    return min(39, max(0, Math.floor(20 + y * 16))) * 40 + min(39, max(0, Math.floor(20 + x * 16)))
+  }
+
+  function install(name: Pose, built: Shape) {
+    if (disposed) return
     previous.set(positions)
+    priorLight.set(brightness)
+    before = count
     current = name
-    shape = object(name)
-    progress = still ? 1 : 0
+    shape = built
+    changed = time
+    progress = still || !count ? 1 : 0
     notify(name)
     if (still) paint()
+  }
+  function display(name: Pose) {
+    if (samePose(name, requested)) return
+    requested = name
+    if (samePose(name, current)) return
+    if (typeof name !== 'string' && name.kind === 'glyph') {
+      const cached = cache.get(name.symbol)
+      if (cached) return install(name, cached)
+      void symbolShape(name.symbol).then(built => {
+        if (!disposed && requested === name) install(name, put(name.symbol, built))
+      }).catch(() => {
+        if (!disposed && requested === name) {
+          const fallback = flow(name.symbol)
+          install(fallback, createShape(fallback))
+        }
+      })
+      return
+    }
+    const built = typeof name === 'string' ? cache.get(name) || put(name, createShape(name)) : createShape(name)
+    install(name, built)
   }
   function tick(now: number) {
     if (now - last >= 1000 / 30 - 1.5) {
       const dt = min(.065, (now - last) / 1000)
+      delta = dt
       time += dt
       last = now
-      if (!holding && time > manual) {
+      if (!holding && !preview && time > manual) {
         if (cue !== 'orbit') display(cue)
         else if (time > next) {
           if (current === 'orbit') {
@@ -204,8 +274,14 @@ export function mountProjector(canvas: HTMLCanvasElement, button: HTMLButtonElem
       pitch += (dy - pitch) * rate
       roll += (twist - roll) * rate
       if (!holding) twist *= .928
-      progress = min(1, progress + dt / .98)
+      progress = min(1, progress + dt / .66)
       paint()
+      delta = 0
+      force *= Math.exp(-9 * dt)
+      if (drift > .001) {
+        drift *= Math.exp(-4.2 * dt)
+        if (drift <= .001) { offset.fill(0); velocity.fill(0) }
+      }
     }
     frame = requestAnimationFrame(tick)
   }
@@ -225,17 +301,32 @@ export function mountProjector(canvas: HTMLCanvasElement, button: HTMLButtonElem
     ctx.setTransform(pixels / width, 0, 0, pixels / width, pixels / 2, pixels / 2)
     paint()
   })
-  function choose(name: Signal) {
+  function choose(name: Pose) {
     display(name)
-    manual = time + 8
+    manual = typeof name === 'string' ? time + 8 : Infinity
     next = manual
   }
   function step(direction: number) {
-    index = (signalNames.indexOf(current) + direction + signalNames.length) % signalNames.length
+    if (preview) {
+      turn = Math.abs(turn) >= .64 ? 0 : turn + .36 * direction
+      if (still) paint()
+      return
+    }
+    const base = typeof current === 'string' ? signalNames.indexOf(current) : 0
+    const index = (base + direction + signalNames.length) % signalNames.length
     choose(signalNames[index])
+  }
+  function scatter(e: PointerEvent, power: number) {
+    if (still || !width) return
+    const box = canvas.getBoundingClientRect()
+    pointerX = (e.clientX - box.left - width / 2) / (width * .432)
+    pointerY = (e.clientY - box.top - width / 2) / (width * .432)
+    force = min(1.7, max(force, power) + (power > .7 ? .3 : 0))
+    drift = 1
   }
   function move(e: PointerEvent) {
     if (still || !visible) return
+    if (holding || enter) scatter(e, holding ? .59 : .32)
     if (holding && e.pointerId === pointer) {
       const x = (e.clientX - startX) / width, y = (e.clientY - startY) / width
       dragged ||= abs(x) + abs(y) > .035
@@ -262,6 +353,7 @@ export function mountProjector(canvas: HTMLCanvasElement, button: HTMLButtonElem
     startY = e.clientY
     dragged = false
     holding = true
+    scatter(e, 1.04)
     pointer = e.pointerId
     button.setPointerCapture(pointer)
   }, { signal })
@@ -283,14 +375,15 @@ export function mountProjector(canvas: HTMLCanvasElement, button: HTMLButtonElem
   resume()
   return {
     choose,
-    respond(name: Signal) {
-      if (name === cue) return
+    respond(name: Pose) {
+      if (samePose(name, cue)) return
       cue = name
       manual = -1
       display(cue)
       next = time + 11
     },
     dispose() {
+      disposed = true
       events.abort()
       cancelAnimationFrame(frame)
       intersection.disconnect()

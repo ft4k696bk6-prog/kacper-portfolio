@@ -1,5 +1,5 @@
 import { useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
-import { ArrowDownRight, ArrowUpRight, BadgeDollarSign, CalendarDays, ClipboardCheck, Factory, Inbox, Layers3, MessageCircle, Package, ShoppingBag, SlidersHorizontal, UserRoundPlus, WalletCards } from 'lucide-react'
+import { ArrowDownRight, ArrowUpRight, BadgeDollarSign, CalendarDays, ClipboardCheck, Factory, Inbox, Layers3, MessageCircle, Package, ShoppingBag, UserRoundPlus, WalletCards } from 'lucide-react'
 import { titleOf, type Card, type Colour, type Days } from '@/lib/bai/board'
 import { chartData, format, type ChartData } from '@/lib/bai/data'
 
@@ -161,7 +161,7 @@ export function Chart({ en, card, days, today, edit, highlight = false, wide = f
     onKeyDown={onKey} aria-label={edit ? undefined : title + ' · ' + display}
     aria-describedby={edit ? 'ba-chart-help' : undefined}>
     {edit && <span className="ba-sr">{en ? 'Edit chart' : 'Edytuj wykres'}</span>}
-    <span className="ba-chart-top"><Icon/><span>{title}</span>{edit && <SlidersHorizontal/>}</span>
+    <span className="ba-chart-top"><Icon/><span>{title}</span></span>
     {!isRing && <span className="ba-figure">
       <strong>{display}</strong>
       {data.change !== null && <span data-up={up} title={(en ? 'Previous period · ' : 'Poprzedni okres · ') + format(data.prior, en, card.metric === 'revenue')}>

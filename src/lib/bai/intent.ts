@@ -1,11 +1,19 @@
+import type { Proposal } from './guide'
+import type { Topic } from './references'
 import { layoutRequest } from './layouts'
-import { changeBoard, maxCards, titleOf, type Board, type Colour, type Days, type Edit, type Metric, type Style } from './board'
+import { changeBoard, maxCards, titleOf, type Board, type Colour, type Days, type Edit, type Metric, type Size, type Style } from './board'
 import { chartData, format } from './data'
 
 export const questionLimit = 900
 export type Turn = { role: 'user' | 'assistant'; content: string }
 export type Reply = {
   answer: string
+  symbol?: string
+  choices?: string[]
+  proposal?: Proposal
+  reference?: Topic
+  articlePhoto?: number
+  illustration?: Topic
   edits?: Edit[]
   contact?: boolean
   showBoard?: boolean
@@ -45,15 +53,21 @@ const colourTerms: [Colour, RegExp][] = [
   ['amber', /zol(t|c)|bursztyn|pomarancz|zloty|amber|gold|orange|yellow/],
   ['cyan', /turkus|cyjan|teal|cyan/],
 ]
+const sizeTerms: [Size, RegExp][] = [
+  ['small', /\b(mal[yąae]|mniejsz[yae]|pomniejsz|zmniejsz|small(?:er)?|compact|shrink)\b/],
+  ['medium', /\b(sredni[ae]?|medium|pol szerokosci|half.width)\b/],
+  ['large', /\b(duz[yae]|wieksz[yae]|powieksz|pelna szerokosc|cala szerokosc|full.width|large[r]?|bigger|enlarge|expand)\b/],
+  ['auto', /\b(auto|automatyczn[yae]|automatic)\b/],
+]
 const chartNoun = /wykres|panel|pulpit|dashboard|widzet|widget|chart|graph|kafelek|kafelk|diagram/
-const imperative = /\b(zmien|zrob|ustaw|dodaj|ukryj|usun|pokaz|zastap|zamien|przenies|przesun|wstaw|stworz|dopasuj|uloz|przywroc|wyzeruj|przelacz|narysuj|przestaw|zmienic|zmienil|wyswietl|podmien|change|set|add|hide|remove|show|replace|move|make|use|switch|create|reset|customi[sz]e|adjust|build|turn|put|display|plot)\b/
+const imperative = /\b(zmien|pomniejsz|powieksz|zmniejsz|shrink|resize|enlarge|expand|zrob|ustaw|dodaj|ukryj|usun|pokaz|zastap|zamien|przenies|przesun|wstaw|stworz|dopasuj|uloz|przywroc|wyzeruj|przelacz|narysuj|przestaw|zmienic|zmienil|wyswietl|podmien|change|set|add|hide|remove|show|replace|move|make|use|switch|create|reset|customi[sz]e|adjust|build|turn|put|display|plot)\b/
 const noEdit = /\b(nie (zmieniaj|ruszaj|edytuj|dodawaj|usuwaj|chce|pokazuj|przestawiaj|ustawiaj|rob)|bez zmian\w*|do not|don['’]t|never|without changing|jak (zmienic|ustawic|moge|dodac|zrobic|usunac)|how (can|to|do i|would)|czy (da sie|mozna|potrafisz|moge)|is it possible|what if|if i|can i|could i|co jesli|jesli|gdyby\w*)\b/
 
 export function wantsEdit(question: string) {
   const q = plain(question)
   if (noEdit.test(q)) return false
   return (imperative.test(q) || /\b(poprosze|prosze|please|chce|i want|cofnij|undo|daj|zamienic|dodac|usunac|ustawic|pokoloruj|przemaluj|rename|reorder|unhide)\b/.test(q))
-    && (chartNoun.test(q) || styleTerms.some(([, re]) => re.test(q))
+    && (chartNoun.test(q) || sizeTerms.some(([, re]) => re.test(q)) || styleTerms.some(([, re]) => re.test(q))
       || colourTerms.some(([, re]) => re.test(q)) || /\b(7|14|30)\s*(dni|days)\b/.test(q)
       || (/\b(dodaj|przesun|przenies|add|move|rename)\b/.test(q) && subjects.some(([, re]) => re.test(q))))
 }
@@ -129,25 +143,26 @@ export function directReply(question: string, board: Board, en: boolean): Reply 
   }
   if (!wantsEdit(q) || matches.length > 1 || q.length > 145 || /\b(dla|firmy|biznesu|brand|business|company|restaurant|restauracji|oraz|then|potem|nastepnie|tytul|title|nazw\w*|rename|zamiast|zastap|replace|przenies|przesun|move|pierwsz\w*|first|last chart|jedynie|oprocz|except)\b|;/.test(q)
     || /\d/.test(q.replace(/\b(7|14|30)\s*(dni|days?)\b/g, '')) || colourTerms.filter(([, r]) => r.test(q)).length > 1
-    || styleTerms.filter(([, r]) => r.test(q)).length > 1) return
+    || sizeTerms.filter(([, r]) => r.test(q)).length > 1 || styleTerms.filter(([, r]) => r.test(q)).length > 1) return
   const style = styleTerms.find(([, re]) => re.test(q))?.[0]
   const colour = colourTerms.find(([, re]) => re.test(q))?.[0]
+  const size = sizeTerms.find(([, re]) => re.test(q))?.[0]
   const edits: Edit[] = []
   if (days) edits.push({ op: 'period', days })
   if (/przywroc|reset|wyzeruj/.test(q) && chartNoun.test(q)) {
     edits.push({ op: 'reset' })
   } else if (metric && /\b(dodaj|dodanie|wstaw|add|insert)\b/.test(q) && (chartNoun.test(q) || style || /^(dodaj|add) \w+[.!]?$/.test(q))) {
     if (board.cards.length >= maxCards) return { answer: en ? 'All eight slots are in use. Which chart should I replace?' : 'W panelu jest już osiem wykresów. Który mam zastąpić?' }
-    edits.push({ op: 'add', metric, style, colour, part })
+    edits.push({ op: 'add', metric, style, colour, size, part })
   } else if (target && /\b(usun|ukryj|remove|hide)\b/.test(q) && chartNoun.test(q) && !part) {
     if (board.cards.length === 1) return { answer: en ? 'Let’s keep one chart. What should it show?' : 'Zostawmy jeden wykres. Co ma pokazywać?' }
     edits.push({ op: 'remove', id: target.id })
-  } else if (target && (style || colour || (part && chartNoun.test(q)))) {
+  } else if (target && (style || colour || size || (part && chartNoun.test(q)))) {
     const all = /\b(wszystk\w*|all|both|everything)\b/.test(q)
-    edits.push({ op: 'update', id: target.id, style, colour, part: part || (all ? 0 : undefined) })
-  } else if (!metric && (style || colour) && /\b(wszystk\w*|all|every)\b/.test(q)) {
-    for (const card of board.cards) edits.push({ op: 'update', id: card.id, style, colour })
-  } else if (!days || metric || colour || style || !/panel|dashboard|wykres|zakres|okres|range|period|chart|^(ustaw|pokaz|set|show) (?:ostatnie |last )?(7|14|30)\s*(dni|days)/.test(q)) return
+    edits.push({ op: 'update', id: target.id, style, colour, size, part: part || (all ? 0 : undefined) })
+  } else if (!metric && (style || colour || size) && /\b(wszystk\w*|all|every)\b/.test(q)) {
+    for (const card of board.cards) edits.push({ op: 'update', id: card.id, style, colour, size })
+  } else if (!days || metric || colour || style || size || !/panel|dashboard|wykres|zakres|okres|range|period|chart|^(ustaw|pokaz|set|show) (?:ostatnie |last )?(7|14|30)\s*(dni|days)/.test(q)) return
 
   const result = changeBoard(board, edits)
   if (!result) return
@@ -187,7 +202,7 @@ export function followUp(question: string, board: Board, en: boolean, last?: str
     .replace(/^(?:na |jako |w kolorze |to |to the |as |as a )/, '')
     .replace(/^(?:the |a )/, '')
     .replace(/,? (?:prosze|please)$/, '')
-  // Only short, unambiguous colour, type or position requests are local.
+  // Only short, unambiguous colour, type, size or position requests are local.
   // Additional words (including negations) leave the command unhandled.
   const id = target.id
   let edit: Edit
@@ -198,14 +213,16 @@ export function followUp(question: string, board: Board, en: boolean, last?: str
       && colourTerms.find(([, re]) => re.test(short))?.[0]
     const style = /^(?:wykres )?(?:slupki|slupkowy|kolumnowy|linie|linia|liniowy|kolowy|pierscien|obszarowy|bars?|area|line|ring|donut|pie)(?: chart)?$/.test(short)
       && styleTerms.find(([, re]) => re.test(short))?.[0]
-    if (!colour && !style) return
-    edit = { op: 'update', id, colour: colour || undefined, style: style || undefined }
+    const size = /^(maly|mniejszy|duzy|wiekszy|sredni|auto|small|smaller|large|larger|bigger|medium|full width|cala szerokosc|pelna szerokosc)$/.test(short)
+      && sizeTerms.find(([, re]) => re.test(short))?.[0]
+    if (!colour && !style && !size) return
+    edit = { op: 'update', id, colour: colour || undefined, style: style || undefined, size: size || undefined }
   }
   const title = titleOf(target, en)
   const answer = edit.op === 'move'
     ? en ? 'Moved “' + title + '” to position ' + (edit.index + 1) + '.' : 'Wykres „' + title + '” jest teraz na pozycji ' + (edit.index + 1) + '.'
-    : en ? 'I changed the ' + (edit.colour ? 'colour' : 'style') + ' of “' + title + '”.'
-      : 'Zmieniłem ' + (edit.colour ? 'kolor' : 'rodzaj') + ' wykresu „' + title + '”.'
+    : en ? 'I changed the ' + (edit.size ? 'size' : edit.colour ? 'colour' : 'style') + ' of “' + title + '”.'
+      : 'Zmieniłem ' + (edit.size ? 'rozmiar' : edit.colour ? 'kolor' : 'rodzaj') + ' wykresu „' + title + '”.'
   return { answer, edits: [edit], showBoard: true }
 }
 

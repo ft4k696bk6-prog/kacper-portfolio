@@ -23,7 +23,11 @@ export default function App({ en }: { en: boolean }) {
     document.getElementById(id)?.scrollIntoView({ block: 'start', behavior: still ? 'instant' : 'smooth' })
   }, [still])
   const goPanel = useCallback(() => go('panel'), [go])
-  const session = useSession(en, goPanel)
+  const session = useSession(en, cardId => {
+    const tile = cardId && document.querySelector<HTMLElement>('.ba-slot[data-card="' + cardId + '"]')
+    if (tile) tile.scrollIntoView({ block: 'center', behavior: still ? 'instant' : 'smooth' })
+    else goPanel()
+  })
   const goChat = () => {
     go('chat')
     field.current?.focus({ preventScroll: true })
@@ -49,7 +53,7 @@ export default function App({ en }: { en: boolean }) {
   const contact = <a className="ba-light" href={contactUrl(en)}><span>{en ? 'Discuss your project' : 'Omów wdrożenie'}</span>
     <span>{en ? 'Contact' : 'Kontakt'}</span><ArrowUpRight/></a>
   const brand = <a className="ba-brand" href={en ? '/en/' : '/'} aria-label={en ? 'B-AI · Kacper Bernecki home' : 'B-AI · Strona Kacpra Berneckiego'}>
-    <img width="34" height="34" src="/bai/orbit.svg" alt=""/>B-AI
+    <img width="34" height="34" src="/bai/orbit.svg" alt=""/><span>B-AI</span>
   </a>
   return <div className="ba" data-still={still} data-section={active}>
     <header className="ba-header" data-lower={active !== 'chat' || !!session.current}>
@@ -67,7 +71,7 @@ export default function App({ en }: { en: boolean }) {
       <Chat en={en} session={session} still={still} goPanel={goPanel} goChat={goChat} field={field}
         toggleMotion={reduced ? undefined : () => pause(value => !value)}/>
       <Dashboard en={en} session={session} goChat={goChat}/>
-      <Capabilities en={en} ask={question => { goChat(); void session.send(question) }} pending={session.pending}/>
+      <Capabilities en={en} ask={question => { goChat(); void session.askFromPage(question) }} pending={session.pending}/>
       <section className="ba-end">
         <img src="/bai/orbit.svg" width="68" height="68" loading="lazy" alt=""/>
         <h2>{en ? 'B-AI, built around your business.' : 'B-AI na zamówienie.'}</h2>
