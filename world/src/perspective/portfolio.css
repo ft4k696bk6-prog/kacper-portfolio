@@ -23,7 +23,6 @@ a:focus-visible,button:focus-visible,summary:focus-visible {outline:2px solid #f
 .portfolio-footer span {margin-right:auto}
 .portfolio-footer a:hover {color:white;text-decoration:underline}
 
-html[data-home-intro=armed] [data-build] {opacity:0}
 .copy-line {display:grid;grid-template-columns:minmax(0,1fr)}
 .copy-line::before,.copy-line > span {grid-area:1 / 1}
 .copy-line::before {content:attr(data-other);visibility:hidden;pointer-events:none;user-select:none}

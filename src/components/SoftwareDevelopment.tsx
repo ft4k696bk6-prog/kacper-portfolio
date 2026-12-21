@@ -1,4 +1,5 @@
 import { resourcePath } from "@/content/decision-resources";
+import { projectPreview } from "@/lib/project-preview";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { directoryPath, pair, softwareLabels, softwarePath } from "@/content/service-routes";
@@ -95,7 +96,7 @@ export function SoftwareDevelopment({ en }: { en: boolean }) {
         <div className="sw-compare sw-projects">{examples.map(([name, slug, photo, question, text]) =>
           <article key={name}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={"/images/projects/" + photo + ".jpg"} alt="" width="580" height="326" loading="lazy"/>
+            <img {...projectPreview("/images/projects/" + photo + ".jpg", "comparison")} alt="" width="580" height="326" loading="lazy"/>
             <h3>{question}</h3><p>{text}</p>
             <Link href={t("", "/en") + "/case-studies/" + slug}>{name} · {t("Opis projektu", "Case study")}</Link>
           </article>)}</div>

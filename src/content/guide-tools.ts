@@ -33,7 +33,7 @@ export const guideTools: readonly Tool[] = [
   {
     paths: briefPaths.website,
     labels: ["Pobierz brief strony lub sklepu", "Download a website project brief"],
-    guides: ["landing-page-czy-strona-firmowa-do-reklam", "strona-internetowa-czy-facebook-fanpage-dla-firmy", "sklep-internetowy-od-czego-zaczac"],
+    guides: ["ile-kosztuje-strona-internetowa", "landing-page-czy-strona-firmowa-do-reklam", "strona-internetowa-czy-facebook-fanpage-dla-firmy", "sklep-internetowy-od-czego-zaczac"],
   },
   {
     paths: catalog("kalkulator-oszczednosci-automatyzacji"),

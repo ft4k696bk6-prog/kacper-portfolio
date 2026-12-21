@@ -19,6 +19,7 @@ type BuyerGuide = {
   title: Pair;
   summary: Pair;
   tip: Pair;
+  useArticleService?: boolean;
 };
 
 // A deliberately small set of articles with a concrete decision, a worked example
@@ -163,6 +164,21 @@ export const buyerGuides: readonly BuyerGuide[] = [
       "Wybierz z kampanii hasła, które przyniosły rozmowy handlowe. Dla każdego sprawdź, czy Twoja strona odpowiada na pytania o koszt, zakres i czas realizacji.",
       "Pick search terms that led to sales calls. For each one, check whether your website answers the buyer’s questions about cost, scope and delivery time."
     ]
+  },
+  {
+    slug: "ile-kosztuje-strona-internetowa",
+    useArticleService: true,
+    related: ["provider", "landing-page", "opieka-nad-strona"],
+    example: "starcars",
+    title: ["Ile kosztuje strona internetowa? Kalkulator na pierwszy rok", "Website costs in Poland | First-year budget calculator"],
+    summary: [
+      "Landing page od 1 900 zł netto, strona firmowa od 3 900 zł netto. Oblicz budżet na pierwszy rok z domeną, hostingiem i bieżącą obsługą.",
+      "Landing pages start at PLN 1,900 and business websites at PLN 3,900 before VAT. Calculate your first year including hosting, domain and support."
+    ],
+    tip: [
+      "Przyjmijmy, że za domenę i hosting płacisz 450 zł rocznie, a za drobne zmiany 100 zł miesięcznie. Przy koszcie startu 3 900 zł pierwszy rok wyniesie 5 550 zł netto. Wpisz kwoty ze swojej oferty.",
+      "Suppose the domain and hosting cost PLN 450 a year and small updates cost PLN 100 a month. With a build price of PLN 3,900, your first year comes to PLN 5,550 before VAT. Try the figures from your quote."
+    ],
   },
   {
     slug: "landing-page-czy-strona-firmowa-do-reklam",

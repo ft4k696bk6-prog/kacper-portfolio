@@ -1,4 +1,5 @@
 import { baiEvent } from '@/lib/bai/analytics'
+import { projectPreview } from '@/lib/project-preview'
 import { projectLinks } from '../engineering/bridge'
 import { experiencePath } from '../routes'
 import { useEffect, useRef, useState } from 'react'
@@ -194,7 +195,9 @@ export default function Projects({ engineering, en }: { engineering: boolean; en
                 </button>
                 <div className="project-book-preview" aria-hidden="true">
                   {selected && (p.image ? (
-                    <img src={p.image === 'b-ai' ? '/bai/showcase/' + (en ? 'en' : 'pl') + '-desktop-panel.jpg' : '/images/projects/' + p.image + '.jpg'} alt="" loading="lazy" decoding="async" draggable={false} />
+                    <img {...projectPreview(p.image === 'b-ai'
+                      ? '/bai/showcase/' + (en ? 'en' : 'pl') + '-desktop-panel.jpg'
+                      : '/images/projects/' + p.image + '.jpg', 'book')} alt="" loading="lazy" decoding="async" draggable={false} />
                   ) : (
                     <div className="editorial-cover">
                       <span>{t(categories[p.category])}</span>

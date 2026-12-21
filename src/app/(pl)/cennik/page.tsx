@@ -59,7 +59,7 @@ export default function PricingPage() {
         <h2 className="text-3xl">Co warto przeczytać przed wyceną?</h2>
         <div className="mt-5 flex flex-col gap-4">
           <Link href="/poradniki/crm-na-zamowienie-czy-gotowy" className="underline underline-offset-4">CRM na zamówienie czy gotowy system?</Link>
-          <Link href="/poradniki/ile-kosztuje-strona-internetowa" className="underline underline-offset-4">Co wpływa na cenę strony internetowej?</Link>
+          <Link href="/poradniki/ile-kosztuje-strona-internetowa" className="underline underline-offset-4">Ile kosztuje strona? Policz budżet na dwa lata</Link>
           <Link href="/poradniki/reklamy-samodzielnie-czy-agencja" className="underline underline-offset-4">Reklamy samodzielnie czy zlecić specjaliście?</Link>
         </div>
       </section>

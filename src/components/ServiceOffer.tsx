@@ -1,6 +1,7 @@
 import { resourcePath } from "@/content/decision-resources";
 import { ExampleQuote } from "./ExampleQuote";
 import { BuyerGuideLinks } from "./BuyerGuideLinks";
+import { projectPreview } from "@/lib/project-preview";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { commercialServiceDetails } from "@/content/commercial-services";
@@ -138,7 +139,7 @@ export function ServiceOffer({ serviceKey: key, en }: { serviceKey: ServiceKey; 
             {i === 0 && photo &&
               // The adjacent caption describes the linked project.
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={photo} alt="" width="720" height="405" loading="lazy"/>}
+              <img {...projectPreview(photo, "example")} alt="" width="720" height="405" loading="lazy"/>}
             <span>{example.label[index]}</span>
           </Link>)}
         </div>

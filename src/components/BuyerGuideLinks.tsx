@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { WebsiteBudget } from "./WebsiteBudget";
 import { practicalTool } from "@/content/guide-tools";
 import { guideEnquiryPath } from "@/content/guide-services";
 import { buyerGuide, buyerGuides, examples, guidePath } from "@/content/buyer-guides";
@@ -15,15 +16,19 @@ export function GuideDecision({ slug, en }: GuideProps) {
   if (!guide) return action && <p className="mt-4">{action}</p>;
   const { example, tip } = guide;
   const label = examples[example][en ? 1 : 0];
-  return <aside className="mt-7 border-l-2 border-current pl-5" data-guide-example="">
-    <h2 className="text-xl">{en ? "A practical check" : "Jak to sprawdzić w swojej firmie?"}</h2>
-    <p className="mt-3 leading-7 text-white/85">{tip[en ? 1 : 0]}</p>
-    <div className="mt-3 flex flex-wrap gap-x-6 text-sm">
-      {action}
-      <Link className="py-3 underline underline-offset-4" href={(en ? "/en" : "") + "/case-studies/" + example}>{label}</Link>
-      <Link className="py-3 underline underline-offset-4" href={en ? "/en/pricing" : "/cennik"}>{en ? "Service prices" : "Cennik usług"}</Link>
-    </div>
-  </aside>;
+  const budget = slug === "ile-kosztuje-strona-internetowa";
+  return <>
+    {budget && <WebsiteBudget en={en} tip={tip[en ? 1 : 0]} />}
+    <aside className="mt-7 border-l-2 border-current pl-5" data-guide-example="">
+      <h2 className="text-xl">{budget ? (en ? "Prepare your brief" : "Przygotuj się do wyceny") : en ? "A practical check" : "Jak to sprawdzić w swojej firmie?"}</h2>
+      {!budget && <p className="mt-3 leading-7 text-white/85">{tip[en ? 1 : 0]}</p>}
+      <div className="mt-3 flex flex-wrap gap-x-6 text-sm">
+        {action}
+        <Link className="py-3 underline underline-offset-4" href={(en ? "/en" : "") + "/case-studies/" + example}>{label}</Link>
+        <Link className="py-3 underline underline-offset-4" href={en ? "/en/pricing" : "/cennik"}>{en ? "Service prices" : "Cennik usług"}</Link>
+      </div>
+    </aside>
+  </>;
 }
 
 const specialistNames: Record<Specialty, string> = {
@@ -34,7 +39,8 @@ const specialistNames: Record<Specialty, string> = {
 
 export function GuideActions({ en, slug, service, serviceLabel }: GuideProps & { service: string; serviceLabel: string }) {
   // Link a buying decision to its specific service. Other articles use their editorial category.
-  const key = buyerGuide(slug)?.related[0];
+  const guide = buyerGuide(slug);
+  const key = guide?.useArticleService ? undefined : guide?.related[0];
   const specific = key && isServiceKey(key);
   const scope = !key ? service : specific ? servicePath(key, en) : specialistPath(key, en);
   const name = !key ? serviceLabel : specific
