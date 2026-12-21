@@ -96,7 +96,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: new Date("2026-12-21"),
       alternates: { languages: pair(path(false), path(true)) },
     }))),
-    ...serviceCities.map(city => ({ url: `${siteUrl}/uslugi/${city.slug}`, changeFrequency: "monthly" as const, priority: 0.7 })),
+    ...serviceCities.flatMap(city => {
+      const languages = {
+        "pl-PL": `${siteUrl}/uslugi/${city.slug}`,
+        en: siteUrl + "/en/services/poland/" + city.slug,
+      };
+      return Object.values(languages).map(url => ({
+        url, lastModified: new Date("2026-12-21"), alternates: { languages },
+      }));
+    }),
     // Keep the focused city hubs indexable; city-by-service variants remain available but are noindex.
     // National, substantial commercial landing pages stay in the sitemap.
     ...commercialServiceSlugs.map(slug => ({
