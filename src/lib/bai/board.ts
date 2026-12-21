@@ -3,6 +3,8 @@
 export const styles = ['area', 'bars', 'ring', 'line'] as const
 export const colours = ['violet', 'blue', 'mint', 'amber', 'rose', 'cyan'] as const
 export const periods = [7, 14, 30] as const
+export const sizes = ['auto', 'small', 'medium', 'large'] as const
+export type Size = typeof sizes[number]
 export const maxCards = 8
 export const maxName = 40
 export type Style = typeof styles[number]
@@ -74,6 +76,7 @@ export type Card = {
   colour: Colour
   // Zero means the full breakdown. Other numbers are 1-based series.
   part: number
+  size?: Size
   name?: string
   total?: number
 }
@@ -98,6 +101,7 @@ export function validBoard(raw: unknown): raw is Board {
     && board.cards.length >= 1 && board.cards.length <= maxCards
     && board.cards.every(c => c && Number.isSafeInteger(c.id) && c.id > 0 && c.id < 1e9
       && metricKeys.includes(c.metric) && styles.includes(c.style) && colours.includes(c.colour)
+      && (c.size === undefined || sizes.includes(c.size))
       && Number.isInteger(c.part) && c.part >= 0 && c.part <= metrics[c.metric].parts.length
       && (c.name === undefined || (typeof c.name === 'string' && c.name.trim().length > 0 && c.name.length <= maxName))
       && (c.total === undefined || (Number.isSafeInteger(c.total) && c.total >= 1 && c.total <= 9999999)))
@@ -109,8 +113,8 @@ export type Edit =
   | { op: 'reset' }
   | { op: 'remove'; id: number }
   | { op: 'move'; id: number; index: number }
-  | { op: 'add'; metric: Metric; style?: Style; colour?: Colour; part?: number; name?: string; total?: number }
-  | { op: 'update'; id: number; metric?: Metric; style?: Style; colour?: Colour; part?: number; name?: string; total?: number }
+  | { op: 'add'; metric: Metric; style?: Style; colour?: Colour; size?: Size; part?: number; name?: string; total?: number }
+  | { op: 'update'; id: number; metric?: Metric; style?: Style; colour?: Colour; size?: Size; part?: number; name?: string; total?: number }
 
 // A batch is atomic so an old or impossible request cannot half-apply.
 export function changeBoard(original: Board, edits: Edit[]): Board | null {
@@ -129,10 +133,12 @@ export function changeBoard(original: Board, edits: Edit[]): Board | null {
         ? newCard(edit.metric, Math.max(0, ...board.cards.map(c => c.id)) + 1)
         : board.cards[index]
       const next = edit.metric && edit.metric !== current.metric
-        ? { ...newCard(edit.metric, current.id), style: current.style, colour: current.colour }
+        ? { ...newCard(edit.metric, current.id), style: current.style, colour: current.colour, size: current.size }
         : { ...current }
       if (edit.style) next.style = edit.style
       if (edit.colour) next.colour = edit.colour
+      if (edit.size === 'auto') delete next.size
+      else if (edit.size) next.size = edit.size
       if (edit.part !== undefined && edit.part !== next.part) {
         next.part = edit.part
         next.total = undefined

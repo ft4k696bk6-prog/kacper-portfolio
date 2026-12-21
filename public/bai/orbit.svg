@@ -1,35 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-110 -110 220 220" fill="none">
-<defs><ellipse id="thread" cx="21" cy="0" rx="79" ry="50" stroke-width="3.9"/></defs>
-<use href="#thread" transform="rotate(0) scale(1 1.042)" stroke="#a4d5ff" opacity=".78"/>
-<use href="#thread" transform="rotate(11.25) scale(1 1.090)" stroke="#b3dcff" opacity=".78"/>
-<use href="#thread" transform="rotate(22.5) scale(1 1.108)" stroke="#7ebdff" opacity=".78"/>
-<use href="#thread" transform="rotate(33.75) scale(1 1.089)" stroke="#85afff" opacity=".78"/>
-<use href="#thread" transform="rotate(45) scale(1 1.041)" stroke="#a4d5ff" opacity=".78"/>
-<use href="#thread" transform="rotate(56.25) scale(1 0.978)" stroke="#b3dcff" opacity=".78"/>
-<use href="#thread" transform="rotate(67.5) scale(1 0.923)" stroke="#7ebdff" opacity=".78"/>
-<use href="#thread" transform="rotate(78.75) scale(1 0.894)" stroke="#85afff" opacity=".78"/>
-<use href="#thread" transform="rotate(90) scale(1 0.901)" stroke="#a4d5ff" opacity=".78"/>
-<use href="#thread" transform="rotate(101.25) scale(1 0.941)" stroke="#b3dcff" opacity=".78"/>
-<use href="#thread" transform="rotate(112.5) scale(1 1.001)" stroke="#7ebdff" opacity=".78"/>
-<use href="#thread" transform="rotate(123.75) scale(1 1.061)" stroke="#85afff" opacity=".78"/>
-<use href="#thread" transform="rotate(135) scale(1 1.100)" stroke="#a4d5ff" opacity=".78"/>
-<use href="#thread" transform="rotate(146.25) scale(1 1.106)" stroke="#b3dcff" opacity=".78"/>
-<use href="#thread" transform="rotate(157.5) scale(1 1.076)" stroke="#7ebdff" opacity=".78"/>
-<use href="#thread" transform="rotate(168.75) scale(1 1.020)" stroke="#85afff" opacity=".78"/>
-<use href="#thread" transform="rotate(180) scale(1 0.958)" stroke="#a4d5ff" opacity=".78"/>
-<use href="#thread" transform="rotate(191.25) scale(1 0.910)" stroke="#b3dcff" opacity=".78"/>
-<use href="#thread" transform="rotate(202.5) scale(1 0.892)" stroke="#7ebdff" opacity=".78"/>
-<use href="#thread" transform="rotate(213.75) scale(1 0.911)" stroke="#85afff" opacity=".78"/>
-<use href="#thread" transform="rotate(225) scale(1 0.959)" stroke="#a4d5ff" opacity=".78"/>
-<use href="#thread" transform="rotate(236.25) scale(1 1.022)" stroke="#b3dcff" opacity=".78"/>
-<use href="#thread" transform="rotate(247.5) scale(1 1.077)" stroke="#7ebdff" opacity=".78"/>
-<use href="#thread" transform="rotate(258.75) scale(1 1.106)" stroke="#85afff" opacity=".78"/>
-<use href="#thread" transform="rotate(270) scale(1 1.099)" stroke="#a4d5ff" opacity=".78"/>
-<use href="#thread" transform="rotate(281.25) scale(1 1.059)" stroke="#b3dcff" opacity=".78"/>
-<use href="#thread" transform="rotate(292.5) scale(1 0.999)" stroke="#7ebdff" opacity=".78"/>
-<use href="#thread" transform="rotate(303.75) scale(1 0.939)" stroke="#85afff" opacity=".78"/>
-<use href="#thread" transform="rotate(315) scale(1 0.900)" stroke="#a4d5ff" opacity=".78"/>
-<use href="#thread" transform="rotate(326.25) scale(1 0.894)" stroke="#b3dcff" opacity=".78"/>
-<use href="#thread" transform="rotate(337.5) scale(1 0.924)" stroke="#7ebdff" opacity=".78"/>
-<use href="#thread" transform="rotate(348.75) scale(1 0.980)" stroke="#85afff" opacity=".78"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-110 -110 220 220">
+<defs><g id="beads">
+<circle cx="99.8" cy="3.3" r="6.8"/>
+<circle cx="91.8" cy="22.2" r="6.3"/>
+<circle cx="73" cy="37.6" r="5.7"/>
+<circle cx="46.3" cy="47.4" r="5.1"/>
+<circle cx="15.7" cy="49.9" r="4.6"/>
+<circle cx="-14" cy="44.8" r="4.3"/>
+<circle cx="-38.5" cy="32.9" r="4.2"/>
+<circle cx="-53.8" cy="16" r="4.4"/>
+<circle cx="-57.8" cy="-3.3" r="4.8"/>
+<circle cx="-49.8" cy="-22.2" r="5.3"/>
+<circle cx="-31" cy="-37.6" r="5.9"/>
+<circle cx="-4.3" cy="-47.4" r="6.5"/>
+<circle cx="26.3" cy="-49.9" r="7"/>
+<circle cx="56" cy="-44.8" r="7.3"/>
+<circle cx="80.5" cy="-32.9" r="7.4"/>
+<circle cx="95.8" cy="-16" r="7.2"/>
+</g></defs>
+<use href="#beads" transform="rotate(0) scale(1 1.055)" fill="#a6daff"/>
+<use href="#beads" transform="rotate(45) scale(1 0.900)" fill="#d9eeff"/>
+<use href="#beads" transform="rotate(90) scale(1 1.086)" fill="#659dff"/>
+<use href="#beads" transform="rotate(135) scale(1 0.978)" fill="#83bbff"/>
+<use href="#beads" transform="rotate(180) scale(1 0.945)" fill="#a6daff"/>
+<use href="#beads" transform="rotate(225) scale(1 1.100)" fill="#d9eeff"/>
+<use href="#beads" transform="rotate(270) scale(1 0.914)" fill="#659dff"/>
+<use href="#beads" transform="rotate(315) scale(1 1.022)" fill="#83bbff"/>
 </svg>

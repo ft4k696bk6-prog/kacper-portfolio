@@ -1,10 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { changeBoard, initialBoard, validBoard, type Board, type Edit } from '@/lib/bai/board'
-import { directReply, editedChart, followUp, questionLimit, wantsEdit, type Reply, type Turn } from '@/lib/bai/intent'
+import { changeBoard, initialBoard, maxCards, validBoard, type Board, type Card, type Edit } from '@/lib/bai/board'
+import { choicesOf, coach, guideFallback, introduction, proposalOf, type Proposal } from '@/lib/bai/guide'
+import { directReply, editedChart, followUp, outsideScope, plain, questionLimit, scopeReply, wantsEdit, type Reply, type Turn } from '@/lib/bai/intent'
+import { isTopic, researchRequest, topicFor, type Topic } from '@/lib/bai/references'
 import { offlineReply } from '@/lib/bai/examples'
+import { pictogram } from '@/lib/bai/pictogram'
 
-export type Message = Turn & { board?: boolean; contact?: boolean; fallback?: boolean; retry?: boolean; chart?: string }
-export type Thread = { id: string; title: string; updated: number; messages: Message[] }
+export type Message = Turn & {
+  board?: boolean; contact?: boolean; fallback?: boolean; retry?: boolean; chart?: string
+  symbol?: string; proposal?: Proposal; choices?: string[]
+  topic?: Topic; reference?: Topic; visual?: boolean; articlePhoto?: number
+}
+export type Thread = { id: string; title: string; updated: number; messages: Message[]; guide?: boolean }
 const boardKey = 'bernecki:bai:dashboard:1'
 const chatKey = 'bernecki:bai:history:1'
 const activeKey = 'bernecki:bai:active:1'
@@ -38,22 +45,24 @@ function context(messages: Message[]): Turn[] {
   return turns
 }
 
-async function ask(messages: Message[], board: Board, en: boolean, controller: AbortController): Promise<Reply & { retry?: boolean }> {
+async function ask(messages: Message[], board: Board, en: boolean, controller: AbortController, guide = false): Promise<Reply & { retry?: boolean }> {
   const turns = context(messages)
   const question = turns.at(-1)!.content
   const previous = messages.at(-2)
-  const local = directReply(question, board, en)
-    ?? followUp(question, board, en, previous?.role === 'assistant' ? previous.chart : undefined)
+  const draft = guide ? proposalOf(previous?.proposal) : undefined
+  const local = guide ? coach(question, en, draft)
+    : directReply(question, board, en) ?? followUp(question, board, en, previous?.role === 'assistant' ? previous.chart : undefined)
   if (local) return local
   const timer = window.setTimeout(() => controller.abort('timeout'), 22000)
   try {
     const response = await fetch('/api/b-ai', {
       method: 'POST', cache: 'no-store', credentials: 'omit',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ messages: turns, language: en ? 'en' : 'pl', board }),
+      body: JSON.stringify({ messages: turns, language: en ? 'en' : 'pl', board, ...(guide && { guide, draft }) }),
       signal: controller.signal,
     })
     if (response.status === 429) return {
+      ...(guide && guideFallback(en, draft)),
       answer: en
         ? 'Please wait a few minutes before asking another question. You can still customise the charts here or contact Kacper.'
         : 'Kolejne pytanie możesz zadać za kilka minut. Nadal możesz edytować wykresy i skontaktować się z Kacprem.',
@@ -62,15 +71,20 @@ async function ask(messages: Message[], board: Board, en: boolean, controller: A
     const result = response.ok && await response.json()
     if (typeof result?.answer === 'string' && result.answer.trim()) return {
       answer: result.answer, fallback: result.fallback === true, retry: result.fallback === true,
+      symbol: pictogram(result.symbol),
+      reference: isTopic(result.reference) ? result.reference : undefined,
+      illustration: isTopic(result.illustration) ? result.illustration : undefined,
+      articlePhoto: Number.isInteger(result.articlePhoto) ? result.articlePhoto : undefined,
+      proposal: proposalOf(result.proposal), choices: choicesOf(result.choices),
       contact: result.contact === true, showBoard: result.showBoard === true,
-      edits: wantsEdit(question) && Array.isArray(result.edits) ? result.edits : undefined,
+      edits: !guide && wantsEdit(question) && Array.isArray(result.edits) ? result.edits : undefined,
     }
   } catch { /* The examples and local dashboard stay usable offline. */ }
   finally { clearTimeout(timer) }
-  return { ...offlineReply(turns, en), retry: true }
+  return { ...(guide ? guideFallback(en, draft) : offlineReply(turns, en)), retry: true }
 }
 
-export function useSession(en: boolean, revealPanel: () => void) {
+export function useSession(en: boolean, revealPanel: (cardId?: number) => void) {
   const [board, setBoard] = useState(initialBoard)
   const [undoList, setUndo] = useState<Board[]>([])
   const [highlight, setHighlight] = useState<number[]>([])
@@ -204,6 +218,32 @@ export function useSession(en: boolean, revealPanel: () => void) {
     stop()
     setActive(id)
   }
+  function startGuide() {
+    if (!ready || pending) return
+    const { answer, choices } = introduction(en)
+    const record: Thread = {
+      id: Date.now().toString(36), updated: Date.now(), guide: true,
+      title: en ? 'Design a chart' : 'Własny wykres',
+      messages: [{ role: 'assistant', content: answer, choices }],
+    }
+    writeThreads(old => [record, ...old].slice(0, maxThreads))
+    select(record.id)
+  }
+  function accept(proposal: Proposal, replace?: Card, confirmation?: string) {
+    const draft = proposalOf(proposal)
+    if (!draft || pending || !current || board !== latest.current || !current.messages.at(-1)?.proposal) return
+    const operation: Edit = replace ? { op: 'update', id: replace.id, ...draft, name: draft.name || '', total: draft.total || 0 }
+      : { op: 'add', ...draft }
+    if (!apply([operation], en ? 'Chart saved' : 'Wykres zapisany')) return
+    const chart = editedChart(board, latest.current, [operation])
+    const saved: Message = { role: 'assistant', content: en ? 'Chart added to your dashboard.' : 'Wykres jest już w Twoim panelu.', chart, board: true }
+    writeThreads(old => old.map(t => t.id !== active ? t : { ...t, guide: false, updated: Date.now(),
+      messages: confirmation ? [...t.messages.slice(2 - maxTurns), { role: 'user', content: confirmation }, saved]
+        : [...t.messages.slice(0, -1), { ...t.messages.at(-1)!, chart, proposal: undefined, choices: undefined, board: true }],
+    }))
+    const id = replace?.id ?? latest.current.cards.at(-1)?.id
+    requestAnimationFrame(() => revealPanel(id))
+  }
   function remove(id?: string) {
     if (active === id || !id) select()
     writeThreads(old => id ? old.filter(t => t.id !== id) : [])
@@ -212,25 +252,34 @@ export function useSession(en: boolean, revealPanel: () => void) {
     if (!title.trim()) return
     writeThreads(old => old.map(t => t.id === id ? { ...t, title: title.trim().slice(0, 70) } : t))
   }
-  async function send(input: string, retry = false) {
+  async function send(input: string, retry = false, regular = false) {
     const question = input.trim()
     if (!question || question.length > questionLimit || request.current || !ready) return
-    const controller = new AbortController()
-    request.current = controller
-    setPending(true)
-    const thread = current || {
+    // A command from the dashboard must not get trapped in chart design.
+    const thread: Thread = (regular && current?.guide ? undefined : current) || {
       id: Date.now().toString(36), title: question.slice(0, 65), messages: [], updated: Date.now(),
     }
     const before = retry ? thread.messages.slice(0, thread.messages.at(-1)?.role === 'assistant' ? -2 : -1) : thread.messages
+    const draft = !regular && !retry && proposalOf(before.at(-1)?.proposal)
+    const approved = draft && /^(?:dodaj(?: go| ten wykres)? do (?:mojego )?panelu|dodaj ten wykres|zapisz wykres|add(?: it| this chart)? to (?:my |the )?dashboard|add this chart|save (?:this )?chart)[.!]*$/.test(plain(question))
+    if (approved && latest.current.cards.length < maxCards) return accept(draft, undefined, question)
     const messages: Message[] = [...before.slice(-maxTurns + 2), { role: 'user', content: question }]
     function save(turns: Message[]) {
       const record = { ...thread, updated: Date.now(), messages: turns }
       writeThreads(old => [record, ...old.filter(t => t.id !== thread.id)].slice(0, maxThreads))
     }
+    if (approved) {
+      save([...messages, { role: 'assistant', proposal: draft, content: en
+        ? 'Your dashboard is full. Which chart should this one replace?' : 'Panel jest pełny. Który wykres chcesz zastąpić?' }])
+      return
+    }
+    const controller = new AbortController()
+    request.current = controller
+    setPending(true)
     save(messages)
     setActive(thread.id)
     const requested = latest.current
-    const result = await ask(messages, requested, en, controller)
+    const result = await ask(messages, requested, en, controller, thread.guide)
     if (request.current !== controller) return
     request.current = null
     setPending(false)
@@ -246,12 +295,23 @@ export function useSession(en: boolean, revealPanel: () => void) {
         : 'W międzyczasie panel się zmienił. Zachowałem Twoje nowe ustawienia. Powtórz proszę polecenie.'
     }
     const chart = changed && result.edits ? editedChart(requested, latest.current, result.edits) : undefined
+    const visual = researchRequest(question)
+    const related = result.reference || result.illustration || topicFor(question, result.symbol)
+      || (visual ? before.slice().reverse().find(turn => isTopic(turn.topic))?.topic || topicFor(answer) : undefined)
+    const topic = !changed && !result.showBoard && (!result.proposal || visual) && !outsideScope(question) && answer !== scopeReply(en).answer
+      && (visual || (!thread.guide && answer.length > 180 && !before.some(turn => turn.topic === related)))
+      ? related : undefined
     save([...messages, { role: 'assistant', content: answer, chart, board: result.showBoard || changed,
-      contact: result.contact, fallback: result.fallback, retry: result.retry }])
-    if (changed || result.reveal) requestAnimationFrame(revealPanel)
+      topic, visual, reference: result.reference, articlePhoto: result.articlePhoto,
+      proposal: result.proposal, choices: result.choices,
+      contact: result.contact, fallback: result.fallback, retry: result.retry, symbol: result.symbol }])
+    if (changed || result.reveal) {
+      const id = chart ? latest.current.cards.find(card => JSON.stringify(card) === chart)?.id : undefined
+      requestAnimationFrame(() => revealPanel(id))
+    }
   }
 
-  return { board, canUndo: undoList.length > 0, apply, undo, highlight, note, threads, current, select, remove, rename,
-    send, pending, stop, ready, storageError }
+  return { board, canUndo: undoList.length > 0, apply, undo, highlight, note, threads, current, select, remove, rename, startGuide, accept,
+    send, askFromPage: (question: string) => send(question, false, true), pending, stop, ready, storageError }
 }
 export type Session = ReturnType<typeof useSession>

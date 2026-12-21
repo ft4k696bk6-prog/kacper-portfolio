@@ -1,6 +1,6 @@
 import { memo, useEffect, useRef, useState } from 'react'
 import { mountProjector } from './projector'
-import { signals, type Signal } from './signals'
+import { kindOf, nameOf, tintOf, type Pose } from './poses'
 
 export function useStill() {
   // Keep the first render still until the visitor's preferences are known.
@@ -18,8 +18,7 @@ export function useStill() {
   return still
 }
 
-// A ribbon of bright filaments, plus a sparser, deeper layer of floating dust.
-// Canvas paths are only drawn while the welcome screen is in view.
+// The same separated points continue into the two waves behind the mark.
 function drawSky(canvas: HTMLCanvasElement, still: boolean) {
   const ctx = canvas.getContext('2d')
   if (!ctx) return
@@ -55,19 +54,22 @@ function drawSky(canvas: HTMLCanvasElement, still: boolean) {
     for (let s = 0; s < strands.length; s++) {
       const grad = ctx.createLinearGradient(0, 0, width, 0)
       strands[s].hue.forEach((c, i) => grad.addColorStop(i / 4, c))
-      ctx.strokeStyle = grad
-      const n = mobile ? 29 : 53
+      ctx.fillStyle = grad
+      const n = mobile ? 20 : 32
       for (let line = 0; line < n; line++) {
         const h = (line / (n - 1) - .5) * 2
-        ctx.globalAlpha = (.014 + Math.pow(1 - Math.abs(h), 1.5) * .17) * (s ? .62 : .98)
-        ctx.lineWidth = line % 8 ? .65 : 1.1
+        ctx.globalAlpha = (.043 + Math.pow(1 - Math.abs(h), 1.5) * .34) * (s ? .74 : 1)
         ctx.beginPath()
-        const points = mobile ? 56 : 112
-        for (let i = 0; i <= points; i++) {
-          const u = i / points
-          ctx.lineTo(u * width, wave(u, h, s))
+        const points = Math.min(290, Math.round(width / (mobile ? 5 : 6)))
+        const r = (line % 7 ? .72 : .96) * (mobile ? .85 : 1)
+        const drift = line * .618 + time * (.32 + .05 * h) * (s ? 1 : -1)
+        for (let i = 0; i < points; i++) {
+          const u = (i + drift - Math.floor(drift)) / points
+          const x = u * width, y = wave(u, h, s)
+          ctx.moveTo(x + r, y)
+          ctx.arc(x, y, r, 0, Math.PI * 2)
         }
-        ctx.stroke()
+        ctx.fill()
       }
       ctx.fillStyle = grad
       for (let i = s; i < (mobile ? 1040 : particles.length); i += 2) {
@@ -142,31 +144,32 @@ function Sky({ still }: { still: boolean }) {
   return <div className="ba-sky" aria-hidden="true"><canvas ref={canvas}/></div>
 }
 
-type SculptureProps = { still: boolean; cue: Signal; en: boolean; active: boolean; chosen?: { name: Signal } }
-export const Sculpture = memo(function Sculpture({ still, cue, en, active, chosen }: SculptureProps) {
+type SculptureProps = { still: boolean; cue: Pose; en: boolean; active: boolean; chosen?: { name: Pose }; preview?: boolean }
+export const Sculpture = memo(function Sculpture({ still, cue, en, active, chosen, preview }: SculptureProps) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const button = useRef<HTMLButtonElement>(null)
   const engine = useRef<ReturnType<typeof mountProjector>>(undefined)
-  const [current, set] = useState<Signal>(cue)
+  const [current, set] = useState<Pose>(cue)
   useEffect(() => {
-    engine.current = mountProjector(canvas.current!, button.current!, still, 'orbit', set)
+    engine.current = mountProjector(canvas.current!, button.current!, still, set, preview)
     return () => engine.current?.dispose()
-  }, [still])
+  }, [still, preview])
   useEffect(() => {
     engine.current?.respond(cue)
   }, [cue, still])
   useEffect(() => {
     if (chosen) engine.current?.choose(chosen.name)
-  }, [chosen])
-  const label = signals[current][en ? 1 : 0]
-  const help = en ? 'Change shape' : 'Zmień kształt'
-  return <div className="ba-emblem" data-shape={current} data-colour={signals[current][2]}>
+  }, [chosen, still])
+  const label = nameOf(current, en)
+  const help = preview ? en ? 'Rotate preview' : 'Obróć podgląd' : en ? 'Change shape' : 'Zmień kształt'
+  return <div className="ba-emblem" data-shape={kindOf(current)} data-colour={tintOf(current)}>
     {!active && <Sky still={still}/>}
     <button className="ba-mark" ref={button} type="button" aria-label={help + ' · ' + label}
-      aria-description={en ? 'Drag to rotate. Use the arrow keys to change shape.' : 'Przeciągnij, żeby obrócić. Zmieniaj kształt strzałkami.'}>
+      aria-description={preview ? en ? 'Rotate with the arrow keys.' : 'Obracaj strzałkami.'
+        : en ? 'Drag to rotate. Use the arrow keys to change shape.' : 'Przeciągnij, żeby obrócić. Zmieniaj kształt strzałkami.'}>
       <img width="220" height="220" src="/bai/orbit.svg" alt="" draggable={false}/>
       <canvas ref={canvas} aria-hidden="true"/>
-      <span aria-hidden="true">{label} · {en ? 'Next' : 'Dalej'} ↗</span>
+      {!preview && <span aria-hidden="true">{label} · {en ? 'Next' : 'Dalej'} ↗</span>}
     </button>
   </div>
 })

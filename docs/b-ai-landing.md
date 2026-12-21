@@ -5,18 +5,30 @@ The public product pages live at [/b-ai/](https://bernecki.dev/b-ai/) and [/en/b
 ## What the visitor can do
 
 - Type a business question in either language, continue an earlier thread or try one of the illustrated examples. The contact links preselect B-AI in the existing quote form. Chat text is never attached to an enquiry.
-- Rotate the mark, use its keyboard controls, select one of 52 shapes, or pause animation. The marks react to text in the browser as it is typed. Only the greeting rotates languages. The language switch links to the equivalent page.
-- Edit one to eight sample charts, apply a preset, move or remove charts and undo changes. Try “Pokaż wiadomości jako niebieskie słupki za ostatnie 7 dni.” or “Show messages as blue bars for the last 7 days.” The daily values come from the same synthetic series used for the totals and chat summaries.
+- Rotate the mark, scatter the dots, use arrow keys to browse 52 shapes, or pause animation. The mark reacts locally to typing, signals a pending response and can take on a symbol from the answer. Only the greeting rotates languages. The language switch links to the equivalent page.
+- Open the shapes icon to draw, enter short lettering or a pictogram, or generate a new sculpture. The drawing and lettering stay in memory on this device. They are never uploaded.
+- Edit one to eight sample charts, apply a preset, drag and drop widgets and undo changes. Use the drag handle on touch screens or focus it and use arrows, Home or End. Resize using the diagonal arrow, editor or chat. Small, medium and large adapt to the available space. On narrow screens the height changes.
+- Start a chart from the dashboard. The conversation asks about a business problem, shows a preview and lets the visitor revise it before saving. At eight charts the visitor chooses a replacement. They can accept by button or an explicit message such as “Dodaj do panelu”. Direct dashboard commands still work in their own right. Try “Pokaż wiadomości jako niebieskie słupki za ostatnie 7 dni.” or “Show messages as blue bars for the last 7 days.” Totals and chat summaries use the same synthetic daily values.
 
 ## Architecture and limits
 
 The server renders the landing and its metadata during the World build. The page hydrates using its own entry in `world/src/bai`. Keep shared logic in `src/lib/bai`. The build copies shared code into the World workspace. Edit the sources only. The artwork uses Three.js math and a canvas renderer with a static fallback. Chart credits and licensing live in `world/licenses/evilcharts.txt`.
+
+The renderer projects up to 4,096 points per mark. The brain, light bulb, torch, parcel, cup and other solids support full rotation. Outlined shapes have a tube cross-section. Pictograms, lettering and freehand work use restrained rotation to stay legible. The generator uses six procedural families and a 32-bit seed. Different seeds can produce similar forms. The local Noto Emoji face covers 1,404 supported single pictographs, with optional presentation selectors. It loads only when needed. See `public/bai/noto-emoji-LICENSE.txt` for the SIL Open Font License.
 
 The browser stores the sample dashboard and up to 24 local threads with 60 messages each. The selected thread and last 15 undo steps belong to the current tab. Reloading restores undo only if the dashboard still matches. After editing a single chart, “A teraz na zielono” or “Move it to the top” can refer to that chart in the same conversation. The visitor can rename or delete conversations. There is no account or cross-device sync.
 
 Simple chart commands, in-scope sample counts, greetings and common out-of-scope requests are handled locally. The server independently checks requests. For conversational replies, `POST /api/b-ai` uses the existing server-side `OPENROUTER_API_KEY`. It accepts a message of up to 900 characters, at most six prior turns and sample dashboard settings. Conversation text is limited to 3,600 characters and the request to 18,000 bytes. Do not send customer records or secrets.
 
 The route allows a maximum of 720 completion tokens. It uses a provider price ceiling, an 18-second upstream timeout and best-effort counters per function instance (12 provider calls per IP over 10 minutes and 200 calls per UTC day). Enforce a separate shared spend ceiling at the provider if a strict account-wide limit is needed. The service falls back to visibly labelled examples when no key is available or an answer fails validation. It has no tools to run code, use accounts, send messages or perform physical actions. Only validated edits can change the sample view, and only on a turn that requests changes.
+
+The guided conversation handles its initial choices and short draft refinements locally. Open questions use the same bounded request as normal chat. The server validates suggestions, chart proposals, topics, icons and edits independently. A conversation in chart design mode has no permission to edit the dashboard. Saving is a separate action in the browser.
+
+## Sources and images
+
+The optional research step uses 52 public subjects in `src/lib/bai/references.ts`. On an explicit request for ideas, examples, photos or comparisons, a matched topic permits a single Wikipedia query using its fixed English article title. No conversation or search string goes to Wikipedia. The server allows 2.4 seconds, caps the extract at 700 characters and caches the result in memory for up to six hours. The adviser receives it as untrusted text. It cannot search arbitrary URLs, check current prices or retrieve a competitor’s private information.
+
+The browser displays a source link only after a successful lookup. When a current article image matches a reviewed Commons photograph, that image appears first with a book badge. Other photos illustrate the industry. The gallery loads on demand from the site and opens credits and licence links per image. The album data is in `src/lib/bai/photos.json`. It covers 175 distinct local JPEG thumbnails from Pexels and Wikimedia Commons, plus three existing Cardevo examples. Retain the source file page, photographer, licence and licence link when replacing a thumbnail. Check commercial reuse and attribution for each file.
 
 ## Release checks
 
@@ -26,6 +38,9 @@ Run the project release gates in `AGENTS.md` and `docs/RELEASE-CHECKLIST.md`. Af
 (cd world && node --test tests/*.test.mjs)
 (cd world && node tests/bai-ui.mjs)
 (cd world && WEBKIT=1 node tests/bai-ui.mjs)
+(cd world && for feature in reactions guide widgets photos; do node tests/bai-$feature.mjs || exit 1; done)
+(cd world && WEBKIT=1 node tests/bai-widgets.mjs)
+(cd world && MOTION=1 node tests/bai-reactions.mjs)
 (cd world && NOGL=1 STILL=1 node tests/integrated.mjs)
 ```
 
