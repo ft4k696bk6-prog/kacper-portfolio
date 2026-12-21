@@ -41,11 +41,11 @@ export const implementationEvidence: Evidence[] = [
     measure: copy('Production measurement: compare source lead IDs against CRM records, count recovered and duplicate deliveries, and measure source-to-CRM delay.', 'Pomiar produkcyjny: porównanie ID leadów w źródle i CRM, liczba odzyskanych oraz powtórzonych dostaw, czas od źródła do CRM.'),
   },
   {
-    slug: 'b-ai', value: '7 / 3 / 2',
-    title: copy('Review criteria / attempts / parallel jobs', 'Kryteria oceny / próby / zadania równoległe'),
-    detail: copy('Local prototype. Separate generation from review; approve the first image before the other nine of a ten-post job start. A mocked timeout scenario expects three generator calls and two completed files while keeping the approved file unchanged.', 'Lokalny prototyp. Generowanie jest oddzielone od oceny; użytkownik zatwierdza pierwszą grafikę przed uruchomieniem pozostałych dziewięciu z serii dziesięciu. Test z symulowanym timeoutem oczekuje trzech wywołań generatora i dwóch gotowych plików, zachowując zatwierdzony plik.'),
-    limitation: copy('These are configuration values and a documented mocked test. They do not establish production autonomy, quality or cost savings.', 'To parametry konfiguracji i opisany test z symulacją. Nie dowodzą autonomii produkcyjnej, jakości ani oszczędności kosztów.'),
-    measure: copy('Pilot measurement: approval rate, cost per approved asset, retry recovery rate and time from request to approved output.', 'Pomiar pilotażu: odsetek akceptacji, koszt zatwierdzonego materiału, skuteczność wznowień i czas od zlecenia do akceptacji.'),
+    slug: 'b-ai', value: '85 / 18',
+    title: copy('Direct message items / Gmail results', 'Pozycje w wiadomościach prywatnych / wyniki z Gmaila'),
+    detail: copy('On 1 December 2026 a retrieval test returned 85 direct message items and 18 Gmail results. One reply was saved as a draft. In another test the task panel returned the same record on retry. The task then stopped when model access failed.', '1 grudnia 2026 r. w teście odczytu uzyskano 85 pozycji z wiadomości prywatnych i 18 wyników z Gmaila. Jedna odpowiedź trafiła do szkiców. W osobnym teście po ponowieniu zlecenia panel zwrócił ten sam rekord. Brak dostępu do modelu zatrzymał wykonanie zadania.'),
+    limitation: copy('These counts describe a partial read. They do not measure unique customers, sent replies or time saved. The shop example below uses sample data.', 'Wyniki dotyczą częściowego odczytu. Nie określają liczby klientów, wysłanych odpowiedzi ani oszczędności czasu. Poniższy przykład sklepu działa na danych testowych.'),
+    measure: copy('For a pilot, compare median time to first reply, duplicate cases and the share of drafts requiring edits for the same channel and working hours.', 'W pilotażu porównujemy medianę czasu do pierwszej odpowiedzi, liczbę powielonych spraw i udział szkiców wymagających poprawy w tym samym kanale i godzinach pracy.'),
   },
   {
     slug: 'cardevo', value: '1 / 8',

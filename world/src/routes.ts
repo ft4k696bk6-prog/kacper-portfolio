@@ -42,11 +42,11 @@ export function shareImageMeta(image: string) {
 export function portfolioMeta({ en, engineering }: Pick<Route, 'en'|'engineering'>) {
   const path = (english: boolean) => 'https://bernecki.dev' + (english ? '/en' : '') + (engineering ? '/engineering/' : english?'':'/')
   const title = engineering
-    ? 'Kacper Bernecki — AI & Systems Implementation Engineer'
+    ? en ? 'Kacper Bernecki — AI & Systems Implementation Engineer' : 'Kacper Bernecki | Wdrożenia AI, automatyzacja i integracje CRM'
     : en ? 'Business Websites, Custom CRM, Google & Meta Ads | bernecki.dev' : 'Strony WWW, CRM, reklamy i AI – Bernecki'
   const description = engineering
-    ? en ? 'AI implementation, systems integration and automation by Kacper Bernecki. Production CRM evidence, API workflows, AI prototypes and open-source contributions.'
-      : 'Kacper Bernecki — wdrożenia AI, integracje systemów i automatyzacja. Dane produkcyjne CRM, przepływy API, prototypy AI i wkład w open source.'
+    ? en ? 'Explore B-AI digital workers, CRM workflows and API integrations by Kacper Bernecki. See project architecture, test results and open-source contributions.'
+      : 'Cyfrowi pracownicy B-AI, automatyzacja obsługi klienta, systemy CRM i integracje API. Zobacz projekty Kacpra Berneckiego, ich architekturę i wyniki testów.'
     : en ? 'I build business websites and custom CRM, manage Google, Facebook and Instagram advertising, and automate customer enquiries. Explore real projects and clear prices.'
       : 'Strony WWW, dedykowany CRM, prowadzenie reklam Google Ads i Facebook Ads oraz automatyzacja obsługi klientów. Przykłady prac, pakiety i cennik.'
   return { title, description, canonical: path(en), plURL: path(false), enURL: path(true), image: portfolioShareImage(engineering ? 'engineering' : 'business', en) }

@@ -1,6 +1,7 @@
 export type AutomationLanguage = "pl" | "en";
 
 export const automationRoutes = {
+  workers: { pl: "/cyfrowi-pracownicy", en: "/en/services/digital-employees" },
   ai: { pl: "/wdrozenia-ai-dla-firm", en: "/en/services/ai-implementation" },
   process: { pl: "/automatyzacja-procesow-biznesowych", en: "/en/services/business-process-automation" },
   support: { pl: "/oferta/automatyzacja-obslugi-klienta", en: "/en/services/customer-service-automation" },

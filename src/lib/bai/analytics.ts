@@ -2,7 +2,7 @@ import { COOKIE_CONSENT_KEY } from '@/lib/preferences'
 
 type Event = 'bai_try' | 'bai_video_start' | 'bai_chat_start' | 'bai_message' | 'bai_dashboard_view'
   | 'bai_dashboard_edit' | 'bai_contact_open'
-type Surface = 'hero' | 'footer' | 'projects' | 'desktop' | 'mobile' | 'shapes'
+type Surface = 'workers' | 'hero' | 'footer' | 'projects' | 'desktop' | 'mobile' | 'shapes'
 
 // Only fixed identifiers. Never add user text, chart names, contact details or thread IDs.
 export function baiEvent(name: Event, surface?: Surface) {

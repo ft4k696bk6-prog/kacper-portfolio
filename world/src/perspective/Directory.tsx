@@ -20,6 +20,7 @@ export function Directory({ en, engineering, world = false }: Pick<PageData, 'en
         [en ? '/en/pricing' : '/cennik', 'Cennik', 'Pricing'],
         [en ? '/en/business' : '/partner-w-rozwoju-biznesu', 'Partnerstwo', 'Partnership'],
         [home + '#automations', 'Automatyzacje', 'Automation'],
+        [en ? '/en/services/digital-employees' : '/cyfrowi-pracownicy', 'Cyfrowi pracownicy', 'Digital employees'],
       ],
     },
     {

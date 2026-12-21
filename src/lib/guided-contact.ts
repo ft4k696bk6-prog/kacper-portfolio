@@ -1,5 +1,7 @@
 // Client transport shared by the portfolio and the B-AI contact sheet.
 const ENDPOINT = '/api/contact/send?guided=1';
+// Keep both forms within the guided-contact service's detail field limit.
+export const CONTACT_DETAIL_LIMIT = 500;
 type Phase='capture'|'category'|'details';
 type Proof={nonce:string;expiresAt:number;signature:string;difficulty:number;solution:number};
 export type Session={requestId:string;editToken:string;startedAt:number};

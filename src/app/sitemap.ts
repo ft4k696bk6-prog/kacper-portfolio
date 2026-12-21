@@ -40,7 +40,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       Object.values(automationRoutes[kind]).map(path => ({
         url: siteUrl + path,
         changeFrequency: "monthly" as const,
-        lastModified: new Date(kind === "case" ? "2026-12-21" : "2026-12-09"),
+        lastModified: new Date("2026-12-21"),
         alternates: { languages: automationAlternates(kind) },
       }))
     ),

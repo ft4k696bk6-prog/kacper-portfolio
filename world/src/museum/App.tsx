@@ -63,6 +63,8 @@ import {
   states,
   norm,
   search,
+  projectImage,
+  projectSource,
   tx,
   nameFor,
   type Tech,
@@ -180,7 +182,7 @@ function App() {
     techList = technologies.filter(
       (u) => (!category || category === u.family) && (!q || norm(t(u.label)).includes(norm(q))),
     )
-  const image = p.images[index] || p.images[0] || ''
+  const image = projectImage(p, en, index)
   const close = () => sheet('')
   function open(x: string) {
     tone(360, 0.07)
@@ -506,7 +508,7 @@ function App() {
             </p>
             <p>
               {t(
-                'Wpisy oznaczone jako wkłady open source dotyczą wyłącznie wskazanych zmian. B-AI wyrasta z B-Code. Brak dowodów na wspólny produkt z A4G lub autorstwo Kacpra w A4G.~Open source contributions cover only the linked changes. B-AI evolved from B-Code. Shared ownership or integration with A4G is unverified.',
+                'Wpisy oznaczone jako wkłady open source dotyczą wyłącznie wskazanych zmian.~Open source contributions cover only the linked changes.',
               )}
             </p>
             <p>
@@ -772,7 +774,7 @@ function App() {
             <div className="mu-kicker">
               {t(states[p.status])} · {title}
             </div>
-            {image && p.id !== 'b-ai' && p.id !== 'world' && (
+            {image && p.id !== 'world' && (
               <button className="mu-img" onClick={() => enter('design')}>
                 <img className="mu-picture" src={image} alt={name} />
               </button>
@@ -789,13 +791,13 @@ function App() {
               {t('Engineering · Projekty i kod~Engineering · Projects and code')}
             </a>
             {p.url && (
-              <a className="mu-row" href={p.url} target="_blank" rel="noreferrer">
+              <a className="mu-row" href={projectSource(p.url, en)} target="_blank" rel="noreferrer">
                 {t('Zobacz realizację~Visit project')}
               </a>
             )}
             {p.repo && <SocialLinks en={en} githubOnly={p.repo} inline/>}
             {row('Evolution Timeline', () => open('timeline'))}
-            {p.sources.map((href, i) => (
+            {p.sources.map(url => projectSource(url, en)).map((href, i) => (
               <a key={href} className="mu-row" target="_blank" rel="noreferrer" href={href}>
                 {t('Źródło~Source')} {two(i + 1)} · {new URL(href).hostname}
               </a>

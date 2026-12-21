@@ -57,8 +57,8 @@ const guides: Record<string, Guide> = {
   '/orchestrator/': {
     example: 'Zmień treść szkicu tuż przed akceptacją i prześledź w dzienniku, jak wraca do weryfikacji. Wynik symulacji zostaje w przeglądarce.',
     links: [
-      ['/engineering/b-ai/', 'Jak B-AI kontroluje koszty modeli i ponowienia zadań'],
-      ['/case-studies/b-ai', 'Testy asystenta do wiadomości i publikacji'],
+      ['/engineering/b-ai/', 'Jak B-AI łączy wiadomości i zadania w CRM'],
+      ['/case-studies/b-ai', 'B-AI dla firm na komputerze i telefonie'],
       ['/integracja-wiadomosci-dla-firm', 'Obsługa wiadomości z kilku kanałów w firmie'],
     ],
   },

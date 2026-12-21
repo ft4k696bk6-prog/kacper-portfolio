@@ -33,6 +33,8 @@ import {
   nameFor,
   history as changes,
   search,
+  projectImage,
+  projectSource,
   tx,
   norm,
   type Project,
@@ -180,9 +182,11 @@ function Images({ p, en }: { p: Project; en: boolean }) {
   if (!p.images.length) return null
   const t = translate(en),
     project = nameFor(p, en),
-    src = p.images[i]
-  const frame = p.id === 'world' || p.id === 'b-ai'
-  const title = frame
+    src = projectImage(p, en, i)
+  const frame = p.id === 'world'
+  const title = p.id === 'b-ai'
+    ? i === 0 ? t('Panel z danymi przykładowymi', 'Dashboard with sample data') : t('Czat', 'Chat')
+    : frame
     ? t('Render z gry Bernecki World', 'Bernecki World game render')
     : t('Materiał projektu', 'Project visual')
   const alt = project + ' · ' + title + ' ' + (i + 1)
@@ -344,8 +348,10 @@ function ProjectDetail({ p, en, go, mode }: { p: Project; mode: Mode } & Context
       <nav className="tm-actions" aria-label={t('Opcje projektu', 'Project actions')}>
         {fullCase ? (
           <a className="tm-primary" href={fullCase}><FileText /> {t('Pełne case study', 'Full case study')}</a>
-        ) : p.url ? <External href={p.url}>{demo} <ExternalLink /></External> : null}
-        {p.game ? (
+        ) : p.url ? <External href={projectSource(p.url, en)}>{demo} <ExternalLink /></External> : null}
+        {p.id === 'b-ai' && !offline() ? (
+          <a href={en ? '/en/b-ai/' : '/b-ai/'}>{t('Wypróbuj B-AI', 'Try B-AI')}</a>
+        ) : p.game ? (
           <a href={route(worldPath(p.id))}><Box /> {t('Rozdział w World', 'World chapter')}</a>
         ) : (
           <a href={frame + (isCode ? 'code' : 'layers')}>
@@ -358,7 +364,9 @@ function ProjectDetail({ p, en, go, mode }: { p: Project; mode: Mode } & Context
         <details className="tm-related">
           <summary>{t('Dema i materiały projektu', 'Demos and project resources')} <ChevronDown size={16} /></summary>
           <div>
-            {p.url && fullCase && <External href={p.url}>{demo} <ExternalLink size={16} /></External>}
+            {p.id === 'b-ai' && fullCase
+              ? <a href={(en ? '/en' : '') + '/case-studies/b-ai'}>{t('Czat i panel na filmie', 'Chat and dashboard videos')}</a>
+              : p.url && fullCase && <External href={projectSource(p.url, en)}>{demo} <ExternalLink size={16} /></External>}
             {p.repo && <External href={p.repo}>{t('Kod na GitHubie', 'Source on GitHub')} <ExternalLink size={16} /></External>}
             {p.game && (
               <a href={frame + (isCode ? 'code' : 'layers')}>
@@ -390,15 +398,6 @@ function ProjectDetail({ p, en, go, mode }: { p: Project; mode: Mode } & Context
         <>
           <h3>{t('Zakres pracy', 'Contribution')}</h3>
           <p>{tx(p.role, en)}</p>
-          {p.id === 'b-ai' && (
-            <p className="tm-qualified">
-              {t(
-                'Nie potwierdzono powiązania B-AI z A4G ani autorstwa A4G.',
-                'No link between B-AI and A4G or authorship of A4G was verified.',
-              )}{' '}
-              <External href="https://a4g.io/">A4G</External>
-            </p>
-          )}
           {!isCase && (
             <>
               <Images p={p} en={en} />
@@ -448,7 +447,7 @@ function ProjectDetail({ p, en, go, mode }: { p: Project; mode: Mode } & Context
         <>
           <h3>{t('Źródła i dowody', 'Sources and evidence')}</h3>
           <div className="tm-sources">
-            {p.sources.map((href) => {
+            {p.sources.map(url => projectSource(url, en)).map((href) => {
               const url = new URL(href)
               return (
                 <External key={href} href={href}>
@@ -528,7 +527,7 @@ function TechnologyDetail({ id, en, go }: { id: Tech } & Context) {
               </div>
             ))}
           {p.sources[0] && (
-            <External href={p.sources[0]}>
+            <External href={projectSource(p.sources[0], en)}>
               {t('O projekcie', 'Project reference')} · {new URL(p.sources[0]).hostname}
             </External>
           )}

@@ -1,11 +1,11 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { Check, Phone } from 'lucide-react'
-import { newSession, post, proof, type Session } from '@/lib/guided-contact'
+import { CONTACT_DETAIL_LIMIT, newSession, post, proof, type Session } from '@/lib/guided-contact'
 import { trackLeadEvent } from '@/lib/lead-analytics'
 import { Dialog, privacyUrl } from './Dialog'
 import './contact.css'
 
-export default function Contact({ en, close }: { en: boolean; close: () => void }) {
+export default function Contact({ en, close, lastQuestion }: { en: boolean; close: () => void; lastQuestion?: string }) {
   const t = (pl: string, english: string) => en ? english : pl
   const started = useRef(Date.now())
   const session = useRef<Session | null>(null)
@@ -14,6 +14,8 @@ export default function Contact({ en, close }: { en: boolean; close: () => void 
   const [error, setError] = useState('')
   const [captured, setCaptured] = useState(false)
   const [done, setDone] = useState(false)
+  const [notes, setNotes] = useState('')
+  const description = useRef<HTMLTextAreaElement>(null)
   const phone = useRef<HTMLInputElement>(null)
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -77,10 +79,20 @@ export default function Contact({ en, close }: { en: boolean; close: () => void 
             aria-invalid={!!error && !captured} aria-describedby={error ? 'ba-contact-error' : undefined}
             onChange={() => setError('')}/></span>
         </label>
-        <label>{t('Co chcesz usprawnić?', 'What would you like to improve?')} <span>{t('Opcjonalnie', 'Optional')}</span>
-          <textarea name="detail" rows={3} readOnly={busy} maxLength={600}
+        <div>
+          <label htmlFor="ba-inquiry">{t('Co chcesz usprawnić?', 'What would you like to improve?')} <span>{t('Opcjonalnie', 'Optional')}</span></label>
+          <textarea ref={description} name="detail" id="ba-inquiry" rows={3} readOnly={busy} maxLength={CONTACT_DETAIL_LIMIT}
+            value={notes} onChange={e => setNotes(e.currentTarget.value)} aria-describedby="ba-detail-count"
             placeholder={t('Np. klienci długo czekają na odpowiedź na Instagramie.', 'For example, customers wait too long for replies on Instagram.')}/>
-        </label>
+          <div className="ba-detail-tools">
+            {!notes && lastQuestion && lastQuestion.length <= CONTACT_DETAIL_LIMIT && (
+              <button type="button" disabled={busy} onClick={() => { setNotes(lastQuestion); description.current?.focus() }}>
+                {t('Wstaw ostatnie pytanie z czatu', 'Insert my last chat question')}
+              </button>
+            )}
+            <span id="ba-detail-count">{notes.length} / {CONTACT_DETAIL_LIMIT} {t('znaków', 'characters')}</span>
+          </div>
+        </div>
         <p>{t('Wysyłając formularz, prosisz o telefon w sprawie wdrożenia B-AI.', 'By submitting this form, you request a call about B-AI.')} <a href={privacyUrl(en)} target="_blank" rel="noopener noreferrer">{t('Polityka prywatności', 'Privacy policy')}</a></p>
         {error && <p role="alert" id="ba-contact-error">{error}</p>}
         <button className="ba-light" disabled={busy} type="submit">{busy ? t('Wysyłanie…', 'Sending…') : captured

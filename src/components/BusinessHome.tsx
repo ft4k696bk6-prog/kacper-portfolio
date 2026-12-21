@@ -70,7 +70,7 @@ export default function BusinessHome({ en }: { en: boolean }) {
             <Demo lang={lang}/>
             <p className={styles.note}>
               <Link href={target[en ? 1 : 0]}>{topic[en ? 1 : 0]}</Link>
-              {id === "crm-demo" && <> · <Link href={en ? "/en/kacper-automates" : "/kacper-automatyzuje"}>{en ? "More examples" : "Inne przykłady automatyzacji"}</Link></>}
+              {id === "crm-demo" && <> · <Link href={en ? "/en/services/digital-employees" : "/cyfrowi-pracownicy"}>{en ? "Digital employees" : "Cyfrowi pracownicy"}</Link></>}
             </p>
           </details>
         ))}

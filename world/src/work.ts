@@ -63,11 +63,12 @@ export function selectedWork(pl: boolean) {
     {
       id: 5,
       title: 'B-AI',
-      role: pl ? 'Automatyzacja AI w fazie testów' : 'AI automation in testing',
+      role: pl ? 'Cyfrowi pracownicy na zamówienie' : 'Custom digital workers',
       summary: pl
-        ? 'W testach B-AI odczytał część wiadomości z Gmaila i mediów społecznościowych oraz zapisał szkice odpowiedzi i postów. Przekazywanie spraw między agentami w tym świecie 3D to lokalna symulacja.'
-        : 'In tests, B-AI read a subset of Gmail and social messages and saved drafts of replies and posts. The agent handoffs in this 3D world are a local simulation.',
-      tech: pl ? 'Gmail · Social media · Akceptacja przez człowieka' : 'Gmail · Social media · Human review',
+        ? 'Wdrażam B-AI do obsługi zapytań i zamówień. Łączę wiadomości z zadaniami w CRM, ustalam zasady akceptacji i buduję panel z widokiem spraw czekających na odpowiedź.'
+        : 'I build B-AI for customer enquiries and orders. I connect messages to CRM tasks, define approval rules and build a dashboard that shows which cases still need a reply.',
+      tech: pl ? 'Czat · CRM · Panel sterowania' : 'Chat · CRM · Dashboard',
+      live: local + '/b-ai/',
       study: local + '/case-studies/b-ai',
     },
   ]

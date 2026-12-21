@@ -320,90 +320,72 @@ const cases: Study[] = [
   {
     slug: 'b-ai',
     name: 'B-AI',
-    status: text('Lokalny prototyp · eksperyment MCP', 'Local prototype · MCP experiment'),
+    status: text('Wdrożenia na zamówienie', 'Custom implementations'),
     intro: text(
-      'Jak wznowić generowanie serii grafik po błędzie i zachować już zatwierdzone pliki?',
-      'How can image generation resume after a timeout while preserving approved files?',
+      'Jak połączyć wiadomości klientów, zamówienia i zadania w CRM, żeby zespół widział, kto czeka na odpowiedź?',
+      'How do you connect messages, orders and CRM tasks so the team can see who still needs a reply?',
     ),
     problem: text(
-      'Przy dziesięciu postach źle zrozumiany brief może oznaczać dziesięć nietrafionych grafik. Przerwane połączenie grozi też ponownym naliczeniem kosztu za gotową pracę.',
-      'A misunderstood brief can spoil all ten images in a campaign. A dropped connection can also mean paying twice for work that was already complete.',
+      'Klient pisze na Instagramie, a potem dosyła e-mailem numer zamówienia. Dwie osoby mogą zacząć odpowiadać na to samo pytanie. Trudniej też zauważyć, że nikt nie zajął się prośbą o zwrot.',
+      'A customer messages the shop on Instagram and then emails an order number. Two people may start replying to the same question while the request for a refund goes unnoticed.',
     ),
     role: text(
-      'Rozbudowałem projekt startowy o dobór modeli i kolejkę zadań w Pythonie. Oddzieliłem generowanie grafiki od jej oceny i dodałem etap, na którym użytkownik zatwierdza próbkę przed uruchomieniem całej serii. W pracy nad kodem korzystałem z Codex.',
-      'I extended a starter project with model routing and a Python job queue. I separated generation from evaluation and added a human approval step before the full batch starts. I used Codex during development.',
+      'Projektuję cyfrowych pracowników B-AI pod konkretne zadania. Ustalam z zespołem, skąd brać dane, kiedy założyć sprawę w CRM i kto może zatwierdzić odpowiedź. W publicznym czacie można wypróbować panel na przykładowych danych.',
+      'I build B-AI digital workers around specific tasks. Together we decide which records to use, when to create a CRM case and who can approve a reply. The public chat lets you try the dashboard with sample data.',
     ),
     flow: [
       stage(
-        'Kontekst marki',
-        'Brand context',
-        'W Open WebUI użytkownik wybiera projekt i zleca serię postów. Studio pobiera zatwierdzone materiały marki oraz uwagi zapisane dla tego projektu i użytkownika.',
-        'The user selects a project in Open WebUI and requests a series of posts. Studio loads approved brand assets and notes for that user and project.',
+        'Wiadomość klienta', 'Customer message',
+        'Sklep dostaje pytanie „Gdzie jest paczka 4821? Chcę zwrotu pieniędzy”. W tym przykładzie zapisujemy źródło wiadomości i jej identyfikator.',
+        'The shop receives “Where is parcel 4821? I want a refund.” In this example we record the source and the message ID.',
       ),
       stage(
-        'Jedno zlecenie',
-        'One job',
-        'Bramka zapisuje zadanie w SQLite i zwraca jego numer. Ponowienie tego samego żądania z identyczną historią czatu w ciągu 90 sekund zwraca ten sam numer.',
-        'The gateway saves the job in SQLite and returns its ID. Replaying the same request with the same chat history within 90 seconds returns that ID.',
+        'Weryfikacja zamówienia', 'Order verification',
+        'Przed pokazaniem szczegółów trzeba potwierdzić tożsamość klienta i powiązanie z zamówieniem. Jeśli danych brakuje, sprawa trafia do obsługi bez ujawniania danych przesyłki.',
+        'Before sharing details, the shop must verify the customer and their link to the order. If either check fails, support takes over without disclosing shipment data.',
       ),
       stage(
-        'Budżet zadania',
-        'Job budget',
-        'Przed przygotowaniem briefów, generowaniem i oceną Studio zapisuje rezerwy kosztów w SQLite. Jeśli pozostały budżet nie wystarcza, kolejne wywołanie nie ruszy.',
-        'Studio records a cost estimate in SQLite before each drafting, generation or review call. If the remaining budget cannot cover the estimate, the call does not start.',
+        'Jedna sprawa w CRM', 'One CRM case',
+        'Identyfikator zdarzenia chroni przed ponownym utworzeniem tego samego zadania. Wiadomości z różnych kanałów łączymy dopiero po potwierdzeniu, że dotyczą tej samej sprawy.',
+        'The event ID prevents a retry from opening a duplicate task. Messages from different channels are linked only after the team confirms that they belong to the same case.',
       ),
       stage(
-        'Osobne briefy',
-        'Individual briefs',
-        'Bramka sprawdza w katalogu OpenRouter cenę tokenów i obsługę JSON. Domyślnie wybiera między GPT-5.4 a Claude Sonnet 4.6 i wymaga jednego briefu na post.',
-        'The gateway checks token prices and JSON support in the OpenRouter catalogue. The default candidates are GPT-5.4 and Claude Sonnet 4.6, with one brief required per post.',
+        'Szkic odpowiedzi', 'Draft reply',
+        'B-AI może przygotować odpowiedź na podstawie ostatniego statusu od przewoźnika. Gdy status jest nieaktualny, pracownik dostaje zadanie sprawdzenia przesyłki.',
+        'B-AI can draft a reply from the latest carrier update. If that update is stale, a member of the team gets a task to investigate the shipment.',
       ),
       stage(
-        'Pierwsza grafika',
-        'First image',
-        'Gemini 3.1 Flash Image generuje obraz na podstawie briefu i wybranych materiałów. Kod w Pythonie sprawdza rozdzielczość i nakłada oryginalne logo oraz nagłówek za pomocą Pillow.',
-        'Gemini 3.1 Flash Image generates an image from the brief and reference assets. Python checks the resolution and uses Pillow to add the original logo and headline.',
+        'Decyzja pracownika', 'Staff review',
+        'Pracownik może zaakceptować lub wstrzymać odpowiedź. Zgoda na wysłanie wiadomości nie uruchamia zwrotu pieniędzy. Taka operacja ma oddzielne uprawnienia.',
+        'An agent can approve the reply or put it on hold. Approving a message never issues a refund. A refund requires separate permission.',
       ),
       stage(
-        'Niezależna ocena',
-        'Independent review',
-        'GPT-5.4 mini ocenia siedem kryteriów, w tym czytelność i zgodność z marką. Wynik poniżej 4 na 5 w dowolnej kategorii uruchamia poprawkę, z limitem trzech prób na grafikę.',
-        'GPT-5.4 mini scores seven criteria, including readability and brand fit. Any score below 4 out of 5 triggers a revision, with up to three attempts per image.',
-      ),
-      stage(
-        'Akceptacja próbki',
-        'Sample approval',
-        'Studio zapisuje stan każdej grafiki w pliku JSON i czeka na akceptację próbki. Po zgodzie użytkownika wznawia zadanie, domyślnie przetwarzając po dwie grafiki równolegle.',
-        'Studio saves progress for each image in a JSON file and waits for the user to approve the sample. It then resumes the same job, processing up to two images at once by default.',
-      ),
-      stage(
-        'Odbiór plików',
-        'File delivery',
-        'Studio porównuje kolejne obrazy z już przyjętymi, żeby odrzucić zbyt podobne wersje. Do paczki ZIP trafiają zaakceptowane grafiki, podpisy i wspólny podgląd.',
-        'Studio compares each image against accepted work to catch near duplicates. It bundles accepted images, captions and a contact sheet into a ZIP file.',
+        'Panel obsługi', 'Service dashboard',
+        'W tym układzie licznik oczekujących odpowiedzi zmienia się po potwierdzeniu wysyłki. Zadanie dotyczące zwrotu nadal ma właściciela i termin.',
+        'Here the pending reply count changes once delivery to the messaging service is confirmed. The refund task keeps its owner and due date.',
       ),
     ],
     architecture: text(
-      'Bramka FastAPI przesyła krótkie odpowiedzi przez SSE, a zadania Studio uruchamia w tle przez asyncio. Osobną ścieżką można przekazać zadanie ogólne do Paperclip, gdzie agent Hermes korzysta z ograniczonego zestawu narzędzi.',
-      'A FastAPI gateway streams short replies over SSE and runs Studio jobs in the background with asyncio. A separate route delegates general tasks to Paperclip, where the Hermes agent uses a limited set of tools.',
+      'Każdy kanał ma osobny zakres dostępu. Warstwa integracji przekazuje zdarzenie do kolejki zadań, a panel pokazuje stan sprawy. Odczyt, przygotowanie szkicu i wysyłka to trzy osobne operacje.',
+      'Each channel has its own access scope. The integration passes an event to a task queue and the dashboard displays the case status. Reading, drafting and sending are separate operations.',
     ),
     decision: text(
-      'Zapisuję stan każdej grafiki osobno. Po przerwaniu serii można wznowić brakujące zadania bez generowania zatwierdzonej próbki od nowa. To wymaga sprawdzenia stanu plików przy każdym wznowieniu.',
-      'I track each image independently. After an interruption, Studio can resume the missing work without regenerating the approved sample. The trade-off is that each resume needs to check the saved files.',
+      'Oddzielam zapis zlecenia od jego wykonania. Po utracie połączenia można sprawdzić, czy zadanie już istnieje i czy dostawca potwierdził wysyłkę. Niepewny wynik wymaga sprawdzenia przed ponowieniem.',
+      'I record the task separately from its execution. After a lost connection, the team can check whether the task exists and whether the provider accepted the message. An uncertain result needs review before a retry.',
     ),
     effect: text(
-      'Przy zleceniu dziesięciu postów użytkownik zatwierdza pierwszą grafikę przed uruchomieniem pozostałych dziewięciu. Test sprawdza też, czy po wznowieniu pierwszy plik pozostaje identyczny co do bajtu.',
-      'For a ten-post request, the user approves one image before the other nine start. A test also checks that the original file stays byte-for-byte identical after the job resumes.',
+      'W publicznym B-AI można poprosić o wykres wiadomości bez odpowiedzi, zmienić jego typ i przenieść go w panelu. Po wdrożeniu źródła danych, przypisanie spraw i reguły akceptacji zależą od procesu firmy.',
+      'In the public B-AI chat, request a chart of unanswered messages, change its type and move it on the dashboard. Each business chooses its data sources, case owners and approval rules during implementation.',
     ),
     limit: text(
-      'Testy Studio korzystają z symulowanych odpowiedzi modeli. Gdy dostawca nie zwraca kosztu, w rozliczeniu pozostaje rezerwa, więc ostateczna opłata może być wyższa.',
-      'Studio tests use simulated model responses. If the provider omits the cost, the ledger retains the estimate, so the final charge may be higher.',
+      'Przykład sklepu używa fikcyjnego zamówienia. Dostęp do poczty, kont społecznościowych i CRM wymaga zgody firmy i sprawdzenia uprawnień u dostawcy usługi.',
+      'The shop example uses a fictional order. Email, social accounts and CRM access require the company’s permission and a check of the provider’s access rules.',
     ),
     sample: text(
-      'Test symuluje przekroczenie czasu przy drugiej grafice. Po wznowieniu Studio zachowuje pierwszy plik i ponawia tylko drugie zadanie. Test oczekuje trzech wywołań generatora i dwóch gotowych plików.',
-      'A test simulates a timeout on the second image. Studio keeps the first file and retries only the second job on resume. The test expects three generator calls and two finished files.',
+      'Powtórz odbiór wiadomości, wstrzymaj odpowiedź i wróć do jej oceny. Sprawdź, czy w symulacji pozostaje jedna sprawa i czy zespół nadal musi rozpatrzyć zwrot.',
+      'Replay the message, hold the reply and review it again. Check that the simulation keeps one case open and leaves the refund decision with the team.',
     ),
-    scenario: text('Wznowienie serii po błędzie generatora', 'Resuming a batch after a generator timeout'),
+    scenario: text('Spóźniona przesyłka i prośba o zwrot', 'Late delivery and a refund request'),
   },
   {
     slug: 'portfolio',
@@ -573,7 +555,7 @@ const cases: Study[] = [
 ]
 const references: Record<
   string,
-  { src: string; alt: Copy; demo?: string; repository?: string; anchor?: string }
+  { src: string | Copy; alt: Copy; demo?: string; repository?: string; anchor?: string }
 > = {
   'b-crm': {
     src: 'bcrm-admin-dashboard.jpg',
@@ -602,11 +584,12 @@ const references: Record<
     anchor: '/#kalkulator',
   },
   'b-ai': {
-    src: 'bai-orchestrator.webp',
+    src: text('/bai/showcase/pl-desktop-panel.jpg', '/bai/showcase/en-desktop-panel.jpg'),
     alt: text(
-      'Symulacja przepływu pracy między agentami B-AI w Bernecki World',
-      'Simulated workflow between B-AI agents in Bernecki World',
+      'Panel B-AI z wykresami wiadomości, przesyłek i podpisanych umów na przykładowych danych',
+      'B-AI dashboard with sample charts for messages, parcels and signed contracts',
     ),
+    demo: '/b-ai/',
   },
   portfolio: {
     src: 'bernecki-assistant.jpg',
@@ -634,6 +617,8 @@ export function caseStudies(en: boolean) {
   const localize = (stage: Stage) => ({ title: stage.title[lang], detail: stage.detail[lang] })
   return cases.map((p) => {
     const media = references[p.slug]
+    const demo = p.slug === 'b-ai' ? prefix + media.demo : media.demo
+    const src = typeof media.src === 'string' ? '/images/projects/' + media.src : media.src[lang]
     return {
       name: p.name,
       slug: p.slug,
@@ -650,17 +635,17 @@ export function caseStudies(en: boolean) {
       scenario: p.scenario[lang],
       sample: p.sample[lang],
       extra: p.extra,
-      image: { src: '/images/projects/' + media.src, alt: media.alt[lang] },
+      image: { src, alt: media.alt[lang] },
       url: prefix + '/engineering/' + p.slug + '/',
       proof:
-        media.demo?.startsWith('/')
-          ? media.demo
+        demo?.startsWith('/')
+          ? demo
           : p.source
             ? media.repository + '/blob/' + p.source
             : media.demo
               ? media.demo.replace(/\/$/, '') + (media.anchor ?? '')
               : prefix + '/case-studies/b-ai',
-      demo: media.demo,
+      demo,
       publicCode: Boolean(p.source),
     }
   })
@@ -671,7 +656,9 @@ export function caseMeta(caseId: string, en: boolean) {
   const p = caseStudies(en).find((item) => item.slug === caseId)
   if (!p) throw Error('Unknown Engineering case ' + caseId)
   return {
-    title: p.name + ' — ' + (en ? 'Engineering case study' : 'Analiza techniczna') + ' · Kacper Bernecki',
+    title: caseId === 'b-ai'
+      ? en ? 'B-AI engineering | From customer message to CRM task' : 'B-AI od strony technicznej | Od wiadomości do zadania w CRM'
+      : p.name + ' — ' + (en ? 'Engineering case study' : 'Analiza techniczna') + ' · Kacper Bernecki',
     description: p.intro,
     image: p.image?.src ?? '/images/profile-3-cutout.png',
   }

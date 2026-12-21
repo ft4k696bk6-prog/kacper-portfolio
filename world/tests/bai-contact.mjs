@@ -89,8 +89,16 @@ async function check(width, height, en) {
   await modal.locator('[role=alert]').waitFor()
   assert.equal(actions.length,0)
   await phone.fill('+48 000 000 000')
-  const detail = width === 320 ? '' : 'Test B-AI'
-  await modal.locator('textarea').fill(detail)
+  const detail = width === 320 ? '' : width === 390 ? 'D'.repeat(500) : 'Test B-AI'
+  const notes = modal.locator('textarea')
+  assert.equal(await notes.getAttribute('maxlength'), '500')
+  assert.equal(await notes.inputValue(), '')
+  await modal.locator('.ba-detail-tools button').click()
+  assert.equal(await notes.inputValue(), en ? 'Thanks' : 'Dziękuję')
+  assert.equal(actions.length,0)
+  await notes.fill(width === 390 ? detail + 'ignored' : detail)
+  assert.equal(await notes.inputValue(), detail)
+  assert.ok((await modal.locator('#ba-detail-count').innerText()).startsWith(detail.length + ' / 500'))
   await send.click()
   if(width === 390) {
     await modal.locator('[role=alert]').waitFor()

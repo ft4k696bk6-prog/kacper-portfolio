@@ -74,15 +74,15 @@ const expertise: [number, string, string, string, string][] = [
     3,
     'Anthropic · Claude',
     'b-ai',
-    'W B-AI wybór między Claude Sonnet 4.6 a GPT-5.4 zależy m.in. od kosztu tokenów i obsługi JSON. Każdy post w serii musi otrzymać osobny brief.',
-    'In B-AI, token costs and JSON support help determine whether to use Claude Sonnet 4.6 or GPT-5.4. Every post in a batch needs a separate brief.',
+    'B-AI dobiera model do zadania. Przy zapisie pól w CRM ważna jest obsługa ustrukturyzowanej odpowiedzi i koszt pojedynczego wywołania.',
+    'B-AI selects a model for the task. For CRM fields, structured output support and cost per call matter.',
   ],
   [
     3,
     'Google Gemini',
     'b-ai',
-    'Gemini tworzy grafikę, a GPT-5.4 mini ocenia ją w siedmiu kategoriach. Gdy choć jedna ocena spada poniżej 4/5, Studio zleca poprawkę. Limit to trzy próby na grafikę.',
-    'Gemini produces an image and GPT-5.4 mini scores it across seven categories. Any score below 4/5 triggers a revision, with a maximum of three attempts per image.',
+    'W module treści Gemini może przygotować materiał do oceny. Osobny etap sprawdza jego zgodność z wytycznymi marki przed akceptacją.',
+    'In the content workflow, Gemini can prepare material for review. A separate step checks it against brand guidelines before approval.',
   ],
   [
     3,
@@ -95,15 +95,15 @@ const expertise: [number, string, string, string, string][] = [
     3,
     'Open WebUI',
     'b-ai',
-    'Z poziomu rozmowy uruchamiam zadanie w tle. Interfejs może odbierać odpowiedź strumieniowo, podczas gdy seria grafik czeka na decyzję.',
-    'I can start a background job from a conversation. The interface streams replies while a batch of images waits for approval.',
+    'Rozmowa może uruchomić zadanie w tle. W trakcie jego wykonywania użytkownik nadal może korzystać z czatu.',
+    'A conversation can start a background task while the chat remains available.',
   ],
   [
     3,
     'Tavily',
     'b-ai',
-    'W eksperymentalnej ścieżce B-AI wyszukiwanie w sieci jest osobnym narzędziem. Wyniki stanowią dodatkowy kontekst dla modelu.',
-    'An experimental B-AI workflow uses web search as a separate tool. The results supply additional context to the model.',
+    'Wyszukiwarka dostarcza kontekst do odpowiedzi. Wyniki z sieci trzeba sprawdzić przed wykorzystaniem w ofercie.',
+    'Search provides context for a reply. Web results need verification before they can be used in a proposal.',
   ],
   [
     1,
@@ -165,8 +165,8 @@ const expertise: [number, string, string, string, string][] = [
     5,
     'Zernio',
     'b-ai',
-    'W prototypie Zernio odczyt kont odbywa się przez MCP. Ręczne zlecenie publikacji wymaga osobnego zatwierdzenia przed wysłaniem przez REST.',
-    'In the Zernio prototype, MCP lists accounts. A manually prepared publishing request requires separate approval before it goes to the REST API.',
+    'W teście integracji można było odczytać listę kont. Przygotowanie publikacji i zatwierdzenie jej wysyłki to osobne czynności.',
+    'The integration test covered reading the account list. Drafting a post and approving its publication are separate steps.',
   ],
   [
     6,
@@ -207,8 +207,8 @@ const expertise: [number, string, string, string, string][] = [
     3,
     'Paperclip · Hermes',
     'b-ai',
-    'W prototypie agent Hermes wykonuje zadanie przekazane przez Paperclip. Po restarcie bramka używa identyfikatora zadania, aby wznowić śledzenie jego stanu.',
-    'In the prototype, Hermes runs a task delegated through Paperclip. The gateway uses the task ID to resume monitoring after a restart.',
+    'W teście przekazania zadania bramka zapisywała jego identyfikator, żeby po restarcie wrócić do sprawdzania stanu.',
+    'In a task handoff test, the gateway stored the task ID so it could resume status checks after a restart.',
   ],
   [
     1,
@@ -256,8 +256,8 @@ const expertise: [number, string, string, string, string][] = [
     1,
     'Python · FastAPI',
     'b-ai',
-    'Bramka rozdziela rozmowy SSE i długie zadania w tle. Generowanie serii nie zajmuje kanału rozmowy.',
-    'The gateway separates SSE chat from background work so batch generation leaves chat responsive.',
+    'Bramka rozdziela odpowiedzi przesyłane do czatu i zadania w tle. Dłuższa operacja nie blokuje rozmowy.',
+    'The gateway separates streamed chat replies from background jobs so longer tasks do not block the conversation.',
   ],
   [
     1,
@@ -305,8 +305,8 @@ const expertise: [number, string, string, string, string][] = [
     3,
     'MCP',
     'b-ai',
-    'Eksperyment z Zernio pozwala agentowi odczytać listę kont. Publikacja wymaga oddzielnej ścieżki z akceptacją.',
-    'An experiment with Zernio lets the agent list accounts. Publishing requires a separate approval path.',
+    'W integracji z kontami społecznościowymi narzędzie odczytuje listę dostępnych profili. Publikacja wymaga osobnego zatwierdzenia.',
+    'The social integration reads the list of accessible profiles. Publishing requires separate approval.',
   ],
   [
     4,
@@ -347,8 +347,8 @@ const expertise: [number, string, string, string, string][] = [
     5,
     'asyncio',
     'b-ai',
-    'Po wygenerowaniu próbki proces czeka na decyzję. Kolejka przyjmuje pełną serię dopiero po zgodzie użytkownika.',
-    'After generating a sample the job pauses for review. The queue only accepts the full batch after approval.',
+    'Kolejka zadań w tle może poczekać na decyzję pracownika. Po zatwierdzeniu wraca do zapisanego zadania.',
+    'A background queue can pause for staff review and resume the stored task after approval.',
   ],
   [
     6,
@@ -417,7 +417,7 @@ export const topics = (en: boolean) =>
         ],
         [
           'AI-assisted development',
-          'I use OpenAI Codex for development and worked with Anthropic Claude on the Cardevo receipt pilot. B-AI routes model requests through OpenRouter. For batch tests, a simulated provider lets me check approval logic without paying for image generation.',
+          'I use OpenAI Codex for development and worked with Anthropic Claude on the Cardevo receipt pilot. In B-AI I separate creating a draft from approving an action on a customer account.',
         ],
       ]
     : [
@@ -435,7 +435,7 @@ export const topics = (en: boolean) =>
         ],
         [
           'Praca z AI',
-          'Do programowania używam OpenAI Codex. W pilotażu kwitów odbioru Cardevo pracowałem z Claude od Anthropic. W B-AI kieruję zapytania przez OpenRouter. W testach zastępuję dostawcę symulatorem, żeby sprawdzić logikę akceptacji bez opłat za generowanie obrazów.',
+          'Do programowania używam OpenAI Codex. W pilotażu kwitów odbioru Cardevo pracowałem z Claude od Anthropic. W B-AI oddzielam tworzenie szkicu od zatwierdzania czynności na koncie klienta.',
         ],
       ]
 

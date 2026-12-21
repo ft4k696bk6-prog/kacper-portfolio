@@ -1,3 +1,4 @@
+import { DigitalWorkers } from "@/components/DigitalWorkers";
 import { BaiShowcase, TryBai } from "@/components/BAIShowcase";
 import { baiScreens, baiFilms, baiMedia } from "@/content/bai-media";
 import type { Metadata } from "next";
@@ -16,15 +17,16 @@ import { AutomationContactLink } from "@/components/AutomationContactLink";
 import { automationExamples, caseEvidence, growthLinks } from "@/content/automation-workflows";
 
 const related: Record<AutomationKind, AutomationKind[]> = {
-  ai: ["process", "support", "inbox", "social", "booking", "cost", "case", "author"],
-  process: ["ai", "inbox", "cost", "case"],
-  support: ["inbox", "booking", "ai", "case"],
-  inbox: ["support", "booking", "ai", "social", "case"],
-  social: ["inbox", "process", "case", "author"],
-  booking: ["inbox", "process", "cost", "case"],
-  cost: ["ai", "process", "inbox", "case"],
-  author: ["case", "ai", "social", "cost"],
-  case: ["ai", "inbox", "social", "process", "booking", "author"],
+  workers: ["case", "ai", "process", "support", "inbox", "booking", "social", "cost"],
+  ai: ["workers", "process", "support", "inbox", "social", "booking", "cost", "case"],
+  process: ["workers", "ai", "inbox", "cost", "case"],
+  support: ["workers", "inbox", "booking", "ai", "case"],
+  inbox: ["workers", "support", "booking", "ai", "social", "case"],
+  social: ["workers", "inbox", "process", "case"],
+  booking: ["workers", "inbox", "process", "cost", "case"],
+  cost: ["workers", "ai", "process", "inbox", "case"],
+  author: ["workers", "case", "ai", "social", "cost"],
+  case: ["workers", "cost", "support", "inbox", "social", "process", "booking"],
 };
 
 
@@ -43,7 +45,7 @@ export function automationMetadata(kind: AutomationKind, lang: AutomationLanguag
       type: isArticle ? "article" : "website",
       locale: lang === "pl" ? "pl_PL" : "en_US",
       alternateLocale: lang === "pl" ? "en_US" : "pl_PL",
-      images: [kind === "case" ? "/bai/share-" + lang + ".jpg" : "/opengraph-image"],
+      images: [kind === "case" || kind === "workers" ? "/bai/share-" + lang + ".jpg" : "/opengraph-image"],
     },
   };
 }
@@ -63,6 +65,8 @@ export function AutomationGrowthPage({ kind, lang, demos }: { kind: AutomationKi
   const urls = [portfolioOrigin + root, ...(parent ? [portfolioOrigin + parent.href] : []), canonical];
   const provider = { "@type": "Person", "@id": portfolioOrigin + "/#person", name: "Kacper Bernecki", url: portfolioOrigin };
   const isBai = kind === "case";
+  const workers = kind === "workers";
+  const publicOffer = isBai || workers;
   const product = (en ? "/en" : "") + "/b-ai/";
   const videos = isBai ? baiFilms(lang).map(film => ({
     "@type": "VideoObject", "@id": canonical + "#film-" + film.id,
@@ -72,28 +76,36 @@ export function AutomationGrowthPage({ kind, lang, demos }: { kind: AutomationKi
     contentUrl: portfolioOrigin + baiMedia + film.id + ".mp4",
   })) : [];
   const entity = kind === "case" || kind === "cost"
-    ? { "@type": "Article", "@id": canonical + "#article", headline: page.h1, description: page.desc, mainEntityOfPage: canonical, inLanguage: lang, dateModified: isBai ? "2026-12-21" : "2026-12-09", author: provider,
+    ? { "@type": "Article", "@id": canonical + "#article", headline: page.h1, description: page.desc, mainEntityOfPage: canonical, inLanguage: lang, dateModified: "2026-12-21", author: provider,
         ...(isBai && {
           image: baiScreens(lang).map(s => portfolioOrigin + s.src), video: videos,
-          about: { "@type": "Service", name: page.h1, url: portfolioOrigin + product, provider,
+          about: { "@type": "Service", "@id": portfolioOrigin + product + "#service", name: page.h1, url: portfolioOrigin + product, provider,
             serviceType: en ? "Customer service automation and dashboards" : "Automatyzacja obsługi klienta i panele sterowania" }
         }) }
     : kind === "author"
       ? { "@type": "ProfilePage", "@id": canonical + "#profile", mainEntity: provider, inLanguage: lang, url: canonical }
-      : { "@type": "Service", "@id": canonical + "#service", name: page.h1, description: page.desc, url: canonical, provider, areaServed: { "@type": "Country", name: "Poland" } };
+      : { "@type": "Service", "@id": canonical + "#service", name: page.h1, description: page.desc, url: canonical, provider,
+          areaServed: { "@type": "Country", name: en ? "Poland" : "Polska" },
+          ...(workers && {
+            serviceType: en ? "Custom digital workers and workflow automation" : "Wdrożenie cyfrowych pracowników i automatyzacja procesów",
+            brand: { "@type": "Brand", name: "B-AI", url: portfolioOrigin + product },
+            image: portfolioOrigin + "/bai/share-" + lang + ".jpg",
+            audience: { "@type": "BusinessAudience", audienceType: en ? "Businesses" : "Firmy" },
+            subjectOf: { "@id": portfolioOrigin + automationRoutes.case[lang] + "#article" },
+          }) };
   const schema = {
     "@context": "https://schema.org",
     "@graph": [
       entity,
-      ...(isBai ? [{ "@type": "FAQPage", "@id": canonical + "#faq", inLanguage: lang,
+      ...(page.faq.length ? [{ "@type": "FAQPage", "@id": canonical + "#faq", inLanguage: lang,
         mainEntity: page.faq.map(([name, text]) => ({ "@type": "Question", name, acceptedAnswer: { "@type": "Answer", text } })) }] : []),
       { "@type": "BreadcrumbList", itemListElement: names.map((name, i) => ({ "@type": "ListItem", position: i + 1, name, item: urls[i] })) },
     ],
   };
 
   return (
-    <main lang={lang} className={"site-page min-h-screen bg-[var(--brand-black)] text-white" + (isBai ? " bcs-page" : "")}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\u003c") }} />
+    <main lang={lang} className={"site-page automation-page min-h-screen bg-[var(--brand-black)] text-white" + (isBai ? " bcs-page" : "")}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
       <div className="mx-auto max-w-6xl px-5 pb-24 pt-28 sm:pt-32 md:px-8 md:pt-36">
         <nav className="flex flex-wrap gap-x-2 gap-y-1 text-sm text-white/65" aria-label={en ? "Breadcrumb" : "Ścieżka strony"}>
           <Link className="underline-offset-4 hover:underline" href={root}>{names[0]}</Link>
@@ -102,7 +114,7 @@ export function AutomationGrowthPage({ kind, lang, demos }: { kind: AutomationKi
           <span aria-current="page">{names.at(-1)}</span>
         </nav>
 
-        {isBai ? <header className="bcs-intro">
+        {workers ? <DigitalWorkers en={en}/> : isBai ? <header className="bcs-intro">
           <div>
             <p className="bcs-by">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -119,7 +131,7 @@ export function AutomationGrowthPage({ kind, lang, demos }: { kind: AutomationKi
           <BaiShowcase en={en}/>
         </header> : <header className="grid gap-8 border-b border-white/15 pb-12 pt-8 md:pb-16 md:pt-12 lg:grid-cols-[1.15fr_.85fr] lg:items-start">
           <div>
-            {kind !== "author" && <Link href={automationRoutes.author[lang]} className="text-sm font-medium text-white/70 underline-offset-4 hover:underline">{en ? "Kacper Automates" : "Kacper automatyzuje"}</Link>}
+            {kind !== "author" && <Link href={automationRoutes.author[lang]} className="text-sm font-medium text-white/70 underline-offset-4 hover:underline">Kacper Bernecki</Link>}
             <h1 className="mt-3 max-w-3xl text-4xl font-semibold leading-[1.12] tracking-tight md:text-6xl">{page.h1}</h1>
             <p className="mt-5 max-w-2xl text-lg leading-8 text-white/75">{page.intro}</p>
             <div className="mt-7 flex flex-wrap gap-3">
@@ -149,7 +161,7 @@ export function AutomationGrowthPage({ kind, lang, demos }: { kind: AutomationKi
           {en && <p>These silent recordings show the Polish interface.</p>}
         </details>}
         <section id="zastosowania" className="scroll-mt-24 border-b border-white/15 py-12 md:py-16">
-          <h2 className="text-3xl font-semibold">{kind === "booking" ? page.sections[0][0] : en ? "How it works in practice" : "Jak to wygląda w praktyce"}</h2>
+          <h2 className="text-3xl font-semibold">{workers ? (en ? "What can a digital worker do?" : "Co może robić cyfrowy pracownik?") : kind === "booking" ? page.sections[0][0] : en ? "How it works in practice" : "Jak to wygląda w praktyce"}</h2>
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             {page.sections.map(([title, body], index) => <article key={title} className="rounded-xl border border-white/15 bg-white/[.025] p-5 md:p-7">
               <h3 className="text-xl font-semibold">{kind === "booking" && index === 0 ? (en ? "Choosing and confirming a slot" : "Wybór i potwierdzenie terminu") : title}</h3>
@@ -207,11 +219,11 @@ export function AutomationGrowthPage({ kind, lang, demos }: { kind: AutomationKi
           <p className="mb-6 mt-3 max-w-2xl leading-7 text-white/75">{en
             ? "Tell me where the workflow starts, what your team handles manually and which tools you use. I'll help define a first implementation."
             : "Napisz, gdzie zaczyna się proces, co zespół robi ręcznie i jakich narzędzi używa. Na tej podstawie ustalimy zakres pierwszego wdrożenia."}</p>
-          {isBai ? <div className="bcs-end">
+          {publicOffer ? <div className="bcs-end">
             <TryBai en={en} place="footer"/>
             <Link href={product + "#contact"}>{en ? "Request a custom quote" : "Indywidualna wycena"}</Link>
           </div> : <AutomationContactLink kind={kind} lang={lang} position="footer" />}
-          <p className="mt-5 text-sm text-white/65">{isBai ? (en ? "Kacper Bernecki · Updated 21 December 2026" : "Kacper Bernecki · Aktualizacja 21 grudnia 2026") : en ? "Kacper Bernecki · Updated 9 December 2026" : "Kacper Bernecki · Aktualizacja 9 grudnia 2026"}</p>
+          <p className="mt-5 text-sm text-white/65">{en ? "Kacper Bernecki · Updated 21 December 2026" : "Kacper Bernecki · Aktualizacja 21 grudnia 2026"}</p>
         </section>
       </div>
     </main>

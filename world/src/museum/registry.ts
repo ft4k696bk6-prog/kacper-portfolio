@@ -120,8 +120,20 @@ export type Project = {
   repo?: string
   game?: string
 }
+export function projectImage(p: Project, en: boolean, index = 0) {
+  const src = p.images[index] || p.images[0] || ''
+  return en && p.id === 'b-ai' ? src.replace('/pl-', '/en-') : src
+}
+
 export const github = 'https://github.com/ft4k696bk6-prog'
 export const site = 'https://bernecki.dev'
+const englishSources = new Map([
+  [site + '/cyfrowi-pracownicy', site + '/en/services/digital-employees'],
+  [site + '/b-ai/', site + '/en/b-ai/'],
+  [site + '/case-studies/b-ai', site + '/en/case-studies/b-ai'],
+  [site + '/engineering/b-ai/', site + '/en/engineering/b-ai/'],
+])
+export const projectSource = (url: string, en: boolean) => en ? englishSources.get(url) || url : url
 const study = (slug: string) => site + '/case-studies/' + slug,
   work = (slug: string) => site + '/realizacje/' + slug
 const l = (title: string, detail: string, ...tech: Tech[]): Layer => ({ title, detail, tech })
@@ -388,28 +400,30 @@ export const projects: Project[] = [
   item({
     id: 'b-ai',
     name: 'B-AI',
-    status: 'pilot',
-    category: 'Automatyzacja zadań~Task automation',
-    area: ['ai', 'api'],
+    status: 'live',
+    category: 'Cyfrowi pracownicy na zamówienie~Custom digital workers',
+    area: ['ai', 'api', 'crm'],
     game: 'b-ai',
-    images: ['/orch/core.jpg'],
-    sources: [study('b-ai'), work('b-code')],
+    url: site + '/b-ai/',
+    images: ['/bai/showcase/pl-desktop-panel.jpg', '/bai/showcase/pl-desktop-chat.jpg'],
+    sources: [study('b-ai'), site + '/engineering/b-ai/'],
     problem:
-      'Jak przygotować odpowiedź dla właściwej firmy i zostawić decyzję człowiekowi?~How do you prepare a reply in the right brand context and keep a human in control?',
-    role: 'Kacper rozwija B-AI na bazie B-Code. To osobne próby funkcji. Brak dowodu na autonomiczną obsługę wszystkich kanałów.~Kacper is evolving B-Code into B-AI. The evidence covers separate trials, with no confirmation of fully autonomous operation.',
+      'Które rozmowy wciąż czekają na odpowiedź i co powinno trafić do CRM?~Which conversations still need a reply and what belongs in the CRM?',
+    role: 'Kacper Bernecki wdraża B-AI pod procesy konkretnej firmy. Uzgadnia z zespołem kanały, źródła danych i zasady akceptacji. Czat i panel można wypróbować na przykładowych danych.~Kacper Bernecki builds B-AI around each company’s workflows. The team chooses channels, data sources and approval rules. Try the chat and dashboard with sample data.',
     layers: [
       l(
-        'Odczyt~Read',
-        'W teście odczytano część wiadomości Gmail i wiadomości społecznościowych.~A test read a subset of Gmail and social messages.',
+        'Skrzynka~Inbox',
+        'W teście odczytano część wiadomości prywatnych i wyników z Gmaila. Odpowiedź zapisano jako szkic.~A test retrieved a subset of direct messages and Gmail results. A reply was saved as a draft.',
         'gmail',
       ),
       l(
-        'Szkice~Drafts',
-        'Testy objęły zapis szkiców odpowiedzi i wpisów. Wybór modeli według intencji opisano w projekcie.~Tests saved reply and post drafts. Intent-based model routing is a design goal.',
+        'Decyzje zespołu~Team decisions',
+        'Dla każdej integracji ustalamy osobno uprawnienia do odczytu, zapisu i wysyłki. Pracownik może sprawdzić odpowiedź, zanim dostanie ją klient.~Read, write and send permissions are set separately for each integration. Staff can review a reply before it goes to the customer.',
       ),
       l(
-        'Kontrola~Review',
-        'Panel zadań zwrócił ten sam rekord przy ponowieniu. Wykonanie zatrzymał błąd dostępu do modelu.~A repeat submission returned the same record. Model access failed during execution.',
+        'Panel~Dashboard',
+        'Czat przyjmuje polecenia zmiany wykresów. Panel sprawdza poprawność zmian i pozwala je cofnąć. Dane publicznego przykładu są fikcyjne.~Chat accepts requests to change charts. The dashboard validates edits and supports undo. The public example uses fictional data.',
+        'react', 'ts',
       ),
     ],
   }),
@@ -752,17 +766,17 @@ export const projects: Project[] = [
       ],
       [
         'automation',
-        'Kacper automatyzuje',
-        'demo',
-        'Demonstrator~Interactive examples',
+        'Cyfrowi pracownicy',
+        'live',
+        'Kalkulator czasu obsługi~Handling time calculator',
         'ai crm',
-        site + '/kacper-automatyzuje',
-        'Kiedy rozmowę z klientem powinien przejąć pracownik?~When should a person take over a conversation?',
-        'Publiczny pokaz reguł przekazywania spraw.~A public demonstration of handover rules.',
-        'Wiadomość~Message',
-        'Przykład zapytania z Instagrama.~An Instagram enquiry example.',
-        'Decyzja~Decision',
-        'Intencja i szkic poprzedzają przekazanie do człowieka.~An intent and draft precede handover to a person.',
+        site + '/cyfrowi-pracownicy',
+        'Jak oszacować czas pracy przed wdrożeniem?~How do you estimate workload before implementation?',
+        'Kalkulator pozwala określić cel pilotażu i przygotować pytanie do B-AI.~The calculator helps define a pilot target and draft a question for B-AI.',
+        'Nakład pracy~Workload',
+        'Liczba spraw i czas obsługi pozwalają porównać obecną pracę z celem.~Case volume and handling time let the team compare current workload with a target.',
+        'Pytanie do B-AI~Question for B-AI',
+        'Po wybraniu zadania użytkownik może wstawić liczby do czatu i zmienić pytanie przed wysłaniem.~After choosing a task, the visitor can add the figures to chat and edit the question before sending.',
       ],
       [
         'star-media',
@@ -913,7 +927,7 @@ export const technologies = (Object.keys(definitions) as Tech[])
 export const techName = (id: Tech, en: boolean) => tx(definitions[id][0], en)
 export const nameFor = (p: Project, en: boolean) =>
   en
-    ? ({ tools: 'Web tools', games: 'Mini games', leasing: 'Lease calculator' } as Record<string, string>)[
+    ? ({ automation: 'Digital employees', tools: 'Web tools', games: 'Mini games', leasing: 'Lease calculator' } as Record<string, string>)[
         p.id
       ] || p.name
     : p.name

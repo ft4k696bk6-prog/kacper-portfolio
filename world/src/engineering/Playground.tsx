@@ -39,11 +39,11 @@ type WebhookState = {
   id: 'starcars'
   stage: 'ready' | 'test' | 'missing' | 'outage' | 'saved' | 'duplicate'
 }
-type Batch = {
+type InboxCase = {
   id: 'b-ai'
-  stage: 'brief' | 'queued' | 'dedup' | 'pilot' | 'held' | 'approved' | 'done'
+  stage: 'inbox' | 'open' | 'matched' | 'draft' | 'held' | 'approved' | 'sent'
 }
-type State = Csv | Lead | Wallet | WebhookState | Batch
+type State = Csv | Lead | Wallet | WebhookState | InboxCase
 type Localize = (pl: string, en: string) => string
 type Action = [label: string, next: State]
 type View = {
@@ -59,7 +59,7 @@ function start(id: string, assign = false): State {
   switch (id) {
     case 'cardevo': return { id, stage: 'pass', keys: [] }
     case 'starcars': return { id, stage: 'ready' }
-    case 'b-ai': return { id, stage: 'brief' }
+    case 'b-ai': return { id, stage: 'inbox' }
     default: {
       if (assign) return { id: 'b-crm', stage: 'lead', phone: '+48 000 000 101', region: 'PL-14' }
       const empty: Snapshot = { contacts: new Map(), routing: 0 }
@@ -328,79 +328,64 @@ function webhook(state: WebhookState, t: Localize): View {
   }
 }
 
-function batch(state: Batch, t: Localize): View {
-  const { stage } = state
-  const [step, title, description, status, count] = ({
-    brief: [
-      0,
-      t("Kto uruchamia całą serię?", "Who starts the full batch?"),
-      t("Zleć agentowi Studio trzy grafiki. Zobacz, w którym momencie system czeka na decyzję człowieka.", "Ask the Studio agent for three images. See when the system waits for a human decision."),
-      "—",
-      0,
+function inboxCase({ stage }: InboxCase, t: Localize): View {
+  const [step, title, description, status] = ({
+    inbox: [
+      0, t('Gdzie jest paczka 4821?', 'Where is parcel 4821?'),
+      t('Klient prosi też o zwrot pieniędzy. W tym przykładzie sklep potwierdził już, do kogo należy zamówienie.', 'The customer also asks for a refund. In this example the shop has verified who placed the order.'),
+      t('Nowa', 'New'),
     ],
-    queued: [
-      1,
-      t("Zadanie w kolejce", "Job queued"),
-      t("Czat pozostaje dostępny. Uruchom zadanie lub powtórz identyczne żądanie w tym samym czacie.", "Chat stays available. Run the job or repeat the exact request in the same chat."),
-      "queued",
-      0,
+    open: [
+      1, t('Jedna sprawa w CRM', 'One CRM case'),
+      t('Przewoźnik potwierdza opóźnienie. Spróbuj ponownie odebrać tę samą wiadomość albo przygotuj odpowiedź.', 'The carrier confirms a delay. Replay the same message or prepare a reply.'),
+      t('Otwarta', 'Open'),
     ],
-    dedup: [
-      1,
-      t("Jedno zadanie w kolejce", "One queued job"),
-      t("Identyczne żądanie w ciągu 90 sekund zwraca poprzedni identyfikator zadania.", "The same request within 90 seconds returns the existing job ID."),
-      "queued",
-      0,
+    matched: [
+      1, t('Sprawa już istnieje', 'Existing case found'),
+      t('Identyfikator wiadomości się zgadza. Ponowny odbiór prowadzi do sprawy 4821 bez dodawania drugiego zadania.', 'The message ID matches. Replaying the event returns case 4821 without creating a duplicate task.'),
+      t('Otwarta', 'Open'),
     ],
-    pilot: [
-      2,
-      t("Próbka czeka na ocenę", "Sample awaiting review"),
-      t("Agent przygotował tylko pierwszą grafikę. Sprawdź ją i zdecyduj, czy kontynuować serię.", "The agent prepared the first image only. Review it and decide whether to continue."),
-      "awaiting_approval",
-      1,
+    draft: [
+      2, t('Szkic do akceptacji', 'Draft for review'),
+      t('„Przewoźnik potwierdził opóźnienie przesyłki. Prośbę o zwrot rozpatrzy nasz zespół”. Możesz zatwierdzić tekst lub wstrzymać wysyłkę.', '“The carrier confirmed a delay. Our team will review your refund request.” Approve the wording or hold the reply.'),
+      t('Szkic', 'Draft'),
     ],
     held: [
-      2,
-      t("Seria wstrzymana", "Batch on hold"),
-      t("Bez zgody właściciela kolejka nie uruchomi pozostałych zadań. Możesz wrócić do oceny.", "The remaining work waits for owner approval. You can return to the review."),
-      "awaiting_approval",
-      1,
+      2, t('Wysyłka wstrzymana', 'Reply on hold'),
+      t('Zespół nadal widzi wiadomość wśród oczekujących. Do klienta nic nie wyszło.', 'The team still sees a pending reply. Nothing has been sent to the customer.'),
+      t('Wstrzymana', 'On hold'),
     ],
     approved: [
-      3,
-      t("Zgoda zapisana", "Approval recorded"),
-      t("To samo zadanie wraca do kolejki na drugi etap. Gotowa próbka zostaje zachowana.", "The same job returns to the queue for its second stage. The first image is retained."),
-      "queued",
-      1,
+      3, t('Zatwierdzono tylko odpowiedź', 'Reply approved'),
+      t('Dokończ symulację wysyłki. Decyzja o zwrocie wymaga osobnego uprawnienia.', 'Simulate sending the approved message. Issuing a refund requires separate permission.'),
+      t('Gotowa', 'Ready'),
     ],
-    done: [
-      3,
-      t("Seria gotowa", "Batch complete"),
-      t("Po zatwierdzeniu doszły dwie grafiki. Symulacja nie wywołała modelu ani nie opublikowała materiałów.", "Approval unlocked two more images. This simulation never called a model or published content."),
-      "completed",
-      3,
+    sent: [
+      3, t('Odpowiedź potwierdzona', 'Reply confirmed'),
+      t('W symulacji liczba oczekujących odpowiedzi spadła do zera. Zwrot wciąż czeka na decyzję zespołu. Żadna wiadomość ani płatność nie opuściła tej strony.', 'Pending replies dropped to zero in the simulation. The refund is still with the team. No real message or payment was sent.'),
+      t('Wysłana', 'Sent'),
     ],
   } as const)[stage]
   const actions: Action[] = []
-  function offer(label: string, next: Batch['stage']) {
-    actions.push([label, { ...state, stage: next }])
+  function offer(label: string, next: InboxCase['stage']) {
+    actions.push([label, { id: 'b-ai', stage: next }])
   }
-  if (stage === 'brief') offer(t('Zleć serię', 'Queue batch'), 'queued')
-  if (stage === 'queued' || stage === 'dedup') offer(t('Uruchom zadanie', 'Run job'), 'pilot')
-  if (stage === 'queued') offer(t('Powtórz żądanie', 'Repeat request'), 'dedup')
-  if (stage === 'pilot') {
-    offer(t('Zatwierdź próbkę', 'Approve sample'), 'approved')
+  if (stage === 'inbox') offer(t('Otwórz sprawę', 'Open case'), 'open')
+  if (stage === 'open' || stage === 'matched') offer(t('Przygotuj odpowiedź', 'Draft reply'), 'draft')
+  if (stage === 'open') offer(t('Powtórz odbiór', 'Replay message'), 'matched')
+  if (stage === 'draft') {
+    offer(t('Zatwierdź tekst', 'Approve reply'), 'approved')
     offer(t('Wstrzymaj', 'Hold'), 'held')
   }
-  if (stage === 'held') offer(t('Oceń próbkę', 'Review sample'), 'pilot')
-  if (stage === 'approved') offer(t('Dokończ serię', 'Finish batch'), 'done')
+  if (stage === 'held') offer(t('Wróć do szkicu', 'Review draft'), 'draft')
+  if (stage === 'approved') offer(t('Symuluj wysyłkę', 'Simulate sending'), 'sent')
   return {
-    steps: ['Brief', t('Kolejka', 'Queue'), t('Ocena', 'Review'), t('Seria', 'Batch')],
+    steps: [t('Skrzynka', 'Inbox'), 'CRM', t('Ocena', 'Review'), t('Wysyłka', 'Sending')],
     step, title, description, actions,
     fields: [
-      [t('Zadanie', 'Job'), stage === 'brief' ? '—' : 'J-08'],
-      [t('Stan', 'Status'), status],
-      [t('Grafiki', 'Images'), count + ' / 3'],
+      [t('Sprawy w CRM', 'CRM cases'), stage === 'inbox' ? '0' : '1'],
+      [t('Odpowiedź', 'Reply'), status],
+      [t('Bez odpowiedzi', 'Unanswered'), stage === 'sent' ? '0' : '1'],
     ],
   }
 }
@@ -410,7 +395,7 @@ function present(state: State, t: Localize) {
     case 'b-crm': return 'outcomes' in state ? csv(state, t) : lead(state, t)
     case 'cardevo': return wallet(state, t)
     case 'starcars': return webhook(state, t)
-    case 'b-ai': return batch(state, t)
+    case 'b-ai': return inboxCase(state, t)
   }
 }
 
