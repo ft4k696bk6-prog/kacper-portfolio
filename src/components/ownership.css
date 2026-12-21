@@ -1,0 +1,77 @@
+.cost-page .cost-planner {background:linear-gradient(145deg,#211f1a,#101011 46%);border-color:#f0d09348}
+.cost-planner :is(input[type=text],select) {border:1px solid #ffffff68;background-color:#0c0c0d;color:#fff;padding:11px 14px;min-height:48px;display:block;width:100%;min-width:0;font:inherit;font-size:17px;font-variant-numeric:tabular-nums;border-radius:12px;margin:6px 0 0}
+.cost-planner select {color-scheme:dark;cursor:pointer}
+.cost-planner :is(input,select,button):focus-visible {outline:2px solid #fbdf9c;outline-offset:4px}
+.cost-planner input[aria-invalid=true] {border-color:#ffae97}
+.cost-planner small,.cost-planner p[role=status],.cost-planner p[role=alert] {font-size:15px;line-height:1.55;color:#ffbaa8}
+.cost-options {margin:30px 0 12px;display:grid;grid-template-columns:1fr .8fr 1.4fr;gap:24px;font-size:15px;line-height:1.55}
+.cost-options>* {min-width:0}
+.cost-switch,.cost-periods>div {display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.cost-planner :is(.cost-switch,.cost-periods) button {background:#171717;border:1px solid #ffffff55;min-height:48px;border-radius:12px;color:#fffcf6;cursor:pointer;font-size:16px;line-height:1.35;padding:9px 16px}
+.cost-planner .cost-switch button {flex:1}
+.cost-planner :is(.cost-switch,.cost-periods) button:hover {border-color:#f0d093}
+.cost-planner :is(.cost-switch,.cost-periods) button[aria-pressed=true] {background:#f0d093;color:#171410;font-weight:600;border-color:transparent}
+.cost-page .cost-planner .cost-unit {font-size:14px;margin:10px 0 34px}
+.cost-inputs {margin:0;padding:0;min-width:0;border:0}
+.cost-inputs legend,.cost-results h3 {font-size:clamp(20px,2.4vw,25px);font-weight:550;line-height:1.25;letter-spacing:-.03em}
+.cost-header,.cost-inputrow {display:grid;grid-template-columns:1.25fr repeat(3,minmax(0,1fr));gap:16px;align-items:center;font-size:16px;line-height:1.45}
+.cost-header {margin-top:22px;font-weight:550}
+.cost-header>span:first-child {color:var(--muted);font-size:15px;font-weight:400}
+.cost-inputrow {margin-top:14px;color:#dad9d7}
+.cost-inputrow label {min-width:0}
+.cost-inputrow label span {display:none}
+.cost-inputrow input[type=text] {margin:0}
+.cost-0 {color:#f3ce88}
+.cost-1 {color:#8ce4c9}
+.cost-2 {color:#beb2ff}
+.cost-results {margin:36px 0;border-radius:20px;background:#0b0c0f;border:1px solid var(--rule);padding:clamp(22px,3vw,40px);font-variant-numeric:tabular-nums}
+.cost-highlight {display:grid;grid-template-columns:1.3fr 1fr;gap:24px;color:var(--muted);font-size:15px;line-height:1.5}
+.cost-highlight strong {display:block;font-weight:520;font-size:clamp(22px,2.4vw,34px);line-height:1.16;letter-spacing:-.043em;margin-top:8px;color:#fff}
+.cost-highlight>div:first-child strong {font-size:clamp(28px,3.8vw,48px);color:var(--paper)}
+.cost-lines {margin:28px 0 20px}
+.cost-lines h3 {font-size:16px;color:#d4d1cb;letter-spacing:-.012em}
+.cost-page .cost-lines p {font-size:14px;line-height:1.55;margin:6px 0}
+.cost-lines svg {touch-action:pan-y;cursor:crosshair;width:calc(100% - 24px);height:214px;display:block;overflow:visible;margin:22px 12px 0}
+.cost-lines input {accent-color:#f0d093;cursor:pointer;width:100%;display:block;height:44px;margin:0;padding:0}
+.cost-labels {font-size:14px;color:#d4d1cb;line-height:1.45;display:flex;justify-content:space-between}
+.cost-plans {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:0;margin:0;list-style:none}
+.cost-plans li {background:#ffffff07;border:1px solid var(--rule);border-radius:14px;padding:18px 14px;font-size:15px;line-height:1.4}
+.cost-plans li>span::before {content:"";display:inline-block;width:24px;margin:0 7px 4px 0;border-top:2px solid currentColor}
+.cost-plans .cost-1>span::before {border-top-style:dashed}
+.cost-plans .cost-2>span::before {border-top-style:dotted}
+.cost-plans strong {display:block;margin:10px 0 5px;color:#fff;font-size:clamp(18px,2vw,24px);letter-spacing:-.03em;font-weight:520}
+.cost-plans small {display:block;color:var(--muted);font-size:14px}
+.cost-periods {margin-top:32px}
+.cost-page .cost-periods p {font-size:15px;margin-top:9px}
+.cost-page .cost-planner .resource-controls {justify-content:flex-start}
+.cost-planner .resource-controls button:disabled {opacity:.55;cursor:not-allowed}
+@media (max-width:980px) {
+  .cost-options {grid-template-columns:1fr 1fr}
+  .cost-options>div {grid-column:1/-1}
+  .cost-inputrow,.cost-header {gap:11px;font-size:15px}
+  .cost-planner :is(input[type=text],select) {padding:10px}
+  .cost-plans {grid-template-columns:1fr}
+  .cost-plans li {display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+  .cost-plans strong {margin:0}
+}
+@media (max-width:767px) {
+  .cost-page .cost-planner {padding:24px 18px}
+  .cost-options {gap:18px 12px}
+  .cost-planner .cost-switch button {padding-inline:6px}
+  .cost-inputrow {grid-template-columns:repeat(3,minmax(0,1fr));margin-top:18px}
+  .cost-inputrow>span {grid-column:1/-1;font-weight:530;font-size:16px}
+  .cost-header {display:none}
+  .cost-inputrow label span {font-size:13px;display:block;line-height:1.3;margin-bottom:7px;min-height:2.6em}
+  .cost-inputrow input[type=text] {font-size:16px;padding:10px 6px}
+  .cost-highlight {grid-template-columns:1fr;gap:16px}
+  .cost-results {margin:28px -8px;padding:21px 14px}
+  .cost-lines svg {height:155px}
+  .cost-plans li {display:block;padding:14px 12px}
+  .cost-plans strong {margin:6px 0}
+  .cost-planner .cost-periods button {padding:9px 12px;font-size:14px;flex-grow:1}
+  .cost-planner .resource-controls button {width:100%}
+}
+@media (max-width:359px) {
+  .cost-inputrow {grid-template-columns:1fr}
+  .cost-inputrow label span {min-height:0}
+}

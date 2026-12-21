@@ -12,10 +12,12 @@ I work directly with companies to turn an enquiry into a quote, a booking or an 
 | Advertising | [Campaigns and conversion tracking](https://bernecki.dev/en/services/marketing) | Can you follow an enquiry through to a paid order? |
 
 Use the [website brief](https://bernecki.dev/en/resources/website-brief) or [CRM brief](https://bernecki.dev/en/resources/crm-brief) to compare quotes on the same scope. Both include a printable checklist and an editable Word document. You can use them without signing up.
+After agreeing scope, use the [software cost comparison](https://bernecki.dev/en/tools/software-cost-comparison) to check when a subscription, an extension or a custom build would cost less. You can export the figures and formulas to Excel without sharing the quotes.
 
 ### Materiały po polsku
 
 [Wybór rozwiązania dla firmy](https://bernecki.dev/software-house) prowadzi od pierwszego problemu do zakresu prac i warunków odbioru. Do rozmowy z wykonawcą możesz pobrać [brief strony](https://bernecki.dev/materialy/brief-strony) albo [brief CRM](https://bernecki.dev/materialy/brief-crm) i ustalić, co ma działać w pierwszej wersji.
+Po ustaleniu zakresu wpisz trzy oferty do [kalkulatora kosztów oprogramowania](https://bernecki.dev/narzedzia/kalkulator-kosztow-oprogramowania). Sprawdzisz, w którym miesiącu rozbudowa zaczyna się opłacać i pobierzesz własne porównanie do Excela.
 
 ## Selected projects
 

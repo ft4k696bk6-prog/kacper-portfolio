@@ -1,3 +1,4 @@
+import { resourcePath } from "@/content/decision-resources";
 import { ExampleQuote } from "./ExampleQuote";
 import { BuyerGuideLinks } from "./BuyerGuideLinks";
 import type { Metadata } from "next";
@@ -152,6 +153,8 @@ export function ServiceOffer({ serviceKey: key, en }: { serviceKey: ServiceKey; 
         <h2>{t("Powiązane usługi", "Related services")}</h2>
         <div className="svc-grid">{edition.related.map(item => <Link key={item} href={servicePath(item, en)}>{label(item, en)}</Link>)}</div>
         <div className="svc-subnav">
+          {["wdrozenie-crm","aplikacje-webowe-na-zamowienie","aplikacja-zamiast-excela","aplikacje-saas","mvp-dla-startupow"].includes(key) &&
+            <Link href={resourcePath("ownership",en)}>{t("Policz koszt wdrożenia i utrzymania","Compare setup and running costs")}</Link>}
           <Link href={directoryPath(en)}>{t("Wszystkie usługi", "All services")}</Link>
           <Link href={softwarePath(en)}>{t("Oprogramowanie na zamówienie", "Custom software development")}</Link>
         </div>

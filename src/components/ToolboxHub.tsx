@@ -16,7 +16,7 @@ const dailyTools = [
   { id: "signature", pl: "Darmowy generator stopki e-mail", en: "Free email signature generator", plDesc: "Stopki klasyczne i animowane GIF, logo, zdjęcie oraz klikalne social media.", enDesc: "Classic and animated GIF signatures with photos, logos and clickable socials." },
 ] as const;
 
-const priority = ["signature", "pdf", "ai-image", "vat", "image", "jwt", "google-ads-budget"];
+const priority = ["signature", "pdf", "ai-image", "software-cost", "vat", "image", "jwt", "google-ads-budget"];
 const cardClass = "group flex min-w-0 min-h-[142px] flex-col justify-between gap-4 rounded-2xl border border-white/15 bg-[#111] p-5 transition-colors hover:border-white/50 hover:bg-[#1b1b1b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
 
 export function ToolboxHub({ lang }: { lang: Language }) {
