@@ -29,9 +29,13 @@ export const automationExamples = {
     pl: [["Jednorazowo", "Analiza procesu, konfiguracja, testy i przekazanie."], ["Co miesiąc", "Narzędzia, modele, hosting i uzgodniona opieka."]],
     en: [["One-off costs", "Process review, configuration, testing and handover."], ["Monthly costs", "Tools, models, hosting and agreed support."]],
   },
+  workers: {
+    pl: [["Zadanie", "Wybierz proces i ustal zakres uprawnień."], ["Pomiar", "Porównaj obecny czas obsługi z celem do sprawdzenia."]],
+    en: [["Task", "Choose a process and define permissions."], ["Measurement", "Compare handling time with a target to test."]],
+  },
   author: {
-    pl: [["Wiadomości, publikacje i sprzedaż", "Sprawdź, jak wygląda praca od zgłoszenia do odpowiedzi, od filmu do harmonogramu i od polecenia do zadania."], ["Wdrożenia dla zespołów", "Ustalam zakres, konfiguruję integracje, testuję przypadki błędne i przekazuję gotowy proces."]],
-    en: [["Messages, publishing and sales", "See workflows from enquiry to reply, from video to schedule, and from instruction to assigned task."], ["Implementation for teams", "I define scope, configure the integrations, test failure cases and hand over the workflow."]],
+    pl: [["B-AI dla firm", "Wypróbuj czat i ustaw panel, który pokazuje zapytania oczekujące na odpowiedź."], ["Obsługa leadów w B-CRM", "Zobacz, jak handlowcy w Re-Energy System przejmują sprawy ze strony i reklam."]],
+    en: [["B-AI for business", "Try the chat and configure a dashboard showing enquiries that still need a reply."], ["Lead management in B-CRM", "See how the Re-Energy System sales team handles website and advertising enquiries."]],
   },
   case: {
     pl: [["Przed zmianą", "Wiadomości, materiały marketingowe i zadania mają oddzielne miejsca oraz własne kolejki."], ["Projektowany przepływ", "Zgłoszenie lub polecenie uruchamia konkretny proces. Szkic trafia do człowieka, który decyduje o odpowiedzi, publikacji albo przekazaniu sprawy."]],
@@ -61,6 +65,10 @@ const reenergy = {
 const pricing = { pl: ["/cennik", "Cennik pojedynczych usług"], en: ["/en/pricing", "Individual service prices"] };
 
 export const growthLinks: Record<AutomationKind, Record<AutomationLanguage, string[][]>> = {
+  workers: {
+    pl: [pricing.pl, ["/engineering/b-ai/", "Jak B-AI obsługuje zgłoszenie ze sklepu"]],
+    en: [pricing.en, ["/en/engineering/b-ai/", "How B-AI handles an online order enquiry"]],
+  },
   ai: {
     pl: [["/poradniki/tematy/ai-w-firmie", "Poradniki o AI w firmie"], ["/oferta/chatbot-ai-dla-firm", "Chatbot AI na stronę firmy"], pricing.pl],
     en: [["/en/guides/topics/ai-w-firmie", "Guides to AI in business"], pricing.en],

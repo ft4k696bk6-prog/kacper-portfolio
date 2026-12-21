@@ -1,7 +1,26 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { caseStudies, caseSlugs } from '../src/engineering/projects.ts'
+import { caseStudies, caseSlugs, caseMeta } from '../src/engineering/projects.ts'
+import { findProject, projectImage } from '../src/museum/registry.ts'
+import { evidenceFor } from '../src/engineering/evidence.ts'
 import { competenceMap } from '../src/engineering/profile.ts'
+
+test('Engineering, Express and the catalogue share the current B-AI product and localised dashboard', () => {
+  const project = findProject('b-ai')
+  assert.equal(project.status, 'live')
+  for (const en of [false, true]) {
+    const hero = caseStudies(en).find(item => item.slug === 'b-ai')
+    const screenshot = '/bai/showcase/' + (en ? 'en' : 'pl') + '-desktop-panel.jpg'
+    assert.equal(hero.proof, en ? '/en/b-ai/' : '/b-ai/')
+    assert.equal(hero.image.src, screenshot)
+    assert.equal(caseMeta('b-ai', en).image, screenshot)
+    assert.equal(projectImage(project, en), screenshot)
+    assert.equal(projectImage(project, en, 1), screenshot.replace('panel.jpg', 'chat.jpg'))
+    assert.match(hero.intro, /CRM/)
+    const relevant = competenceMap(en).flatMap(group => group.items).filter(item => item.slug === 'b-ai')
+    assert.doesNotMatch(JSON.stringify([hero, relevant, evidenceFor('b-ai', en)]), /prototyp|bai-orchestrator|World simulation|Symulacja World/i)
+  }
+})
 
 test('each map entry has a stable, unique anchor and a case study in both languages', () => {
   const links = en => competenceMap(en).flatMap(group => group.items)

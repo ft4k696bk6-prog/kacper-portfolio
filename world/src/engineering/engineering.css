@@ -1221,3 +1221,7 @@
 }
 .eng-card[data-project=cardevo] .eng-cover img {object-position:50% 20%;scale:1.21}
 .eng-card[data-project=portfolio] .eng-cover img {scale:1.08;transform-origin:80% 45%}
+
+.eng-bai-view { display:grid; gap:12px; min-width:0; color:#b5d1ff; font-size:14px; line-height:1.45; }
+.eng-bai-view:is(:hover,:focus-visible) span { text-decoration:underline; text-underline-offset:4px; }
+.eng-bai-view:is(:hover,:focus-visible) img { border-color:#83afff; }

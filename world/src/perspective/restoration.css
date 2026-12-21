@@ -9,6 +9,7 @@ html[data-overlay], html[data-overlay] body {overflow:hidden;overscroll-behavior
 .return-line>a,.panel-close {border:1px solid #ffffff36; background:#101010f2; color:#f6f6f6; border-radius:999px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:500;min-height:38px; padding:8px 15px}
 .return-line>a:hover,.panel-close:hover {background:#292929}
 .direct-case {padding-top:124px}
+.return-line[data-workers] {position:absolute}
 .direct-contact {padding:162px 20px 70px;max-width:680px;margin:auto}
 .direct-contact h1 {font-size:14px;color:#bebebe;margin-bottom:25px}
 .portfolio-panel {position:fixed;inset:0;max-height:calc(100dvh - 46px);max-width:calc(100vw - 32px);width:570px;box-sizing:border-box;background:#101010;color:#fafafa;border:1px solid #343434;border-radius:20px;box-shadow:0 20px 95px #000b;padding:0;overscroll-behavior:contain}
@@ -24,6 +25,7 @@ html[data-overlay], html[data-overlay] body {overflow:hidden;overscroll-behavior
  .panel-content {padding:22px}
  .portfolio-panel {border-radius:16px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 24px)}
  .portfolio-detail .site-page {padding-top:166px}
+ .portfolio-detail .restored main.automation-page:not(.bcs-page)>div:first-of-type {padding-top:0}
 }
 @media(prefers-reduced-motion:reduce){.portfolio-panel[open]{animation:none}.restored *{scroll-behavior:auto!important}}
 

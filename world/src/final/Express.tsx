@@ -9,7 +9,7 @@ import { EngineeringHeader } from '../engineering/EngineeringHeader'
 import { casePath, engineeringPath, worldPath } from '../engineering/bridge'
 import { read, write } from '../data'
 import { identity, selectedWork } from '../work'
-import { findProject, nameFor, states, techName, tx, type Tech } from '../museum/registry'
+import { findProject, nameFor, projectImage, states, techName, tx, type Tech } from '../museum/registry'
 import '../fonts.css'
 import '@fontsource/ibm-plex-mono/latin-500.css'
 import '@fontsource/ibm-plex-mono/latin-ext-500.css'
@@ -21,7 +21,7 @@ const guide = [
   ['cardevo', WalletCards, 'Produkt i UX~Product & UX', '#cbec72', ['next', 'apple', 'google', 'qr']],
   ['starcars', CarFront, 'Integracje API~API integration', '#ffa477', ['react', 'nbp', 'three', 'gsap']],
   ['energy', HousePlug, 'Wdrożenie CRM~CRM rollout', '#ffcf77', ['crm', 'meta']],
-  ['b-ai', Orbit, 'AI i automatyzacje~AI & automation', '#a8bdfb', ['gmail', 'docker']],
+  ['b-ai', Orbit, 'Cyfrowi pracownicy~Digital workers', '#a8bdfb', ['gmail', 'react']],
   ['leasing', Braces, 'Full stack', '#7fe1d4', ['react', 'ts', 'vitest', 'hono', 'drizzle']],
 ] as const
 const exhibits = guide.map(([key, Icon, label, color, tools]) => {
@@ -84,7 +84,8 @@ function Express() {
   }
   const engineerCase = !offline && p ? casePath(en, p.id) : undefined
   const technicalCase = p && (legacy ? tech('case=' + p.id) : engineeringPath(en, 'technical', p.id))
-  const simulation = p?.game
+  const tryBai = p?.id === 'b-ai' && !offline
+  const simulation = tryBai ? (en ? '/en/b-ai/' : '/b-ai/') : p?.game
     ? (legacy ? route('/' + p.game + '/') : worldPath(p.id))
     : tech('code=leasing')
   const bg = { '--project': active?.color || '#86adff' } as CSSProperties
@@ -150,7 +151,7 @@ function Express() {
     if (!screen.restore) stage.current?.querySelector('h1')?.focus({ preventScroll: true })
   }, [screen.id])
 
-  const source = p && (p.url || p.sources[0])
+  const source = tryBai ? (en ? '/en' : '') + '/case-studies/b-ai' : p && (p.url || p.sources[0])
   return (
     <div className="rx" style={bg} data-view={profile ? 'author' : 'case'} data-direction={screen.direction}>
       <EngineeringHeader mode="express" en={en} onLanguage={legacy ? language : undefined} project={p?.id} />
@@ -226,7 +227,7 @@ function Express() {
               <nav className="rx-choices" aria-label={t('Dowody projektu~Project evidence')}>
                 <a className="rx-primary" href={simulation}>
                   {p.game ? <CirclePlay aria-hidden /> : <CodeXml aria-hidden />}
-                  {p.game ? t('Uruchom symulację~Launch simulation') : t('Uruchom kod~Run the code')}
+                  {tryBai ? t('Wypróbuj B-AI~Try B-AI') : p.game ? t('Uruchom symulację~Launch simulation') : t('Uruchom kod~Run the code')}
                 </a>
                 {engineerCase && (
                   <a className="rx-secondary" href={engineerCase}>
@@ -243,8 +244,8 @@ function Express() {
             <div className="rx-visual">
               <a href={source} {...target} className="rx-screen">
                 <img
-                  src={p.images[0]}
-                  alt={p.id === 'b-ai' ? t('Rdzeń symulacji B-AI w grze~B-AI simulation core from the game') : heading}
+                  src={projectImage(p, en)}
+                  alt={p.id === 'b-ai' ? t('Panel B-AI na przykładowych danych~B-AI dashboard with sample data') : heading}
                   width={750}
                   height={422}
                 />
@@ -252,7 +253,7 @@ function Express() {
               <nav aria-label={t('Widoki i źródła~Views and sources')}>
                 <a href={source} {...target}>
                   {p.id === 'b-ai'
-                    ? t('Kadr z symulacji · źródło opisu~Simulation render · reference')
+                    ? t('Czat i panel B-AI~B-AI chat and dashboard')
                     : (source ? new URL(source).hostname : t('Źródło~Source'))}
                 </a>
                 <a href={route('/museum/?view=layers&project=' + p.id)}>
@@ -281,7 +282,7 @@ function Express() {
               onClick={(event) => visit(n, event)}
               style={{ '--project': color } as CSSProperties}
             >
-              <img src={item.images[0]} width={94} height={59} alt="" loading={n < 3 ? 'eager' : 'lazy'} />
+              <img src={projectImage(item, en)} width={94} height={59} alt="" loading={n < 3 ? 'eager' : 'lazy'} />
               <div className="rx-item-label">
                 <strong>{nameFor(item, en)}</strong>
                 <span>{t(label)}</span>

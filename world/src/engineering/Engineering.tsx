@@ -220,7 +220,6 @@ function Studies({ en, list }: Listing) {
           <a key={p.slug} href={p.url} className="eng-card" data-track="project" data-project={p.slug}>
             <div className="eng-cover">
               <img src={p.image.src} alt={p.image.alt} width="1600" height="900" loading="lazy" decoding="async" />
-              {p.slug === 'b-ai' && <span>{en ? 'World simulation' : 'Symulacja World'}</span>}
             </div>
             <div>
               <h3>{p.name}</h3>
@@ -229,7 +228,7 @@ function Studies({ en, list }: Listing) {
               {p.slug === 'b-crm' && <p className="eng-card-proof">{en ? '4,494 production leads · 51,697 history entries' : '4 494 leady produkcyjne · 51 697 wpisów historii'}</p>}
               {p.slug === 'cardevo' && <p className="eng-card-proof">{en ? '175 accessible programs, including demos' : '175 dostępnych programów, w tym dema'}</p>}
               {p.slug === 'starcars' && <p className="eng-card-proof">{en ? '15-minute reconciliation · 4 delivery records' : 'Uzgadnianie co 15 min · 4 rekordy dostawy'}</p>}
-              {p.slug === 'b-ai' && <p className="eng-card-proof">{en ? '7 review criteria · 3 attempts · prototype' : '7 kryteriów oceny · 3 próby · prototyp'}</p>}
+              {p.slug === 'b-ai' && <p className="eng-card-proof">{en ? 'Shared inbox · Approval rules · Dashboard' : 'Skrzynka · Reguły akceptacji · Panel'}</p>}
             </div>
           </a>
         ))}
@@ -245,7 +244,7 @@ function Studies({ en, list }: Listing) {
 
 function proofLabel(p: Case, en: boolean, short = false) {
   if (p.slug === 'interactive-portfolio') return en ? 'Play The Final Core' : 'Zagraj w The Final Core'
-  if (p.slug === 'b-ai') return en ? 'Related demos' : 'Powiązane dema'
+  if (p.slug === 'b-ai') return en ? 'Try B-AI' : 'Wypróbuj B-AI'
   if (p.slug === 'starcars')
     return short ? (en ? 'Calculator' : 'Kalkulator') : en ? 'Open calculator' : 'Otwórz kalkulator'
   return short ? (en ? 'Product demo' : 'Demo produktu') : en ? 'Open demo' : 'Otwórz demo'
@@ -541,7 +540,12 @@ export function CaseArticle({ caseId, en }: CaseProps) {
             <p>{p.intro}</p>
             <div className="eng-actions">
               <Evidence p={p} en={en} />
-              {finale ? null : p.publicCode ? (
+              {p.slug === 'b-ai' ? (
+                <a className="eng-button" href="#playground">
+                  <FlaskConical size={16} aria-hidden />
+                  {en ? 'Test a refund request' : 'Sprawdź obsługę zwrotu'}
+                </a>
+              ) : finale ? null : p.publicCode ? (
                 <a
                   className="eng-button"
                   href={p.demo}
@@ -563,7 +567,11 @@ export function CaseArticle({ caseId, en }: CaseProps) {
               <a href={engineeringPath(en, 'technical', project)}><CodeXml size={17} aria-hidden />
                 {en ? 'Architecture and code' : 'Architektura i kod'}
               </a>
-              {!finale && <a href={worldPath(project)}><Box size={17} aria-hidden />
+              {p.slug === 'b-ai' ? (
+                <a href={(en ? '/en' : '') + '/case-studies/b-ai'}>
+                  {en ? 'See the chat and dashboard' : 'Zobacz czat i panel'}
+                </a>
+              ) : !finale && <a href={worldPath(project)}><Box size={17} aria-hidden />
                 {en ? 'Explore in World' : 'Otwórz w World'}
               </a>}
             </nav>
@@ -582,6 +590,11 @@ export function CaseArticle({ caseId, en }: CaseProps) {
           </div>
           {finale ? (
             <FinalCoreGallery en={en} cover={p.image} />
+          ) : p.slug === 'b-ai' ? (
+            <a className="eng-bai-view" href={p.proof + '#panel'}>
+              <img src={p.image.src} alt={p.image.alt} width={1600} height={900} fetchPriority="high"/>
+              <span>{en ? 'Explore the dashboard with sample data' : 'Otwórz panel z przykładowymi danymi'}</span>
+            </a>
           ) : p.slug === 'cardevo' ? (
             <div className="restored eng-wallet">
               <div className="cardevo-coffee-crop">
@@ -591,7 +604,6 @@ export function CaseArticle({ caseId, en }: CaseProps) {
           ) : (
             <figure className="eng-lead-view">
               <img src={p.image.src} alt={p.image.alt} width={1600} height={900} />
-              {p.slug === 'b-ai' && <figcaption>{en ? 'Agent workflow simulation in Bernecki World' : 'Symulacja pracy agentów w Bernecki World'}</figcaption>}
             </figure>
           )}
         </div>
@@ -632,7 +644,7 @@ export function CaseArticle({ caseId, en }: CaseProps) {
         </div>
         {!finale && !p.publicCode && (
           <section id="playground" className="eng-section" tabIndex={-1}>
-            <h2>Playground</h2>
+            <h2>{p.slug === 'b-ai' ? p.scenario : 'Playground'}</h2>
             <Playground en={en} initial={p.slug} />
           </section>
         )}

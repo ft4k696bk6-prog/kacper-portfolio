@@ -1,4 +1,5 @@
 import { engineeringPath, projectLinks } from '../engineering/bridge'
+import { automationRoutes } from '@/content/automation-routes'
 import { EngineeringModes } from '../engineering/EngineeringHeader'
 import { Line } from './Line'
 import { Activity, useEffect, useState, lazy, Suspense, memo } from 'react'
@@ -181,7 +182,7 @@ function Detail({page,parent}:{page:PageData;parent?:boolean}){
         {caseId ? (en ? 'Business case' : 'Wersja biznesowa') : (en ? 'Engineering case' : 'Wersja techniczna')}
         <ArrowRight size={16} aria-hidden />
       </a>
-    </nav> : <div className="return-line">
+    </nav> : <div className="return-line" data-workers={path === automationRoutes.workers[en ? 'en' : 'pl'] || undefined}>
       <a href={home} onClick={e=>{if(parent && !e.metaKey && !e.ctrlKey && !e.shiftKey){e.preventDefault();returnPage()}}}>
         {parent ? (en?'Back':'Wróć') : (en?'Home':'Strona główna')}
       </a>
@@ -226,7 +227,8 @@ export default function Portfolio({engineering,en,view}: Perspective & {view?:Vi
       <SiteFooter/>
       <div className="restored">
         <AnalyticsConsent/>
-        {client && <Activity mode={page.engineering || projectLinks(page.path, page.en)?.slug === 'b-ai' ? 'hidden' : 'visible'}>
+        {client && <Activity mode={page.engineering || projectLinks(page.path, page.en)?.slug === 'b-ai' ||
+          page.path === automationRoutes.workers[page.en ? 'en' : 'pl'] ? 'hidden' : 'visible'}>
           <Suspense fallback={null}><Assistant/></Suspense>
         </Activity>}
       </div>

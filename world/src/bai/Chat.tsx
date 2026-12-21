@@ -5,6 +5,7 @@ import { layouts } from '@/lib/bai/layouts'
 import { label, maxCards, metrics, titleOf } from '@/lib/bai/board'
 import { choicesOf, proposalOf, type Proposal } from '@/lib/bai/guide'
 import { isTopic, topics } from '@/lib/bai/references'
+import { workerDraft } from '@/lib/bai/planner'
 import { questionLimit } from '@/lib/bai/intent'
 import { Greeting, Sculpture } from './Light'
 import { Chart } from './Charts'
@@ -126,6 +127,16 @@ export default function Chat({ openContact, en, session, still, goPanel, goChat,
   const privacy = en ? 'How chat data is used' : 'Co dzieje się z treścią rozmowy?'
   const feed = useRef<HTMLDivElement>(null)
   const { current, pending, send, stop, ready } = session
+  // Start a fresh editable draft only for one of the published service examples.
+  // Never send on navigation or append a new example to an earlier conversation.
+  useEffect(() => {
+    if (!ready) return
+    const question = workerDraft(location.hash, en)
+    if (!question) return
+    session.select()
+    type(question)
+    window.history.replaceState(window.history.state, '', location.pathname + location.search)
+  }, [ready, en, session])
   const events = current?.messages
   const last = events?.at(-1)
   const active = !!events?.length

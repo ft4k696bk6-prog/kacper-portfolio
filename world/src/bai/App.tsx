@@ -109,6 +109,10 @@ export default function App({ en }: { en: boolean }) {
         <p>{en ? 'Tell us which task takes up the most time. Your quote will reflect the tools you use and the volume of work. We’ll show setup, running costs and support separately.'
         : 'Opisz zadanie, które zabiera Ci najwięcej czasu. W wycenie uwzględnimy Twoje narzędzia i liczbę spraw. Osobno podamy koszty wdrożenia, użytkowania i wsparcia.'}</p>
         <button className="ba-light" onClick={openContact} aria-haspopup="dialog">{en ? 'Get a custom quote' : 'Indywidualna wycena'}</button>
+        <div className="ba-more">
+          <a href={en ? '/en/services/digital-employees' : '/cyfrowi-pracownicy'}>{en ? 'Digital employees and costs' : 'Cyfrowi pracownicy i koszty'}</a>
+          <a href={en ? '/en/case-studies/b-ai' : '/case-studies/b-ai'}>{en ? 'Watch B-AI in action' : 'Zobacz B-AI na filmie'}</a>
+        </div>
       </section>
     </main>
     <footer>{brand}
@@ -121,7 +125,8 @@ export default function App({ en }: { en: boolean }) {
       <button className="ba-icon" onClick={() => go('chat')} aria-label={en ? 'Back to top' : 'Wróć na górę'}><ArrowUp/></button>
     </footer>
     <Analytics en={en}/>
-    {quote && <Contact en={en} close={() => setQuote(false)}/>}
+    {quote && <Contact en={en} close={() => setQuote(false)}
+      lastQuestion={session.current?.messages.slice().reverse().find(m => m.role === 'user')?.content}/>}
     {menu && <Dialog en={en} title="B-AI" type="ba-menu" close={() => setMenu(false)}>{nav}{contact}</Dialog>}
   </div>
 }

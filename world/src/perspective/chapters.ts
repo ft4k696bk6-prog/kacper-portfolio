@@ -30,8 +30,8 @@ const chapters = {
   },
   bai: {
     path: '/b-ai/', image: '/bai/share-pl.jpg',
-    title: 'B-AI dla firm · Wdrożenia na zamówienie | Kacper Bernecki',
-    description: 'Połącz obsługę klientów, sprzedaż i realizację zamówień. Opisz swój proces w czacie, dopasuj panel do firmy i porozmawiaj z Kacprem Berneckim o wdrożeniu.',
+    title: 'B-AI dla firm | Wypróbuj czat i panel sterowania',
+    description: 'Zapytaj, co cyfrowy pracownik B-AI może przejąć w Twojej firmie. Dopasuj wykresy sprzedaży i zamówień na przykładowych danych. Poproś o indywidualną wycenę.',
   },
   orch: {
     path: '/orchestrator/', image: '/orch/core.jpg',
@@ -69,8 +69,8 @@ export function chapterMeta(scene: Chapter, en = false) {
   const english = (mode || scene === 'bai') && en
   const {path, image, title, description} = scene === 'bai' && en ? {
     path: '/en/b-ai/', image: '/bai/share-en.jpg',
-    title: 'B-AI for business · Custom implementations | Kacper Bernecki',
-    description: 'Bring customer support, sales and fulfilment together. Describe your workflow in the chat, customise a dashboard and discuss a tailored setup with Kacper Bernecki.',
+    title: 'B-AI for business | Try the chat and dashboard',
+    description: 'Ask what a B-AI digital worker can handle for your business. Try the chat, customise sales and order charts with sample data, then request a quote.',
   } : mode && en ? {
     path: engineeringPath(true, mode),
     image: portfolioShareImage('engineering', true),
@@ -84,7 +84,10 @@ export function chapterMeta(scene: Chapter, en = false) {
     '@context':'https://schema.org', '@type': scene === 'hub' ? 'CollectionPage' : 'WebPage',
     name:title, description, url:canonical, inLanguage:english ? 'en' : 'pl', image:origin + image,
     ...(scene === 'bai' ? { mainEntity: {
-      '@type': 'Service', name: 'B-AI', description,
+      '@type': 'Service', '@id': canonical + '#service', name: 'B-AI', description,
+      url: canonical, image: origin + image,
+      serviceType: en ? 'Custom digital workers and business automation' : 'Cyfrowi pracownicy i automatyzacja procesów dla firm',
+      subjectOf: { '@id': origin + (en ? '/en' : '') + '/case-studies/b-ai#article' },
       provider: { '@type': 'Person', '@id': origin + '/#person', name: 'Kacper Bernecki' },
     } } : {}),
     author:{'@type':'Person','@id':origin+'/#person',name:'Kacper Bernecki',url:origin+'/'},

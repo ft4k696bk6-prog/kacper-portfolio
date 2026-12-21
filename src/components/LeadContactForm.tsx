@@ -1,5 +1,5 @@
 "use client";
-import { newSession, post, proof, type Session } from '@/lib/guided-contact';
+import { CONTACT_DETAIL_LIMIT, newSession, post, proof, type Session } from '@/lib/guided-contact';
 import { actionClass, contactPath, useProductionHost } from "./PreviewServices";
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
@@ -180,7 +180,7 @@ function GuidedDialog({initialService='',initialMessage='',english=false,buildCr
     <div className="sc-quote-vehicle-grid">{categories(service).map(([pl,en])=><button type="button" className="sc-quote-vehicle" key={pl} aria-pressed={category===pl} disabled={busy} onClick={()=>void pickCategory(pl)}>{english?en:pl}{category===pl&&categorySaved&&<Check size={15} aria-hidden="true"/>}</button>)}</div>
     <form className="sc-quote-form" onSubmit={e=>void finish(e)}>
      <label className="sc-quote-field"><span>{t.name} <small>({t.optional})</small></span><input name="name" autoComplete="given-name" maxLength={90} value={name} onChange={e=>setName(e.target.value)} disabled={busy}/></label>
-     <label className="sc-quote-field"><span>{t.detail} <small>({t.optional})</small></span><input name="details" maxLength={500} placeholder={t.placeholder} value={detail} onChange={e=>setDetail(e.target.value)} disabled={busy}/></label>
+     <label className="sc-quote-field"><span>{t.detail} <small>({t.optional})</small></span><input name="details" maxLength={CONTACT_DETAIL_LIMIT} placeholder={t.placeholder} value={detail} onChange={e=>setDetail(e.target.value)} disabled={busy}/></label>
      {error&&<p role="alert" className="sc-quote-error">{error}</p>}
      <button type="submit" className="sc-quote-primary" disabled={busy||!category}>{busy?t.saving:t.done}{busy && <Loader2 className="sc-quote-spinner" size={17} aria-hidden="true"/>}</button>
     </form>

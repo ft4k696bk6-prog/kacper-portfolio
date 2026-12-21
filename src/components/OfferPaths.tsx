@@ -18,6 +18,7 @@ const pl: Path[][] = [
     ["Automatyzacja sprzedaży", "/automatyzacja-leadow-i-sprzedazy"],
   ],
   [
+    ["Cyfrowi pracownicy", "/cyfrowi-pracownicy"],
     ["Automatyzacja procesów", "/automatyzacja-procesow-biznesowych"],
     ["Chatbot dla firmy", "/oferta/chatbot-ai-dla-firm"],
     ["AI w praktyce", "/poradniki/tematy/ai-w-firmie"],
@@ -55,6 +56,7 @@ const en: Path[][] = [
   ],
   [
     ["AI implementation", "/en/services/ai-implementation"],
+    ["Digital employees", "/en/services/digital-employees"],
     ["Process automation", "/en/services/business-process-automation"],
     ["AI project costs", "/en/insights/ai-implementation-cost"],
   ],

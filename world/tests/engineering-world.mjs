@@ -40,7 +40,15 @@ try {
       const pair = projectLinks(profile + slug + '/', en)
       await click('.eng-card[data-project="' + slug + '"]')
       await verify(pair.engineering)
-      assert.equal(await page.locator('.perspectives a:nth-child(3)').getAttribute('href'),pair.world)
+      const worldLink = page.locator('.perspectives a:nth-child(3)')
+      assert.equal(await worldLink.getAttribute('data-destination'),pair.world)
+      assert.equal(await worldLink.getAttribute('href'),pair.world === '/final/' ? pair.world + '?lang=' + (en ? 'en' : 'pl') : pair.world)
+      if (slug === 'b-ai') {
+        const study = page.locator(detail + ' .eng-study')
+        assert.equal(await study.locator('.eng-lead a.eng-primary').getAttribute('href'),prefix + '/b-ai/')
+        assert.equal(await study.locator('.eng-bai-view img').getAttribute('src'),'/bai/showcase/' + (en ? 'en' : 'pl') + '-desktop-panel.jpg')
+        assert.doesNotMatch(await study.innerText(),/prototyp|world simulation|symulacja world/i)
+      }
       if (slug === 'cardevo') {
         const card = page.locator('.eng-wallet .cardevo-coffee-image')
         await card.evaluate(img => img.decode())

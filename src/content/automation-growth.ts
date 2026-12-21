@@ -1,4 +1,5 @@
 import type { AutomationKind, AutomationLanguage } from "./automation-routes";
+import { digitalEmployees } from "./digital-employees";
 import { expansionContent } from "./automation-expansion";
 
 export type AutomationCopy = {
@@ -12,6 +13,7 @@ export type AutomationCopy = {
 
 export const automationContent: Record<AutomationKind, Record<AutomationLanguage, AutomationCopy>> = {
   ...expansionContent,
+  workers: digitalEmployees,
   "inbox": {
     "pl": {
       "title": "Integracja wiadomości – Instagram, Messenger i WhatsApp",
