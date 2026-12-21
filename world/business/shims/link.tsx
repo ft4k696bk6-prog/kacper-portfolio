@@ -12,7 +12,7 @@ export default function Link({href='',prefetch,scroll,replace,...props}:Props){
       .replace(/^\/partner-w-rozwoju-biznesu$/, '/en/services/business-growth-partner')
       .replace(/^\/realizacje\//,'/en/projects/')
        .replace(/^\/case-studies\/(b-crm|starcars|beatmarket|berni-rush|interactive-portfolio|portfolio|kalkulator-leasingu|motomizer|unreal-gameplay-prototype)$/, '/en/case-studies/$1')
-      .replace(/^\/case-studies\/(b-ai|cardevo|re-energy-meta-ads)$/, '/en/case-studies/$1')
+      .replace(/^\/case-studies\/(b-ai|cardevo|re-energy-meta-ads|isto-kebab)$/, '/en/case-studies/$1')
   }
   return <a href={href} {...props}/>
 }

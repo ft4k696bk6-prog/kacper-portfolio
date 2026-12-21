@@ -1,5 +1,6 @@
-import { toolboxItems } from "@/lib/toolbox";
-import { englishToolboxItems, localizedToolPath } from "@/lib/toolbox-en";
+import { resourcePath } from "../content/decision-resources";
+import { toolboxItems } from "../lib/toolbox";
+import { englishToolboxItems, localizedToolPath } from "../lib/toolbox-en";
 
 type Language = "pl" | "en";
 type Entry = { mode: string; href: string; category: string; title: string; description: string };
@@ -25,18 +26,18 @@ export function toolDirectory(lang: Language): Entry[] {
     description: en ? "Clean text, convert images or generate an email signature." : "Uporządkuj tekst, zmień format zdjęcia lub przygotuj stopkę e-mail.",
     category: en ? "Documents & files" : "Dokumenty i pliki",
   });
-  if (!en) entries.push({
+  entries.push({
     mode: "google-ads-budget",
-    title: "Darmowy kalkulator Google Ads — budżet, CPC i CPL",
-    description: "Policz orientacyjny koszt kliknięcia, leada i klienta na swoich danych. Bez rejestracji i bez karty.",
-    category: "Reklamy i marketing",
-    href: "/narzedzia/kalkulator-budzetu-google-ads",
+    title: en ? "Google Ads budget calculator" : "Kalkulator Google Ads — budżet, CPC i CPL",
+    description: en ? "Estimate enquiries, cost per sale and break-even purchases using your own CPC, close rate and fees." : "Oszacuj liczbę zapytań i koszt klienta na podstawie CPC, skuteczności sprzedaży i kosztu obsługi.",
+    category: en ? "Advertising & marketing" : "Reklamy i marketing",
+    href: resourcePath("google", en),
   }, {
     mode: "mobile",
-    title: "Test strony na telefonie",
-    description: "Sprawdź ustawienia widoku mobilnego i przejdź przez listę testów na telefonie.",
-    category: "WWW i SEO",
-    href: "/narzedzia/test-mobilnosci-strony",
+    title: en ? "Mobile website test" : "Test strony na telefonie",
+    description: en ? "Test a real phone with an eight-step checklist and copy the results for your developer." : "Sprawdź ustawienia widoku mobilnego i przejdź przez listę testów na telefonie.",
+    category: en ? "Website & SEO" : "WWW i SEO",
+    href: resourcePath("mobile", en),
   });
   return entries;
 }

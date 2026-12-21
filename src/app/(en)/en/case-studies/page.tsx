@@ -16,7 +16,7 @@ export default function EnglishCaseStudiesIndex(){
   inLanguage:"en",url:canonical,mainEntity:{"@type":"ItemList",itemListElement:[
    {name:"B-AI for business – chat and dashboard",url:"https://bernecki.dev/en/case-studies/b-ai"},
    {name:"Re-Energy System — Meta Ads",url:"https://bernecki.dev/en/case-studies/re-energy-meta-ads"},
-   ...projects.map(([slug,item])=>({name:item.title,url:`https://bernecki.dev/en/projects/${slug}`})),
+   ...projects.map(([slug,item])=>({name:item.title,url:slug === "isto-kebab-strona" ? "https://bernecki.dev/en/case-studies/isto-kebab" : `https://bernecki.dev/en/projects/${slug}`})),
    ...enCaseStudies.items.map(item=>({name:item.title,url:item.slug==="cardevo"?"https://bernecki.dev/en/case-studies/cardevo":`https://bernecki.dev/en/case-studies/${item.slug}`}))
   ].map((item,i)=>({"@type":"ListItem",position:i+1,...item}))}};
  return <main lang="en" className="site-page editorial-page mx-auto max-w-6xl px-5 pb-24 pt-36 md:px-8">
@@ -35,7 +35,7 @@ export default function EnglishCaseStudiesIndex(){
    <span className="mt-5 inline-block text-sm text-white underline underline-offset-4">Read the case study</span>
   </Link>
   <h2 className="mt-16 text-2xl">Marketing and business projects</h2>
-  <div className="mt-6 grid gap-4 md:grid-cols-2">{projects.map(([slug,item])=><Link key={slug} href={`/en/projects/${slug}`} className="surface-card rounded-2xl border border-white/15 p-6 transition hover:border-white/50">
+  <div className="mt-6 grid gap-4 md:grid-cols-2">{projects.map(([slug,item])=><Link key={slug} href={slug === "isto-kebab-strona" ? "/en/case-studies/isto-kebab" : `/en/projects/${slug}`} className="surface-card rounded-2xl border border-white/15 p-6 transition hover:border-white/50">
    <p className="text-xs text-white/60">{item.category}</p><h3 className="mt-3 text-xl">{item.title}</h3>
    <p className="mt-4 leading-7 text-white/70">{item.summary}</p>
   </Link>)}</div>

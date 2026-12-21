@@ -30,6 +30,7 @@ export default async function EnglishRealizationPage({params}:Props){
   <p className="mt-12 text-sm uppercase tracking-[0.2em] text-white/60">{item.category}</p>
   <h1 className="mt-5 text-4xl leading-tight md:text-5xl">{item.title}</h1>
   <p className="mt-7 text-xl leading-8 text-white/85">{item.summary}</p>
+  {slug === "isto-kebab-strona" && <Link className="mt-5 inline-block text-white underline underline-offset-4" href="/en/case-studies/isto-kebab">See how menu choices work at Isto Kebab</Link>}
   {slug === "reenergy-crm" && <ReEnergyCrmWalkthrough locale="en" />}
   {slug === "reenergy-strona" && <figure className="site-preview-detail mt-10 overflow-hidden rounded-xl border border-white/10 bg-[var(--brand-black)]">
    <Image src="/images/projects/reenergy-website-live.jpg" width={1600} height={900} alt="Screenshot of the live Re-Energy System website" sizes="(max-width: 768px) 100vw, 768px" className="h-auto w-full" />
