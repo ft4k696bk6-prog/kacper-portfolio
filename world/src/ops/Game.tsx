@@ -1,3 +1,4 @@
+import { chapterMeta } from '../perspective/chapters'
 import { ChapterLink } from '../engineering/ChapterLink'
 import { profiles, resolveQuality } from '../quality'
 import { experiencePath } from '../routes'
@@ -354,7 +355,7 @@ function Operations() {
     write('pl', pl)
     write('still', still)
     write('opsQuality', preference)
-    document.title = 'B-CRM · ' + t('Centrum operacyjne', 'Operations center') + ' — Bernecki World'
+    document.title = pl ? chapterMeta('ops').title : 'B-CRM · Operations center — Bernecki World'
   }, [pl, still, preference])
   useEffect(() => {
     if (modal) win.current?.showModal()

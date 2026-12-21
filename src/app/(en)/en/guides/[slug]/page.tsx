@@ -1,3 +1,5 @@
+import { GuideDecision, GuideContactLink } from "@/components/BuyerGuideLinks";
+import { buyerGuide } from "@/content/buyer-guides";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
@@ -19,11 +21,12 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
  if(!guide)notFound();
  const sourceGuide=getGuide(slug);
  if(!sourceGuide)notFound();
+ const focus = buyerGuide(slug);
  const url=`https://bernecki.dev/en/guides/${slug}`;
  return {
-  title:{absolute:seoTitle(guide.title)},description:seoDescription(guide.description,[guide.intro,guide.sections[0]?.paragraphs?.[0]].filter(Boolean).join(" ")),
+  title:{absolute:seoTitle(focus?.title[1] ?? guide.title)},description:focus?.summary[1] ?? seoDescription(guide.description,[guide.intro,guide.sections[0]?.paragraphs?.[0]].filter(Boolean).join(" ")),
   alternates:{canonical:url,languages:{"pl-PL":`https://bernecki.dev/poradniki/${slug}`,"en":url}},
-  openGraph:{title:guide.title,description:guide.description,url,type:"article",locale:"en_US",alternateLocale:["pl_PL"],siteName:"Kacper Bernecki",images:[{url:"/opengraph-image",width:1200,height:630}]},
+  openGraph:{title:focus?.title[1] ?? guide.title,description:focus?.summary[1] ?? guide.description,url,type:"article",locale:"en_US",alternateLocale:["pl_PL"],siteName:"Kacper Bernecki",images:[{url:"/opengraph-image",width:1200,height:630}]},
   robots:{index:!isLowValueTechnicalGuide(sourceGuide),follow:true}
  };
 }
@@ -37,9 +40,10 @@ export default async function EnglishGuidePage({params}:Props){
  const related=getRelatedGuides(slug,10).map(g=>getEnglishGuide(g.slug)).filter((g):g is NonNullable<typeof g>=>Boolean(g));
  const others=englishCategoryCounts().filter(c=>c.slug!==categorySlug&&c.count>0).sort((a,b)=>b.count-a.count).slice(0,5);
  const connectedBlogPosts=blogPostsForGuideCategory(categorySlug,1);
+ const focus = buyerGuide(slug);
  const url=`https://bernecki.dev/en/guides/${slug}`;
  const jsonLd={"@context":"https://schema.org","@graph":[
-  {"@type":"Article","@id":url+"#article",headline:guide.title,description:guide.description,inLanguage:"en",mainEntityOfPage:url,isAccessibleForFree:true,author:{"@type":"Organization",name:"bernecki.dev",url:"https://bernecki.dev"},image:screenshot.length?`https://bernecki.dev${screenshot[0].src}`:"https://bernecki.dev/opengraph-image"},
+  {"@type":"Article","@id":url+"#article",headline:guide.title,description:focus?.summary[1] ?? guide.description,inLanguage:"en",mainEntityOfPage:url,isAccessibleForFree:true,author:focus ? {"@type":"Person","@id":"https://bernecki.dev/#person",name:"Kacper Bernecki",url:"https://bernecki.dev/en/"} : {"@type":"Organization",name:"bernecki.dev",url:"https://bernecki.dev/"},image:screenshot.length?`https://bernecki.dev${screenshot[0].src}`:"https://bernecki.dev/opengraph-image"},
   {"@type":"BreadcrumbList",itemListElement:[{"@type":"ListItem",position:1,name:"Home",item:"https://bernecki.dev"},{"@type":"ListItem",position:2,name:"Guides",item:"https://bernecki.dev/en/guides"},{"@type":"ListItem",position:3,name:guide.title,item:url}]}
  ]};
  return <main lang="en" className="site-page editorial-page mx-auto max-w-4xl px-5 pb-24 pt-36 md:px-8">
@@ -51,8 +55,9 @@ export default async function EnglishGuidePage({params}:Props){
   <p className="mt-5 text-sm text-white/65">Category: <Link className="underline underline-offset-4" href={`/en/guides/topics/${categorySlug}`}>{category?.label}</Link></p>
   <article>
    <h1 className="mt-8 break-words text-4xl leading-tight md:text-5xl">{guide.title}</h1>
-   <p className="mt-5 text-sm leading-6 text-white/65"><Link className="underline underline-offset-4" href={`/poradniki/${slug}`}>Read this guide in Polish</Link></p>
+   <p className="mt-5 text-sm leading-6 text-white/65"><Link className="underline underline-offset-4" href={`/poradniki/${slug}`}>Read this guide in Polish</Link>{focus && <> · <Link href="/en/engineering/" className="underline underline-offset-4">Kacper Bernecki</Link></>}</p>
    <p className="surface-card mt-8 rounded-2xl border border-white/25 bg-[var(--brand-black)] p-6 text-lg leading-8 text-white">{guide.intro}</p>
+   <GuideDecision slug={slug} en />
    {slug === "zwrot-vat-8-23-przyklad-50000" ? <VatComparison lang="en" /> : null}
    {screenshot.length>0&&<section className="mt-10" aria-label="Example error screen">
     <h2 className="text-2xl">Example error screen</h2>
@@ -77,7 +82,7 @@ export default async function EnglishGuidePage({params}:Props){
   <aside className="surface-card mt-14 rounded-2xl border border-white/30 p-7">
    <h2 className="text-2xl">Need help with a similar project?</h2>
    <p className="mt-4 leading-7 text-white/70">Describe the problem, your current setup and the expected outcome. We can discuss a practical implementation.</p>
-   <div className="mt-6 flex flex-wrap gap-5"><a href={`mailto:kacper@bernecki.dev?subject=${encodeURIComponent(guide.title)}`} className="rounded-lg brand-action px-5 py-3 text-black">Contact me</a><Link href={guide.service} className="py-3 text-white">{guide.serviceLabel}</Link></div>
+   <div className="mt-6 flex flex-wrap gap-5">{focus ? <GuideContactLink en={true} service={guide.service} /> : <a href={`mailto:kacper@bernecki.dev?subject=${encodeURIComponent(guide.title)}`} className="rounded-lg brand-action px-5 py-3 text-black">Contact me</a>}<Link href={guide.service} className="py-3 text-white">{guide.serviceLabel}</Link></div>
   </aside>
   {connectedBlogPosts.length>0&&<nav aria-label="Related blog article" className="mt-12 border-t border-white/20 pt-9">
    <h2 className="text-2xl">Explore the broader topic</h2>

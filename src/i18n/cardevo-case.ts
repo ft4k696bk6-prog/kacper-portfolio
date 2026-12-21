@@ -9,7 +9,6 @@ const images = {
 const project = {
   slug:"cardevo",
   liveUrl:"https://cardevo.pl/",
-  repoUrl:"https://github.com/sagan-dev/figma-cardevo/pull/40",
   stack:["Apple Wallet", "Google Wallet", "QR", "Next.js"],
 };
 

@@ -4,20 +4,25 @@ import { serviceCities } from "@/lib/service-cities";
 import { commercialServiceDetails, commercialServiceSlugs } from "@/content/commercial-services";
 
 export const metadata: Metadata = {
-  title: "Strony WWW, CRM, marketing i AI dla firm w całej Polsce",
-  description: "Usługi tworzenia stron internetowych, CRM, aplikacji, marketingu i automatyzacji AI dla firm z całej Polski. Przegląd obsługiwanych miast i sposobu współpracy.",
-  alternates: { canonical: "https://bernecki.dev/uslugi" },
+  title: "Usługi IT i marketing dla firm w Polsce | Kacper Bernecki",
+  description: "Porównaj zakres i ceny strony firmowej, CRM, aplikacji, automatyzacji i reklam. Zobacz projekty Kacpra Berneckiego i wybierz pierwszy etap prac.",
+  alternates: { canonical: "https://bernecki.dev/uslugi", languages: { "pl-PL":"https://bernecki.dev/uslugi", en:"https://bernecki.dev/en/services" } },
 };
 
 const offers = [
+  ["Software house i oprogramowanie na zamówienie", "/software-house"],
+  ["Cyfrowi pracownicy", "/cyfrowi-pracownicy"],
   ["Znajdź wykonawcę strony lub CRM", "/wykonawca-stron-i-crm"],
   ["Współpraca dla agencji i software house’ów", "/dla-agencji"],
   ["Strony internetowe", "/tworzenie-stron-internetowych"],
   ["CRM i aplikacje webowe", "/crm-i-aplikacje-webowe"],
   ["CRM dla zespołu handlowego", "/crm-dla-firm-handlowych"],
   ["Automatyzacja obsługi leadów i sprzedaży", "/automatyzacja-leadow-i-sprzedazy"],
+  ["Prowadzenie social media", "/prowadzenie-social-media"],
   ["Marketing i reklamy", "/marketing-i-reklamy"],
-  ["Google Ads – reklamy w Google", "/google-ads-dla-firm"],
+  ["Pozyskiwanie klientów", "/pozyskiwanie-klientow"],
+  ["Automatyzacja procesów biznesowych", "/automatyzacja-procesow-biznesowych"],
+  ["Google Ads", "/google-ads-dla-firm"],
   ["AI i automatyzacje", "/wdrozenia-ai-dla-firm"],
   ["Rozwój biznesu", "/rozwoj-biznesu"],
   ["Partner w rozwoju biznesu", "/partner-w-rozwoju-biznesu"],
@@ -27,7 +32,8 @@ const servicesSchema = {
   "@context": "https://schema.org",
   "@graph": [
     {
-      "@type": "WebPage",
+      "@type": "CollectionPage",
+      mainEntity: { "@id": "https://bernecki.dev/uslugi#services" },
       "@id": "https://bernecki.dev/uslugi#webpage",
       url: "https://bernecki.dev/uslugi",
       name: "Usługi IT, CRM, strony internetowe i marketing dla firm",
@@ -37,8 +43,9 @@ const servicesSchema = {
     },
     {
       "@type": "ItemList",
+      "@id": "https://bernecki.dev/uslugi#services",
       name: "Usługi Kacpra Berneckiego dla firm w Polsce",
-      itemListElement: offers.map(([name, href], index) => ({
+      itemListElement: [...offers, ...commercialServiceSlugs.map(slug => [commercialServiceDetails[slug].title, "/oferta/" + slug])].map(([name, href], index) => ({
         "@type": "ListItem",
         position: index + 1,
         name,
@@ -57,12 +64,16 @@ const servicesSchema = {
 
 export default function ServicesIndex() {
   return (
-    <main className="relative z-10 min-h-screen bg-[var(--brand-black)] px-5 pb-24 pt-28 text-white md:px-8 md:pt-36">
+    <main className="site-page relative z-10 min-h-screen bg-[var(--brand-black)] px-5 pb-24 pt-28 text-white md:px-8 md:pt-36">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(servicesSchema).replace(/</g, "\\u003c") }} />
       <div className="mx-auto max-w-6xl">
         <p className="text-sm font-semibold uppercase tracking-[.16em] text-white/60">Obsługa zdalna firm w całej Polsce</p>
-        <h1 className="mt-6 max-w-4xl text-4xl font-semibold tracking-tight md:text-6xl">Strony, CRM, marketing i AI — usługi dla firm w Polsce</h1>
-        <p className="mt-7 max-w-3xl text-lg leading-8 text-white/70">Współpracuję z przedsiębiorcami niezależnie od miejsca prowadzenia działalności. Projekt i konsultacje mogą odbywać się zdalnie. Nie deklaruję fizycznych biur w podanych miastach.</p>
+        <h1 className="mt-6 max-w-4xl text-4xl font-semibold tracking-tight md:text-6xl">Usługi IT i marketing dla firm w Polsce</h1>
+        <p className="mt-7 max-w-3xl text-lg leading-8 text-white/70">Projektuję strony, buduję aplikacje i łączę obsługę klientów z reklamami. Pracujesz bezpośrednio ze mną, po polsku lub angielsku. Możemy zacząć od jednego problemu w Twojej firmie.</p>
+        <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-3">
+          <Link href="/kontakt#zapytanie" className="rounded-full bg-white px-6 py-3 font-semibold text-black">Zapytaj o wycenę</Link>
+          <Link href="#specializacje-heading" className="py-3 underline underline-offset-4">Porównaj usługi</Link>
+        </div>
         <h2 className="mt-14 text-2xl font-semibold">Zakres usług</h2>
         <div className="mt-6 flex flex-wrap gap-3">
           {offers.map(([name, href]) => <Link key={href} className="rounded-full border border-white/25 px-5 py-3 hover:bg-white/10" href={href}>{name}</Link>)}
@@ -106,13 +117,13 @@ export default function ServicesIndex() {
 
         <section className="mt-16 border-t border-white/10 pt-12" aria-labelledby="specializacje-heading">
           <p className="text-xs font-semibold uppercase tracking-[.16em] text-white/50">Szczegółowe specjalizacje · Cała Polska</p>
-          <h2 id="specializacje-heading" className="mt-4 text-3xl font-semibold">Znajdź konkretną usługę – od SEO i reklam po SaaS i AI</h2>
+          <h2 id="specializacje-heading" className="scroll-mt-32 mt-4 text-3xl font-semibold">Znajdź konkretną usługę – od SEO i reklam po SaaS i AI</h2>
           <p className="mt-4 max-w-4xl leading-8 text-white/70">Nie musisz szukać osobnego wykonawcy do strony, CRM, aplikacji, chatbota czy integracji. Wybierz problem, który chcesz rozwiązać. Każda oferta wyjaśnia, dla kogo jest, co obejmuje i czego trzeba do wyceny. Opisy dotyczą ogólnopolskiej współpracy, nie fikcyjnych lokalnych oddziałów.</p>
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {commercialServiceSlugs.map(slug => {
               const service = commercialServiceDetails[slug];
               return <Link href={"/oferta/" + slug} key={slug} className="group rounded-2xl border border-white/15 bg-white/[.035] p-6 transition hover:border-white/50">
-                <span className="text-xs uppercase tracking-[.14em] text-white/45">{service.category}</span>
+                <span className="text-xs uppercase tracking-[.14em] text-white/65">{service.category}</span>
                 <h3 className="mt-3 text-lg font-semibold group-hover:underline">{service.title}</h3>
                 <p className="mt-3 text-sm leading-7 text-white/65">{service.problem}</p>
                 <span className="mt-5 inline-block text-sm font-medium text-white/90">Zakres i wycena</span>
@@ -121,6 +132,22 @@ export default function ServicesIndex() {
           </div>
         </section>
 
+        <section className="mt-16 border-t border-white/10 pt-12" aria-labelledby="example-prices">
+          <h2 id="example-prices" className="text-2xl font-semibold">Ile kosztuje pierwszy etap?</h2>
+          <p className="mt-3 max-w-3xl leading-7 text-white/70">Poniżej podaję ceny początkowe netto. Przed wyceną ustalimy, co musi działać po wdrożeniu i jak to sprawdzimy.</p>
+          <div className="mt-7 grid gap-4 md:grid-cols-3">
+            {[
+              ["Strona firmowa", "od 3 900 zł", "Oferta, przykłady prac i formularz. Wybieramy usługi, które wymagają osobnych stron, i sprawdzamy, czy zapytania do Ciebie trafiają.", "/tworzenie-stron-internetowych"],
+              ["Pierwszy moduł CRM", "od 12 000 zł", "Zapytanie, opiekun sprawy, termin i widok dla zespołu. Migrację danych, kolejne role i dodatkowe integracje wyceniamy osobno.", "/crm-i-aplikacje-webowe"],
+              ["Jeden proces", "od 1 500 zł", "Przekazanie nowego zapytania do osoby odpowiedzialnej. Przed uruchomieniem sprawdzamy przykładowe zgłoszenia i wyjątki.", "/automatyzacja-procesow-biznesowych"],
+            ].map(([label, price, scope, path]) => <article key={path} className="rounded-2xl border border-white/15 p-6">
+              <h3 className="text-xl"><Link className="underline underline-offset-4" href={path}>{label}</Link></h3>
+              <p className="mt-5 text-2xl font-semibold">{price}</p>
+              <p className="mt-3 leading-7 text-white/70">{scope}</p>
+            </article>)}
+          </div>
+          <div className="mt-5 flex flex-wrap gap-6"><Link href="/cennik" className="underline underline-offset-4">Pełny cennik</Link><Link href="/pakiety" className="underline underline-offset-4">Porównaj pakiety</Link></div>
+        </section>
         <section className="mt-16 border-t border-white/10 pt-12" aria-labelledby="cases-heading">
           <h2 id="cases-heading" className="text-2xl font-semibold">Zobacz, jak wyglądają rzeczywiste wdrożenia</h2>
           <p className="mt-3 max-w-3xl leading-7 text-white/65">Przykłady działających produktów i kampanii pomagają ocenić doświadczenie lepiej niż sama lista oferowanych technologii.</p>
@@ -128,11 +155,11 @@ export default function ServicesIndex() {
             <article className="rounded-2xl border border-white/10 bg-white/[0.04] p-6">
               <h3 className="text-xl font-semibold">B-CRM</h3>
               <p className="mt-3 leading-7 text-white/65">System obsługi leadów, zadań, kalendarza i procesów sprzedaży, zaprojektowany dla zespołu handlowego.</p>
-              <Link href="/b-crm-case-study" className="mt-5 inline-block underline underline-offset-4">Poznaj B-CRM</Link>
+              <Link href="/case-studies/b-crm" className="mt-5 inline-block underline underline-offset-4">Poznaj B-CRM</Link>
             </article>
             <article className="rounded-2xl border border-white/10 bg-white/[0.04] p-6">
               <h3 className="text-xl font-semibold">Re-Energy System — reklamy</h3>
-              <p className="mt-3 leading-7 text-white/65">Case study kampanii Meta Ads i pozyskiwania kontaktów dla firmy z branży odnawialnych źródeł energii.</p>
+              <p className="mt-3 leading-7 text-white/65">17 kampanii Meta Ads dla firmy z branży OZE. Zobacz, jak liczę koszt zgłoszenia i co dzieje się z nim po wysłaniu formularza.</p>
               <Link href="/case-studies/re-energy-meta-ads" className="mt-5 inline-block underline underline-offset-4">Zobacz case study</Link>
             </article>
             <article className="rounded-2xl border border-white/10 bg-white/[0.04] p-6">
@@ -183,7 +210,7 @@ export default function ServicesIndex() {
           </div>
         </section>
 
-        <h2 className="mt-14 text-2xl font-semibold">Miasta, dla których przygotowano informacje o ofercie</h2>
+        <h2 className="mt-14 text-2xl font-semibold">Zdalna współpraca w Polsce</h2>
         <p className="mt-3 text-white/65">Wybierz miasto i sprawdź zakres współpracy, etapy realizacji oraz dostępne usługi.</p>
         <div className="mt-8 grid gap-3 sm:grid-cols-2 md:grid-cols-3">
           {serviceCities.map(city => <Link key={city.slug} href={`/uslugi/${city.slug}`} className="rounded-xl border border-white/10 bg-white/[0.04] px-5 py-5 font-medium hover:border-white/35 hover:bg-white/[0.08]">{city.name}</Link>)}

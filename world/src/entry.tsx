@@ -2,7 +2,7 @@ import { createRoot, hydrateRoot } from 'react-dom/client'
 import { Component, Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { load, watchIntent, prepareBackdrop } from './loaders'
 import { chapterMeta } from './perspective/chapters'
-import { experiencePath, shareImageMeta, titles, type Route } from './routes'
+import { experiencePath, shareImageMeta, shareLocales, titles, type Route } from './routes'
 import { route, pageAt, beginVisit, startHistory, visit, fromProjects, panelAt, restorePosition, type View } from './perspective/navigation'
 import { read, write } from './data'
 import { resumeAmbient, suspendAmbient } from './sound'
@@ -66,6 +66,13 @@ function updateDocument(screen: Screen) {
     const tag = document.createElement('meta')
     tag.setAttribute('property', 'og:' + name)
     tag.content = content
+    document.head.append(tag)
+  }
+  document.querySelectorAll('meta[property="og:locale:alternate"]').forEach(el => el.remove())
+  for (const locale of shareLocales(html.lang, meta?.languages ?? chapter?.languages)) {
+    const tag = document.createElement('meta')
+    tag.setAttribute('property', 'og:locale:alternate')
+    tag.content = locale
     document.head.append(tag)
   }
   document.querySelectorAll('link[rel=canonical], link[hreflang]').forEach(el => el.remove())

@@ -33,7 +33,7 @@ export async function generateMetadata({
 
   return {
     title: { absolute: seoTitle(`${study.title} – realizacja`) },
-    description: seoDescription(study.summary, "Zakres wdrożenia, funkcje, technologie i efekty projektu."),
+    description: seoDescription(study.summary),
     alternates: {
       languages: {"pl-PL": siteUrl+"/case-studies/"+slug, en:siteUrl+"/en/case-studies/"+slug},
       canonical: `${siteUrl}/case-studies/${study.slug}`,

@@ -1,3 +1,4 @@
+import { chapterMeta } from './perspective/chapters'
 import { engineeringPath } from './engineering/bridge'
 import { CodeXml } from 'lucide-react'
 import { lazy, Suspense, useRef, useEffect, useState } from 'react'
@@ -139,7 +140,7 @@ function App({ transitioned = false }: { transitioned?: boolean }) {
   useEffect(() => {
     document.documentElement.lang = pl ? 'pl' : 'en'
     document.documentElement.toggleAttribute('data-still', still)
-    document.title = (id >= 0 ? places[id][0] + ' — ' : '') + 'Bernecki World · Kacper Bernecki'
+    document.title = id >= 0 ? places[id][0] + ' — Bernecki World' : pl ? chapterMeta('hub').title : 'Bernecki World · Kacper Bernecki'
     write('pl', pl)
     write('quality', quality)
     write('still', still)

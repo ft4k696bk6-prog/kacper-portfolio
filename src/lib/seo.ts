@@ -27,6 +27,11 @@ export function seoDescription(input: string, details = ""): string {
   const combined = base.length >= 110 || !extra || extra.startsWith(base)
     ? (extra.startsWith(base) && extra.length > base.length ? extra : base)
     : `${base.replace(/[\s.,;:—–-]+$/g, "")}. ${extra}`;
+  if (combined.length <= DESCRIPTION_LIMIT) return combined;
+  // Prefer a complete sentence over a fragment of the next thought.
+  const ends = [...combined.slice(0, DESCRIPTION_LIMIT + 1).matchAll(/[.!?](?=\s)/g)];
+  const last = ends.at(-1)?.index;
+  if (last !== undefined && last >= 70) return combined.slice(0, last + 1);
   return cutAtWord(combined, DESCRIPTION_LIMIT);
 }
 

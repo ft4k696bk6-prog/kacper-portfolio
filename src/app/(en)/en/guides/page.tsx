@@ -1,3 +1,4 @@
+import { BuyerGuideLinks } from "@/components/BuyerGuideLinks";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { listEnglishGuides, englishCategoryCounts,englishGuideCategory,englishCategory } from "@/lib/guide-i18n";
@@ -34,7 +35,8 @@ export default async function EnglishGuideCatalog({searchParams}:Props){
     <button type="submit" className="brand-action rounded-xl px-6 py-4 text-black">Search</button>
    </form>
   </header>
-  <section className="mt-14" aria-labelledby="english-categories">
+  {!query && page === 1 && <BuyerGuideLinks en={true} />}
+    <section className="mt-14" aria-labelledby="english-categories">
    <div className="flex flex-wrap items-end justify-between gap-3">
     <h2 id="english-categories" className="text-2xl md:text-3xl">Browse by topic</h2>
     <span className="text-sm text-white/60">{total} English guides{query?" matching your search":""}</span>

@@ -29,6 +29,19 @@ const layout=async()=>{
 }
 const shot=async label=>{if(process.env.SHOTS)await page.screenshot({path:process.env.SHOTS+'/'+label+(mobile?'-mobile':'')+'.jpg',quality:85})}
 try {
+  // Direct landing pages must be styled before the SPA downloads any code.
+  const firstView = await browser.newPage({ baseURL, javaScriptEnabled: false, viewport: page.viewportSize() })
+  for (const path of ['/software-house','/en/software-development-poland','/oferta/integracje-api','/en/services/api-integration']) {
+    const response = await firstView.goto(path)
+    assert.equal(response.status(), 200)
+    const sheets = await firstView.locator('head link[rel=stylesheet]').evaluateAll(nodes => nodes.map(n => n.href))
+    assert.equal(sheets.length, new Set(sheets).size, 'Repeated styles on ' + path)
+    const title = await firstView.locator('main h1').boundingBox()
+    const navigation = await firstView.locator('.site-nav').first().boundingBox()
+    assert(title && title.x > 10 && navigation && title.y > navigation.y + navigation.height, 'Unstyled first view on ' + path)
+    assert(await firstView.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
+  }
+  await firstView.close()
   for(const en of [false,true]) {
     const home=en?'/en':'/'
     await page.goto(home)

@@ -5,10 +5,15 @@ import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { X, Check, Loader2, Globe2, Database, Sparkles, Megaphone, TrendingUp, MessageCircle, ChevronRight } from 'lucide-react';
 import type { AutomationKind } from '@/content/automation-routes';
+import { enquiryService } from '@/lib/acquisition';
 import { trackLeadEvent } from '@/lib/lead-analytics';
 import './lead-contact-dialog.css';
 type Workflow = AutomationKind;
-function captureAnalytics(_id: string, workflow?: Workflow) { trackLeadEvent('generate_lead', {lead_type:'guided_phone', ...(workflow ? {workflow} : {})}) }
+function captureAnalytics(service: string, workflow?: Workflow) {
+ trackLeadEvent('generate_lead', {
+  lead_type: 'guided_phone', service_id: enquiryService(service), ...(workflow ? {workflow} : {})
+ })
+}
 function startAnalytics() {}
 function failAnalytics() {}
 function attributionData() { return null }
@@ -128,7 +133,7 @@ function GuidedDialog({initialService='',initialMessage='',english=false,buildCr
    const botProof=await proof();
    await post('capture',current,{service:serviceValue(service),phone:n,context,website,privacy:true,elapsedMs:Date.now()-current.startedAt,botProof,referrer:document.referrer,attribution:attributionData()});
    capturedRef.current=true;setCaptured(true);setPhone('');direction.current=1;setStep(3);
-   captureAnalytics(current.requestId,workflow);
+   captureAnalytics(serviceValue(service),workflow);
 
   }catch{setError(t.error);failAnalytics()}
   finally{lock.current=false;setBusy(false)}

@@ -4,9 +4,9 @@ import Link from "next/link";
 const canonical = "https://bernecki.dev/case-studies/re-energy-meta-ads";
 export const metadata: Metadata = {
   title: { absolute: "Re-Energy System – wyniki Meta Ads | Kacper Bernecki" },
-  description: "Około 2 lata kampanii Meta Ads dla firmy OZE: 90 837 zł budżetu reklamowego, 2 331 pozyskanych kontaktów w wybranych kampaniach i 6 mln zł obrotu firmy.",
+  description: "17 kampanii Meta Ads dla Re-Energy System przyniosło 2 331 zgłoszeń po średnio 29,79 zł. Zobacz, jak liczę koszty i jak wygląda obsługa zapytań.",
   alternates: { canonical, languages:{"pl-PL":canonical,en:"https://bernecki.dev/en/case-studies/re-energy-meta-ads"} },
-  openGraph: { title: "Re-Energy System | Case study Meta Ads — Kacper Bernecki", description: "Pozyskiwanie kontaktów dla firmy OZE: kampanie Meta Ads, formularze, obsługa leadów i wyniki Re-Energy System.", url: canonical, type: "article", locale: "pl_PL" },
+  openGraph: { title: "Re-Energy System | Case study Meta Ads — Kacper Bernecki", description: "17 kampanii Meta Ads dla Re-Energy System przyniosło 2 331 zgłoszeń po średnio 29,79 zł. Zobacz, jak liczę koszty i jak wygląda obsługa zapytań.", url: canonical, type: "article", locale: "pl_PL" },
 };
 
 const steps = [
@@ -18,8 +18,8 @@ const steps = [
 ];
 const numbers = [
   { value: "ok. 2 lata", title: "Kampanie Meta Ads", detail: "Stałe pozyskiwanie zapytań i wsparcie rekrutacji." },
-  { value: "90 837 zł", title: "Budżet reklamowy", detail: "Łączne wydatki na kampanie pozyskiwania kontaktów." },
-  { value: "6 mln zł", title: "Obrót firmy", detail: "Skala działalności Re-Energy System w okresie współpracy." },
+  { value: "90 837 zł", title: "Budżet reklamowy", detail: "Łączne wydatki na wszystkie kampanie Meta Ads w okresie współpracy." },
+  { value: "6 mln zł", title: "Obrót firmy", detail: "Obrót całej firmy w okresie współpracy. Nie da się go w całości przypisać reklamom." },
 ];
 const screenshotMetrics = [
   { value: "2 331", title: "Pozyskane kontakty", detail: "Łączny wynik 17 kampanii nastawionych na zapytania." },
@@ -46,7 +46,7 @@ export default function ReEnergyMetaAdsCaseStudy() {
       <section aria-labelledby="meta-ads-wyniki" className="surface-card mt-20 rounded-2xl border border-white/20 bg-white/[0.035] p-6 md:p-10">
         <p className="text-xs uppercase tracking-[0.2em] text-white/65">Wyniki kampanii Meta Ads</p>
         <h2 id="meta-ads-wyniki" className="mt-4 max-w-4xl text-3xl md:text-4xl">2 331 kontaktów przy średnim koszcie około 29,79 zł.</h2>
-        <p className="mt-5 max-w-3xl leading-8 text-white/75">17 kampanii skoncentrowanych na pozyskiwaniu kontaktów. Poniżej łączne wyniki i średni koszt pojedynczego zgłoszenia.</p>
+        <p className="mt-5 max-w-3xl leading-8 text-white/75">Z całego budżetu 90 837 zł na 17 kampanii pozyskujących kontakty przypadło około 69,4 tys. zł. Koszt jednego zgłoszenia liczę tylko z tej części wydatków.</p>
         <div className="mt-8 grid gap-4 md:grid-cols-3">{screenshotMetrics.map(item => <div key={item.title} className="surface-card rounded-xl border border-white/15 bg-black/20 p-5"><p className="text-3xl font-semibold md:text-4xl">{item.value}</p><h3 className="mt-4 font-semibold">{item.title}</h3><p className="mt-2 text-sm leading-6 text-white/65">{item.detail}</p></div>)}</div>
         <p className="mt-5 text-sm leading-7 text-white/60">W zestawieniu ujęto kampanie leadowe, bez kampanii rekrutacyjnych i wizerunkowych. Średni koszt dotyczy pozyskanego kontaktu z formularza reklamowego.</p>
       </section>

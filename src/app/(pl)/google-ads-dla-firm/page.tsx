@@ -1,3 +1,4 @@
+import { specialistAlternates } from "@/content/specialist-routes";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { serviceCities } from "@/lib/service-cities";
@@ -5,9 +6,9 @@ import { serviceCities } from "@/lib/service-cities";
 const url = "https://bernecki.dev/google-ads-dla-firm";
 
 export const metadata: Metadata = {
-  title: { absolute: "Google Ads dla firm – reklamy w Google, audyt i kampanie | Bernecki" },
-  description: "Kampanie Google Ads dla firm: reklamy w wyszukiwarce, dobór słów i wykluczeń, pomiar konwersji, landing page i CRM. Obsługa zdalna w całej Polsce, również Rzeszów, Lublin i Warszawa.",
-  alternates: { canonical: url },
+  title: { absolute: "Kampanie Google Ads i audyt reklam dla firm | Bernecki.dev" },
+  description: "Prowadzenie kampanii Google Ads i audyt konta. Sprawdzę słowa kluczowe, wykluczenia, stronę i pomiar zapytań od kliknięcia do sprzedaży w CRM.",
+  alternates: { canonical: url, languages: specialistAlternates("google") },
   openGraph: {
     title: "Google Ads dla firm – reklamy w Google i audyt kampanii",
     description: "Reklamy w Google oparte na intencji zakupu i jakości leadów. Przejrzysty plan działań, pomiar konwersji oraz audyt istniejących kampanii.",

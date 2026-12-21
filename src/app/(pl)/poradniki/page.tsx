@@ -1,3 +1,4 @@
+import { BuyerGuideLinks } from "@/components/BuyerGuideLinks";
 import Link from "next/link";
 import { getGuideCounts, guideCategory, getCategory, listGuides } from "@/lib/guide-directory";
 import { serviceMetadata } from "@/lib/seo";
@@ -75,6 +76,7 @@ export default async function GuidesPage({ searchParams }: Props) {
       </form>
     </header>
 
+    {!query && page === 1 && <BuyerGuideLinks en={false} />}
     <section className="mt-14" aria-labelledby="guide-categories-heading">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <h2 id="guide-categories-heading" className="text-2xl md:text-3xl">Przeglądaj tematami</h2>
@@ -101,11 +103,11 @@ export default async function GuidesPage({ searchParams }: Props) {
             </Link>)}
           </div>}
       {pages > 1 && <nav aria-label="Strony wyników" className="mt-9 flex flex-wrap items-center justify-between gap-4 text-sm">
-        <div>{page > 1 ? <Link className="underline underline-offset-4" href={pageUrl(page - 1)}>Poprzednia strona</Link> : <span className="text-white/40">Poprzednia strona</span>}</div>
+        <div>{page > 1 ? <Link className="underline underline-offset-4" href={pageUrl(page - 1)}>Poprzednia strona</Link> : <span className="text-white/60">Poprzednia strona</span>}</div>
         <div className="flex flex-wrap items-center justify-center gap-2">
           {numbers.map(n => <Link key={n} href={pageUrl(n)} aria-current={page === n ? "page" : undefined} className={`rounded-lg border px-3 py-2 ${page === n ? "border-white/70 bg-white/15 text-white" : "border-white/20 text-white/75 hover:border-white/60"}`}>{n}</Link>)}
         </div>
-        <div>{page < pages ? <Link className="underline underline-offset-4" href={pageUrl(page + 1)}>Następna strona</Link> : <span className="text-white/40">Następna strona</span>}</div>
+        <div>{page < pages ? <Link className="underline underline-offset-4" href={pageUrl(page + 1)}>Następna strona</Link> : <span className="text-white/60">Następna strona</span>}</div>
       </nav>}
     </section>
   </main>;

@@ -15,7 +15,7 @@ export function trackAutomationContact(workflow: string, ctaPosition: "hero" | "
   trackLeadEvent("automation_contact_click", { workflow, cta_position: ctaPosition });
 }
 
-export function trackLeadEvent(event: "automation_contact_click" | "generate_lead", fields: Record<string, string>) {
+export function trackLeadEvent(event: "automation_contact_click" | "generate_lead" | "brief_download_click" | "brief_copy", fields: Record<string, string>) {
   if (typeof window === "undefined" || typeof window.gtag !== "function") return;
   try {
     if (window.localStorage.getItem(COOKIE_CONSENT_KEY) !== "accepted") return;

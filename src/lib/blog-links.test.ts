@@ -1,3 +1,4 @@
+import { buyerGuides } from "../content/buyer-guides";
 import {describe, expect, it} from "vitest";
 import {blogPosts, getBlogPost, blogPostsForGuideCategory, blogTopicLabels} from "../content/blog";
 import {allGuides,getGuide,guideCategory} from "./guide-directory";
@@ -62,15 +63,17 @@ describe("bilingual blog and contextual internal SEO links",()=>{
    expect(enItem?.alternates?.languages?.en).toBe(en);
   }
   const selectedGuides = [
+   ...buyerGuides.map(({slug}) => slug),
    "ai-w-firmie-od-czego-zaczac",
    "jak-pisac-prompty-do-ai",
    "prompty-ai-dla-handlowcow",
   ];
   const guidePairs = [
+   ["/poradniki","/en/guides"],
    ["/poradniki/tematy/ai-w-firmie", "/en/guides/topics/ai-w-firmie"],
    ...selectedGuides.map(slug => [`/poradniki/${slug}`, `/en/guides/${slug}`]),
   ];
-  const guideEntries = urls.filter(({url}) => url.startsWith(base+"/poradniki/") || url.startsWith(base+"/en/guides/"));
+  const guideEntries = urls.filter(({url}) => url === base+"/poradniki" || url === base+"/en/guides" || url.startsWith(base+"/poradniki/") || url.startsWith(base+"/en/guides/"));
   expect(guideEntries).toHaveLength(2 * guidePairs.length);
   for (const [pl, en] of guidePairs) {
    const languages = {"pl-PL":base+pl,en:base+en};

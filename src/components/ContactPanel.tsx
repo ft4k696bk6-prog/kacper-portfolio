@@ -10,6 +10,8 @@ import { cvDownload } from "@/lib/cv-download";
 import { BookingCalendar } from "./BookingCalendar";
 import { ContactReveal } from "./ContactReveal";
 import { useProductionHost } from "./PreviewServices";
+import { serviceKeys, serviceRoutes, softwareLabels } from "@/content/service-routes";
+import { socialPl, specialistRoutes, specialties } from "@/content/specialist-routes";
 import { LeadContactForm } from "./LeadContactForm";
 import { BookingCTA, SocialLinks } from "@world/perspective/SocialLinks";
 import "./ContactPanel.css";
@@ -52,7 +54,9 @@ function contactOptions(en: boolean, url: string) {
   const input = new URL(url, portfolioOrigin).searchParams;
   const raw = input.get(en ? "service" : "usluga")?.trim() || "";
   const standard = services.some(([value]) => value === raw);
-  const commercial = !en && Object.values(commercialServiceDetails).some(item => item.title === raw);
+  const commercial = raw === softwareLabels[en ? 1 : 0] || (en
+    ? specialties.some(key => specialistRoutes[key][2] === raw) || serviceKeys.some(key => serviceRoutes[key][1] === raw)
+    : raw === socialPl || Object.values(commercialServiceDetails).some(item => item.title === raw));
   const packageId = input.get("pakiet") ?? "";
   const plan = packages.get(packageId)?.[en ? 1 : 0];
   const workflow = findAutomationKind(input.get("proces"));

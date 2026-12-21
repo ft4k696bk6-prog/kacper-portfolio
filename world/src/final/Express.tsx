@@ -1,3 +1,4 @@
+import { chapterMeta } from '../perspective/chapters'
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type CSSProperties } from 'react'
 import {
   ArrowLeft, ArrowRight, ArrowUpRight, Braces, CarFront, ChevronLeft, ChevronRight, CirclePlay,
@@ -142,7 +143,7 @@ function Express() {
 
   useEffect(() => {
     document.documentElement.lang = en ? 'en' : 'pl'
-    document.title = (profile ? 'Kacper Bernecki' : heading) + ' · Recruiter Express — Engineering'
+    document.title = (profile ? '' : heading + ' · ') + chapterMeta('express', en).title
     write('pl', !en)
   }, [en, heading, profile])
 

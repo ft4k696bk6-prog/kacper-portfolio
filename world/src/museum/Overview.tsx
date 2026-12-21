@@ -1,3 +1,4 @@
+import { chapterMeta } from '../perspective/chapters'
 import { SocialLinks } from '../perspective/SocialLinks'
 import { lazy, Suspense, useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import {
@@ -636,7 +637,7 @@ export default function Overview() {
   useEffect(() => {
     write('pl', !en)
     document.documentElement.lang = en ? 'en' : 'pl'
-    document.title = (view.id ? heading + ' · ' : '') + 'Technical Overview · Kacper Bernecki'
+    document.title = (view.id ? heading + ' · ' : '') + chapterMeta('technical', en).title
   }, [en, heading, view.id])
   useEffect(() => {
     if (panel.current) panel.current.scrollTop = 0
