@@ -45,9 +45,10 @@ describe("case study service links", () => {
     const bcrm = getCaseStudyRelatedServices("b-crm");
 
     expect(starcars.some((service) => service.href === "/oferta/landing-page")).toBe(true);
-    expect(starcars[0]?.englishHref).toBe("/en/services/websites");
+    expect(starcars.find(service => service.href === "/oferta/landing-page")?.englishHref).toBe("/en/services/landing-page-design");
+    expect(starcars.some(service => service.englishHref === "/en/services/quote-calculators")).toBe(true);
     expect(bcrm.some((service) => service.href === "/oferta/wdrozenie-crm")).toBe(true);
-    expect(bcrm.some((service) => service.englishHref === "/en/services/automation")).toBe(true);
+    expect(bcrm.find(service => service.href === "/oferta/wdrozenie-crm")?.englishHref).toBe("/en/services/crm-implementation");
   });
 });
 

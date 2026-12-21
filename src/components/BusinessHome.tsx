@@ -27,7 +27,8 @@ export default function BusinessHome({ en }: { en: boolean }) {
     <section id="services" className={styles.section}>
       <h2>{en ? "Services" : "Usługi dla firm"}</h2>
       <p className={styles.note}>
-        {en ? "I connect websites, online stores and Google or Meta campaigns to your CRM. " : "Łączę strony WWW i sklepy z CRM oraz kampaniami Google Ads i Meta Ads. "}
+        <Link href={en ? "/en/software-development-poland" : "/software-house"}>{en ? "Custom software development" : "Oprogramowanie na zamówienie"}</Link>
+        {en ? " for companies in Poland and abroad. I connect online stores, CRM and advertising campaigns. " : " dla firm w Polsce i za granicą. Łączę sklepy, CRM i kampanie reklamowe. "}
         <Link href={en ? "/en/case-studies" : "/case-studies"}>{en ? "Browse case studies" : "Zobacz realizacje"}</Link>
       </p>
       <OfferCards offers={offer} english={en}/>

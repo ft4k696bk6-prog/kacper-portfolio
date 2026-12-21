@@ -4,7 +4,7 @@ import { cardevoEn, cardevoCasePath } from "@/i18n/cardevo-case";
 import { getCaseStudyRelatedServices } from "@/lib/case-study-related-services";
 
 export const metadata: Metadata = {
-  title: { absolute: cardevoEn.title + " | Bernecki.dev" },
+  title: { absolute: cardevoEn.title },
   description: cardevoEn.summary,
   alternates: { canonical: cardevoCasePath.en, languages: { "pl-PL": cardevoCasePath.pl, en: cardevoCasePath.en } },
   openGraph: { title: cardevoEn.title, description: cardevoEn.summary, url: cardevoCasePath.en, locale: "en_US", type: "article", images: cardevoEn.images?.map(({src,alt})=>({url:src,alt})) },

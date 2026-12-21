@@ -1,3 +1,4 @@
+import { specialistAlternates } from "@/content/specialist-routes";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -6,7 +7,7 @@ const url = "https://bernecki.dev/wykonawca-stron-i-crm";
 export const metadata: Metadata = {
   title: "Wykonawca stron WWW i CRM na zamówienie | bernecki.dev",
   description: "Wykonawca stron internetowych, CRM i aplikacji dla firm. Zobacz działające realizacje, zakres współpracy i sposób wyceny. Napisz, czego potrzebujesz.",
-  alternates: { canonical: url },
+  alternates: { canonical: url, languages: specialistAlternates("provider") },
   openGraph: {
     title: "Kto zrobi stronę internetową lub CRM? | bernecki.dev",
     description: "Strony firmowe, dedykowane CRM i automatyzacje. Przykłady wdrożeń, proces współpracy i kontakt z wykonawcą.",

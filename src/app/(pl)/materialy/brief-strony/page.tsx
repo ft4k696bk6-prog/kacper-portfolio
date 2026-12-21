@@ -1,3 +1,5 @@
+import { briefPaths } from "@/content/specialist-routes";
+import { pair } from "@/content/service-routes";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PrintChecklistButton } from "@/components/PrintChecklistButton";
@@ -7,7 +9,7 @@ const url = "https://bernecki.dev/materialy/brief-strony";
 export const metadata: Metadata = {
   title: "Brief strony internetowej — lista pytań przed wyceną",
   description: "Praktyczna lista informacji do wyceny strony internetowej: cel, oferta, treści, funkcje, integracje, termin i utrzymanie. Bez rejestracji.",
-  alternates: { canonical: url },
+  alternates: { canonical: url, languages: pair(...briefPaths.website) },
   openGraph: { title: "Brief strony internetowej — checklista", description: "Przygotuj zakres przed wyceną strony.", url, type: "article" },
 };
 
@@ -26,7 +28,7 @@ export default function WebsiteBrief() {
       <p className="mt-9 text-xs uppercase tracking-[.2em] text-white/55">Bezpłatny materiał · bez zapisu na newsletter</p>
       <h1 className="mt-4 text-4xl font-semibold leading-tight md:text-5xl">Brief strony internetowej</h1>
       <p className="mt-5 max-w-3xl text-lg leading-8 text-white/70">Zaznacz, co już wiesz. Nie musisz mieć wszystkich odpowiedzi — ta lista pomaga uniknąć niepełnej wyceny i późniejszych kosztownych zmian.</p>
-      <div className="mt-8 flex flex-wrap gap-3"><PrintChecklistButton/><Link href="/kontakt?usluga=Strona%20internetowa%20lub%20sklep" className="print:hidden rounded-lg bg-white px-5 py-3 text-sm font-semibold text-black">Omów brief i poproś o wycenę</Link></div>
+      <div className="mt-8 flex flex-wrap gap-3"><PrintChecklistButton brief="website"/><Link href="/kontakt?usluga=Strona%20internetowa%20lub%20sklep#zapytanie" className="print:hidden rounded-lg bg-white px-5 py-3 text-sm font-semibold text-black">Omów brief i poproś o wycenę</Link></div>
       <div className="mt-12 space-y-7">{sections.map((section,i)=><section key={section.title} className="rounded-xl border border-white/15 p-6">
         <h2 className="text-2xl font-semibold">{i+1}. {section.title}</h2>
         <ul className="mt-5 space-y-4">{section.items.map(item=><li key={item}><label className="flex items-start gap-3 leading-7 text-white/80"><input type="checkbox" className="mt-1.5 h-4 w-4 shrink-0 accent-white"/><span>{item}</span></label></li>)}</ul>

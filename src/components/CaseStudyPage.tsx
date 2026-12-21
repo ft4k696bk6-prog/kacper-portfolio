@@ -40,7 +40,7 @@ export function CaseStudyPage({ slug, relatedServices }: CaseStudyPageProps) {
   }
 
   return (
-    <main className="site-page min-h-screen bg-[var(--brand-black)] px-5 py-28 text-white md:px-8">
+    <main className="site-page min-h-screen bg-[var(--brand-black)] px-5 pb-28 pt-36 text-white md:px-8">
       <div className="mx-auto max-w-6xl">
         <BackLink label={t.caseStudies.projectsBackLabel} href={lang==="en"?"/en#projects":undefined} />
 
@@ -70,6 +70,13 @@ export function CaseStudyPage({ slug, relatedServices }: CaseStudyPageProps) {
               <a href="https://app.cardevo.pl/zapis/01a24d66-1bde-7ea0-85b0-82b301283afa" target="_blank" rel="noopener noreferrer"
                 className="glass-action inline-flex items-center gap-2 rounded-md border border-white/15 px-5 py-3 text-sm text-white transition-colors hover:border-[var(--brand-accent)]">
                 {lang === "pl" ? "Zobacz działające demo" : "Try the live demo"}
+              </a>
+            )}
+            {slug === "cardevo" && (
+              <a href="https://github.com/ft4k696bk6-prog/engineering-notes/blob/main/cardevo.md"
+                target="_blank" rel="noopener noreferrer" hrefLang="en"
+                className="glass-action inline-flex items-center gap-2 rounded-md border border-white/15 px-5 py-3 text-sm text-white">
+                {lang === "pl" ? "Opis wdrożenia na GitHubie (EN)" : "Implementation notes on GitHub"}
               </a>
             )}
             {study.repoUrl && (

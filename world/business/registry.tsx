@@ -65,6 +65,15 @@ export function matchPage(pathname: string): boolean {
   return !!findRoute(pathname)
 }
 
+// Only the static renderer needs the Vite key. Match dynamic segments by
+// their existing loader so the generated HTML uses the same CSS as the SPA.
+export function businessEntry(pathname: string): string | undefined {
+  const route = findRoute(pathname)
+  if (!route) return
+  const key = Object.keys(pages).find(file => pages[file] === route.load)
+  return key && 'business/' + key.slice(2)
+}
+
 // These synchronous server pages do nothing except invoke Next's redirect.
 // Resolve them here so the router can replace the URL before committing UI.
 const redirects = new Set(['/static', '/b-crm-case-study', '/realizacje', '/zewnetrzny-dyrektor'])

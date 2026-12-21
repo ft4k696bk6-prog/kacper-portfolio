@@ -1,3 +1,6 @@
+import { buyerGuides, guidePath } from "../content/buyer-guides";
+import { briefPaths, specialties, specialistAlternates, specialistPath } from "../content/specialist-routes";
+import { directoryPath, softwarePath, isServiceKey, pair, serviceAlternates, serviceKeys, servicePath } from "../content/service-routes";
 import automationGuidesEn from "../content/automation-guides.en.json";
 import { automationAlternates, automationRoutes, type AutomationKind } from "../content/automation-routes";
 import { growthOfferPath, growthOffers } from "../content/business-growth-offers";
@@ -9,7 +12,7 @@ import { realizations } from "../content/realizations";
 import { englishServices, englishRealizations } from "../content/english-business";
 import {blogPosts, BLOG_PUBLISHED_DATE} from "../content/blog";
 import { serviceCities } from "../lib/service-cities";
-import { commercialServiceDetails, commercialServiceSlugs } from "../content/commercial-services";
+import { commercialServiceSlugs } from "../content/commercial-services";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const siteUrl = "https://bernecki.dev";
@@ -44,7 +47,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
         alternates: { languages: automationAlternates(kind) },
       }))
     ),
-    ...[["/poradniki/tematy/ai-w-firmie", "/en/guides/topics/ai-w-firmie"],
+    ...[["/poradniki", "/en/guides"],
+      ...buyerGuides.map(({ slug }) => [guidePath(slug, false), guidePath(slug, true)]),
+      ["/poradniki/tematy/ai-w-firmie", "/en/guides/topics/ai-w-firmie"],
       ...Object.keys(automationGuidesEn).map(slug => [`/poradniki/${slug}`, `/en/guides/${slug}`]),
     ].flatMap(([pl, en]) => [pl, en].map(path => ({
       url: siteUrl + path,
@@ -74,27 +79,39 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
 
 
-    { url: siteUrl + "/wykonawca-stron-i-crm", changeFrequency: "monthly", priority: 0.95 },
-    { url: siteUrl + "/dla-agencji", changeFrequency: "monthly", priority: 0.85 },
-    { url: siteUrl + "/partner-w-rozwoju-biznesu", changeFrequency: "monthly", priority: 0.95 },
 
-    { url: siteUrl + "/materialy/brief-strony", changeFrequency: "monthly", priority: 0.8 },
-    { url: siteUrl + "/materialy/brief-crm", changeFrequency: "monthly", priority: 0.8 },
     { url: siteUrl + "/case-studies/isto-kebab", changeFrequency: "monthly", priority: 0.9 },
-    { url: siteUrl + "/uslugi", lastModified: new Date("2026-12-10"), changeFrequency: "monthly", priority: 0.75 },
+    ...specialties.flatMap(key => [true, false].map(en => ({
+      url: siteUrl + specialistPath(key, en),
+      alternates: { languages: specialistAlternates(key) },
+    }))),
+    ...Object.values(briefPaths).flatMap(([pl, en]) => [pl, en].map(path => ({
+      url: siteUrl + path,
+      alternates: { languages: pair(pl, en) },
+    }))),
+    ...[directoryPath, softwarePath].flatMap(path => [false, true].map(en => ({
+      url: siteUrl + path(en),
+      lastModified: new Date("2026-12-21"),
+      alternates: { languages: pair(path(false), path(true)) },
+    }))),
     ...serviceCities.map(city => ({ url: `${siteUrl}/uslugi/${city.slug}`, changeFrequency: "monthly" as const, priority: 0.7 })),
     // Keep the focused city hubs indexable; city-by-service variants remain available but are noindex.
     // National, substantial commercial landing pages stay in the sitemap.
     ...commercialServiceSlugs.map(slug => ({
       url: siteUrl + "/oferta/" + slug,
-      lastModified: new Date(commercialServiceDetails[slug].updatedAt ?? "2026-11-18"),
+      lastModified: new Date("2026-12-21"),
+      alternates: { languages: isServiceKey(slug) ? serviceAlternates(slug) : automationAlternates("support") },
       changeFrequency: "monthly" as const,
       priority: 0.9,
     })),
 
-    { url: siteUrl + "/google-ads-dla-firm", changeFrequency: "monthly", priority: 0.95 },
+    ...serviceKeys.map(key => ({
+      url: siteUrl + servicePath(key, true),
+      lastModified: new Date("2026-12-21"),
+      changeFrequency: "monthly" as const,
+      alternates: { languages: serviceAlternates(key) },
+    })),
     { url: siteUrl + "/narzedzia/kalkulator-budzetu-google-ads", changeFrequency: "monthly", priority: 0.85 },
-    { url: siteUrl + "/crm-dla-firm-handlowych", changeFrequency: "monthly", priority: 0.9 },
 
     {url:siteUrl+"/blog",lastModified:new Date(BLOG_PUBLISHED_DATE),alternates:{languages:{"pl-PL":siteUrl+"/blog",en:siteUrl+"/en/blog"}}},
     {url:siteUrl+"/en/blog",lastModified:new Date(BLOG_PUBLISHED_DATE),alternates:{languages:{"pl-PL":siteUrl+"/blog",en:siteUrl+"/en/blog"}}},

@@ -10,8 +10,8 @@ export function FractionalLeadershipTeaser({ english = false }: { english?: bool
           ? "Together we choose a product, calculate the margin and find out who is willing to pay for it."
           : "Razem wybieramy produkt, liczymy marżę i sprawdzamy, kto jest gotów za niego zapłacić."}</p>
       </div>
-      <Link href="/partner-w-rozwoju-biznesu" hrefLang="pl" className={styles.primary}>
-        {english ? "Partnership plans (PL)" : "Zakres i pakiety"}
+      <Link href={english ? "/en/services/business-growth-partner" : "/partner-w-rozwoju-biznesu"} className={styles.primary}>
+        {english ? "Partnership plans" : "Zakres i pakiety"}
       </Link>
     </section>
   );

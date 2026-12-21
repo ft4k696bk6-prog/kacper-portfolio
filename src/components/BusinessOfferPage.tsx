@@ -76,7 +76,7 @@ export function BusinessOfferPage({kind}:{kind:BusinessOfferKey}){
         <h2 id="problemy" className="mt-3 max-w-3xl text-3xl font-semibold tracking-tight md:text-4xl">To są problemy, które warto uporządkować.</h2>
         <div className="mt-9 grid gap-4 md:grid-cols-3">{offer.challenges.map((item,i)=>
           <article key={item.title} className="rounded-xl border border-white/15 bg-white/[0.035] p-6">
-            <span className="text-sm tabular-nums text-white/45">0{i+1}</span>
+            <span className="text-sm tabular-nums text-white/65">0{i+1}</span>
             <h3 className="mt-5 text-xl font-semibold">{item.title}</h3>
             <p className="mt-3 leading-7 text-white/70">{item.body}</p>
           </article>)}</div>
@@ -110,7 +110,7 @@ export function BusinessOfferPage({kind}:{kind:BusinessOfferKey}){
         <h2 className="text-3xl font-semibold tracking-tight">Jak wygląda współpraca?</h2>
         <div className="mt-9 grid gap-4 md:grid-cols-3">{offer.steps.map((step,i)=>
           <div key={step.title} className="rounded-xl border border-white/15 bg-white/[0.025] p-6">
-            <span className="text-sm text-white/45">Etap {i+1}</span>
+            <span className="text-sm text-white/65">Etap {i+1}</span>
             <h3 className="mt-5 text-xl font-semibold">{step.title}</h3>
             <p className="mt-3 leading-7 text-white/70">{step.body}</p>
           </div>)}</div>

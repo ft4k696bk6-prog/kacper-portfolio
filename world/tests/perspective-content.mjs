@@ -114,13 +114,19 @@ try{
     await page.locator(sel).first().evaluate(n=>n.scrollIntoView({block:'center',behavior:'instant'}))
     await page.waitForTimeout(80)
   }
-  for(const [i,n] of [7,8,12,8,6,8].entries()) {
+  for(const [i,n] of [7,8,12,6,6,8].entries()) {
     const selector='#architecture .eng-select button:nth-child('+(i+1)+')'
     await center(selector)
     await click(selector)
     await visible(selector+'[aria-pressed=true]')
     assert.equal(await page.locator('#architecture .eng-flow li').count(),n)
     assert.equal(await page.locator(inspect+' button:first-child[aria-pressed=true]').count(),1)
+    if(i===3) {
+      const flow=await page.locator('#architecture .eng-flow').innerText()
+      assert.match(flow,/One CRM case|Jedna sprawa w CRM/i)
+      assert.match(flow,/Staff review|Decyzja pracownika/i)
+      assert.match(flow,/Service dashboard|Panel obsługi/i)
+    }
     if(i===1||i===3){
       await jump('#architecture .eng-diagram')
       await shot(i===1?'cardevo':'b-ai')
@@ -161,7 +167,10 @@ try{
   await center(byName)
   await click(byName)
   await visible(byName+'[aria-pressed=true]')
-  assert.match(await page.locator('.eng-evidence:visible').innerText(),/Claude Sonnet/)
+  const evidence=await page.locator('.eng-evidence:visible').innerText()
+  assert.match(evidence,/Anthropic · Claude/)
+  assert.match(evidence,/Wypróbuj B-AI|Try B-AI/)
+  assert.doesNotMatch(evidence,/prototyp/i)
   await jump('#map')
   await shot('ai-map')
   await checkWidth()

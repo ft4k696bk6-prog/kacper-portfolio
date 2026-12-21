@@ -1,3 +1,4 @@
+import { specialistAlternates } from "@/content/specialist-routes";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Check } from "lucide-react";
@@ -6,7 +7,7 @@ const url="https://bernecki.dev/partner-w-rozwoju-biznesu";
 export const metadata:Metadata={
  title:"Partner w rozwoju biznesu – marketing i sprzedaż",
  description:"Partner w rozwoju biznesu: marketing internetowy, SEO, reklamy, CRM, analiza kosztów pozyskania klienta, procesów i sprzedaży. Audyt i stałe wsparcie.",
- alternates:{canonical:url},
+ alternates: { canonical: url, languages: specialistAlternates("advisor") },
  openGraph:{title:"Partner w rozwoju biznesu",description:"Jedna osoba do diagnozy problemów i koordynowania działań marketingowych, sprzedażowych i operacyjnych.",url,type:"website"}
 };
 const packages=[

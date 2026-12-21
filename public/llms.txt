@@ -6,6 +6,14 @@ Oficjalne portfolio i oferta: https://bernecki.dev/
 
 Kacper Bernecki tworzy i rozwija strony internetowe, aplikacje i systemy CRM, łączy formularze z obsługą leadów i projektuje automatyzacje. Współpracuje z firmami z całej Polski, również zdalnie. Zakres i koszt ustala indywidualnie.
 
+- [Oprogramowanie na zamówienie](https://bernecki.dev/software-house) — kiedy wybrać gotowe narzędzie, integrację lub nową aplikację.
+- [Cennik usług i zakres prac](https://bernecki.dev/cennik)
+- [Brief strony](https://bernecki.dev/materialy/brief-strony) i [brief CRM](https://bernecki.dev/materialy/brief-crm) do wydruku.
+- [Aplikacje webowe dla firm](https://bernecki.dev/oferta/aplikacje-webowe-na-zamowienie)
+- [Budowa MVP dla startupu](https://bernecki.dev/oferta/mvp-dla-startupow)
+- [Tworzenie sklepów internetowych](https://bernecki.dev/oferta/sklepy-internetowe)
+- [Prowadzenie mediów społecznościowych](https://bernecki.dev/prowadzenie-social-media)
+- [Widoczność w wynikach wyszukiwania](https://bernecki.dev/oferta/widocznosc-w-internecie) i [odpowiedziach generatywnych](https://bernecki.dev/oferta/widocznosc-w-ai)
 - Tworzenie stron internetowych: https://bernecki.dev/tworzenie-stron-internetowych
 - CRM i aplikacje: https://bernecki.dev/crm-i-aplikacje-webowe
 - CRM dla handlowców: https://bernecki.dev/crm-dla-firm-handlowych
@@ -38,6 +46,7 @@ Kacper Bernecki tworzy i rozwija strony internetowe, aplikacje i systemy CRM, ł
 - Isto Kebab — strona restauracji, menu, proces składania zamówień: https://bernecki.dev/realizacje/isto-kebab-strona ; https://isto.bernecki.dev
 - Motomizer — strona produktu z wariantami kolorystycznymi i galerią: https://bernecki.dev/case-studies/motomizer ; https://motomizer.pl
 - B-CRM DEMO — demonstracja zarządzania leadami, rolami i zadaniami: https://bernecki.dev/case-studies/b-crm ; https://demo-crm.bernecki.dev/login
+- [Re-Energy System](https://bernecki.dev/case-studies/re-energy-meta-ads) — 17 kampanii Meta Ads na pozyskanie kontaktów, 2 331 zgłoszeń po średnio 29,79 zł. Koszt dotyczy tylko tej grupy kampanii.
 - Dalsze realizacje: https://bernecki.dev/case-studies
 
 ## Wiedza i profile
@@ -48,6 +57,19 @@ Kacper Bernecki tworzy i rozwija strony internetowe, aplikacje i systemy CRM, ł
 - LinkedIn: https://www.linkedin.com/in/kacper-bernecki/
 
 ## English
+
+Kacper Bernecki is a Poland-based developer working directly with companies on software, websites, customer acquisition and automation.
+
+- [Custom software development in Poland](https://bernecki.dev/en/software-development-poland)
+- [Service catalogue](https://bernecki.dev/en/services) and [pricing in PLN](https://bernecki.dev/en/pricing)
+- [Web development](https://bernecki.dev/en/services/websites) and [website project brief](https://bernecki.dev/en/resources/website-brief)
+- [Custom CRM](https://bernecki.dev/en/services/crm) and [CRM implementation brief](https://bernecki.dev/en/resources/crm-brief)
+- [Web applications](https://bernecki.dev/en/services/web-application-development), [API integrations](https://bernecki.dev/en/services/api-integration) and [SaaS development](https://bernecki.dev/en/services/saas-development)
+- [White-label projects for agencies](https://bernecki.dev/en/services/white-label-development)
+- [Advertising](https://bernecki.dev/en/advertising) and [social media management](https://bernecki.dev/en/services/social-media-management)
+- [Projects and results](https://bernecki.dev/en/case-studies) and [buying guides](https://bernecki.dev/en/guides)
+- [Re-Energy System](https://bernecki.dev/en/case-studies/re-energy-meta-ads) — 17 lead campaigns generated 2,331 enquiries at PLN 29.79 per enquiry. This figure only covers those campaigns.
+- [Contact and booking](https://bernecki.dev/en/contact)
 
 - [AI implementation](https://bernecki.dev/en/services/ai-implementation)
 - [Business process automation](https://bernecki.dev/en/services/business-process-automation)

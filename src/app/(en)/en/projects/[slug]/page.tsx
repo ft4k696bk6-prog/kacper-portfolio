@@ -36,6 +36,8 @@ export default async function EnglishRealizationPage({params}:Props){
    <figcaption className="p-4 text-xs text-white/65">Re-Energy System — renewable energy business website.</figcaption>
   </figure>}
   {slug === "reenergy-strona" && <a href="https://re-energysystem.pl" target="_blank" rel="noopener noreferrer" className="mt-6 inline-block rounded-lg border border-white/25 px-5 py-3 text-sm">Visit the live Re-Energy website</a>}
+  {["starcars-filmy-social-media","gentlemen-social-media","jalapeno-marketing"].includes(slug) &&
+    <Link className="mt-8 inline-flex underline underline-offset-4" href="/en/services/social-media-management">Explore social media management</Link>}
   {item.details.map((paragraph,i)=><p key={i} className="mt-7 leading-8 text-white/75">{paragraph}</p>)}
   <div className="mt-12 flex flex-wrap gap-5">
    <Link href="/en/case-studies" className="brand-outline rounded-lg px-5 py-3">More projects</Link>

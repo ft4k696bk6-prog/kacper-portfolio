@@ -109,6 +109,9 @@ export function chapterGuide({path,title,description}: {path:string;title:string
   const { example, links } = guideFor(path)
   const hub = path === '/world/'
   const entries = [...links]
+  if (!hub && !entries.some(([href]) => href === '/world/')) {
+    entries.push(['/world/', 'Bernecki World · Wszystkie rozdziały'])
+  }
   if (path !== experiencePath && !entries.some(([href]) => href === experiencePath)) {
     entries.push([experiencePath, 'The Final Core · Mapa dzielnic'])
   }

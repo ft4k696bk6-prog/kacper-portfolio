@@ -1,3 +1,4 @@
+import { chapterMeta } from '../perspective/chapters'
 import { engineeringPath } from '../engineering/bridge'
 import { experiencePath } from '../routes'
 import { SocialLinks } from '../perspective/SocialLinks'
@@ -301,9 +302,9 @@ function App() {
     if (location.search || fileMode || id !== 'b-crm' || mode !== 'hall')
       window.history.replaceState(window.history.state, '', (fileMode ? '#/museum/' : location.pathname) + '?' + params)
     document.title =
-      (mode === 'hall' && pos === 0
-        ? 'Engineering Museum'
-        : (technology ? t(technology.label) : name) + ' · Engineering Museum') + ' — Bernecki World'
+      mode === 'hall' && pos === 0
+        ? en ? 'Engineering Museum — Bernecki World' : chapterMeta('museum').title
+        : (technology ? t(technology.label) : name) + ' · Engineering Museum — Bernecki World'
   }, [id, tech, mode, en])
   useEffect(() => {
     document.documentElement.lang = en ? 'en' : 'pl'

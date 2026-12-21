@@ -3,15 +3,15 @@ import Link from "next/link";
 
 const canonical="https://bernecki.dev/en/case-studies/re-energy-meta-ads";
 export const metadata:Metadata={
- title:"Re-Energy System: Meta Ads Lead Generation Case Study | Kacper Bernecki",
- description:"Two years of Meta Ads campaigns for Re-Energy System: PLN 90,837 in advertising spend, 2,331 leads from selected campaigns at PLN 29.79 each, and PLN 6 million in company turnover.",
+ title:"Re-Energy System | Meta Ads lead generation case study",
+ description: "Re-Energy System generated 2,331 enquiries at PLN 29.79 each across 17 Meta Ads lead campaigns. See the spend and follow-up process.",
  alternates:{canonical,languages:{en:canonical,"pl-PL":"https://bernecki.dev/case-studies/re-energy-meta-ads"}},
- openGraph:{title:"Re-Energy System — Meta Ads case study",description:"Lead generation and sales operations for a renewable energy company.",url:canonical,type:"article",locale:"en_US",alternateLocale:["pl_PL"]}
+ openGraph:{title:"Re-Energy System — Meta Ads case study",description: "Re-Energy System generated 2,331 enquiries at PLN 29.79 each across 17 Meta Ads lead campaigns. See the spend and follow-up process.",url:canonical,type:"article",locale:"en_US",alternateLocale:["pl_PL"]}
 };
 const numbers=[
  {value:"~2 years",label:"Meta Ads campaigns",detail:"Consistent flow of customer enquiries and recruitment campaigns."},
  {value:"PLN 90,837",label:"Advertising spend",detail:"Total Meta Ads campaign spend during the collaboration."},
- {value:"PLN 6 million",label:"Company turnover",detail:"Scale of Re-Energy System's business during the collaboration."}
+ {value:"PLN 6 million",label:"Company turnover",detail:"Company-wide turnover during the collaboration. The data cannot attribute that total to ads."}
 ];
 const selected=[
  {value:"2,331",label:"Contacts acquired",detail:"Combined results of 17 lead generation campaigns."},
@@ -47,7 +47,7 @@ export default function ReEnergyMetaAdsEnglish(){
    <section className="surface-card mt-20 rounded-2xl border border-white/20 bg-white/[0.035] p-6 md:p-10">
     <p className="text-xs uppercase tracking-[0.2em] text-white/65">Meta Ads lead generation results</p>
     <h2 className="mt-4 max-w-4xl text-3xl md:text-4xl">2,331 contacts acquired at an average cost of PLN 29.79.</h2>
-    <p className="mt-5 max-w-3xl leading-8 text-white/75">The comparison covers 17 campaigns focused on customer enquiries. It separates lead generation from recruitment and brand awareness activities.</p>
+    <p className="mt-5 max-w-3xl leading-8 text-white/75">Of the PLN 90,837 spent across all campaigns, about PLN 69,400 went to 17 lead generation campaigns. The cost per contact excludes recruitment and brand awareness spend.</p>
     <div className="mt-8 grid gap-4 md:grid-cols-3">{selected.map(item=><article key={item.label} className="surface-card rounded-xl border border-white/15 bg-black/20 p-5">
       <p className="text-3xl font-semibold md:text-4xl">{item.value}</p><h3 className="mt-4 font-semibold">{item.label}</h3><p className="mt-2 text-sm leading-6 text-white/65">{item.detail}</p>
     </article>)}</div>

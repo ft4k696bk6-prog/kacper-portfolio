@@ -1,7 +1,7 @@
 export type BlogLanguage = "pl"|"en";
 export type BlogTopic = "marketing"|"crm"|"seo"|"websites";
 type BlogSection = { heading:string; paragraphs:string[] };
-export type BlogTranslation = {title:string;excerpt:string;lead:string;sections:BlogSection[]};
+export type BlogTranslation = {title:string;searchTitle:string;excerpt:string;lead:string;sections:BlogSection[]};
 export type BlogPost = {slug:string;topic:BlogTopic;guideCategories:string[];guideSlugs:string[];service:{pl:string;en:string};caseStudy?:{pl:string;en:string};pl:BlogTranslation;en:BlogTranslation};
 export const BLOG_PUBLISHED_DATE="2026-11-07";
 export const blogPosts: BlogPost[] = [
@@ -26,6 +26,7 @@ export const blogPosts: BlogPost[] = [
       "crm-licznik-leadow-nie-zgadza-sie-z-lista"
     ],
     "pl": {
+      searchTitle: "Jak połączyć Meta Ads, formularze i CRM ze sprzedażą?",
       "title": "Od reklamy do sprzedaży: jak połączyć Meta Ads, formularze i CRM",
       "excerpt": "Dlaczego niska cena leada nie wystarcza? Praktyczny model: reklama, kwalifikacja, CRM, szybka reakcja i pomiar wyniku.",
       "lead": "Reklama jest początkiem procesu sprzedaży, a nie jego końcem. Firma może pozyskiwać wiele tanich kontaktów i wciąż nie mieć nad nimi kontroli. Skuteczny układ łączy ofertę, formularz, przypisanie handlowca, rozmowę i informację zwrotną do kampanii.",
@@ -61,6 +62,7 @@ export const blogPosts: BlogPost[] = [
       ]
     },
     "en": {
+      searchTitle: "How to connect Meta Ads lead forms to CRM and sales",
       "title": "From Meta Ads to Sales: Connecting Lead Forms, CRM and Follow-Up",
       "excerpt": "A practical workflow from advertising to qualified leads, CRM assignments, prompt follow-up and meaningful performance metrics.",
       "lead": "An ad starts the sales process; it does not finish it. A business can generate cheap enquiries yet lose track of them. A stronger setup connects the offer, lead form, CRM assignment, sales conversation and performance feedback.",
@@ -117,6 +119,7 @@ export const blogPosts: BlogPost[] = [
       "supabase-rls-pusta-lista-po-logowaniu"
     ],
     "pl": {
+      searchTitle: "Kiedy firma potrzebuje CRM zamiast arkusza?",
       "title": "Kiedy firma potrzebuje CRM zamiast arkusza? Plan wdrożenia bez chaosu",
       "excerpt": "Jak rozpoznać moment, w którym Excel przestaje wystarczać, i zaplanować CRM dla leadów, handlowców oraz obsługi klienta.",
       "lead": "Arkusz kalkulacyjny jest dobry, dopóki zespół umie szybko odpowiedzieć: kto prowadzi klienta, kiedy trzeba oddzwonić i co wydarzyło się ostatnio. Jeżeli odpowiedzi zależą od telefonu do kolegi albo przeszukiwania kilku plików, problemem nie jest wygląd tabeli, lecz brak wspólnego procesu.",
@@ -152,6 +155,7 @@ export const blogPosts: BlogPost[] = [
       ]
     },
     "en": {
+      searchTitle: "When should a business move from spreadsheets to CRM?",
       "title": "When Does a Business Need CRM Instead of Spreadsheets?",
       "excerpt": "A practical roadmap from scattered spreadsheets to shared leads, assigned tasks, access controls and reliable sales follow-up.",
       "lead": "Spreadsheets work until the team struggles to answer who owns a lead, when to call back and what happened last. If those answers require several files and phone calls, the main problem is a fragmented process, not the design of a table.",
@@ -204,6 +208,7 @@ export const blogPosts: BlogPost[] = [
       "seo-podstrony-miasta-duplikat-tresci"
     ],
     "pl": {
+      searchTitle: "Indeksowanie treści w Google, mapa witryny i linkowanie",
       "title": "Sitemap, indeksacja i linkowanie: jak zbudować widoczną bazę treści",
       "excerpt": "Dlaczego 1000 adresów w sitemap nie oznacza 1000 wyników Google? Plan architektury poradników, kategorii i bloga.",
       "lead": "Witryna może mieć setki poprawnych adresów w sitemap.xml i niewiele widocznych wyników Google. Mapa pomaga robotowi poznawać adresy, ale nie zastępuje wartości treści ani linkowania między podstronami. Dlatego rozbudowę bazy artykułów warto zacząć od architektury informacji, nie od licznika opublikowanych URL-i.",
@@ -239,6 +244,7 @@ export const blogPosts: BlogPost[] = [
       ]
     },
     "en": {
+      searchTitle: "Sitemaps, internal links and indexing for a growing site",
       "title": "Sitemaps, Indexing and Internal Links: A Content Architecture Guide",
       "excerpt": "Why 1,000 URLs in a sitemap do not mean 1,000 indexed pages, and how to connect guides, categories, blog posts and services.",
       "lead": "A website can have hundreds of valid URLs in sitemap.xml yet appear for relatively few searches. Sitemaps help search engines discover URLs, but they do not replace useful content or internal links. Plan your information architecture before chasing a publication count.",
@@ -296,6 +302,7 @@ export const blogPosts: BlogPost[] = [
       "nextjs-hydration-failed-jak-naprawic"
     ],
     "pl": {
+      searchTitle: "Jak zdobywać zapytania ze strony firmowej? 7 decyzji",
       "title": "Strona firmowa, która zamienia ruch w zapytania: 7 decyzji przed wdrożeniem",
       "excerpt": "Na co zwrócić uwagę, aby strona była czytelna na telefonie, miała skuteczny kontakt i nie traciła zapytań przez techniczne błędy.",
       "lead": "Ładny projekt to tylko część dobrze działającej strony firmowej. Użytkownik musi szybko dowiedzieć się, co oferujesz, dla kogo pracujesz i co ma zrobić dalej. Właściciel firmy powinien z kolei wiedzieć, skąd pojawiają się zapytania i czy formularze rzeczywiście działają.",
@@ -331,6 +338,7 @@ export const blogPosts: BlogPost[] = [
       ]
     },
     "en": {
+      searchTitle: "7 ways to turn website visits into customer enquiries",
       "title": "Business Websites That Turn Traffic into Enquiries: 7 Key Decisions",
       "excerpt": "How to build a clear mobile experience, reliable lead forms and useful paths from search traffic to genuine customer enquiries.",
       "lead": "Good-looking design is only part of an effective business website. Visitors should quickly understand what you offer, who you work with and what to do next. A business owner also needs to know where enquiries come from and whether the contact process actually works.",
@@ -377,6 +385,7 @@ export const blogPosts: BlogPost[] = [
     ],
     service: { pl: "/reklamy-meta-ads-dla-firm", en: "/en/meta-ads" },
     pl: {
+      searchTitle: "Dlaczego reklamy kosiarek trafiają do złych odbiorców?",
       title: "Dlaczego reklama kosiarek trafia do osób, które nie chcą kupić kosiarki?",
       excerpt: "Targetowanie Meta Ads na zainteresowania nie oznacza zamiaru zakupu. Przykład kosiarek pokazuje, dlaczego liczy się oferta, kreacja i pomiar sprzedaży.",
       lead: "Wyobraź sobie reklamę kosiarki. Ktoś ogląda poradniki ogrodnicze, ktoś inny właśnie kupił kosiarkę, a trzecia osoba szuka nowej. Wszyscy mogą wykazywać podobne zainteresowania, ale tylko część jest gotowa kupić. To podstawowy problem targetowania reklam na Facebooku i Instagramie.",
@@ -400,6 +409,7 @@ export const blogPosts: BlogPost[] = [
       ]
     },
     en: {
+      searchTitle: "Why lawn mower ads reach people who never buy one",
       title: "Why Lawn Mower Ads Reach People Who Do Not Want to Buy One",
       excerpt: "Interest targeting is not purchase intent. A lawn mower example explains why creative, offer and sales measurement matter in Meta Ads.",
       lead: "Imagine advertising a lawn mower. One person watches gardening videos, another has just bought a mower and a third is actively shopping. Their interests may overlap, but their purchase intent does not.",

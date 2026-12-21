@@ -43,12 +43,12 @@ export function portfolioMeta({ en, engineering }: Pick<Route, 'en'|'engineering
   const path = (english: boolean) => 'https://bernecki.dev' + (english ? '/en' : '') + (engineering ? '/engineering/' : english?'':'/')
   const title = engineering
     ? en ? 'Kacper Bernecki — AI & Systems Implementation Engineer' : 'Kacper Bernecki | Wdrożenia AI, automatyzacja i integracje CRM'
-    : en ? 'Business Websites, Custom CRM, Google & Meta Ads | bernecki.dev' : 'Strony WWW, CRM, reklamy i AI – Bernecki'
+    : en ? 'Custom Software, Websites & CRM in Poland | Kacper Bernecki' : 'Aplikacje, CRM, strony WWW i automatyzacja | Kacper Bernecki'
   const description = engineering
     ? en ? 'Explore B-AI digital workers, CRM workflows and API integrations by Kacper Bernecki. See project architecture, test results and open-source contributions.'
       : 'Cyfrowi pracownicy B-AI, automatyzacja obsługi klienta, systemy CRM i integracje API. Zobacz projekty Kacpra Berneckiego, ich architekturę i wyniki testów.'
-    : en ? 'I build business websites and custom CRM, manage Google, Facebook and Instagram advertising, and automate customer enquiries. Explore real projects and clear prices.'
-      : 'Strony WWW, dedykowany CRM, prowadzenie reklam Google Ads i Facebook Ads oraz automatyzacja obsługi klientów. Przykłady prac, pakiety i cennik.'
+    : en ? 'I build web applications, websites and custom CRM systems in Poland. Explore API integrations, workflow automation, Google and Meta Ads, projects and pricing.'
+      : 'Tworzę oprogramowanie dla firm, sklepy i strony internetowe. Łączę CRM z reklamami Google i Meta oraz automatyzuję obsługę klientów. Zobacz realizacje i ceny.'
   return { title, description, canonical: path(en), plURL: path(false), enURL: path(true), image: portfolioShareImage(engineering ? 'engineering' : 'business', en) }
 }
 
@@ -67,4 +67,11 @@ type Hints = Navigator & {
 export function canPrefetch({ deviceMemory, hardwareConcurrency, connection }: Hints) {
   return !connection?.saveData && !/2g|3g/.test(connection?.effectiveType ?? '') &&
     (connection?.downlink ?? 10) >= 2 && (deviceMemory ?? 4) >= 4 && hardwareConcurrency >= 4
+}
+
+// Open Graph locale alternatives must describe real translations only.
+export function shareLocales(current: string, languages?: Record<string, string>) {
+  const locales: Record<string, string> = { pl: 'pl_PL', en: 'en_US', uk: 'uk_UA' }
+  const codes = Object.keys(languages ?? {}).map(tag => tag.split('-')[0])
+  return [...new Set(codes.filter(code => code !== current && Object.hasOwn(locales, code)).map(code => locales[code]))]
 }

@@ -1,6 +1,6 @@
 import { projects as records } from './src/museum/registry.ts'
 import { readFile, mkdir, writeFile } from 'node:fs/promises'
-import { scenes, shareImageMeta } from './src/routes.ts'
+import { scenes, shareImageMeta, shareLocales } from './src/routes.ts'
 import { chapterMeta } from './src/perspective/chapters.ts'
 const rootPage = await readFile('dist/index.html', 'utf8')
 const escape = (s) => s.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
@@ -23,29 +23,34 @@ const catalogue =
 // Preserve the original Final Core URL above, now that / is the Business view.
 import { createElement, Suspense } from 'react'
 import { renderToString } from 'react-dom/server'
-import Portfolio, {pageAt, allPaths, sitemap, homeMeta, Bai} from './.ssr/site.js'
+import Portfolio, {pageAt, allPaths, sitemap, homeMeta, Bai, businessEntry} from './.ssr/site.js'
 import { portfolioIntro } from './src/perspective/bootstrap.ts'
 import { caseSlugs } from './src/engineering/projects.ts'
 import { rm } from 'node:fs/promises'
 const manifest = JSON.parse(await readFile('dist/.vite/manifest.json', 'utf8'))
 const portfolioEntry = manifest['src/perspective/Portfolio.tsx']
-function styleLinks(entry){
+function styleLinks(...entries){
   const sheets=new Set()
   function visitChunk(item){
     if(!item||sheets.has(item))return
     sheets.add(item)
     for(const name of item.imports||[])visitChunk(manifest[name])
   }
-  visitChunk(entry)
-  return Array.from(new Set([...sheets].flatMap(item=>item.css||[]))).map(file=>'<link rel="stylesheet" href="/'+file+'">').join('')
+  entries.forEach(visitChunk)
+  return Array.from(new Set([...sheets].flatMap(item=>item.css||[])))
+    .filter(file=>!rootPage.includes('href="/'+file+'"'))
+    .map(file=>'<link rel="stylesheet" href="/'+file+'">').join('')
 }
-const css=styleLinks(portfolioEntry)
 const baiEntry=manifest['src/bai/App.tsx']
 const origin='https://bernecki.dev'
 const xml=s=>escape(String(s)).replaceAll('"','&quot;')
 const url=s=>new URL(s,origin).href
 const alternates=(languages,tag)=>Object.entries(languages||{}).map(([lang,href])=>
   '<'+tag+' rel="alternate" hreflang="'+xml(lang)+'" href="'+xml(href)+'"/>').join('')
+const localeTags=(language,languages)=>[
+  '<meta property="og:site_name" content="bernecki.dev"/>',
+  ...shareLocales(language,languages).map(value=>'<meta property="og:locale:alternate" content="'+xml(value)+'"/>'),
+].join('\n')
 const redirects={}
 const entries=await sitemap()
 const seo=new Map(entries.map(e=>[new URL(e.url).pathname,e]))
@@ -77,6 +82,9 @@ for(const path of [...paths,...await allPaths()]){
   const {meta,en,engineering}=page
   const language=path.startsWith('/uk')?'uk':en?'en':'pl'
   const home=paths.slice(0,4).includes(path)
+  const entry=businessEntry(path)
+  if(entry&&!manifest[entry])throw Error('Missing client chunk for '+entry)
+  const css=styleLinks(portfolioEntry, manifest[entry])
   if(meta.noindex)seo.delete(path)
   const original=seo.get(path.replace(/\/$/,'')||'/')
   const languages={...original?.alternates?.languages,...meta.languages}
@@ -86,6 +94,7 @@ for(const path of [...paths,...await allPaths()]){
     '<title>'+xml(meta.title)+'</title>',
     '<link rel="canonical" href="'+xml(meta.canonical)+'"/>',
     alternates(languages,'link'),
+    localeTags(language,languages),
     '<meta name="description" content="'+xml(meta.description)+'"/>',
     meta.robots?'<meta name="robots" content="'+xml(meta.robots)+'"/>':'',
     ...Object.entries({title:meta.ogTitle||meta.title,type:meta.ogType||'website',description:meta.ogDescription||meta.description,url:meta.canonical,image:url(meta.image),...shareImageMeta(meta.image),locale:language==='uk'?'uk_UA':en?'en_US':'pl_PL'}).map(([k,v])=>'<meta property="og:'+k+'" content="'+xml(v)+'"/>'),
@@ -117,6 +126,7 @@ for (const [key, scene] of Object.entries(scenes)) {
       '<title>'+xml(title)+'</title>',
       '<link rel="canonical" href="'+canonical+'"/>',
       alternates(meta.languages,'link'),
+      localeTags(en?'en':'pl',meta.languages),
       '<meta name="description" content="'+xml(description)+'"/>',
       ...Object.entries({title,description,image,...shareImageMeta(image),url:canonical,type:'website',locale:en?'en_US':'pl_PL'}).map(
         ([k,v])=>'<meta property="og:'+k+'" content="'+xml(v)+'"/>'),

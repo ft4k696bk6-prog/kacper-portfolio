@@ -467,6 +467,8 @@ export function ServiceLandingPage({ kind }: ServiceLandingPageProps) {
               <Link href="/google-ads-dla-firm" className="inline-flex min-h-12 items-center rounded-full bg-white px-6 py-3 text-sm font-semibold text-black">
                 Zobacz ofertę Google Ads
               </Link>
+              <Link href="/prowadzenie-social-media" className="inline-flex items-center rounded-lg border border-white/25 px-5 py-3">Prowadzenie social media</Link>
+              <Link href="/oferta/konfiguracja-pomiaru-konwersji" className="inline-flex items-center rounded-lg border border-white/25 px-5 py-3">Pomiar zgłoszeń</Link>
               <Link href="/narzedzia/kalkulator-budzetu-google-ads" className="inline-flex min-h-12 items-center rounded-full border border-white/25 px-6 py-3 text-sm text-white">
                 Darmowy kalkulator budżetu
               </Link>

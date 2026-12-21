@@ -1,3 +1,4 @@
+import { PageIdentity } from "./PageIdentity"
 import { engineeringPath, projectLinks } from '../engineering/bridge'
 import { automationRoutes } from '@/content/automation-routes'
 import { EngineeringModes } from '../engineering/EngineeringHeader'
@@ -43,7 +44,7 @@ const copy = {
     business: {
       signature: 'Strony WWW / CRM / automatyzacje / reklamy',
       title: ['Od pomysłu', 'do biznesu.'],
-      intro: 'Pomagam sprawdzić popyt, zdobyć klientów i zautomatyzować sprzedaż.',
+      intro: 'Tworzę strony, aplikacje i CRM. Łączę je z reklamami i automatyzuję obsługę klientów.',
     },
     engineering: {
       signature: 'TypeScript / Python / React / PostgreSQL',
@@ -55,7 +56,7 @@ const copy = {
     business: {
       signature: 'Websites / CRM / Advertising / Automation',
       title: ['From idea', 'to business.'],
-      intro: 'I help you test demand, win customers and automate sales.',
+      intro: 'I build websites, web apps and CRM systems in Poland and automate customer enquiries.',
     },
     engineering: {
       signature: 'TypeScript / Python / React / PostgreSQL',
@@ -174,6 +175,7 @@ function Detail({page,parent}:{page:PageData;parent?:boolean}){
   useEffect(()=>setMounted(true),[])
   const home=(en?'/en/':'/')+(page.engineering?'engineering/':'')
   return <>
+    <PageIdentity page={page}/>
     {project ? <nav className="return-line case-navigation" aria-label={en ? 'Project navigation' : 'Nawigacja projektu'}>
       <a href={home + (caseId ? '#technical-projects' : '#projects')} data-return-projects="">
         <ArrowLeft size={16} aria-hidden />{en ? 'All projects' : 'Wszystkie projekty'}

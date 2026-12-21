@@ -3,6 +3,7 @@
 import Script from "next/script";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
+import { publicAnalyticsPath, referringOrigin } from "@/lib/analytics-path";
 
 declare global {
   interface Window {
@@ -20,8 +21,7 @@ export function GoogleAnalytics({ privatePath = false }: { privatePath?: boolean
     if (!measurementId) return;
     (window as unknown as Record<string, boolean>)[`ga-disable-${measurementId}`] = false;
 
-    const queryString = privatePath ? "" : searchParams.toString();
-    const pagePath = privatePath ? pathname.replace(/\/?$/, "/") : queryString ? `${pathname}?${queryString}` : pathname;
+    const pagePath = publicAnalyticsPath(pathname, searchParams, privatePath);
     let retry: ReturnType<typeof setTimeout> | undefined;
 
     function sendPageView() {
@@ -30,10 +30,18 @@ export function GoogleAnalytics({ privatePath = false }: { privatePath?: boolean
         return;
       }
 
-      if (window.localStorage.getItem("site-cookie-consent") !== "accepted") return;
+      try {
+        if (window.localStorage.getItem("site-cookie-consent") !== "accepted") return;
+      } catch {
+        return;
+      }
+      const page_location = window.location.origin + pagePath;
+      const page_referrer = referringOrigin(document.referrer);
+      window.gtag("set", { page_location, page_referrer });
       window.gtag("event", "page_view", {
         page_title: document.title,
-        page_location: privatePath ? window.location.origin + pagePath : window.location.href,
+        page_location,
+        page_referrer,
         page_path: pagePath,
       });
     }
@@ -59,7 +67,8 @@ export function GoogleAnalytics({ privatePath = false }: { privatePath?: boolean
           window.dataLayer = window.dataLayer || [];
           function gtag(){window.dataLayer.push(arguments);}
           gtag('js', new Date());
-          gtag('config', '${measurementId}', { send_page_view: false, ${privatePath ? "page_location: location.origin + location.pathname.replace(/\\/?$/, '/'), allow_google_signals: false, allow_ad_personalization_signals: false" : ""} });
+          gtag('set', { page_location: location.origin + location.pathname, page_referrer: document.referrer ? new URL(document.referrer).origin + '/' : '' });
+          gtag('config', '${measurementId}', { send_page_view: false, ${privatePath ? "allow_google_signals: false, allow_ad_personalization_signals: false" : ""} });
         `}
       </Script>
     </>

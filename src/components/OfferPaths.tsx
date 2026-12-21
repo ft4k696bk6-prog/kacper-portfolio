@@ -1,8 +1,6 @@
 import Link from "next/link"
 import styles from "./BusinessHome.module.css"
 
-// Keep these with the six service choices. The English catalogue has a different
-// set of pages, so its links are chosen for the same task, not translated slugs.
 type Path = readonly [title: string, href: string]
 const pl: Path[][] = [
   [
@@ -12,6 +10,7 @@ const pl: Path[][] = [
     ["Samodzielny audyt strony", "/narzedzia/audyt-strony"],
   ],
   [
+    ["Software house", "/software-house"],
     ["CRM dla handlowców", "/crm-dla-firm-handlowych"],
     ["Aplikacje na zamówienie", "/oferta/aplikacje-webowe-na-zamowienie"],
     ["Integracje API", "/oferta/integracje-api"],
@@ -28,6 +27,7 @@ const pl: Path[][] = [
     ["Google Ads", "/google-ads-dla-firm"],
     ["Meta Ads", "/reklamy-meta-ads-dla-firm"],
     ["Pozyskiwanie klientów", "/pozyskiwanie-klientow"],
+    ["Social media", "/prowadzenie-social-media"],
     ["Kalkulator ROAS", "/narzedzia/kalkulator-roas"],
     ["Diagnostyka Meta Ads", "/narzedzia/diagnostyka-meta-ads"],
   ],
@@ -45,31 +45,41 @@ const pl: Path[][] = [
 ]
 const en: Path[][] = [
   [
+    ["Landing pages", "/en/services/landing-page-design"],
+    ["Ecommerce development", "/en/services/ecommerce-development"],
+    ["Quote calculators", "/en/services/quote-calculators"],
     ["Free website audit", "/en/tools/free-website-audit"],
     ["Website cost calculator", "/en/tools/website-cost-calculator"],
     ["Conversion rate calculator", "/en/tools/website-conversion-calculator"],
   ],
   [
+    ["Custom software", "/en/software-development-poland"],
+    ["Web applications", "/en/services/web-application-development"],
+    ["API integrations", "/en/services/api-integration"],
+    ["CRM implementation", "/en/services/crm-implementation"],
     ["Sales automation", "/en/services/automation"],
-    ["B-CRM demo", "/en/case-studies/b-crm"],
-    ["CRM ROI calculator", "/en/tools/crm-roi-calculator"],
   ],
   [
     ["AI implementation", "/en/services/ai-implementation"],
     ["Digital employees", "/en/services/digital-employees"],
     ["Process automation", "/en/services/business-process-automation"],
+    ["Business chatbots", "/en/services/business-chatbots"],
     ["AI project costs", "/en/insights/ai-implementation-cost"],
   ],
   [
     ["Meta Ads", "/en/meta-ads"],
     ["Customer acquisition", "/en/customer-acquisition"],
     ["ROAS calculator", "/en/tools/roas-calculator"],
-    ["Troubleshoot Meta Ads", "/en/tools/meta-ads-troubleshooter"],
+    ["Conversion tracking", "/en/services/conversion-tracking"],
+    ["Google Ads", "/en/services/google-ads"],
+    ["Social media", "/en/services/social-media-management"],
   ],
   [
     ["Brand strategy", "/en/business/brand-strategy"],
     ["Advertising", "/en/advertising"],
-    ["Project examples", "/en/case-studies"],
+    ["MVP development", "/en/services/mvp-development"],
+    ["SaaS development", "/en/services/saas-development"],
+    ["All services", "/en/services"],
   ],
   [
     ["Product advisory", "/en/business/product-and-business-advisory"],

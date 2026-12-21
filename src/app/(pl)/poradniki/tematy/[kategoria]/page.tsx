@@ -26,7 +26,7 @@ export async function generateMetadata({ params, searchParams }: Props) {
   if (!total) notFound();
   const metadata = serviceMetadata(
     `${category.label} — poradniki i rozwiązywanie błędów`,
-    seoDescription(category.description, `Poznaj typowe objawy, przyczyny problemów, kolejne kroki diagnostyczne i sposoby weryfikacji rozwiązania w obszarze ${category.label.toLowerCase()}.`),
+    kategoria === "ai-w-firmie" ? "Jak wdrożyć automatyzację, przygotować instrukcje i sprawdzić wyniki? Poradniki z przykładami z obsługi klientów i sprzedaży." : seoDescription(category.description, `Poznaj typowe objawy, przyczyny problemów, kolejne kroki diagnostyczne i sposoby weryfikacji rozwiązania w obszarze ${category.label.toLowerCase()}.`),
     `poradniki/tematy/${kategoria}`
   );
   return {

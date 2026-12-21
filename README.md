@@ -1,42 +1,32 @@
-# Kacper Bernecki — Websites, CRM and Web Apps
+# Kacper Bernecki · Software, websites and automation
 
-Portfolio and project evidence for Kacper Bernecki, an independent Polish frontend and web application developer. I work directly with small businesses and founders on websites, landing pages, CRM systems, dashboards, forms, workflow tools and API integrations.
+I work directly with companies to turn an enquiry into a quote, a booking or an order. This repository powers my [portfolio](https://bernecki.dev/en/) and the interactive project walkthroughs. The [software development guide](https://bernecki.dev/en/software-development-poland) compares three ways to solve the same business problem with an existing product, an integration or a custom application.
 
-I am not a large agency: clients speak directly with the person designing and building the solution. The focus is clear communication, careful implementation, useful technology and a fair scope instead of unnecessary corporate process.
+## Plan a project
 
-PL: Tworzę strony internetowe, landing page, CRM-y i aplikacje webowe dla małych firm. Pracuję bezpośrednio z klientem, bez korporacyjnego narzutu, z naciskiem na skrupulatność, dobry kontakt i uczciwą wycenę.
+| Project | Start with | What to check |
+| --- | --- | --- |
+| Company website | [Website development](https://bernecki.dev/en/services/websites) | Which customer action matters and who receives the enquiry? |
+| Sales software | [CRM implementation](https://bernecki.dev/en/services/crm-implementation) | Which records need to move, who can see them and how will duplicates be handled? |
+| Automation | [Digital employees](https://bernecki.dev/en/services/digital-employees) | Which requests can follow a rule and which need a human decision? |
+| Advertising | [Campaigns and conversion tracking](https://bernecki.dev/en/services/marketing) | Can you follow an enquiry through to a paid order? |
 
-## Services
+Use the [website brief](https://bernecki.dev/en/resources/website-brief) or [CRM brief](https://bernecki.dev/en/resources/crm-brief) to compare quotes on the same scope. Both include a printable checklist and an editable Word document. You can use them without signing up.
 
-- Business websites, product websites and landing pages.
-- Campaign pages and conversion flows for marketing and advertising.
-- CRM and lead-management systems.
-- Dashboards, admin panels, forms, calculators and internal tools.
-- Role-based access, Supabase, PostgreSQL and API integrations.
-- Vercel deployment and practical iteration after launch.
+### Materiały po polsku
 
-## Live portfolio
-
-https://bernecki.dev
-
-Service pages:
-
-- [Website development](https://bernecki.dev/tworzenie-stron-internetowych)
-- [CRM and web applications](https://bernecki.dev/crm-i-aplikacje-webowe)
-- [Marketing and advertising landing pages](https://bernecki.dev/marketing-i-reklamy)
-
-- [Re-Energy System](https://re-energysystem.pl) — photovoltaic systems and energy storage company; website and a real-world Meta Ads lead-generation case study: https://bernecki.dev/case-studies/re-energy-meta-ads.
-
-Machine-readable project and positioning summary: [bernecki.dev/llms.txt](https://bernecki.dev/llms.txt)
+[Wybór rozwiązania dla firmy](https://bernecki.dev/software-house) prowadzi od pierwszego problemu do zakresu prac i warunków odbioru. Do rozmowy z wykonawcą możesz pobrać [brief strony](https://bernecki.dev/materialy/brief-strony) albo [brief CRM](https://bernecki.dev/materialy/brief-crm) i ustalić, co ma działać w pierwszej wersji.
 
 ## Selected projects
 
-- [B-CRM](https://demo-crm.bernecki.dev/login) — production-like CRM demo with role-aware sales and operations workflows.
-- [Motomizer](https://motomizer.pl) — product landing page with responsive presentation and variant galleries.
-- [StarCars Import](https://www.star-cars.us) — business website with an import-cost estimator and enquiry flow.
-- [BeatMarket](https://beatmarket.bernecki.dev) — beat discovery and licensing marketplace in active development.
+- [B-AI](https://bernecki.dev/en/case-studies/b-ai) shows how the public chat and the operations dashboard work together on sample data. The private implementation lives separately.
+- [B-CRM](https://demo-crm.bernecki.dev/login) demonstrates sales records, roles, tasks and follow-ups.
+- [Motomizer](https://motomizer.pl) presents product variants and galleries on mobile and desktop.
+- [StarCars Import](https://www.star-cars.us) lets a buyer estimate import costs before sending an enquiry.
+- [Re-Energy System](https://re-energysystem.pl) connects advertising with sales operations. The [campaign analysis](https://bernecki.dev/en/case-studies/re-energy-meta-ads) explains how cost per enquiry was calculated for 17 lead campaigns.
+- [BeatMarket](https://beatmarket.bernecki.dev) is a marketplace for music discovery and licensing in active development.
 
-Case studies are available at https://bernecki.dev/case-studies.
+Browse the [project archive](https://bernecki.dev/en/case-studies) or the [public source index](https://bernecki.dev/llms.txt).
 
 ## Features
 
@@ -54,7 +44,7 @@ Case studies are available at https://bernecki.dev/case-studies.
 
 ## Tech stack
 
-- Next.js App Router
+- Next.js App Router and pre-rendered React pages built with Vite
 - React
 - TypeScript
 - Tailwind CSS
@@ -140,7 +130,7 @@ The contact reveal flow avoids rendering direct email and phone details in the i
 
 ## Contact
 
-For a website, CRM, web app or campaign landing page, contact Kacper through https://bernecki.dev/#contact.
+For a project quote or a call, use the [contact form](https://bernecki.dev/en/contact).
 
 - GitHub: https://github.com/ft4k696bk6-prog
 - LinkedIn: https://www.linkedin.com/in/kacper-bernecki/

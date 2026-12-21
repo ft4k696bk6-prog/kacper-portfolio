@@ -1,3 +1,4 @@
+import { specialistAlternates } from "@/content/specialist-routes";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -5,7 +6,7 @@ const url = "https://bernecki.dev/dla-agencji";
 export const metadata: Metadata = {
   title: "Podwykonawca stron i CRM dla agencji | bernecki.dev",
   description: "Podwykonawca stron, CRM i aplikacji dla agencji marketingowych i software house'ów. White-label, NDA, płatny pilotaż i przykłady realizacji.",
-  alternates: { canonical: url },
+  alternates: { canonical: url, languages: specialistAlternates("agencies") },
   openGraph: { title: "Współpraca z agencjami: web development, CRM i automatyzacje", url, type: "website", locale: "pl_PL" }
 };
 const capabilities = [
