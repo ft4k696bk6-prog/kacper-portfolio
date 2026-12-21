@@ -1,3 +1,4 @@
+import { baiEvent } from '@/lib/bai/analytics'
 import { projectLinks } from '../engineering/bridge'
 import { experiencePath } from '../routes'
 import { useEffect, useRef, useState } from 'react'
@@ -193,7 +194,7 @@ export default function Projects({ engineering, en }: { engineering: boolean; en
                 </button>
                 <div className="project-book-preview" aria-hidden="true">
                   {selected && (p.image ? (
-                    <img src={'/images/projects/' + p.image + '.jpg'} alt="" loading="lazy" decoding="async" draggable={false} />
+                    <img src={p.image === 'b-ai' ? '/bai/showcase/' + (en ? 'en' : 'pl') + '-desktop-panel.jpg' : '/images/projects/' + p.image + '.jpg'} alt="" loading="lazy" decoding="async" draggable={false} />
                   ) : (
                     <div className="editorial-cover">
                       <span>{t(categories[p.category])}</span>
@@ -212,6 +213,10 @@ export default function Projects({ engineering, en }: { engineering: boolean; en
                     {!engineering && p.path === '/case-studies/b-crm' ? (
                       <a href={en ? '/en/contact?service=CRM' : '/kontakt?usluga=CRM'} tabIndex={selected ? 0 : -1}>
                         {en ? 'Book a demo' : 'Umów demo'}
+                      </a>
+                    ) : p.path === '/case-studies/b-ai' ? (
+                      <a href={en ? '/en/b-ai/' : '/b-ai/'} tabIndex={selected ? 0 : -1} onClick={() => baiEvent('bai_try', 'projects')}>
+                        {en ? 'Try it' : 'Wypróbuj'}
                       </a>
                     ) : p.demo && (
                       <a href={p.demo} target={p.demo.startsWith('/') ? undefined : '_blank'} rel="noopener noreferrer" tabIndex={selected ? 0 : -1}>

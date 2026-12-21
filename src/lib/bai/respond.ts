@@ -1,3 +1,4 @@
+import { checkBotId } from 'botid/server'
 import { completionRequest, readReply, requestSchema } from './adviser'
 import { directReply, scopeReply, wantsEdit } from './intent'
 import { evidenceFor } from './research'
@@ -81,6 +82,11 @@ export async function respond(request: Request) {
   const fallback = () => json(input.data.guide ? guideFallback(en, input.data.draft, question) : offlineReply(messages, en))
   const key = process.env.OPENROUTER_API_KEY?.trim()
   if (!key) return fallback()
+  // Only paid conversations require verification. Public pages and local chart edits stay accessible.
+  if (process.env.VERCEL_ENV === 'production' && process.env.NODE_ENV === 'production') {
+    const verdict = await checkBotId({ advancedOptions: { checkLevel: 'basic' } }).catch(() => null)
+    if (!verdict || verdict.isBot) return json({ error: 'verification' }, 403)
+  }
   if (throttled(headers)) return json({ error: 'limit' }, 429)
 
   try {

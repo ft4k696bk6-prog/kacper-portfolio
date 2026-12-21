@@ -58,6 +58,13 @@ export const projects: Project[] = [
     link: 'Zobacz Cardevo~Explore Cardevo',
   },
   {
+    title: 'B-AI', category: 'apps', path: '/case-studies/b-ai', image: 'b-ai', mark: 'B-AI',
+    business: 'Czat i panel dla firm. Od pytania klienta do zadania w CRM.~Business chat and dashboard. From customer enquiry to CRM task.',
+    technology: 'TypeScript · React · Canvas',
+    engineering: 'Zmiany wykresów przechodzą walidację, a panel można przywrócić jednym kliknięciem.~Chart edits are validated and dashboard changes can be undone in one click.',
+    link: 'Poznaj B-AI~Explore B-AI',
+  },
+  {
     title: 'Motomizer', category: 'web', path: '/case-studies/motomizer',
     image: 'motomizer-live', mark: 'MOTOMIZER', demo: 'https://motomizer.pl',
     business: 'Strona produktu z wyborem wariantów i interaktywną prezentacją funkcji.~A product website with variant selection and interactive feature previews.',

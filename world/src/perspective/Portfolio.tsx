@@ -226,7 +226,7 @@ export default function Portfolio({engineering,en,view}: Perspective & {view?:Vi
       <SiteFooter/>
       <div className="restored">
         <AnalyticsConsent/>
-        {client && <Activity mode={page.engineering ? 'hidden' : 'visible'}>
+        {client && <Activity mode={page.engineering || projectLinks(page.path, page.en)?.slug === 'b-ai' ? 'hidden' : 'visible'}>
           <Suspense fallback={null}><Assistant/></Suspense>
         </Activity>}
       </div>

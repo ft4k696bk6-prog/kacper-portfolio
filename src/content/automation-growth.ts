@@ -210,94 +210,110 @@ export const automationContent: Record<AutomationKind, Record<AutomationLanguage
   },
   "case": {
     "pl": {
-      "title": "B-AI – automatyzacja wiadomości i zadań w firmie",
-      "h1": "B-AI: od kilku narzędzi do jednego procesu",
-      "desc": "Case study własnego projektu Kacpra Berneckiego: wiadomości, szkice odpowiedzi, przygotowywanie i akceptowanie postów, integracje i kontrolowane automatyzacje.",
-      "intro": "B-AI porządkuje wiadomości, publikacje i zadania w moich czterech markach. Sprawdź, jak zgłoszenie staje się zadaniem w CRM, a gotowy film trafia do kolejki publikacji.",
+      "title": "B-AI dla firm | Automatyzacja obsługi klienta i panel CRM",
+      "h1": "B-AI dla firm",
+      "desc": "Zobacz, jak B-AI zamienia wiadomości klientów w zadania w CRM. Obejrzyj filmy z telefonu i komputera. Wypróbuj czat i ułóż własny panel zamówień.",
+      "intro": "Kto czeka na odpowiedź? Które zamówienia trzeba dziś wysłać? B-AI łączy wiadomości, sprzedaż i zadania zespołu. Sprawdź na przykładowych danych, co może przejąć w Twojej firmie.",
       "sections": [
         [
-          "Problem",
-          "Wiadomości, komentarze i e-maile trafiają do różnych kont. Trudno utrzymać jeden sposób kwalifikowania spraw, pilnowania odpowiedzi i rozdzielania zadań między markami."
+          "Sklep z trzema skrzynkami",
+          "Klient pyta na Instagramie o kurtkę. Po podłączeniu stanów magazynowych i cennika dostaw B-AI może sprawdzić rozmiar, przygotować odpowiedź z linkiem i przekazać nietypową prośbę pracownikowi. W panelu widać, ile pytań czeka na odpowiedź."
         ],
         [
-          "Rozwiązanie",
-          "B-AI rozwija wcześniejszy B-Code, który łączył modele AI. Wspiera pracę przy Cardevo, Bernecki.dev, StarCars i Re-Energy System. Odczytuje dostępne kanały i przygotowuje kolejne kroki w konkretnym procesie, na przykład szkic odpowiedzi do sprawdzenia."
+          "Wypożyczalnia z listą rezerwacji",
+          "Właściciel wypożyczalni kajaków chce wiedzieć, ile osób nie potwierdziło jutrzejszego terminu. W czacie wpisuje „Dodaj wykres oczekujących rezerwacji”. Po połączeniu z kalendarzem pracownik może sprawdzić listę przed wysłaniem przypomnień."
         ],
         [
-          "Co zostało sprawdzone",
-          "W wewnętrznej kontroli z 1 grudnia 2026 r. odczytano 85 pozycji DM i 18 wyników Gmail. Przygotowano jeden nowy prywatny szkic odpowiedzi do zatwierdzenia. Pokrycie kanałów było częściowe; szkic nie został wysłany, a niezależna kontrola jakości nie była wykonana."
+          "Od zapytania do zadania w CRM",
+          "Klient prosi o wycenę. Zamiast przeklejać wiadomość, handlowiec może dostać w CRM opis sprawy, termin kontaktu i listę brakujących informacji. Nietypowa cena lub rabat czeka na decyzję osoby odpowiedzialnej."
         ],
         [
-          "Co sprawdzamy w kolejnych etapach",
-          "Automatyczne wysyłanie, pełną obsługę WhatsApp i TikToka oraz wyniki biznesowe oceniamy osobno. Publiczne demo pokazuje proces na przykładowych danych, a osobny scenariusz prezentuje przekazanie sprawy do CRM i zadanie dla pracownika."
+          "Publikacje dla kilku marek",
+          "Jeden zespół obsługuje różne profile. B-AI może dopasować tekst do marki, przypisać szkic do właściwego konta i poprosić o akceptację. W teście powstały cztery szkice dla czterech marek. Żaden nie został opublikowany."
         ],
         [
-          "Marketing i publikacje",
-          "W wewnętrznym teście routingu potwierdzono zapis czterech szkiców tekstowych dla czterech marek. Miały status draft i nie podjęto próby publikacji. To dowód zapisu szkiców, nie potwierdzenie automatycznej publikacji wszystkich formatów ani skuteczności marketingu. Docelowy proces pozwala dostarczać własne zdjęcia i filmy lub zlecać przygotowanie treści, a następnie zatwierdzać konkretną wersję."
+          "Co sprawdziłem we własnych projektach",
+          "B-AI rozwijam na bazie doświadczeń z B-Code, Cardevo, Bernecki.dev, StarCars i Re-Energy System. W teście 1 grudnia 2026 roku system odczytał 85 pozycji z wiadomości prywatnych i 18 wyników z Gmaila. Jedna odpowiedź trafiła do szkiców."
+        ],
+        [
+          "Jak zacząć wdrożenie",
+          "Wybierz sprawę, która regularnie wraca. Ustalimy źródło danych, uprawnienia oraz moment, w którym potrzebna jest decyzja człowieka. Na próbce spraw sprawdzimy poprawność odpowiedzi i zmierzymy czas do pierwszego kontaktu."
         ]
       ],
       "faq": [
         [
-          "Czy B-AI jest osobnym produktem do kupienia?",
-          "To projekt własny i przykład sposobu wdrażania automatyzacji. Dla firm proponuję usługę dopasowania, konfiguracji i utrzymania przepływu, nie sprzedaż kopii gotowego komunikatora."
+          "Co to jest B-AI i kto je wdraża?",
+          "B-AI to asystent dla firm z własnym panelem sterowania. Kacper Bernecki wdraża go na zamówienie, łączy wybrane narzędzia i ustala z zespołem, które decyzje wymagają zatwierdzenia."
         ],
         [
-          "Czy mogę mieć podobny system dla swojej firmy?",
-          "Tak, po sprawdzeniu Twoich kont, potrzeb, uprawnień oraz dostępnych narzędzi. Zaczynam od jednego procesu i pilotażu."
+          "Co można przetestować na stronie?",
+          "Opisz swoją firmę lub wpisz „Pokaż wiadomości bez odpowiedzi na wykresie słupkowym”. Możesz przesuwać i powiększać wykresy. Publiczny czat korzysta z przykładowych danych i nie ma dostępu do kont Twojej firmy."
         ],
         [
-          "Czy demonstracja pokazuje prawdziwe wiadomości?",
-          "Nie. Wszystkie wiadomości w interaktywnym demo są fikcyjne. Nie łączy się ono z kontami klientów ani nie wysyła wiadomości."
+          "Czy B-AI obsłuży Instagram, Messengera i CRM?",
+          "Można połączyć firmowe skrzynki z CRM, jeśli konta mają odpowiednie uprawnienia. Najpierw sprawdzamy dostęp, potem ustalamy, kiedy przygotować szkic odpowiedzi, utworzyć zadanie lub poprosić pracownika o decyzję."
         ],
         [
-          "Czy system może też obsługiwać posty?",
-          "Tak, w ramach odrębnego wdrożenia publikacji na kwalifikujących się kontach. Możesz pisać samodzielnie lub korzystać z AI. Wewnętrzny test potwierdził zapis szkiców; zakres realnej publikacji wymaga sprawdzenia dla danego kanału."
+          "Ile kosztuje wdrożenie B-AI?",
+          "Na wycenę wpływają liczba wiadomości, kanały kontaktu, dostęp do CRM i zasady zatwierdzania. Osobno wyceniamy uruchomienie i testy oraz bieżące użytkowanie i wsparcie."
+        ],
+        [
+          "Gdzie zapisuje się historia czatu?",
+          "Historia zostaje w bieżącym profilu przeglądarki. Gdy odpowiedź wymaga przetworzenia rozmowy, przekazujemy ograniczony fragment. Używaj przykładów bez danych osobowych i poufnych informacji."
         ]
       ]
     },
     "en": {
-      "title": "B-AI case study – business inbox, social publishing and workflow automation",
-      "h1": "B-AI: from separate tools to one workflow",
-      "desc": "Kacper Bernecki's internal project: message handling, social post drafts, review workflows and supervised automation.",
-      "intro": "B-AI brings messages, publishing and tasks together across my four brands. See how an enquiry becomes a CRM task and how a finished video moves into a publishing queue.",
+      "title": "B-AI for business | Customer service and a custom dashboard",
+      "h1": "B-AI for business",
+      "desc": "See how B-AI turns customer messages into CRM tasks. Watch desktop and mobile demos, then try the chat and customise your own dashboard with sample orders.",
+      "intro": "Which customers still need a reply? Which orders are waiting to ship? B-AI brings messages, sales and team tasks together. Try it with sample data, then ask what it could do for your business.",
       "sections": [
         [
-          "Problem",
-          "Messages, comments and email arrive across accounts, making consistent triage, follow-up and task assignment difficult."
+          "An online shop with three inboxes",
+          "A customer asks about a jacket on Instagram. With access to stock and delivery information, B-AI can check the size, draft a reply with a product link and flag an unusual request for a team member. The dashboard can show which enquiries still need a reply."
         ],
         [
-          "Solution",
-          "B-AI builds on B-Code, an earlier project that connected AI models. It supports work across Cardevo, Bernecki.dev, StarCars and Re-Energy System. It reads eligible channels and prepares a next step, such as a draft for someone to review."
+          "A booking desk with a waiting list",
+          "A kayak rental desk needs to see tomorrow’s unconfirmed bookings. Ask B-AI to create a chart of pending bookings. In a connected system, a member of staff can check the list before sending reminders."
         ],
         [
-          "What was checked",
-          "An internal check on 1 December 2026 read 85 DM items and 18 Gmail results, preparing one new private reply draft for approval. Channel coverage was partial; the draft was not sent and independent quality review was not performed."
+          "From enquiry to a CRM task",
+          "A customer requests a quote. A sales rep can receive a CRM task with a summary, a follow-up date and a list of missing details. Special pricing and discounts stay with the person authorised to approve them."
         ],
         [
-          "What still needs to be validated",
-          "Automatic sending, full WhatsApp and TikTok coverage, and business impact require separate validation. The public demo uses sample data. A separate scenario shows how a case could become a CRM record and a task for a teammate."
+          "Publishing for several brands",
+          "B-AI can adapt a draft to a brand, assign it to the correct account and request approval. In one test it saved four drafts across four brands. None were published."
         ],
         [
-          "Marketing and publishing",
-          "An internal routing test confirmed four saved text drafts for four brands, with no publication attempts. This establishes draft storage, not automatic publication of every format or marketing results. The intended workflow accepts your own assets or an AI content brief, followed by review of a specific version."
+          "What I tested in my own projects",
+          "B-AI builds on work with B-Code, Cardevo, Bernecki.dev, StarCars and Re-Energy System. On 1 December 2026 the system read 85 direct message items and 18 Gmail results. It saved one draft reply for review."
+        ],
+        [
+          "Where to start",
+          "Choose a recurring task. We identify the data source, check permissions and agree where a person needs to make a decision. We then review reply quality and measure time to first contact on a sample of enquiries."
         ]
       ],
       "faq": [
         [
-          "Is B-AI a standalone product?",
-          "It is an internal project and implementation example. I offer tailored setup and maintenance rather than a resale copy of an inbox product."
+          "What is B-AI and who builds it?",
+          "B-AI is a business assistant and custom dashboard by Kacper Bernecki. Each implementation connects selected tools and defines which actions the team approves."
         ],
         [
-          "Can I get a similar workflow?",
-          "Yes, subject to your accounts, requirements, permissions and tool availability. We start with a scoped pilot."
+          "What can I try here?",
+          "Ask a question about your business or type “Show unanswered messages as a bar chart”. Move and resize the widgets. The public chat uses sample figures and cannot access your company accounts."
         ],
         [
-          "Does the demo contain real customer messages?",
-          "No. All messages are fictional. The demo does not connect to accounts or send messages."
+          "Does B-AI work with Instagram, Messenger and a CRM?",
+          "A rollout can connect eligible business inboxes to a CRM. We check access first, then agree when to draft a reply, assign a task or involve a person."
         ],
         [
-          "Can the workflow handle social posts too?",
-          "Yes, as a separate implementation for eligible accounts. Write your own content or use AI assistance. Internal testing confirmed draft storage; live publishing scope must be validated for each channel."
+          "How much does a rollout cost?",
+          "A quote depends on message volume, channels, CRM access and approval rules. Setup and testing are priced separately from ongoing usage and support."
+        ],
+        [
+          "Where are chats saved?",
+          "History stays in the current browser profile. A limited part of the conversation is sent for processing when needed. Use fictional examples and leave out personal or confidential information."
         ]
       ]
     }
