@@ -1,3 +1,4 @@
+import { guideTopic } from "@/content/guide-discovery";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCategory, getGuideCounts, guideCategories, listGuides, shouldNoindexGuideCategory } from "@/lib/guide-directory";
@@ -24,9 +25,10 @@ export async function generateMetadata({ params, searchParams }: Props) {
   if (!category) notFound();
   const { total, page } = listGuides({ category: kategoria, page: parsePage(search.strona) });
   if (!total) notFound();
+  const topic = guideTopic(kategoria);
   const metadata = serviceMetadata(
-    `${category.label} — poradniki i rozwiązywanie błędów`,
-    kategoria === "ai-w-firmie" ? "Jak wdrożyć automatyzację, przygotować instrukcje i sprawdzić wyniki? Poradniki z przykładami z obsługi klientów i sprzedaży." : seoDescription(category.description, `Poznaj typowe objawy, przyczyny problemów, kolejne kroki diagnostyczne i sposoby weryfikacji rozwiązania w obszarze ${category.label.toLowerCase()}.`),
+    topic?.title[0] ?? `Poradniki i pomoc. ${category.label}`,
+    topic?.summary[0] ?? seoDescription(category.description),
     `poradniki/tematy/${kategoria}`
   );
   return {
@@ -53,7 +55,7 @@ export default async function GuideCategoryPage({ params, searchParams }: Props)
     "@context": "https://schema.org",
     "@type": "CollectionPage",
     name: category.label,
-    description: category.description,
+    description: guideTopic(kategoria)?.summary[0] ?? category.description,
     url,
     mainEntity: {
       "@type": "ItemList",
@@ -76,7 +78,7 @@ export default async function GuideCategoryPage({ params, searchParams }: Props)
     <header className="mt-10">
       <p className="page-eyebrow">Poradniki według problemu</p>
       <h1 className="mt-5 text-4xl leading-tight md:text-5xl">{category.label}</h1>
-      <p className="mt-6 max-w-3xl text-lg leading-8 text-white/75">{category.description}</p>
+      <p className="mt-6 max-w-3xl text-lg leading-8 text-white/75">{guideTopic(kategoria)?.summary[0] ?? category.description}</p>
       <p className="mt-4 text-sm text-white/65">{total} opublikowanych poradników w tej kategorii</p>
     </header>
     <section aria-label="Poradniki" className="mt-10 grid gap-4 sm:grid-cols-2">

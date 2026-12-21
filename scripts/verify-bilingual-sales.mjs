@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Fail CI/production builds when newly introduced sales content is published in Polish only.
 import fs from "node:fs";
+import { execFileSync } from "node:child_process";
 import path from "node:path";
 
 const root=process.cwd();
@@ -21,10 +22,22 @@ const source=sourceFiles.flatMap(name=>{
  try{return JSON.parse(match[1]);}
  catch(e){errors.push(name+": invalid JSON data – "+e.message);return [];}
 });
-const translations=Object.assign({},...["a","b","c","d"].map(letter=>{
+const collections=["a","b","c","d","workflows"];
+const translations=Object.assign({},...collections.map(letter=>{
  try {return JSON.parse(read("src/content/sales-en-"+letter+".json"));}
  catch(e){errors.push("sales-en-"+letter+".json is missing or invalid: "+e.message);return {};}
 }));
+// These selected articles come from several public collections. Read them
+// through the same export as the translation checker, including the source revision.
+const published=JSON.parse(execFileSync(process.execPath, ["scripts/export-guides-for-translation.cjs","-"], {
+  encoding:"utf8", maxBuffer:16*1024*1024
+}));
+const workflows=JSON.parse(read("src/content/sales-en-workflows.json"));
+for(const original of published){
+ if(!Object.hasOwn(workflows,original.slug))continue;
+ if(workflows[original.slug].sourceHash!==original.sourceHash)errors.push("Outdated workflow: "+original.slug);
+ source.push(original);
+}
 const known=new Set();
 for(const guide of source){
  if(known.has(guide.slug))errors.push("Duplicate Polish sales guide: "+guide.slug);
@@ -59,7 +72,7 @@ for(const [pl,en] of pair){
 const form=read("src/components/LeadContactForm.tsx");
 if(!form.includes("englishOptions")||!form.includes("/en/privacy"))errors.push("English form labels or privacy URL missing");
 const guideI18n=read("src/lib/guide-i18n.ts");
-for(const letter of ["a","b","c","d"])if(!guideI18n.includes("sales-en-"+letter+".json"))errors.push("English guide collection "+letter+" not wired");
+for(const letter of collections)if(!guideI18n.includes("sales-en-"+letter+".json"))errors.push("English guide collection "+letter+" not wired");
 const packageJson=JSON.parse(read("package.json"));
 if(!packageJson.scripts?.prebuild?.includes("verify:bilingual"))errors.push("Missing production prebuild gate");
 if(errors.length){console.error("BILINGUAL RELEASE BLOCKED:\n"+errors.map(e=>" - "+e).join("\n"));process.exit(1);}

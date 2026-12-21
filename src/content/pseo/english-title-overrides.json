@@ -33,35 +33,35 @@
   },
   "asystent-ai-wymysla-projekty-portfolio": {
     "sourceHash": "baeb9cb9b6bd3f668198c6c41cfdf50e218a6bc713bca2a4a583c81d4992ee51",
-    "title": "AI Portfolio Assistant Invents Projects: How to Prevent Hallucinations"
+    "title": "What if a portfolio assistant invents client work?"
   },
   "conversions-api-event-match-quality-spada": {
-    "sourceHash": "2902dc6cf88a472c452e8d62a7f02146322e2e83844b2581bb77c13e9e0334f8",
-    "title": "Meta Conversions API: Event Match Quality Is Dropping"
+    "sourceHash": "5bb80d8c503d68931dd14a097a0d27626f48b733c4576c5c5bc10332e90e78e5",
+    "title": "Why Event Match Quality can drop in Meta Ads"
   },
   "crm-admin-role-possible-bypass-endpoint": {
-    "sourceHash": "7207c95c8b76192b4af1ea5609b847b904881645eba1ffee55ca53404ac9add9",
-    "title": "CRM Admin Role: How to Detect and Fix Authorization Bypasses"
+    "sourceHash": "fde2efeb15bf3cc73ff567e463b10ea3fbb29bd21faed23f8d037f1016c1ab99",
+    "title": "How to manage administrator permissions in a CRM"
   },
   "crm-assignment-race-two-salespeople": {
     "sourceHash": "cfa7ec0d8fbec4234417a8bf4a21d3076c6ea97e96f7811c3d45fe1b9c27de4a",
-    "title": "CRM: Two Sales Reps Claim the Same Lead"
+    "title": "When two salespeople claim the same lead"
   },
   "crm-callback-timezone-dst": {
     "sourceHash": "7f7cfd5654b7a2e21753bceda812c6d42deb8663cdea184d50fee08a6d3af83d",
-    "title": "CRM: A Callback Scheduled for 10:00 Appears One Hour Later"
+    "title": "Why a CRM callback appears an hour late"
   },
   "crm-csv-formula-injection": {
     "sourceHash": "56ccd0f810353e752213f4e50aa16e7ce4da9f329ddc827798ecb3f914887795",
-    "title": "CRM: Prevent Formula Injection in CSV Exports"
+    "title": "Keeping customer text safe in a CRM spreadsheet export"
   },
   "crm-csv-utf8-polish-characters": {
     "sourceHash": "170139fd8b5ae2b9a374d6528e56b61ab055e3eaa9f8ccc92d6653fa13bba8de",
-    "title": "CRM: CSV Export Shows Garbled Polish Characters"
+    "title": "Fixing Polish characters in CRM exports to Excel"
   },
   "crm-dashboard-count-diff-filter": {
     "sourceHash": "f0146503ec102ccb04b27c22f2245e80c8330a27cf858dfca8a3e4a4b40ea7c9",
-    "title": "CRM Shows 180 Leads but Only 120 on the List"
+    "title": "Why the CRM counts 180 leads but lists only 120"
   },
   "crm-duplikaty-leadow-webhook": {
     "sourceHash": "03c4de1f7b3bd409408b121fad99a457ef9f6afae926cd4cea8ac8128f779ae3",
@@ -69,19 +69,19 @@
   },
   "crm-eksport-leadow-zgody-i-uprawnienia": {
     "sourceHash": "df3b84805f96fac24df5e671badfee83d9b1ac85a38b8ce4f75777c956819dd4",
-    "title": "CRM Lead Export: Consent, Permissions and Data Protection"
+    "title": "How to export the right CRM records without exposing data"
   },
   "crm-file-attachment-preview-unauthorized": {
     "sourceHash": "4b478bf9cd018a26d10f5322ac099f52a818885ea1a039f36620a7fe942cc290",
-    "title": "CRM: Attachment Preview Accessible Without Login"
+    "title": "Protecting private CRM attachments and thumbnails"
   },
   "crm-filtry-ukrywaja-leady": {
     "sourceHash": "9b233649fe35ebe9ff43f486c90196e433c0f768efccc213de03030b006f3f5b",
-    "title": "CRM Leads Disappear After Changing Filters"
+    "title": "Where did my leads go after I changed the CRM filters?"
   },
   "crm-google-drive-zalaczniki-token-wygasl": {
     "sourceHash": "245ca39a1a3fde2f24b3f6e36f735909a123a6ab8bb85f09d2ce2b4733370ad5",
-    "title": "Google Drive Integration in CRM Stops Working: Expired or Revoked Token"
+    "title": "Why Google Drive stopped opening files in your CRM"
   },
   "crm-lead-niewidoczny-po-usunieciu-blokady-rls": {
     "sourceHash": "6065be7fa456cac4690f03c874b3445e1e3460e35c43d3b4ae69d988acc2efcf",
@@ -89,43 +89,43 @@
   },
   "crm-lead-pagination-stale-cursor": {
     "sourceHash": "988124ce0825eeba03729740b02698ad39e4a393238b7a10d4848523287ddf17",
-    "title": "CRM Pagination Skips Leads When Scrolling"
+    "title": "Why leads disappear while scrolling through a CRM"
   },
   "crm-lead-stage-history-missing": {
     "sourceHash": "86a51b2805a628e568c4e01d53a08973d23a01556ed374ec1df86dda60c8b41d",
-    "title": "CRM Status Changes but the Audit Trail Does Not Record the Author"
+    "title": "Who changed the sales stage in the CRM?"
   },
   "crm-licznik-leadow-nie-zgadza-sie-z-lista": {
     "sourceHash": "18fcfe8dceeff0bf4ceec8337807ff333e561f76b0d9da2cb2efbbde25c69131",
-    "title": "CRM Lead Count Does Not Match the Visible List"
+    "title": "Why a salesperson sees fewer leads than the CRM total"
   },
   "crm-na-zamowienie-czy-gotowy": {
     "sourceHash": "07580efe1992c477987057084dc1e21147609a8e35733f6a8b0f8b35c843abd4",
-    "title": "Custom CRM or Off-the-Shelf System: Which Is Better?"
+    "title": "Custom CRM or an off-the-shelf product?"
   },
   "crm-odblokowany-lead-nadal-niewidoczny": {
     "sourceHash": "fb41012f1c2012ec1c939896b08035ae52438614c5dd33a263c50647915756b4",
-    "title": "CRM: Unblocked Lead Is Still Invisible to the Sales Rep"
+    "title": "A lead is unblocked but still missing from the CRM"
   },
   "crm-phone-e164-invalid-country-code": {
     "sourceHash": "f8cccc9022671670c68019c109f382db7bc5f6d98f2bfff94bb16a9fb7a55c78",
-    "title": "CRM: Polish Phone Number Fails in Automated Calling"
+    "title": "Why a CRM cannot dial a Polish phone number"
   },
   "crm-powtorne-przypisanie-tworzy-duplikat": {
     "sourceHash": "c6c31cdcd4acbc0e5bbe9a76fd9005f4da3f22230fcdcab0856360f8dc6db1e9",
-    "title": "CRM: Reassigning a Lead Creates a Duplicate"
+    "title": "How to stop duplicate leads when CRM ownership changes"
   },
   "crm-przypisanie-leadow-nie-aktualizuje-listy": {
     "sourceHash": "c17981abba1ce0c86b6c863598a3a02d61cb5994d48bd3c1ecf41d7e5bc8c6e1",
-    "title": "CRM: Assigned Lead Is Not Visible to the Employee"
+    "title": "Five checks when assigned leads are missing in a CRM"
   },
   "crm-pwa-powiadomienia-nie-przychodza": {
     "sourceHash": "38e576bc6dde13278b88357da7186349a7edad8811a88dd943d7ffe06eeec191",
-    "title": "CRM PWA: Push Notifications Do Not Arrive on the Phone"
+    "title": "Why CRM push notifications do not reach a phone"
   },
   "crm-termin-montazu-nie-widoczny": {
     "sourceHash": "8e8f2d8737a3f2e70f5fb03c6205f605c7576b11c866dc40e1252ffe99ef3665",
-    "title": "CRM: Installation Date Is Not Visible to the Sales Rep"
+    "title": "Why a salesperson cannot see an installation date"
   },
   "dns-dkim-selector-not-found": {
     "sourceHash": "4d130dbe4bfb8cbc5402e0b98f2b2d36daeafe320fbe379ae7bc125c675ff535",
@@ -161,15 +161,15 @@
   },
   "facebook-ads-jak-obliczyc-sredni-cpl-kampanii": {
     "sourceHash": "9d8295ea584e78184eb84eb34f5aa2a108fce7309044c877b87d5577b38bdb6a",
-    "title": "How to Calculate Average CPL Across Meta Ads Campaigns"
+    "title": "How to calculate cost per lead across ten Meta campaigns"
   },
   "facebook-lead-ads-integracja-z-crm": {
     "sourceHash": "d6f0a9e7c0b3a998f49be4178986c4c110da71c18aeb721ab280cfc65782f1ae",
-    "title": "Facebook Lead Ads to CRM Integration: How to Avoid Losing Leads"
+    "title": "Connecting Facebook Lead Ads to a sales CRM"
   },
   "formularz-meta-ads-czy-landing-page": {
     "sourceHash": "ea40fdeb45eb24ec766784df87d589bcfa4558c381fdb9ff39a6a76ecdfc8589",
-    "title": "Meta Lead Form vs. Landing Page: Which Works Better?"
+    "title": "Meta instant form or a dedicated landing page?"
   },
   "github-actions-checkout-shallow-history": {
     "sourceHash": "e5e3ae9fd50d58fc3a992ce296ff18a54d7002029c522e2539243bf561be2cb4",
@@ -209,19 +209,19 @@
   },
   "google-business-weryfikacja-wideo-brak-filmu": {
     "sourceHash": "e056b278a21e0891512df496912d1c422c5a0f5b75058ce9b20b03bce5f84e6c",
-    "title": "Google Business Profile Requires Video Verification: What Can You Do?"
+    "title": "When Google asks for video verification of a business"
   },
   "google-business-wizytowka-bez-adresu-weryfikacja": {
     "sourceHash": "c8ffbecbb51d7cd664af784e7f09a376715d540f6bcb2b5d521cb03baf3a14ee",
-    "title": "Google Business Profile Without a Public Address: Verification Guide"
+    "title": "Verifying a service-area business on Google"
   },
   "google-search-console-nieprawidlowy-adres-mapy-witryny": {
     "sourceHash": "dac50d8de7461f537a44419bc1fd8209899ec1d9d28710e209bd823a2fd7ab4e",
-    "title": "Google Search Console: Invalid Sitemap Address"
+    "title": "Fixing an invalid sitemap address in Search Console"
   },
   "google-zeskanowano-ale-nie-zindeksowano": {
     "sourceHash": "c5a9c2ca36eaa925d9217737adad6a813cf90cd05b6f74129fd1149e5699b0d3",
-    "title": "Google: Crawled – Currently Not Indexed"
+    "title": "What to do after “Crawled – currently not indexed”"
   },
   "icloud-custom-domain-nie-ma-hasla": {
     "sourceHash": "96d452e626e1100fd60a56b52ea46b3ecf8b8060f696cc76349af795ff4a7bdb",
@@ -241,107 +241,107 @@
   },
   "meta-account-restricted-security-check": {
     "sourceHash": "2f259d9b2bd88e504cbef6d0a2661cdab720032e9e90b9ddc6a7cc93a978bcf5",
-    "title": "Meta Ads Account Restricted After a Security Review"
+    "title": "Meta ad account restricted after a security review"
   },
   "meta-ad-catalog-products-rejected": {
     "sourceHash": "64e7ddd8979d693833516b7a07160c13b8bb93c400d8764ee01fd7d36cc42964",
-    "title": "Meta Catalog Rejects Products Because of Their Images"
+    "title": "Why Meta rejects product images in a catalogue"
   },
   "meta-ad-rejected-policy": {
     "sourceHash": "18ccde4fee757a41c1a7d55e484f7a14585bdfb13c5acf7de55f3f5b3934fa43",
-    "title": "Meta Ads: Ad Rejected for Policy Violations"
+    "title": "How to review a rejected Meta ad against its policy"
   },
   "meta-ads-audience-overlap": {
     "sourceHash": "1edee8acdc11c9ffbce52c5b9c1c5d4151a81202be2d0315b39245763151ce72",
-    "title": "Meta Ads: Ad Sets Compete for the Same Audience"
+    "title": "When Meta ad sets compete for the same audience"
   },
   "meta-ads-budget-spent-no-impressions": {
     "sourceHash": "8ea36894bccf462d921a5c85adc77863eeb9a32e3338626e050c23ab7092026a",
-    "title": "Meta Ads: Campaign Is Active but Has No Impressions"
+    "title": "Meta Ads has a budget but barely reaches anyone"
   },
   "meta-ads-creative-text-overlay-crop": {
     "sourceHash": "0929fc8233397d1cef713c02b3942857cc2e9a1e191ef7c45b015a8c8c6292a4",
-    "title": "Meta Ads: Text Gets Cropped in Instagram Stories"
+    "title": "Keeping text and logos visible in Instagram Stories ads"
   },
   "meta-ads-instagram-account-disconnected": {
     "sourceHash": "e501c8bb07b0e41be75efe0f524c1378807a5ac2f1aa87c26ace254d32818bf0",
-    "title": "Meta Ads: Instagram Account Unavailable When Creating an Ad"
+    "title": "Why an Instagram profile is missing from Meta Ads"
   },
   "meta-ads-pixel-event-priority-conflict": {
     "sourceHash": "a4108138912328a36943a446fc2baf91f6676d81044c747a4304a388e0fdf80e",
-    "title": "Meta Pixel: Purchase Event Is Not Prioritized Correctly"
+    "title": "Checking the Purchase event in a Meta sales campaign"
   },
   "meta-ads-reklama-aktywna-zero-wyswietlen": {
     "sourceHash": "6a74eaa9522cc293892664427a4262fcc2899c02a6795839149e91c35a1be44c",
-    "title": "Meta Ads: Ad Is Active but Has Zero Impressions"
+    "title": "Why an active Meta ad still shows zero impressions"
   },
   "meta-ads-reklama-odrzucona-co-robic": {
     "sourceHash": "c7b77039bdacea5464456f1940c62869c335b865cde30cd6ab9feafe8a1073e3",
-    "title": "Meta Ads: Advertisement Rejected — How to Appeal"
+    "title": "Where to find the reason Meta rejected an ad"
   },
   "meta-ads-report-attribution-diff": {
     "sourceHash": "c39c03c0bbe9c9b2da969d9bdbf6f4618bb14d49c20f6441334bd27ec9eb33ef",
-    "title": "Meta Ads Reports More Conversions Than Your CRM"
+    "title": "Why Meta reports more conversions than the CRM"
   },
   "meta-adset-no-delivery-learning-limited": {
     "sourceHash": "6016f87d39a32f7937a5228e6c5f83a419a5846d33c50ec60a0d396d678e7dd7",
-    "title": "Meta Ads: Ad Set Is Stuck in Learning Limited"
+    "title": "Why a Meta ad set shows Learning Limited and spends little"
   },
   "meta-capi-test-event-code-no-events": {
     "sourceHash": "2b0af55067dfa7aaf10428effb767c1781bbcb85f7e0e0d5724dcbd6cde3d91b",
-    "title": "Meta Conversions API: Test Events Shows Nothing Despite HTTP 200"
+    "title": "Meta Test Events is empty after an HTTP 200 response"
   },
   "meta-duplikaty-pixel-conversions-api": {
     "sourceHash": "f9a6991784b92e3591ba1a96b70b97c015830c7e10c4ff5cdfc3e76cf8dc1e29",
-    "title": "Meta Pixel and Conversions API Count the Same Conversion Twice"
+    "title": "Meta Pixel and Conversions API count one purchase twice"
   },
   "meta-lead-ads-access-token-expired": {
     "sourceHash": "20beef724696837ab2b202e2cb42af9ef2654be8354793788ec4d543f754bc3d",
-    "title": "Meta Lead Ads: Expired Access Token Stops CRM Lead Delivery"
+    "title": "Meta leads stop reaching the CRM after a token expires"
   },
   "meta-lead-ads-formularz-jest-crm-pusty": {
     "sourceHash": "2e074ce4202d153d28a7de72fa51a1afb9e7d03a640e231ee8646122f190e9b6",
-    "title": "Meta Leads Are Missing from CRM: Integration Checklist"
+    "title": "How to trace a missing Meta lead from the form to your CRM"
   },
   "meta-leadads-access-no-download": {
     "sourceHash": "9491baa9ed4a5255c9aaf7ec2997db3f8a8d2c4cfb1faae403ff30b613719a9c",
-    "title": "Meta Lead Ads: Form Has Leads but Download Is Blocked"
+    "title": "Who can export Meta Lead Ads contacts or sync them to a CRM?"
   },
   "meta-leadform-quality-vs-volume": {
     "sourceHash": "b16732feeb319b8739646167224de3790d9f80e33feb0fa74c23c709cfea8695",
-    "title": "Meta Lead Ads: Low-Cost Forms Produce Poor-Quality Leads"
+    "title": "How to reduce invalid phone numbers in Meta lead forms"
   },
   "meta-leady-duplikaty-po-retry-webhook": {
     "sourceHash": "8761cf814d436ed96349e0fd89bdf8e2317dd380c018527e7755fccb90f5b131",
-    "title": "Meta Webhook Retry Creates Duplicate Leads in CRM"
+    "title": "Why a retried Meta webhook creates duplicate CRM leads"
   },
   "meta-nie-widze-strony-w-menadzerze-reklam": {
     "sourceHash": "ab425d5bbdededc11dd226ca1da84fd079013ea2cd5cd61b7d269d9f1e2bb002",
-    "title": "Meta Ads Manager: Business Page Is Missing from Ad Identity"
+    "title": "Why a Facebook Page is missing from Meta Ads Manager"
   },
   "meta-pixel-capi-brak-zdarzen": {
     "sourceHash": "09a563ad3a6c6bab242948799dd9943ec687e975fe21b206cfed2324d3d39c57",
-    "title": "Meta Pixel and Conversions API: Missing Events in Events Manager"
+    "title": "Why Meta Events Manager shows no form conversions"
   },
   "meta-reklama-edycja-tekstu-brak-efektu": {
     "sourceHash": "0656aaf154327fcf6838c248a7a212ece43b8bd193347e93562c9407b9187915",
-    "title": "Meta Ads: Edited Ad Copy Is Not Showing"
+    "title": "Why Meta still shows an older version of your ad copy"
   },
   "mobile-menu-biale-tlo-zmiana-stylu": {
     "sourceHash": "4c139ee539ebed6e46d7911618f2dffd5b127842c5be0223f6250009705a6966",
-    "title": "Mobile Menu Has a White Background on a Dark Website"
+    "title": "Why the mobile menu stays white on a dark website"
   },
   "mobile-tekst-nachodzi-na-twarz-zdjecie": {
     "sourceHash": "996c48aaf8c3c37e4c97bec39d5fb320fb0aef67f2a23b3d57603dd3654e533f",
-    "title": "Mobile Hero Text Overlaps the Person in the Photo"
+    "title": "How to keep a mobile headline clear of a portrait"
   },
   "mobile-viewport-przeskakuje-przewijanie": {
     "sourceHash": "4ed3e53d80c995f35256c89f660a822f49bf5b50851e12fcee62edb3329a7aa4",
-    "title": "Mobile Viewport Jumps During Scrolling: CSS Fixes"
+    "title": "Why a website jumps when you scroll on an iPhone"
   },
   "next-image-obraz-znika-po-resize": {
     "sourceHash": "63572197f639d5d1d396b888626a7f94293fb5ecd647d4a2d334d00945a352f3",
-    "title": "Next.js Image Disappears or Resizes Incorrectly"
+    "title": "Why a Next.js image disappears after resizing the window"
   },
   "nextjs-basepath-static-assets-404": {
     "sourceHash": "c9988ce413436022c229bda4af62ffa69d6f281cf9a9c95ea834ad1375a18deb",
@@ -376,8 +376,8 @@
     "title": "npm ci Fails in CI Because the Lockfile Is Incompatible"
   },
   "pixel-dwukrotne-zliczanie-potwierdzenie": {
-    "sourceHash": "fccbebf6fa2981ba6b489ba5411697628385c5c8632d6cc86645d2f62fe51c3a",
-    "title": "Pixel and Conversions API count the same transaction twice on the confirmation page"
+    "sourceHash": "37aa80a2d6a57c0541f2b1ddad34e45884434e15663418694105cbd1c50fc6b9",
+    "title": "How to check duplicate Meta purchases after checkout"
   },
   "postgres-22001-string-too-long": {
     "sourceHash": "e2d90ad21af24df425243f4c85012c983e32d0a401920131c8ae60d9086a7d2e",
@@ -417,59 +417,59 @@
   },
   "reklama-lokalnej-firmy-strona-i-social-media": {
     "sourceHash": "43be643b3cd412a58fc03e684a8d088d656758f8f7708d38bfa89ddc9a446f10",
-    "title": "Local Business Advertising: Website, Social Media and Analytics"
+    "title": "How to plan local ads that lead to enquiries"
   },
   "reklamy-oze-magazyny-energii": {
     "sourceHash": "ed1fd8ef8d0f4bf12d50de637822d5668504483b74532aa96deb64ebb58ca97b",
-    "title": "Renewable Energy Ads: How to Find Customers for Energy Storage"
+    "title": "How to qualify leads for solar and battery storage ads"
   },
   "seo-article-schema-jsonld": {
     "sourceHash": "dd75be84cb42adab86ad2523dda584896ecc11234c87b5b13ab6c483fbd556b4",
-    "title": "Article Schema JSON-LD: Does It Help SEO?"
+    "title": "What Article structured data can do for a guide"
   },
   "seo-breadcrumb-jsonld-wrong-positions": {
     "sourceHash": "a9a1c3b20204f9728a84202b0861f003fc6bdff23dffbb91a6b011a699b6b2cb",
-    "title": "BreadcrumbList: Invalid Position Values in Structured Data"
+    "title": "How to fix a BreadcrumbList position error in JSON-LD"
   },
   "seo-chatgpt-ai-overviews-cytowanie-strony": {
     "sourceHash": "a9d7f347334043c28ee6828abce898d87a39605022133a2952de6f9fa223404c",
-    "title": "How to Improve Your Chances of Being Cited by AI Search"
+    "title": "How to make a guide easier for AI assistants to cite"
   },
   "seo-faq-rich-results-not-shown": {
-    "sourceHash": "b7b69f88f2ea21cacf88b14ebb52236db81bee5b2ec4c5d03d4ddede7c816bfc",
-    "title": "FAQPage Schema: Why Google Does Not Show FAQ Rich Results"
+    "sourceHash": "e45616f77001211afe3cef232d478f46e7be581dbf05d9f1f04fc2a7bb8930c1",
+    "title": "Why Google stopped showing expandable FAQ results"
   },
   "seo-infinite-scroll-no-pagination-links": {
     "sourceHash": "e5b1641995e117222c46bcc648c89eeec049045375ae3d4661ba3c92c10b3293",
-    "title": "SEO: Infinite Scroll Hides Articles from Search Crawlers"
+    "title": "How to make articles in an infinite scroll feed discoverable"
   },
   "seo-llms-txt-czy-ai-cytuje": {
     "sourceHash": "e62b608bebde1ce2a58b7af8a69ad0a70a7e45a7e3e64d6b4ebe56e5127fea71",
-    "title": "Does llms.txt Help AI Assistants Cite Your Website?"
+    "title": "Will an llms.txt file make ChatGPT cite my website?"
   },
   "seo-paginated-category-orphan-pages": {
     "sourceHash": "dfff006501bd8bc8f0e474e555452d68de33609f3bd58cb530553e8d9794199f",
-    "title": "SEO: Articles on Later Category Pages Are Orphaned"
+    "title": "How to reconnect articles missing from category navigation"
   },
   "seo-product-schema-wrong-price": {
     "sourceHash": "5bc5cf1c6f7d0e53cec877345be51174b97805bec8a932dd88c07f0ed250d13c",
-    "title": "Product Schema: Structured Data Price Differs from the Page"
+    "title": "Why a product price in JSON-LD differs from the shop"
   },
   "seo-search-console-property-url-prefix": {
     "sourceHash": "fadea250aadf255f13d8344d90779008958f6750acd438237fc6f3e10c3b5ff3",
-    "title": "Search Console: Sitemap Submitted to the Wrong URL Prefix"
+    "title": "How to choose the right Search Console property for a sitemap"
   },
   "seo-sitemap-gzip-invalid-response": {
     "sourceHash": "a66f0aa243e45578e5f19835f66c0aa364d7da31fb1adc695f2d17033bcccd65",
-    "title": "Sitemap.xml.gz: Google Cannot Decompress the Sitemap"
+    "title": "Why a search crawler cannot open a compressed sitemap"
   },
   "seo-sitemap-index-child-404": {
     "sourceHash": "4ec83d60c7f12635f614a2071c5c795e2f4087b3687292242f2eb7dd7db3069e",
-    "title": "Sitemap Index: A Child Sitemap Returns 404"
+    "title": "How to find a missing child sitemap that returns a 404"
   },
   "seo-sitemap-over-50000": {
     "sourceHash": "77839284eec3c28f5c1fc4133f0de58a06c17e8a7e66e3e379a1aba7a880dc5a",
-    "title": "Sitemap.xml Exceeds the 50,000-URL Limit"
+    "title": "How to split a sitemap that exceeds the size or URL limit"
   },
   "supabase-auth-anonymous-rls-access": {
     "sourceHash": "18ffc57d2a81b59afaf5903e64dbd38b1171265c03e41c6ad5bef4674694e73e",

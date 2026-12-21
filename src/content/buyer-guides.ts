@@ -6,6 +6,7 @@ export const examples = {
   "b-ai": ["Obsługa zapytań w B-AI", "How B-AI handles enquiries"],
   "re-energy-meta-ads": ["Koszty i wyniki Re-Energy System", "Re-Energy System costs and results"],
   starcars: ["Droga klienta w StarCars", "The StarCars customer journey"],
+  "isto-kebab": ["Zamówienia online w Isto Kebab", "Online ordering at Isto Kebab"],
   motomizer: ["Serwis Motomizer", "The Motomizer website"],
   cardevo: ["Karty mobilne Cardevo", "Cardevo mobile passes"],
 } as const;
@@ -245,6 +246,230 @@ export const buyerGuides: readonly BuyerGuide[] = [
     tip: [
       "Jeśli możesz wydać 2 000 zł na nowego klienta, a co piąte spotkanie kończy się podpisaniem umowy, na jedno spotkanie przypada maksymalnie 400 zł kosztów pozyskania.",
       "If you can spend PLN 2,000 to win a customer and one in five meetings leads to a signed contract, your total acquisition budget per meeting is PLN 400."
+    ]
+  },
+  {
+    slug: "ai-analiza-marzy-hurtownia",
+    related: ["aplikacje-webowe-na-zamowienie", "integracje-api"],
+    example: "b-crm",
+    title: ["Jak wykryć spadek marży w hurtowni?", "How to flag falling margins in a wholesale business"],
+    summary: [
+      "Sprawdź koszt zakupu, rabaty i wysyłkę. Zobacz, jak oznaczyć podejrzane zamówienia do sprawdzenia przed zmianą cen.",
+      "Account for purchase costs, discounts and shipping. Flag unusual orders for review and test when to raise a margin alert."
+    ],
+    tip: [
+      "Zamówienie za 1 000 zł po rabacie kosztuje 800 zł w zakupie i 120 zł w wysyłce. Zostaje 80 zł przed pozostałymi kosztami. Gdy koszt zakupu jest nieznany, przypisz sprawę do sprawdzenia.",
+      "An order worth PLN 1,000 after discounts costs PLN 800 to buy and PLN 120 to ship. That leaves PLN 80 before other costs. Send orders with missing costs to a reviewer."
+    ]
+  },
+  {
+    slug: "ai-odczyt-zamowien-i-faktur",
+    related: ["integracje-api", "aplikacje-webowe-na-zamowienie"],
+    example: "b-ai",
+    title: ["Jak odczytywać faktury i zamówienia przed zapisem w ERP?", "Checking invoices and orders before they reach your ERP"],
+    summary: [
+      "Co sprawdzić przed zaksięgowaniem faktury lub zmianą stanu magazynu? Zobacz, jak wykryć złą ilość, rabat lub duplikat dokumentu.",
+      "Check quantities, discounts, tax IDs and duplicate invoices. Learn when to send a draft for review before it affects stock or accounts."
+    ],
+    tip: [
+      "Wczytaj ten sam dokument dwa razy, a potem jego korektę. Druga kopia nie powinna zwiększyć zapasu. Korekta wymaga osobnego powiązania z oryginałem i decyzji osoby odpowiedzialnej.",
+      "Upload the same invoice twice, then add a correction. The duplicate should leave the stock count unchanged. Link the correction to the original and ask the person responsible to review it."
+    ]
+  },
+  {
+    slug: "asystent-ai-z-dokumentow-firmowych",
+    related: ["chatbot-ai-dla-firm", "integracje-api"],
+    example: "b-ai",
+    title: ["Jak zbudować asystenta z dokumentów firmowych?", "Building a company assistant that cites its sources"],
+    summary: [
+      "Przygotuj instrukcje i umowy, ustal uprawnienia i sprawdź, czy asystent potrafi wskazać źródło lub przyznać, że nie ma odpowiedzi.",
+      "Prepare policies and contracts, set access rules and check whether your assistant cites the right version or explains that it lacks evidence."
+    ],
+    tip: [
+      "Umieść w zestawie testowym dwie wersje regulaminu zwrotów. Zapytaj o termin jako konsultant, a następnie jako osoba bez dostępu. Sprawdź datę źródła i to, czy odpowiedź respektuje uprawnienia.",
+      "Include two versions of the returns policy. Ask about the deadline as a support agent, then as someone without access. Check the source date and whether each reply respects the access rules."
+    ]
+  },
+  {
+    slug: "audyt-wcag-strony-jak-zaczac",
+    related: ["audyt-wcag", "opieka-nad-strona"],
+    example: "starcars",
+    title: ["Audyt WCAG strony internetowej. Jak zacząć?", "How to start a website accessibility audit"],
+    summary: [
+      "Sprawdź nawigację klawiaturą, widoczność fokusu, błędy formularza i powiększenie strony. Ustal, kiedy potrzebny jest audyt ekspercki.",
+      "Test keyboard navigation, focus, form errors and zoom. See what automated tools can tell you and when you need an expert WCAG audit."
+    ],
+    tip: [
+      "Spróbuj poprosić o telefon bez użycia myszy. Wpisz błędny numer i popraw go. Po zamknięciu okna sprawdź, czy możesz od razu kontynuować nawigację w miejscu, w którym ją przerwałeś.",
+      "Try requesting a callback with a keyboard. Enter an invalid number, correct it and close the dialog. Check whether you can continue navigating from where you left off."
+    ]
+  },
+  {
+    slug: "ile-kosztuje-chatbot-ai-dla-firm",
+    related: ["chatbot-ai-dla-firm", "crm-z-ai"],
+    example: "b-ai",
+    title: ["Ile kosztuje chatbot dla firmy?", "How much does a business chatbot cost?"],
+    summary: [
+      "Porównaj koszt przygotowania odpowiedzi, wdrożenia w CRM i późniejszego utrzymania. Sprawdź, kiedy wystarczy formularz.",
+      "Compare the cost of writing answers, connecting a CRM and keeping information up to date. Decide when a form will do the job."
+    ],
+    tip: [
+      "Przygotuj dziesięć prawdziwych pytań bez danych klientów. Dodaj jedno o rabat spoza cennika. Sprawdź, czy asystent poprosi o decyzję i przekaże konsultantowi treść pytania.",
+      "Prepare ten real questions with personal details removed. Add a request for a discount outside the price list. Check whether the assistant passes the question to someone authorised to decide."
+    ]
+  },
+  {
+    slug: "ile-kosztuje-crm-na-zamowienie",
+    related: ["wdrozenie-crm", "aplikacja-zamiast-excela"],
+    example: "b-crm",
+    title: ["Ile kosztuje CRM na zamówienie? Co porównać w ofertach?", "What affects the cost of a custom CRM?"],
+    summary: [
+      "Porównaj migrację, uprawnienia, integracje i utrzymanie. Sprawdź, jak przygotować zakres CRM i zestawić koszt z abonamentem.",
+      "Compare migration, access rules, integrations and support. Write a brief for a custom CRM and compare it with a subscription."
+    ],
+    tip: [
+      "W każdej ofercie poproś o wycenę przeniesienia tych samych 2 000 kontaktów. Ustal, kto rozwiązuje duplikaty, kto widzi notatki i jak sprawdzicie zgodność danych po imporcie.",
+      "Ask each supplier to price the same migration of 2,000 contacts. Agree who resolves duplicates, who can see notes and how you will reconcile the imported data."
+    ]
+  },
+  {
+    slug: "ile-kosztuje-opieka-techniczna-nad-strona",
+    related: ["opieka-nad-strona", "dokonczenie-aplikacji"],
+    example: "starcars",
+    title: ["Ile kosztuje utrzymanie strony i co obejmuje opieka?", "Website maintenance costs and what support should cover"],
+    summary: [
+      "Ustal odpowiedzialność za awarie, formularze i odtwarzanie kopii. Porównaj zakres stałej opieki z kosztem pojedynczych napraw.",
+      "Agree who handles outages, broken forms and backup recovery. Compare monthly support with the cost of individual repairs."
+    ],
+    tip: [
+      "Strona może otworzyć się poprawnie, choć zgłoszenie nigdy nie trafia do handlowca. Wyślij oznaczony test i sprawdź zapis w CRM, dostarczenie powiadomienia i przydział opiekuna.",
+      "A page can load normally while an enquiry fails to reach sales. Send a clearly marked test and check the CRM entry, notification delivery and assignment to a team member."
+    ]
+  },
+  {
+    slug: "jak-zrobic-automatyczne-przypomnienia-w-crm",
+    related: ["sales", "wdrozenie-crm"],
+    example: "b-crm",
+    title: ["Jak ustawić automatyczne przypomnienia w CRM?", "How to set up sales follow-up reminders in a CRM"],
+    summary: [
+      "Sprawdź, które oferty nie mają opiekuna lub terminu kontaktu. Ustal reguły przypomnień i sposób obsługi opóźnień.",
+      "Find quotes with no owner or follow-up date. Set reminders for the right person and agree what happens when a deadline passes."
+    ],
+    tip: [
+      "W piątek klient prosi o telefon w środę. Ustaw termin, a potem zmień opiekuna sprawy. W środę zadanie powinno czekać na nową osobę, bez drugiego przypomnienia dla poprzedniej.",
+      "A customer asks on Friday for a call on Wednesday. Set the date and reassign the case. On Wednesday, the new owner should have a task and the previous owner should receive no duplicate reminder."
+    ]
+  },
+  {
+    slug: "jak-polaczyc-formularz-strony-z-crm",
+    related: ["integracje-api", "wdrozenie-crm"],
+    example: "starcars",
+    title: ["Jak połączyć formularz na stronie z CRM?", "How to connect a website enquiry form to a CRM"],
+    summary: [
+      "Sprawdź, czy wysłany formularz tworzy właściwą sprawę w CRM. Przetestuj przerwane połączenie, ponowienie i obsługę duplikatów.",
+      "Check whether a web form creates the right CRM record. Test lost responses, retries and duplicate submissions before launch."
+    ],
+    tip: [
+      "Przerwij połączenie po zapisaniu kontaktu, ale przed potwierdzeniem na ekranie. Po ponowieniu sprawdź, czy konsultant widzi dokładnie jedną prośbę o telefon.",
+      "Interrupt a test connection after saving the contact but before the confirmation appears. Repeat the request and verify that the team sees exactly one callback."
+    ]
+  },
+  {
+    slug: "jak-przyspieszyc-przygotowanie-ofert",
+    related: ["program-do-ofertowania", "kalkulator-wyceny-na-strone"],
+    example: "b-crm",
+    title: ["Jak szybciej przygotować ofertę handlową?", "How to prepare sales quotes faster"],
+    summary: [
+      "Połącz zatwierdzony cennik i szablon oferty z CRM. Ustal, kto sprawdzi wyjątki i jak zmierzyć czas do wysłania poprawnej wyceny.",
+      "Connect approved prices and proposal templates to a CRM. Identify exceptions and measure the time it takes to send an accurate quote."
+    ],
+    tip: [
+      "Handlowiec wybiera usługę za 5 000 zł i rabat 10%. Przed wysłaniem kwoty 4 500 zł system powinien sprawdzić, czy ten rabat mieści się w uprawnieniach handlowca.",
+      "A salesperson selects a PLN 5,000 service and applies a 10% discount. Before sending the PLN 4,500 quote, the system should check whether they can authorise that discount."
+    ]
+  },
+  {
+    slug: "jak-wybrac-agencje-marketingowa",
+    related: ["advisor", "google"],
+    example: "re-energy-meta-ads",
+    title: ["Jak porównać oferty agencji marketingowych?", "How to choose a marketing agency for your business"],
+    summary: [
+      "Przed podpisaniem umowy sprawdź dostęp do kont, sposób liczenia wyników, zakres obsługi i zasady przekazania materiałów.",
+      "Before signing a contract, check who controls the ad accounts, how results are counted and what happens to assets when the contract ends."
+    ],
+    tip: [
+      "Poproś o jeden raport z wydatkami, liczbą zapytań i definicją kontaktu. Jeśli część kampanii służyła innemu celowi, poproś o osobne wyliczenie kosztu pozyskania zgłoszenia.",
+      "Ask for one report showing spend, enquiries and the definition of a lead. If some campaigns had other goals, request a separate cost calculation for lead generation."
+    ]
+  },
+  {
+    slug: "jak-zrobic-dashboard-sprzedazy",
+    related: ["sales", "aplikacje-webowe-na-zamowienie"],
+    example: "b-ai",
+    title: ["Jak zaprojektować panel sprzedaży dla firmy?", "How to design a sales dashboard for everyday decisions"],
+    summary: [
+      "Wybierz wskaźniki sprzedaży, pokaż zaległe sprawy i sprawdź, jak przejść od liczby na wykresie do kolejnego działania.",
+      "Choose sales metrics, show overdue work and let the team move from a figure on a chart to a specific customer enquiry."
+    ],
+    tip: [
+      "W panelu B-AI wypróbuj wykres wiadomości bez odpowiedzi. Przy projekcie dla firmy ustal też, kto ma otworzyć listę spraw i jak rozpoznać, że rozmowa wymaga decyzji.",
+      "Try the unanswered messages chart on the B-AI dashboard. For your own team, decide who needs to see each conversation and how to tell when a decision is due."
+    ]
+  },
+  {
+    slug: "jak-zwiekszyc-zasieg-postow-firmowych",
+    related: ["social", "advisor"],
+    example: "cardevo",
+    title: ["Jak zwiększyć zasięg postów firmowych?", "How to grow the reach of your business posts"],
+    summary: [
+      "Porównaj zapisania, pytania o ofertę i przejścia na stronę. Sprawdź, jaki temat pomaga klientowi podjąć decyzję o kontakcie.",
+      "Compare saves, visits to the offer and customer enquiries. Identify which topics help prospective customers decide to get in touch."
+    ],
+    tip: [
+      "Pokaż, jak dodać kartę do portfela w telefonie. W drugim materiale odpowiedz na najczęstsze pytanie o tę samą kartę. Sprawdź, który post wywołał więcej konkretnych rozmów.",
+      "Show how to add a card to a phone wallet. In a second post, answer a common question about that same card. Compare the number of relevant conversations each one started."
+    ]
+  },
+  {
+    slug: "pozycjonowanie-w-ai-jak-zaczac",
+    related: ["widocznosc-w-ai", "widocznosc-w-internecie"],
+    example: "b-ai",
+    title: ["Jak mierzyć widoczność firmy w ChatGPT i Gemini?", "How to track business visibility in ChatGPT and Gemini"],
+    summary: [
+      "Sprawdź, jakie pytania zadają klienci, skąd pochodzi odpowiedź i co warto poprawić na stronie. Rozróżnij cytowanie, wizytę i zapytanie.",
+      "Test real buyer questions, check the sources and improve the information on your site. Track citations, visits and enquiries separately."
+    ],
+    tip: [
+      "Zapytaj o wdrożenie obsługi zwrotów w sklepie w dwóch językach. Zapisz datę, odpowiedź i dokładny adres źródła. Sprawdź, czy podana cena dotyczy całego rozwiązania czy jednego procesu.",
+      "Ask the same question about managing store returns in two languages. Save the date, answer and source URL. Check whether a quoted price covers the entire solution or one workflow."
+    ]
+  },
+  {
+    slug: "sklep-internetowy-od-czego-zaczac",
+    related: ["sklepy-internetowe", "integracje-api"],
+    example: "isto-kebab",
+    title: ["Jak uruchomić sklep internetowy i sprawdzić płatności?", "Planning an online store from catalogue to checkout"],
+    summary: [
+      "Ustal warianty produktów, płatności, wysyłkę i obsługę zwrotów. Zobacz, co sprawdzić na telefonie przed wyborem platformy sklepu.",
+      "Plan variants, payments, shipping and returns. Test the purchase journey on a phone before committing to an ecommerce platform."
+    ],
+    tip: [
+      "Dodaj do koszyka ostatnią sztukę wybranego wariantu. W środowisku testowym odrzuć płatność, a potem ją ponów. Sprawdź liczbę zamówień, potwierdzeń i zmian stanu magazynu.",
+      "Put the last unit of a product variant in the basket. Use a test payment that fails, then try again. Count the orders, confirmations and changes in stock."
+    ]
+  },
+  {
+    slug: "wirtualna-recepcjonistka-ai-czy-warto",
+    related: ["wirtualna-recepcjonistka-ai", "chatbot-ai-dla-firm"],
+    example: "b-ai",
+    title: ["Wirtualna recepcjonistka. Kiedy warto ją wdrożyć?", "When does a virtual receptionist make sense?"],
+    summary: [
+      "Sprawdź, ile pytań wpływa po godzinach, skąd pobrać wolne terminy i kiedy przekazać rozmowę pracownikowi. Porównaj koszty i czas zespołu.",
+      "Count enquiries outside opening hours, check the booking calendar and define when staff should step in. Compare running costs with time saved."
+    ],
+    tip: [
+      "Dwie osoby proszą o ostatni wolny termin. Potwierdzenie powinna dostać tylko jedna po zapisie w kalendarzu. Drugiej zaproponuj aktualny termin albo kontakt z recepcją.",
+      "Two people ask for the last available appointment. Only the person with a confirmed calendar entry should receive a booking confirmation. Offer the other person a different slot or a callback."
     ]
   }
 ];

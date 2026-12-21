@@ -1,3 +1,4 @@
+import { guideTopic } from "@/content/guide-discovery";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -16,9 +17,12 @@ export async function generateMetadata({params,searchParams}:Props):Promise<Meta
  const {total,page}=listEnglishGuides({category,page:parsePage(query.page)});
  if(!total)notFound();
  const url=`https://bernecki.dev/en/guides/topics/${category}${page>1?`?page=${page}`:""}`;
- return {title:{absolute:seoTitle(`${entry.label} — troubleshooting and solutions`)},description:seoDescription(entry.description, `Find practical troubleshooting steps, checks, and ways to verify a fix for ${entry.label.toLowerCase()}.`),
+ const topic = guideTopic(category);
+ const title = topic?.title[1] ?? `Guides to ${entry.label}`;
+ const description = topic?.summary[1] ?? seoDescription(entry.description);
+ return {title:{absolute:seoTitle(title)},description,
   alternates:{canonical:url,...(page===1?{languages:{en:url,"pl-PL":`https://bernecki.dev/poradniki/tematy/${category}`}}:{})},
-  openGraph:{url,title:entry.label,description:entry.description,type:"website",locale:"en_US"},
+  openGraph:{url,title,description,type:"website",locale:"en_US"},
   robots:{index:!shouldNoindexGuideCategory(category),follow:true}};
 }
 export default async function EnglishCategoryPage({params,searchParams}:Props){
@@ -31,12 +35,12 @@ export default async function EnglishCategoryPage({params,searchParams}:Props){
  const numbers=[...new Set([1,...Array.from({length:Math.min(5,pages)},(_,i)=>start+i),pages])].filter(x=>x>0&&x<=pages).sort((a,b)=>a-b);
  const url=(n:number)=>`/en/guides/topics/${category}${n>1?`?page=${n}`:""}`;
  return <main lang="en" className="site-page editorial-page mx-auto max-w-5xl px-5 pb-24 pt-36 md:px-8">
-  <nav aria-label="Breadcrumb" className="flex flex-wrap gap-2 text-sm text-white/65"><Link href="/" className="underline underline-offset-4">Kacper Bernecki</Link><span>/</span>
+  <nav aria-label="Breadcrumb" className="flex flex-wrap gap-2 text-sm text-white/65"><Link href="/en" className="underline underline-offset-4">Kacper Bernecki</Link><span>/</span>
    <Link href="/en/guides" className="underline underline-offset-4">Guides</Link><span>/</span><span>{entry.label}</span></nav>
   <header className="mt-10">
-   <p className="page-eyebrow">Troubleshooting guides by topic</p>
+   <p className="page-eyebrow">Guides by topic</p>
    <h1 className="mt-5 text-4xl leading-tight md:text-5xl">{entry.label}</h1>
-   <p className="mt-6 max-w-3xl text-lg leading-8 text-white/75">{entry.description}</p>
+   <p className="mt-6 max-w-3xl text-lg leading-8 text-white/75">{guideTopic(category)?.summary[1] ?? entry.description}</p>
    <p className="mt-4 text-sm text-white/65">{total} English guides in this category</p>
   </header>
   <section aria-label="English articles" className="mt-10 grid gap-4 sm:grid-cols-2">

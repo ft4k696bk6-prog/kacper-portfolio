@@ -121,12 +121,12 @@
   },
   {
     "slug": "seo-faq-rich-results-not-shown",
-    "title": "FAQPage schema: nie widać rozwijanych pytań w Google",
-    "symptom": "Strona ma poprawne FAQPage JSON-LD, ale wynik organiczny nie pokazuje rozszerzenia FAQ.",
-    "diagnose": "Sprawdź aktualne ograniczenia Google dotyczące FAQ rich results i czy test oznacza dane jako prawidłowe.",
-    "fix": "Nie twórz masowo zbędnych bloków FAQ dla samych SERP; skup się na rzetelnych odpowiedziach użytkownika.",
-    "verify": "Treść pozostaje użyteczna i poprawna strukturalnie, bez obietnicy specjalnego wyglądu wyniku.",
-    "source": "https://developers.google.com/search/docs/appearance/structured-data/faqpage",
+    "title": "Dlaczego Google nie pokazuje rozwijanych pytań FAQ?",
+    "symptom": "Google wycofało rozszerzone wyniki FAQ w 2026 roku. Brak rozwijanych pytań w wynikach wyszukiwania jest spodziewany także przy poprawnym FAQPage.",
+    "diagnose": "Sprawdź komunikat Google o zakończeniu obsługi tej funkcji. Oddziel ocenę samej treści od wyglądu wyniku wyszukiwania.",
+    "fix": "Zostaw pytania, które pomagają klientowi wybrać usługę. Odpowiadaj konkretnie i sprawdzaj, czy dodatkowe oznaczenia odpowiadają widocznej treści.",
+    "verify": "Sprawdź, czy czytelnik widzi odpowiedź i potrafi przejść do właściwej usługi. Mierz ruch i zapytania ze strony.",
+    "source": "https://developers.google.com/search/updates#removing-faq-rich-result",
     "category": "seo-google"
   },
   {
@@ -151,7 +151,7 @@
   },
   {
     "slug": "seo-mobile-viewport-clipped-text",
-    "title": "SEO mobile: tekst wychodzi poza ekran w Google Mobile Usability",
+    "title": "Tekst wychodzi poza ekran telefonu. Jak to poprawić?",
     "symptom": "Na wąskim telefonie treść artykułu jest szersza od viewportu i wymaga przewijania w poziomie.",
     "diagnose": "Sprawdź elementy z długimi URL, pre/code, tabelami i fixed width na ekranie 320px.",
     "fix": "Dodaj zawijanie długich ciągów i kontrolowany scroll dla tabel oraz bloków kodu.",

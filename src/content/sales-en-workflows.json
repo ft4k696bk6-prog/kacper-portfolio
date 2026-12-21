@@ -1,0 +1,562 @@
+{
+  "ai-analiza-marzy-hurtownia": {
+    "sourceHash": "2c573f43f12fa11e34c011766ab91e47ded59755c5e39c73d0915e30b0ecf8f4",
+    "status": "reviewed",
+    "title": "How to flag falling margins in a wholesale business",
+    "description": "Account for purchase costs, discounts and shipping. Flag unusual orders for review and test when to raise a margin alert.",
+    "intro": "Reliable margin alerts start with calculations the team can check. Agree on the figures and their meaning before connecting a language model to your data.",
+    "serviceLabel": "Business automation",
+    "sections": [
+      {
+        "title": "Which costs belong in the calculation?",
+        "paragraphs": [
+          "Bring together sales, purchase costs, returns, discounts, logistics and current stock. Specify what counts towards margin and whether a quantity refers to a unit or a case.",
+          "Leave missing costs visible. Treating an unknown purchase cost as zero can make an unattractive deal look unusually profitable."
+        ]
+      },
+      {
+        "title": "What the database should calculate",
+        "paragraphs": [
+          "Use database queries to flag negative margins, rising supplier prices, declining margins on growing sales and stock that has been sitting for longer than your agreed limit.",
+          "An assistant can group related alerts and explain their significance. Only report savings that you can trace back to verified transactions."
+        ]
+      },
+      {
+        "title": "Test the alerts before changing any prices",
+        "paragraphs": [
+          "Review several months of historical alerts with the owner or an analyst. Record false positives and adjust the rules.",
+          "Have a person approve recommendations during the pilot. Warehouse records may tell you little about seasonal demand or upcoming orders."
+        ]
+      }
+    ]
+  },
+  "ai-odczyt-zamowien-i-faktur": {
+    "sourceHash": "cb05d94cadb8370541abfb4a5d47bfa8c26f95df62b04e14fc164b0c1c6e6f1f",
+    "status": "reviewed",
+    "title": "Checking invoices and orders before they reach your ERP",
+    "description": "Check quantities, discounts, tax IDs and duplicate invoices. Learn when to send a draft for review before it affects stock or accounts.",
+    "intro": "Automatic data entry can save time. A single error in a quantity, an amount or a tax ID can wipe out those savings.",
+    "serviceLabel": "Document automation",
+    "sections": [
+      {
+        "title": "Separate extraction from approval",
+        "paragraphs": [
+          "Read the supplier, date, items, quantities and amounts from the scan. Validate the field formats and reconcile the totals in a separate step.",
+          "Require verification before posting to the ledger. Flag uncertain fields so the reviewer can compare them with the original document."
+        ]
+      },
+      {
+        "title": "Connect to the warehouse",
+        "paragraphs": [
+          "Check the official API, product codes and duplicate handling rules in your ERP. Use an isolated test environment.",
+          "Start by creating draft orders. Leave stock levels unchanged until a reviewer approves the draft."
+        ]
+      },
+      {
+        "title": "Try difficult documents",
+        "paragraphs": [
+          "Include low-quality scans, multiple pages, corrections and discounts. Measure how often each critical field is correct, even if the rest of the text looks fine.",
+          "Record the time reviewers need and the errors they catch. Optical character recognition can still misread a document."
+        ]
+      }
+    ]
+  },
+  "asystent-ai-z-dokumentow-firmowych": {
+    "sourceHash": "43a6d2f210179712cbd52b15f2054f9c241be2600663e192d8a3e4c4735c146f",
+    "status": "reviewed",
+    "title": "Building a company assistant that cites its sources",
+    "description": "Prepare policies and contracts, set access rules and check whether your assistant cites the right version or explains that it lacks evidence.",
+    "intro": "Teams often need a quick way to find the current policy or contract and check the wording for themselves.",
+    "serviceLabel": "Document search and automation",
+    "sections": [
+      {
+        "title": "Prepare the documents",
+        "paragraphs": [
+          "Remove duplicates and obsolete versions. Record who maintains each document, when it changed and which staff can see each folder.",
+          "Limit retrieval to the material the signed-in person may read. Apply permissions before any passages reach the model."
+        ]
+      },
+      {
+        "title": "Find evidence before answering",
+        "paragraphs": [
+          "Retrieval-augmented generation, or RAG, gives the model relevant passages as context. It can reduce guesswork, although a reply can still be wrong.",
+          "Show the source and supporting passage alongside each answer. If no approved document covers a question, say that the evidence is missing."
+        ]
+      },
+      {
+        "title": "Check permissions and running costs",
+        "paragraphs": [
+          "Test common questions, misleading assumptions and requests for restricted material. Verify that staff cannot retrieve excerpts from a department they lack permission to access.",
+          "Budget for indexing, storage and updates as well as model usage. Repeat the checks whenever the document collection changes."
+        ]
+      }
+    ]
+  },
+  "audyt-wcag-strony-jak-zaczac": {
+    "sourceHash": "ae643e01d60af5f3dd3c4c11bf6b12f201297f5b4bf8879aa91b809dfda42adb",
+    "status": "reviewed",
+    "title": "How to start a website accessibility audit",
+    "description": "Test keyboard navigation, focus, form errors and zoom. See what automated tools can tell you and when you need an expert WCAG audit.",
+    "intro": "Automated checks catch some accessibility issues. You also need to navigate with a keyboard and see whether people can understand and complete the forms.",
+    "serviceLabel": "Website accessibility",
+    "sections": [
+      {
+        "title": "Leave the mouse aside",
+        "paragraphs": [
+          "Tab through the menu, links, forms and dialogs. Watch where focus moves and whether you can always see the active control.",
+          "Make sure a keyboard user can submit the form and close the dialog without getting trapped."
+        ]
+      },
+      {
+        "title": "Check structure, contrast and zoom",
+        "paragraphs": [
+          "Review the heading hierarchy, link names, image descriptions and contrast against the background. Zoom in and look for content that disappears off screen.",
+          "A button labelled “Accessibility” tells you little about whether a page meets the Web Content Accessibility Guidelines."
+        ]
+      },
+      {
+        "title": "Test forms and feedback",
+        "paragraphs": [
+          "Give each field a clear label. Explain how to fix each error. After submission, verify that assistive technology announces the result.",
+          "Choose spam protection that people can complete without having to decipher an unreadable challenge."
+        ]
+      },
+      {
+        "title": "When a full audit is appropriate",
+        "paragraphs": [
+          "A large site or a legal obligation may call for a specialist audit against an agreed version of WCAG and advice about which rules apply.",
+          "An automated check of a handful of pages cannot establish that the entire site conforms."
+        ]
+      }
+    ]
+  },
+  "ile-kosztuje-chatbot-ai-dla-firm": {
+    "sourceHash": "3b7aac3271428f089a0b2214996fc527e080a99a2b6e8d0895223176f6f8d93a",
+    "status": "reviewed",
+    "title": "How much does a business chatbot cost?",
+    "description": "Compare the cost of writing answers, connecting a CRM and keeping information up to date. Decide when a form will do the job.",
+    "intro": "Even a simple chatbot needs reliable product information, answer testing and a way to hand over to a person. The model accounts for only part of the cost.",
+    "serviceLabel": "Chatbots and customer support",
+    "sections": [
+      {
+        "title": "What goes into the quote?",
+        "paragraphs": [
+          "Allow for knowledge preparation, languages, interface design, forms, CRM connections, permitted actions and testing for inaccurate replies. Price hosting, model usage and ongoing content updates separately.",
+          "A chatbot that answers common questions has fewer responsibilities than an assistant allowed to book appointments or update CRM records."
+        ]
+      },
+      {
+        "title": "Write down the scope",
+        "paragraphs": [
+          "List frequent customer questions, the source of each answer, when staff should intervene and what information they need to receive.",
+          "Decide how to handle gaps in the material. The assistant should acknowledge uncertainty about a price or deadline."
+        ]
+      },
+      {
+        "title": "Control access and measure results",
+        "paragraphs": [
+          "Limit what the assistant can see, enforce permissions and test that it protects confidential information. Only retain conversation data necessary for a defined purpose and follow applicable privacy rules.",
+          "Measure successful handovers, answer quality, cost per conversation and the number of cases that require staff."
+        ]
+      },
+      {
+        "title": "When a custom chatbot can wait",
+        "paragraphs": [
+          "If you get just a few simple questions each day and the offer is out of date, consider updating the site and adding a clear form first. Estimate how much work a chatbot would actually save."
+        ]
+      }
+    ]
+  },
+  "ile-kosztuje-crm-na-zamowienie": {
+    "sourceHash": "fcf084d1a56837d7447c277a5be619e49b446db40dbca25d438b6c455248983d",
+    "status": "reviewed",
+    "title": "What affects the cost of a custom CRM?",
+    "description": "Compare migration, access rules, integrations and support. Write a brief for a custom CRM and compare it with a subscription.",
+    "intro": "Counting screens tells you little about a custom CRM budget. User roles, data migration, automation and connections to existing systems often take up much of the work.",
+    "serviceLabel": "CRM implementation",
+    "sections": [
+      {
+        "title": "What affects the cost?",
+        "paragraphs": [
+          "Describe the people and roles, how you assign enquiries and which changes you need to track. Include reports, calendars, files, notifications and connections to forms and email.",
+          "Include access tests, security, backups and ongoing support in your budget."
+        ]
+      },
+      {
+        "title": "When a subscription makes sense",
+        "paragraphs": [
+          "If an existing CRM can support your sales process with a few configuration changes, a subscription may cost less than building your own system.",
+          "Look at custom software when the limits of an existing product already cost you money or block specific plans for growth."
+        ]
+      },
+      {
+        "title": "What belongs in the brief?",
+        "paragraphs": [
+          "List what people must do, from adding and assigning a lead to updating its status, leaving a note, setting a reminder, running a report and managing access. Supply a sample record and its sources.",
+          "Identify what you need for the first release and what you can add later."
+        ]
+      },
+      {
+        "title": "Compare the full quotes",
+        "paragraphs": [
+          "Look at setup, hosting, licences, maintenance, data import, documentation, response times and further development. A low initial price can leave expensive work outside the quote."
+        ]
+      }
+    ]
+  },
+  "ile-kosztuje-opieka-techniczna-nad-strona": {
+    "sourceHash": "d5aa9e0b991665bb379a5b00de59f79fa593dbd08a43d34fda9ca3a71936193f",
+    "status": "reviewed",
+    "title": "Website maintenance costs and what support should cover",
+    "description": "Agree who handles outages, broken forms and backup recovery. Compare monthly support with the cost of individual repairs.",
+    "intro": "Maintenance costs depend on the technology, frequency of changes, downtime risk and the response time you expect. A monthly fee is easier to assess once the scope is clear.",
+    "serviceLabel": "Website maintenance",
+    "sections": [
+      {
+        "title": "Agree who does what",
+        "paragraphs": [
+          "Assign responsibility for hosting, domain renewal, certificates, backups, updates, forms and incident response. Define how you will handle new features and major design changes.",
+          "An itemised scope lets you compare a monthly fee with paying for individual tasks."
+        ]
+      },
+      {
+        "title": "Check access and form delivery",
+        "paragraphs": [
+          "Review component versions, admin access and permissions. Test whether you can restore a backup and whether form submissions reach their destination.",
+          "Track availability separately from whether a visitor can complete a critical task."
+        ]
+      },
+      {
+        "title": "Match the service to the risk",
+        "paragraphs": [
+          "A simple company information site may need limited support. A sales application that processes orders around the clock may need continuous coverage.",
+          "Specify the number of included changes, response times and what extra work costs."
+        ]
+      },
+      {
+        "title": "When to consider a rebuild",
+        "paragraphs": [
+          "Obsolete technology, broken forms and expensive customisations can make a planned upgrade more economical than repeated repairs.",
+          "Compare costs over 12 to 24 months and the risk of downtime. The appearance of the admin panel tells you little about reliability."
+        ]
+      }
+    ]
+  },
+  "jak-zrobic-automatyczne-przypomnienia-w-crm": {
+    "sourceHash": "51e063ee57517fe04b8e73df1b601baff01f4c15d55ae665e18f5c66c3cb911e",
+    "status": "reviewed",
+    "title": "How to set up sales follow-up reminders in a CRM",
+    "description": "Find quotes with no owner or follow-up date. Set reminders for the right person and agree what happens when a deadline passes.",
+    "intro": "A useful reminder tells a specific person what to do next and when.",
+    "serviceLabel": "Sales CRM",
+    "sections": [
+      {
+        "title": "Start with open quotes",
+        "paragraphs": [
+          "Look at current stages and follow-up dates. Find leads that have no owner or no next action scheduled."
+        ]
+      },
+      {
+        "title": "Choose when to send a reminder",
+        "paragraphs": [
+          "Set rules for new and open opportunities, allow sales staff to adjust the timing and agree who handles overdue tasks."
+        ]
+      },
+      {
+        "title": "Measure missed follow-ups",
+        "paragraphs": [
+          "Track the percentage of opportunities with no active task and the number of overdue calls or messages."
+        ]
+      },
+      {
+        "title": "Keep the queue useful",
+        "paragraphs": [
+          "If every notification looks equally urgent, people learn to ignore the whole queue."
+        ]
+      }
+    ]
+  },
+  "jak-polaczyc-formularz-strony-z-crm": {
+    "sourceHash": "d21498522f612446870e9b78ab74dc8d277d7bec854ea6b632b940f8a3eecc10",
+    "status": "reviewed",
+    "title": "How to connect a website enquiry form to a CRM",
+    "description": "Check whether a web form creates the right CRM record. Test lost responses, retries and duplicate submissions before launch.",
+    "intro": "A connected form saves the team from retyping details and makes it easier to assign new enquiries quickly.",
+    "serviceLabel": "Form and CRM integrations",
+    "sections": [
+      {
+        "title": "Before connecting the form",
+        "paragraphs": [
+          "Check validation, the visitor’s consent, the available CRM interface and how the server authenticates. Find out when duplicate requests are likely."
+        ]
+      },
+      {
+        "title": "Record a request once",
+        "paragraphs": [
+          "Send the data from your server or through a protected webhook. Keep the submission ID, handle errors and retries, and test several paths through the form."
+        ]
+      },
+      {
+        "title": "Reconcile the records",
+        "paragraphs": [
+          "Compare the number of valid submissions with the number of new CRM records. Account for submissions that update an existing enquiry."
+        ]
+      },
+      {
+        "title": "Verify the result",
+        "paragraphs": [
+          "Keep API credentials out of browser code. Check that the CRM actually saved the record after the request."
+        ]
+      }
+    ]
+  },
+  "jak-przyspieszyc-przygotowanie-ofert": {
+    "sourceHash": "d44a0277b1948cd352da9ab002f9ec2a9cd75afa2c7c06c5a8b887c09f48ce07",
+    "status": "reviewed",
+    "title": "How to prepare sales quotes faster",
+    "description": "Connect approved prices and proposal templates to a CRM. Identify exceptions and measure the time it takes to send an accurate quote.",
+    "intro": "Copying customer details into a document by hand slows down replies and makes it easy to include the wrong scope of work.",
+    "serviceLabel": "Sales CRM",
+    "sections": [
+      {
+        "title": "Find the repeated work",
+        "paragraphs": [
+          "Identify which details appear in every quote, which change each time and how long it takes to correct a quote after sending it."
+        ]
+      },
+      {
+        "title": "Prepare the building blocks",
+        "paragraphs": [
+          "Create approved templates and a price list for each option. Pull customer details from the CRM and flag any terms that require separate approval."
+        ]
+      },
+      {
+        "title": "Measure time to an accurate quote",
+        "paragraphs": [
+          "Track time from qualifying the enquiry to sending a correct quote. Count the revisions as well."
+        ]
+      },
+      {
+        "title": "Keep contract terms under review",
+        "paragraphs": [
+          "Validate prices and scope before turning a draft into a binding offer."
+        ]
+      }
+    ]
+  },
+  "jak-wybrac-agencje-marketingowa": {
+    "sourceHash": "d707e833914d400c5a4c4178ee0edda87440d8c2038a1addd1ab52161b6297ac",
+    "status": "reviewed",
+    "title": "How to choose a marketing agency for your business",
+    "description": "Before signing a contract, check who controls the ad accounts, how results are counted and what happens to assets when the contract ends.",
+    "intro": "Before comparing fees, make sure the agency understands your sales process and will give you access to your data.",
+    "serviceLabel": "Marketing services",
+    "sections": [
+      {
+        "title": "Questions for the first meeting",
+        "paragraphs": [
+          "Ask to see work samples and reports. Agree on the contract scope, who owns each account, what counts as a result and what happens when the contract ends."
+        ]
+      },
+      {
+        "title": "Compare how agencies work",
+        "paragraphs": [
+          "Compare project plans, timing, communication and performance measures. Put the handover of accounts and creative files in writing."
+        ]
+      },
+      {
+        "title": "Look at the quality of enquiries",
+        "paragraphs": [
+          "Judge the work that went live and the customer conversations it produced. A polished presentation alone cannot tell you that."
+        ]
+      },
+      {
+        "title": "Watch for warning signs",
+        "paragraphs": [
+          "Be wary of an agency that withholds access to your own ad accounts or guarantees a specific Google ranking."
+        ]
+      }
+    ]
+  },
+  "jak-zrobic-dashboard-sprzedazy": {
+    "sourceHash": "5993ed5349e91a0d1a19e416c0cdc2b8f6d420653bab3531306ff1d16782b322",
+    "status": "reviewed",
+    "title": "How to design a sales dashboard for everyday decisions",
+    "description": "Choose sales metrics, show overdue work and let the team move from a figure on a chart to a specific customer enquiry.",
+    "intro": "A useful dashboard helps someone decide what to do next. Start by naming the decision that each chart will support.",
+    "serviceLabel": "Sales dashboards and CRM",
+    "sections": [
+      {
+        "title": "Choose the right numbers",
+        "paragraphs": [
+          "Check which figures people use, including new enquiries, conversations, quotes, contracts, conversion rates and revenue. Verify the source data behind them."
+        ]
+      },
+      {
+        "title": "Show the work behind the totals",
+        "paragraphs": [
+          "Include a simple trend, overdue actions and results by source and owner. Give the team a way to open the cases behind each figure."
+        ]
+      },
+      {
+        "title": "Check whether the report helps",
+        "paragraphs": [
+          "Make sure the figures stay up to date. Ask which decisions the team has made using the report."
+        ]
+      },
+      {
+        "title": "Make comparisons fair",
+        "paragraphs": [
+          "Account for differences in lead quality before comparing individual sales results."
+        ]
+      }
+    ]
+  },
+  "jak-zwiekszyc-zasieg-postow-firmowych": {
+    "sourceHash": "21dfd5663e1264d60526b7c00563dbf07df4b92888b25edd7ddbb0a29a6b1a62",
+    "status": "reviewed",
+    "title": "How to grow the reach of your business posts",
+    "description": "Compare saves, visits to the offer and customer enquiries. Identify which topics help prospective customers decide to get in touch.",
+    "intro": "More reach does not always mean more customers. Posts that address a real question or concern give people a reason to take the next step.",
+    "serviceLabel": "Social media and marketing",
+    "sections": [
+      {
+        "title": "Review previous posts",
+        "paragraphs": [
+          "Look at saves, reactions, comments and profile visits. Identify the posts about problems that customers actually bring to you."
+        ]
+      },
+      {
+        "title": "Show how something works",
+        "paragraphs": [
+          "Share completed projects, answers to common questions and short demonstrations. Try different formats while keeping the topic consistent and the contact option easy to find."
+        ]
+      },
+      {
+        "title": "Follow the enquiries",
+        "paragraphs": [
+          "Review the quality of messages, visits to the offer and enquiries that you can trace to a particular post."
+        ]
+      },
+      {
+        "title": "Avoid buying an audience",
+        "paragraphs": [
+          "Purchased followers tell you little about real demand and seldom bring in new customers."
+        ]
+      }
+    ]
+  },
+  "pozycjonowanie-w-ai-jak-zaczac": {
+    "sourceHash": "ea6bf20a04cc429b146619ca503454602d78dd91735301bf2616580ac11972fd",
+    "status": "reviewed",
+    "title": "How to track business visibility in ChatGPT and Gemini",
+    "description": "Test real buyer questions, check the sources and improve the information on your site. Track citations, visits and enquiries separately.",
+    "intro": "Nobody can guarantee that ChatGPT, Gemini or Perplexity will recommend a specific business. You can make your public information clearer, provide verifiable sources and track which answers cite your work.",
+    "serviceLabel": "Website visibility",
+    "sections": [
+      {
+        "title": "Start with customer questions",
+        "paragraphs": [
+          "Collect recurring questions about scope, price, process, delivery regions and differences between services. Answer them directly on the relevant page.",
+          "Show documented projects and first-hand experience. Keep fabricated reviews and unsupported figures out of the evidence."
+        ]
+      },
+      {
+        "title": "Check that the information is accessible",
+        "paragraphs": [
+          "Use public, indexable pages with descriptive titles, correct canonical URLs and internal links. Keep service and business details consistent across official profiles.",
+          "Schema.org markup can clarify what the page describes. It cannot guarantee inclusion in generated answers."
+        ]
+      },
+      {
+        "title": "Measure actual citations",
+        "paragraphs": [
+          "Repeat a defined list of industry questions and record which URLs the answer cites. Results can vary with the user, time and model settings.",
+          "Before attributing a rise in enquiries to answer engine optimisation, check for comparable periods and reliable referral data."
+        ]
+      },
+      {
+        "title": "Avoid shortcuts that weaken the site",
+        "paragraphs": [
+          "Google warns against doorway abuse and scaled content abuse. Give each location page a specific purpose and useful evidence. Keep the material up to date.",
+          "Avoid buying false reviews, fabricated citations or links on sites created solely to manipulate visibility."
+        ]
+      }
+    ]
+  },
+  "sklep-internetowy-od-czego-zaczac": {
+    "sourceHash": "c412175dbd0e5fd1493ec6e95b72790afd6322ca4e6b22cb8597b0d101c58a54",
+    "status": "reviewed",
+    "title": "Planning an online store from catalogue to checkout",
+    "description": "Plan variants, payments, shipping and returns. Test the purchase journey on a phone before committing to an ecommerce platform.",
+    "intro": "Before buying a store template, map the work your company needs to handle. Consider stock, orders, payments and support alongside the storefront.",
+    "serviceLabel": "Online store development",
+    "sections": [
+      {
+        "title": "Plan the catalogue and checkout",
+        "paragraphs": [
+          "Count the products, variants and categories, then decide which filters people need. Walk through finding an item, comparing options, using the basket and receiving an order confirmation.",
+          "A standard platform can be enough for a small catalogue. Check the fit before commissioning a custom build."
+        ]
+      },
+      {
+        "title": "Check payments and fulfilment",
+        "paragraphs": [
+          "List payment methods, carriers, warehouse connections, invoicing and returns. Price the integrations and identify their limits before choosing a platform.",
+          "Only promise delivery dates when you can verify availability."
+        ]
+      },
+      {
+        "title": "Test usability and security",
+        "paragraphs": [
+          "Place test orders on a phone and a computer. Include a declined payment, an unavailable item and incorrect details. Plan updates, backups and access controls.",
+          "Ask the person responsible for legal compliance to review customer information and terms."
+        ]
+      },
+      {
+        "title": "Make products easy to find",
+        "paragraphs": [
+          "Give products distinct descriptions and clear URLs, titles and page summaries. Link categories logically, maintain a sitemap and track organic performance in Search Console.",
+          "Limit indexing of filter combinations that offer no additional value to customers."
+        ]
+      }
+    ]
+  },
+  "wirtualna-recepcjonistka-ai-czy-warto": {
+    "sourceHash": "0ffc09bff08465ee25ae339978eba02584a445dfb695be48c3d341233dad48c9",
+    "status": "reviewed",
+    "title": "When does a virtual receptionist make sense?",
+    "description": "Count enquiries outside opening hours, check the booking calendar and define when staff should step in. Compare running costs with time saved.",
+    "intro": "A virtual receptionist can answer routine questions and help people book appointments. The team still needs to handle situations that require professional judgement.",
+    "serviceLabel": "Booking automation",
+    "sections": [
+      {
+        "title": "Where could it save time?",
+        "paragraphs": [
+          "Look for repeated enquiries that go unanswered outside opening hours. You need clear booking rules and one reliable source of availability.",
+          "A website chat can be a useful starting point. Voice calls usually require a telephony integration and separate call quality testing."
+        ]
+      },
+      {
+        "title": "Set clear limits",
+        "paragraphs": [
+          "Use approved prices, terms and calendar data. Keep decisions that require professional qualifications with a person and make handover easy.",
+          "Tell customers when an automated system is responding."
+        ]
+      },
+      {
+        "title": "Design a safe first release",
+        "paragraphs": [
+          "Start with the 20 to 30 most common questions, booking rules and a handover route. Collect only necessary contact details. Review permissions, consent, data retention, CRM access and error logging.",
+          "Test mistakes, cancellations, ambiguous requests and a fully booked calendar alongside simple bookings."
+        ]
+      },
+      {
+        "title": "Measure the result",
+        "paragraphs": [
+          "Compare successful conversations, staff time saved and handovers with the cost of the tools, maintenance and quality reviews."
+        ]
+      }
+    ]
+  }
+}

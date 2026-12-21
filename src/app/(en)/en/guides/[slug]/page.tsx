@@ -1,4 +1,5 @@
-import { GuideDecision, GuideContactLink } from "@/components/BuyerGuideLinks";
+import { adjacentTopics, guideSearchCopy } from "@/content/guide-discovery";
+import { GuideDecision, GuideActions } from "@/components/BuyerGuideLinks";
 import { buyerGuide } from "@/content/buyer-guides";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -22,11 +23,12 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
  const sourceGuide=getGuide(slug);
  if(!sourceGuide)notFound();
  const focus = buyerGuide(slug);
+ const copy = guideSearchCopy(slug, true);
  const url=`https://bernecki.dev/en/guides/${slug}`;
  return {
-  title:{absolute:seoTitle(focus?.title[1] ?? guide.title)},description:focus?.summary[1] ?? seoDescription(guide.description,[guide.intro,guide.sections[0]?.paragraphs?.[0]].filter(Boolean).join(" ")),
+  title:{absolute:seoTitle(focus?.title[1] ?? copy?.title ?? guide.title)},description:focus?.summary[1] ?? copy?.description ?? seoDescription(guide.description,[guide.intro,guide.sections[0]?.paragraphs?.[0]].filter(Boolean).join(" ")),
   alternates:{canonical:url,languages:{"pl-PL":`https://bernecki.dev/poradniki/${slug}`,"en":url}},
-  openGraph:{title:focus?.title[1] ?? guide.title,description:focus?.summary[1] ?? guide.description,url,type:"article",locale:"en_US",alternateLocale:["pl_PL"],siteName:"Kacper Bernecki",images:[{url:"/opengraph-image",width:1200,height:630}]},
+  openGraph:{title:focus?.title[1] ?? copy?.title ?? guide.title,description:focus?.summary[1] ?? copy?.description ?? guide.description,url,type:"article",locale:"en_US",alternateLocale:["pl_PL"],siteName:"Kacper Bernecki",images:[{url:"/opengraph-image",width:1200,height:630}]},
   robots:{index:!isLowValueTechnicalGuide(sourceGuide),follow:true}
  };
 }
@@ -36,20 +38,23 @@ export default async function EnglishGuidePage({params}:Props){
  if(!guide)notFound();
  const categorySlug=englishGuideCategory(guide);
  const category=englishCategory(categorySlug);
+ const source = getGuide(slug);
+ const isCommercial = source && !isLowValueTechnicalGuide(source);
  const screenshot=guideScreenshots[slug]??[];
- const related=getRelatedGuides(slug,10).map(g=>getEnglishGuide(g.slug)).filter((g):g is NonNullable<typeof g>=>Boolean(g));
- const others=englishCategoryCounts().filter(c=>c.slug!==categorySlug&&c.count>0).sort((a,b)=>b.count-a.count).slice(0,5);
+ const related=getRelatedGuides(slug, 10, key => !!getEnglishGuide(key)).map(g=>getEnglishGuide(g.slug)).filter((g):g is NonNullable<typeof g>=>Boolean(g));
+ const others=adjacentTopics(categorySlug, englishCategoryCounts());
  const connectedBlogPosts=blogPostsForGuideCategory(categorySlug,1);
  const focus = buyerGuide(slug);
+ const copy = guideSearchCopy(slug, true);
  const url=`https://bernecki.dev/en/guides/${slug}`;
  const jsonLd={"@context":"https://schema.org","@graph":[
-  {"@type":"Article","@id":url+"#article",headline:guide.title,description:focus?.summary[1] ?? guide.description,inLanguage:"en",mainEntityOfPage:url,isAccessibleForFree:true,author:focus ? {"@type":"Person","@id":"https://bernecki.dev/#person",name:"Kacper Bernecki",url:"https://bernecki.dev/en/"} : {"@type":"Organization",name:"bernecki.dev",url:"https://bernecki.dev/"},image:screenshot.length?`https://bernecki.dev${screenshot[0].src}`:"https://bernecki.dev/opengraph-image"},
-  {"@type":"BreadcrumbList",itemListElement:[{"@type":"ListItem",position:1,name:"Home",item:"https://bernecki.dev"},{"@type":"ListItem",position:2,name:"Guides",item:"https://bernecki.dev/en/guides"},{"@type":"ListItem",position:3,name:guide.title,item:url}]}
+  {"@type":"Article","@id":url+"#article",headline:guide.title,description:focus?.summary[1] ?? copy?.description ?? guide.description,inLanguage:"en",mainEntityOfPage:url,isAccessibleForFree:true,author:focus ? {"@type":"Person","@id":"https://bernecki.dev/#person",name:"Kacper Bernecki",url:"https://bernecki.dev/en/"} : {"@type":"Organization",name:"bernecki.dev",url:"https://bernecki.dev/"},image:screenshot.length?`https://bernecki.dev${screenshot[0].src}`:"https://bernecki.dev/opengraph-image"},
+  {"@type":"BreadcrumbList",itemListElement:[{"@type":"ListItem",position:1,name:"Home",item:"https://bernecki.dev/en"},{"@type":"ListItem",position:2,name:"Guides",item:"https://bernecki.dev/en/guides"},{"@type":"ListItem",position:3,name:guide.title,item:url}]}
  ]};
  return <main lang="en" className="site-page editorial-page mx-auto max-w-4xl px-5 pb-24 pt-36 md:px-8">
   <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(jsonLd).replace(/</g,"\\u003c")}}/>
   <nav aria-label="Breadcrumb" className="page-breadcrumb flex flex-wrap gap-2 text-sm">
-   <Link href="/">Kacper Bernecki</Link><span>/</span><Link href="/en/guides">Guides</Link><span>/</span>
+   <Link href="/en">Kacper Bernecki</Link><span>/</span><Link href="/en/guides">Guides</Link><span>/</span>
    <Link href={`/en/guides/topics/${categorySlug}`}>{category?.label}</Link>
   </nav>
   <p className="mt-5 text-sm text-white/65">Category: <Link className="underline underline-offset-4" href={`/en/guides/topics/${categorySlug}`}>{category?.label}</Link></p>
@@ -76,14 +81,19 @@ export default async function EnglishGuidePage({params}:Props){
    </section>)}
    {guide.sources&&guide.sources.length>0&&<aside className="surface-card mt-12 rounded-xl border border-white/15 p-5">
     <h2 className="text-lg">Documentation and sources</h2>
-    <ul className="mt-3 space-y-2">{guide.sources.map((source,i)=><li key={i}><a className="text-sm text-[var(--brand-accent)] underline underline-offset-4" href={source.url} target="_blank" rel="noopener noreferrer">{source.label==="Dokumentacja producenta lub oficjalny standard"?"Official vendor documentation or technical standard":source.label}</a></li>)}</ul>
+    <ul className="mt-3 space-y-2">{guide.sources.map((source,i)=><li key={i}><a className="text-sm text-[var(--brand-accent)] underline underline-offset-4" href={source.url} target="_blank" rel="noopener noreferrer">{source.label}</a></li>)}</ul>
    </aside>}
   </article>
   <aside className="surface-card mt-14 rounded-2xl border border-white/30 p-7">
    <h2 className="text-2xl">Need help with a similar project?</h2>
    <p className="mt-4 leading-7 text-white/70">Describe the problem, your current setup and the expected outcome. We can discuss a practical implementation.</p>
-   <div className="mt-6 flex flex-wrap gap-5">{focus ? <GuideContactLink en={true} service={guide.service} /> : <a href={`mailto:kacper@bernecki.dev?subject=${encodeURIComponent(guide.title)}`} className="rounded-lg brand-action px-5 py-3 text-black">Contact me</a>}<Link href={guide.service} className="py-3 text-white">{guide.serviceLabel}</Link></div>
+   {isCommercial ? (
+     <GuideActions en={true} slug={slug} service={guide.service} serviceLabel={guide.serviceLabel} />
+    ) : (
+     <div className="mt-6 flex flex-wrap gap-5"><a href={`mailto:kacper@bernecki.dev?subject=${encodeURIComponent(guide.title)}`} className="rounded-lg brand-action px-5 py-3 text-black">Contact me</a><Link href={guide.service} className="py-3 text-white">{guide.serviceLabel}</Link></div>
+    )}
   </aside>
+  {!focus && categorySlug === "meta-ads" && <p className="mt-5 text-sm leading-7 text-white/70">See how <Link href="/en/case-studies/re-energy-meta-ads" className="underline underline-offset-4">Re-Energy System measured the cost of enquiries</Link> across its lead generation campaigns.</p>}
   {connectedBlogPosts.length>0&&<nav aria-label="Related blog article" className="mt-12 border-t border-white/20 pt-9">
    <h2 className="text-2xl">Explore the broader topic</h2>
    {connectedBlogPosts.map(post=><Link key={post.slug} href={`/en/blog/${post.slug}`} className="surface-card mt-5 block rounded-xl border border-white/15 p-5 transition-colors hover:border-white/50">

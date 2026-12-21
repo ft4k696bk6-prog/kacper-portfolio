@@ -1,39 +1,39 @@
 [
   {
     "slug": "pixel-dwukrotne-zliczanie-potwierdzenie",
-    "title": "Pixel i Conversions API zliczają tę samą transakcję dwukrotnie na stronie potwierdzenia",
-    "description": "Opis diagnozy, różnicowania przyczyn i bezpiecznych kroków naprawczych gdy pixel i Conversions API rejestrują tę samą sprzedaż dwukrotnie na stronie potwierdzenia. Zawiera testy weryfikacyjne i typowe pomyłki do uniknięcia.",
-    "intro": "Problem: na stronie potwierdzenia zamówienia (order confirmation / thank-you) obserwujesz, że konwersja jest raportowana dwa razy w narzędziach Meta (Facebook/Meta Ads). Najczęściej przyczyną nie jest „bug” samego pixela ani API, lecz nakładające się źródła zdarzeń: front-endowy Meta Pixel wysyła event purchase oraz backendowy Conversions API przesyła ten sam event bez korelacji. Celem tej instrukcji jest przedstawienie metodycznej diagnostyki różnicowej, lista konkretnych kroków naprawczych, oraz testy, które potwierdzą usunięcie podwójnego zliczania. Nie zakładamy jedynej przyczyny — przeanalizujemy co zwykle występuje w konfiguracjach SPA, serwerów pośredniczących i integracji e-commerce.",
+    "title": "Meta Pixel i Conversions API liczą jedno zamówienie dwa razy",
+    "description": "Sprawdź, skąd bierze się drugi zakup w raporcie Meta. Porównaj zdarzenia w przeglądarce i na serwerze oraz odśwież stronę potwierdzenia.",
+    "intro": "W sklepie widzisz jedną opłaconą transakcję, a w raporcie dwie. Najpierw sprawdź, ile razy sklep zarejestrował zamówienie. Następnie ustal, czy dodatkowy sygnał pojawia się po odświeżeniu potwierdzenia, po ponowieniu przez serwer, czy przy połączeniu Meta Pixel z Conversions API.",
     "diagnostics": [
-      "Najczęstszy scenariusz: na stronie potwierdzenia zarówno klient (przeglądarka) wywołuje Meta Pixel (fbq('track','Purchase',...)), jak i serwer wysyła Conversions API z tym samym identyfikatorem transakcji. Brak deduplikacji po stronie Meta (event_id lub deduplication parameters) powoduje powielenie. Sprawdź, czy event_id jest generowany i przekazywany identycznie z front-endu i backendu.",
-      "Inne możliwe przyczyny: wielokrotne ładowanie skryptu pixela (np. SPA bez kontroli routingu), retry logiki na serwerze wysyłającej ponownie CAPI przy błędach, lub integracje pośrednie (np. tag manager lub wtyczka sklepu) które wysyłają dodatkowe zdarzenia Purchase. Zidentyfikuj źródło każdego zdarzenia w Event Managerze według 'Event source' i 'Event source detail'."
+      "Zdarzenie uruchamiane po wejściu na stronę podziękowania może wrócić po odświeżeniu lub ponownym otwarciu linku.",
+      "Przy wysyłce z dwóch źródeł sprawdź nazwę i identyfikator. Dwa różne identyfikatory mogą wyglądać jak dwa odrębne zakupy."
     ],
     "steps": [
-      "Krok 1 — Zidentyfikuj czas i identyfikator zdarzeń: w Meta Events Manager wybierz przykładowe zduplikowane zdarzenie i zanotuj timestamp, event_name, oraz event_id (jeśli dostępny). Ustal, czy oba wpisy mają ten sam event_id.",
-      "Krok 2 — Przejrzyj frontend: otwórz stronę potwierdzenia w trybie deweloperskim, monitoruj konsolę i Network. Sprawdź czy fbq('track','Purchase') jest wywoływane więcej niż raz oraz czy event_id jest dołączone jako parametr custom_data.event_id lub event_id w request payload.",
-      "Krok 3 — Przejrzyj backend/serwer: sprawdź logi serwera lub mechanizm wysyłki Conversions API. Znajdź payload wysyłany do /events z pola event_name=Purchase i sprawdź, czy przesyłany jest ten sam event_id lub identyfikator transakcji order_id. Jeśli brak event_id, wprowadź generowanie spójnego event_id.",
-      "Krok 4 — Wdrożenie deduplikacji: jeśli chcesz stosować oba źródła, upewnij się, że front-end generuje unikalny event_id (UUID v4) i przekazuje go do backendu razem z zamówieniem, a backend wysyła ten sam event_id w polu 'event_id' w Conversions API.",
-      "Krok 5 — Blokowanie duplikatów po stronie klienta: jeśli nie używasz CAPI lub wolisz wyłączyć pixel, dodaj warunek na stronie potwierdzenia, który wysyła pixel tylko jeśli zamówienie nie było wcześniej zarejestrowane w sesji (np. flaga sessionStorage 'purchase_sent').",
-      "Krok 6 — Sprawdzenie integracji pośrednich: przejrzyj konfiguracje Tag Managera, wtyczek sklepowych (Shopify/ WooCommerce), i middleware CDN, by upewnić się, że żadne narzędzie nie wysyła dodatkowego Purchase. Wyłącz pojedynczo podejrzane reguły i obserwuj zdarzenia.",
-      "Krok 7 — Testuj retry i idempotencję: jeśli backend retryuje wysyłkę przy błędach, upewnij się że retry używa tego samego event_id, a nie generuje nowego. W przeciwnym wypadku Meta potraktuje retry jako nową konwersję."
+      "Wykonaj jedno zamówienie testowe w bezpiecznym środowisku i zaznacz, kiedy rzeczywiście uzyskało status opłaconego.",
+      "Ustal, które elementy wysyłają zdarzenie zakupu. Sprawdź równocześnie kod sklepu, wtyczki oraz kontener tagów.",
+      "Przypisz do zdarzenia zakupu stabilny identyfikator pozbawiony danych osobowych. Użyj go przy ponowieniu tej samej operacji.",
+      "Przy wysyłce dwiema drogami porównaj nazwę zdarzenia oraz eventID po stronie przeglądarki z event_id po stronie serwera.",
+      "Przy ponownym wejściu na stronę potwierdzenia sprawdź zapisany stan płatności. Samo otwarcie widoku nie jest nowym zakupem.",
+      "Porównaj przebieg z wynikiem dla drugiego, niezależnego zamówienia. Dwa zakupy tej samej osoby muszą pozostać odrębnymi zdarzeniami.",
+      "Sprawdź też odrzuconą płatność oraz rezygnację z koszyka. Żadne z tych działań nie powinno być liczone jako opłacone zamówienie."
     ],
     "verification": [
-      "Test 1 — Odwzorowanie: wykonaj testowe zamówienie z unikalnym event_id, następnie w Events Manager sprawdź, że tylko jedno zdarzenie Purchase pojawia się z tym event_id. Upewnij się, że czas stempla front i backend pasuje do ruchu.",
-      "Test 2 — A/B: tymczasowo wyłącz wysyłkę backendu (CAPI) i zrób zamówienie: powinno pozostać pojedyncze zdarzenie z source 'Pixel'. Potem wyłącz pixel i włącz tylko CAPI — znów powinno być jedno zdarzenie. To potwierdzi które źródło generuje duplikat."
+      "W narzędziach testowych Meta sprawdź, czy oba źródła opisują ten sam zakup i czy platforma rozpoznaje powtórzenie.",
+      "Porównaj liczbę unikatowych zakupów w sklepie w tym samym czasie. Raport przypisania sprzedaży do reklam może mieć inny zakres."
     ],
     "mistakes": [
-      "Ostrzeżenie 1 — Nie polegaj wyłącznie na order_id z systemu sklepowego: Meta używa pola event_id do deduplikacji; order_id może być różny formatowo i nie gwarantuje deduplikacji, jeśli nie mapujesz go na event_id.",
-      "Ostrzeżenie 2 — Nie generuj nowych event_id przy retry: jeśli retry tworzy nowy event_id, Meta potraktuje to jako odrębną konwersję. Zaimplementuj przechowywanie event_id na poziomie zapisu zamówienia.",
-      "Ostrzeżenie 3 — Unikaj usuwania pixela bez planu: gruntowne wyłączenie pixela może przerwać inne zdarzenia marketingowe (ViewContent, AddToCart). Lepiej deduplikować niż arbitralnie wyłączać źródła."
+      "Nie łącz różnych zakupów po adresie e-mail. Jeden klient może złożyć więcej niż jedno prawidłowe zamówienie.",
+      "Nie wyłączaj w ciemno całego pomiaru po stronie serwera. Najpierw zlokalizuj przyczynę na danych testowych.",
+      "Nie umieszczaj informacji o kupującym w identyfikatorze zdarzenia i zachowaj obowiązujące zasady zgód."
     ],
     "sources": [
       {
-        "label": "Meta for Developers — Marketing API / Conversions API",
-        "url": "https://developers.facebook.com/docs/marketing-api/conversions-api/"
+        "label": "Meta · Server event parameters",
+        "url": "https://developers.facebook.com/documentation/ads-commerce/conversions-api/parameters/server-event"
       },
       {
-        "label": "Meta for Developers — Meta Pixel Overview",
-        "url": "https://developers.facebook.com/docs/meta-pixel"
+        "label": "Meta · Handling duplicate Pixel and server events",
+        "url": "https://developers.facebook.com/documentation/ads-commerce/conversions-api/deduplicate-pixel-and-server-events"
       }
     ],
     "status": "published",
@@ -180,32 +180,32 @@
   },
   {
     "slug": "crm-admin-role-possible-bypass-endpoint",
-    "title": "Potencjalne obejście roli administratora przez endpointy w CRM — diagnostyka i naprawa",
-    "description": "Analiza przypadków, w których endpointy lub funkcje API umożliwiają użytkownikom eskalację uprawnień do roli administratora w CRM. Zawiera różnicową diagnostykę, konkretne kroki naprawcze, testy weryfikacyjne i typowe błędy do uniknięcia.",
-    "intro": "Ten dokument opisuje możliwe ścieżki obejścia roli administratora w systemach CRM korzystających z Postgres + RLS (row-level security) i zewnętrznego mechanizmu uwierzytelniania (np. Supabase/Auth). Nie traktuj tytułu jako dowodu przyczyny — sprawa wymaga ścisłej weryfikacji. Skupiam się na technicznych mechanizmach: nieprawidłowe polityki RLS, niewłaściwie napisane funkcje SQL z SECURITY DEFINER, akceptacja roli z tokena JWT bez walidacji oraz nadmierne uprawnienia kluczy publicznych. Dokument przedstawia konkretną diagnostykę różnicową z podziałem na przyczyny, szczegółowe kroki naprawcze, testy do wykonania po poprawce oraz ostrzeżenia, jakie błędy popełniono najczęściej. Każdy krok opisany jest tak, aby dał konkretne polecenie do wykonania na serwerze lub w repozytorium polityk RLS i funkcji.",
+    "title": "Uprawnienia w CRM. Jak kontrolować dostęp administratora?",
+    "description": "Zdefiniuj role w CRM, sprawdź dostęp po stronie serwera i zweryfikuj, które działania wymagają uprawnień administratora.",
+    "intro": "W systemie sprzedaży opiekun może mieć dostęp do swoich spraw, kierownik do spraw zespołu, a administrator do zarządzania kontami. Uzgodnij te granice, zanim udostępnisz CRM. Każdą istotną operację sprawdź z perspektywy właściwej roli na danych testowych.",
     "diagnostics": [
-      "Polityki RLS istnieją, ale odwołują się do roli z pola jwt.claims.role bez dodatkowej walidacji lub używają tylko current_setting('jwt.claims.role', true) co pozwala na manipulację, jeśli JWT nie jest wiarygodnie podpisany albo proxy zamienia nagłówki. Sprawdź, czy policy używa auth.uid() (wiarygodna identyfikacja) lub sprawdza owner_id wiersza.",
-      "Funkcje SQL lub procedury wykonywane z uprawnieniami SECURITY DEFINER mogą wykonywać operacje jako użytkownik właściciel funkcji (często superuser lub admin). Jeśli endpoint wywołuje taką funkcję bez dodatkowych kontroli wejścia, może to umożliwić eskalację uprawnień. Przejrzyj definicje funkcji i uprawnienia EXECUTE.",
-      "Publiczne lub serwisowe klucze (anon/public) używane bez ograniczeń pozwalają klientowi wywołać endpointy, które omijają RLS przez wywołania po stronie serwera lub expose'owane RPC. Sprawdź, które klucze mają SELECT/INSERT/UPDATE/EXECUTE oraz czy są ograniczenia sieciowe i polityki row-level przechwytywania."
+      "Wypisz chronione czynności. Przykładowo, odczyt kontaktu, eksport listy klientów i nadanie roli administratora wymagają osobnych decyzji.",
+      "Sprawdź, gdzie aplikacja podejmuje decyzję o dostępie. Ukrycie przycisku w przeglądarce pomaga użytkownikowi, lecz decyzja powinna zapadać na serwerze.",
+      "Porównaj zakres dostępu użytkownika, zespołu i usług technicznych. Każda usługa powinna mieć tylko potrzebne jej uprawnienia."
     ],
     "steps": [
-      "Zbierz listę wszystkich polityk RLS na dotkniętych tabelach: SELECT policyname, permissive, roles, cmd, qual, with_check FROM pg_policies WHERE tablename = 'nazwa_tabeli'; porównaj pola qual i with_check z oczekiwanymi warunkami odwołującymi do auth.uid() lub owner_id.",
-      "Sprawdź JWT: zweryfikuj podpis tokenów używanych przez aplikację (alg, kid) i porównaj claims.role z faktycznym id użytkownika. Użyj narzędzia openssl lub jwt.io (lokalnie) do dekodowania i sprawdzenia sygnatury oraz expiration; odrzuć trusts na podstawie nagłówków proxy.",
-      "Przejrzyj wszystkie funkcje/procedury z SECURITY DEFINER: SELECT n.nspname, p.proname, p.provolatile, p.prosecdef FROM pg_proc p JOIN pg_namespace n ON p.pronamespace=n.oid WHERE p.prosecdef=true; Dla każdej funkcji ogranicz uprawnienia EXECUTE i dodaj walidację caller IS_ROLE('expected') lub dodatkowe kontrole wejścia.",
-      "Przywróć polityki RLS tam, gdzie zostały czasowo wyłączone, i zastąp warunki opartymi na auth.uid() oraz with_check sprawdzającym owner_id = auth.uid(). Usuń polityki, które zezwalają roli public/anon na write/execute bez warunków.",
-      "Zamknij dostęp kluczy publicznych: usuń niepotrzebne publiczne API-keys, ogranicz ich uprawnienia i wprowadź ograniczenia domen/client IP. Wygeneruj nowe klucze app/service po uściśleniu polityk i rotacji.",
-      "Dodaj logowanie audytowe: wprowadź trigger AFTER INSERT/UPDATE/DELETE, który zapisuje actor_id (auth.uid()), source (api/function) i przed/po wartości, aby móc odtworzyć eskalacje. Zapisy kieruj do oddzielnej, chronionej tabeli.",
-      "Przeprowadź code review endpointów serwerowych i klienta: upewnij się, że żaden endpoint nie ustawia roli w tokenie po stronie klienta i że backend waliduje role na podstawie sygnatury JWT oraz sprawdza uprawnienia przed wywołaniem funkcji SQL."
+      "Przygotuj tabelę ról i operacji. Dla każdej pary określ, czy operacja jest dozwolona oraz których rekordów dotyczy.",
+      "Ustal wiarygodne źródło tożsamości. Serwer powinien korzystać ze sprawdzonej sesji oraz aktualnych uprawnień.",
+      "Przy każdej zmianie danych sprawdzaj zarówno uprawnienia do operacji, jak i dostęp do rekordu, którego dotyczy żądanie.",
+      "Zadbaj o zasady dostępu w bazie. Jeśli korzystasz z ochrony na poziomie wierszy, uwzględnij także tworzenie i zmianę rekordów.",
+      "Rozdziel dostęp aplikacji klienckiej, usług technicznych i administratorów. Przechowuj poufne klucze wyłącznie w uprawnionych usługach.",
+      "Zapisuj identyfikator osoby, typ działania, czas i wynik decyzji. Ogranicz dostęp do dziennika oraz czas jego przechowywania.",
+      "Wyznacz odpowiedzialnych za akceptację nowych uprawnień i ich odebranie przy zmianie zespołu lub zakończeniu współpracy."
     ],
     "verification": [
-      "Próbuj wywołać podatny endpoint z tokenem, w którym zamienisz claim role na 'admin' lokalnie (ale bez poprawnej sygnatury) — żądanie musi być odrzucone przez weryfikację sygnatury JWT. Weryfikuj odpowiedź 401/403 zamiast 200.",
-      "Utwórz test integracyjny, który wykonuje operacje wymagające uprawnień admin przy użyciu konta o niższych uprawnieniach; operacja powinna zwracać błąd RLS/permission denied. Powtórz test po wyłączeniu public/anon kluczy i po rotacji kluczy.",
-      "Spróbuj wywołać funkcję SECURITY DEFINER z kontrolowanymi parametrami w testowym środowisku; upewnij się, że funkcja odrzuca żądania, gdy caller nie jest właścicielem/oczekiwaną usługą i że nie ujawnia danych admina."
+      "Na osobnych kontach testowych potwierdź, że konsultant widzi swoje zgłoszenia i że dane innych zespołów pozostają niedostępne.",
+      "Po zmianie roli sprawdź, od kiedy nowe ograniczenia obowiązują w aktywnej sesji. Zapisz oczekiwany czas ich wejścia w życie.",
+      "Zweryfikuj, czy uprawniony administrator może wykonać zaplanowaną operację i czy pozostawia ona właściwy ślad w dzienniku."
     ],
     "mistakes": [
-      "Nie wyłączaj Row-Level Security na produkcji jako „szybkiego” fixu. Wyłączenie RLS usuwa warstwę kontroli i ukrywa problem tylko tymczasowo; zamiast tego popraw polityki by wymuszały auth.uid() i with_check.",
-      "Nie ufaj roli przesyłanej z klienta bez sprawdzenia podpisu JWT i uprawnień klucza. Akceptowanie roli z nagłówka lub pola body pozwala na prostą eskalację uprawnień przez dowolnego klienta.",
-      "Nie pozostawiaj funkcji SQL z SECURITY DEFINER bez kontroli wejścia i ograniczeń EXECUTE: to typowy mechanizm eskalacji. Zamiast tego nadaj minimalne uprawnienia i waliduj caller_id oraz argumenty."
+      "Nie wyłączaj reguł dostępu w działającym systemie podczas diagnozy problemu z widocznością listy.",
+      "Nie zapisuj w dziennikach haseł, tokenów sesji ani pełnych treści kart klientów. Do prób wystarczy fikcyjny zestaw danych.",
+      "Nie korzystaj z jednego wspólnego konta administratora. Zmiany powinno dać się przypisać do osoby, która je zatwierdziła."
     ],
     "sources": [
       {
@@ -226,40 +226,40 @@
   },
   {
     "slug": "conversions-api-event-match-quality-spada",
-    "title": "Spadek Event Match Quality w Conversions API — diagnostyka i kroki naprawcze",
-    "description": "Przewodnik diagnostyczny dla sytuacji, gdy wskaźnik Event Match Quality (EMQ) spada po wdrożeniu Conversions API. Zawiera konkretne hipotezy, testy porównawcze, kroki naprawcze i walidację danych z Pixel i serwera.",
-    "intro": "Ten dokument opisuje konkretną ścieżkę diagnostyczną, gdy w Menedżerze zdarzeń Meta obserwujesz obniżenie Event Match Quality (EMQ) po przełączeniu części ruchu na Conversions API (CAPI) lub po zmianach w implementacji. EMQ zależy od jakości i kompletności danych identyfikujących użytkownika (np. email, phone, client_ip_address, fbp, fbc) oraz od sposobu hashowania i przesyłania tych pól. Spadek jakości zwykle wynika z jednej lub z kombinacji: brakującego/niezgodnego pola identyfikacyjnego, błędnego hashowania (PHP/JS vs SHA256 raw bytes), niezgodności time_stamp (różnice >24h), duplikacji zdarzeń bez prawidłowego deduplikowania (pixel + CAPI bez event_id) albo filtrów i reguł prywatności w panelu reklamowym, które obcinają lub mapują pola. Poniżej znajdziesz uporządkowaną diagnostykę różnicową z testami do wykonania krok po kroku, konkretne polecenia w logach i narzędziach Meta, oraz sposoby weryfikacji efektu po poprawkach. Nie zakładamy przyczyny — każdy punkt trzeba sprawdzić i wyeliminować sekwencyjnie.",
+    "title": "Dlaczego spada jakość dopasowania zdarzeń w Meta Ads?",
+    "description": "Sprawdź, co zmieniło się w Conversions API. Porównaj kompletność danych, poprawność zdarzeń oraz zasady dotyczące prywatności.",
+    "intro": "Po zmianie formularza lub integracji serwerowej wskaźnik Event Match Quality w Menedżerze zdarzeń może spaść. Zacznij od jednego zdarzenia i dwóch porównywalnych okresów. Ustal, czy zmienił się sposób pomiaru, czy po prostu zmieniła się grupa odwiedzających.",
     "diagnostics": [
-      "Porównaj payloady Pixel i CAPI: sprawdź, czy pola zgodne z wymaganiami EMQ są obecne w żądaniach serwerowych. Brakuje zwykle email_hash, phone_hash, client_ip_address lub user_agent. Jeśli pola są przesyłane z klienta przez serwer, odnotuj, które pochodzą z cookie, a które z payloadu formularza.",
-      "Sprawdź proces hashowania: Meta oczekuje SHA256 w formacie hex dla personal identifiers. Błędy typowe: podwójne hashowanie, base64 zamiast hex, hashowanie z dodatkowym salt lub błędne kodowanie znaków (UTF-8 vs Latin-1). Zaloguj przykładowe wejścia i porównaj z narzędziem sha256 online.",
-      "Zidentyfikuj problemy z time_stamp i event_id: jeśli event_id lub event_time różnią się między Pixel i CAPI, deduplikacja nie zadziała i Meta może traktować zdarzenia jako oddzielne, co wpływa na EMQ. Sprawdź też opóźnienia przesyłania (>24h) i buffering, które obniżają trafność dopasowania."
+      "Porównaj, jaki odsetek zdarzeń ma poprawne pola wymagane przez daną integrację. Dla tej kontroli wystarczą liczniki braków i błędów. Nie zapisuj danych klientów.",
+      "Sprawdź, czy wdrożenie poprawnie rozpoznaje zgodę użytkownika. Jeśli zmalała liczba osób, które jej udzielają, nie uzupełniaj braków na siłę.",
+      "Oddziel jakość dopasowania od liczby zdarzeń. Podwójne zliczenie zakupu wymaga osobnego sprawdzenia przesyłanych identyfikatorów."
     ],
     "steps": [
-      "Wyciągnij 50 losowych zdarzeń z Menedżera zdarzeń z okresu problemu; pobierz przykład payloadu Pixel (z przeglądarki) i odpowiadający mu payload CAPI (z serwera) i zapisz oba w pliku JSON do porównań.",
-      "Dla każdego pola identyfikacyjnego porównaj wartości: czy email/phone/fbp/fbc/client_ip_address obecne w Pixel są też w CAPI? Jeżeli nie, otwórz kod serwera i sprawdź, czy middleware przepuszcza nagłówki i ciała żądań od klienta.",
-      "Zaimplementuj test hashowania: weź oryginalne dane (np. surowy email), policz SHA256 w hex na serwerze i porównaj z wartością wysyłaną do Meta; jeśli różne, napraw funkcję hashu i dopilnuj jednolitego kodowania UTF-8.",
-      "Zweryfikuj event_id i event_time: wymuś wysłanie identycznego event_id z Pixel i z CAPI w przykładzie testowym; jeśli pixel nie generuje event_id, wygeneruj u klienta zgodny identyfikator i przesyłaj go do obu źródeł.",
-      "Sprawdź opóźnienia: zmierz czas między zdarzeniem w przeglądarce a żądaniem CAPI; jeśli >5–10s sprawdź kolejki, batching i retry; jeśli >24h, sprawdź joby cron i ETL, bo takie opóźnienia obniżają EMQ.",
-      "Przejrzyj konfiguracje prywatności i mapping pól w Menedżerze zdarzeń: upewnij się, że pola nie są zmapowane do niestandardowych etykiet ani filtrowane przez reguły prywatności, które mogłyby obciąć email/phone.",
-      "Wprowadź jedną poprawkę na raz (hashing lub przesyłanie event_id) i obserwuj zmiany EMQ w ciągu 24–72 godzin; dokumentuj każdy deploy i czas wdrożenia."
+      "Wybierz jeden typ zdarzenia, na przykład zakup, i odnotuj datę zmiany formularza, kontenera tagów albo integracji.",
+      "Prześledź w środowisku testowym jedno przykładowe zamówienie. Użyj danych fikcyjnych i trybu testowego narzędzia.",
+      "Sprawdź w aktualnej dokumentacji, które pola mają być przekształcone przed wysłaniem. Upewnij się, że biblioteka nie wykonuje tej samej operacji drugi raz.",
+      "Porównaj nazwę zdarzenia i identyfikator tego samego zakupu w przeglądarce i na serwerze. Nowy zakup powinien mieć osobny identyfikator.",
+      "Sprawdź, czy event_time oznacza faktyczny czas zdarzenia w sekundach. Czas otrzymania komunikatu przez serwer może być późniejszy.",
+      "Przetestuj odmowę zgody. Jeżeli pomiar zależy od zgody, po jej odmowie niedozwolone dane nie mogą trafić do narzędzia.",
+      "Po zmianie obserwuj porównywalne grupy zdarzeń, ich liczbę i komunikaty diagnostyczne. Odnotuj pozostałe zmiany w kampanii."
     ],
     "verification": [
-      "Test 1: Wyślij 20 kontrolowanych zdarzeń testowych z unikatowym event_id i kompletnymi zhashowanymi identyfikatorami; w Menedżerze zdarzeń sprawdź, że przynajmniej 80% ma 'High' lub 'Good' EMQ w ciągu 24–48 godzin.",
-      "Test 2: Porównaj wskaźnik matches między Pixel a CAPI dla tych samych event_id; oczekuj, że liczba poprawnie dopasowanych (matched) rośnie po poprawce hashowania/udostępnienia pól o minimum 30% wobec stanu wyjściowego."
+      "W teście z poprawną zgodą sprawdź obecność spodziewanych pól, brak podwójnego zdarzenia i zgodność identyfikatora z testowym zamówieniem.",
+      "Porównaj wyniki dla tego samego typu zdarzenia przy podobnym ruchu. Wskaźnik dopasowania nie mierzy marży ani sprzedaży."
     ],
     "mistakes": [
-      "Nie wdrażaj jednocześnie wielu zmian (hashing, event_id i opóźnienia). To uniemożliwia wskazanie, która poprawka poprawiła EMQ; wprowadzaj zmiany inkrementalnie.",
-      "Nie zakładaj, że brak email oznacza problem serwera — sprawdź polityki zgody i frontend (consent management), bo użytkownik może zablokować przekazanie danych.",
-      "Nie loguj pełnych PII do produkcyjnych logów. Loguj jedynie skróty/identyfikatory testowe i stosuj maskowanie, aby nie łamać zasad prywatności."
+      "Nie przesyłaj danych klientów do publicznych narzędzi sprawdzających format. Pracuj na danych syntetycznych w kontrolowanym środowisku.",
+      "Nie zwiększaj zakresu zbieranych danych tylko po to, aby uzyskać wyższy wynik dopasowania.",
+      "Nie mieszaj różnych zdarzeń, zakresów dat i źródeł. Taka zmiana może przesunąć wskaźnik nawet przy poprawnej integracji."
     ],
     "sources": [
       {
-        "label": "Meta for Developers — Conversions API",
-        "url": "https://developers.facebook.com/docs/marketing-api/conversions-api/"
+        "label": "Meta · Server event parameters",
+        "url": "https://developers.facebook.com/documentation/ads-commerce/conversions-api/parameters/server-event"
       },
       {
-        "label": "Meta for Developers — Marketing API Overview",
-        "url": "https://developers.facebook.com/docs/marketing-apis/"
+        "label": "Meta · Handling duplicate Pixel and server events",
+        "url": "https://developers.facebook.com/documentation/ads-commerce/conversions-api/deduplicate-pixel-and-server-events"
       }
     ],
     "status": "published",

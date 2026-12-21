@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import englishRecords from "../content/pseo/guide-translations.en.json";
 import automationGuidesEn from "../content/automation-guides.en.json";
+import workflowEditions from "../content/sales-en-workflows.json";
 import salesEnA from "../content/sales-en-a.json";
 import salesEnB from "../content/sales-en-b.json";
 import salesEnC from "../content/sales-en-c.json";
@@ -15,6 +16,7 @@ describe("published PL/EN guide pairs", () => {
     expect(editions.length).toBeGreaterThan(350);
     const sourceTranslationCount = new Set([
       ...Object.keys(englishRecords),
+      ...Object.keys(workflowEditions),
       ...Object.keys(salesEnA),
       ...Object.keys(salesEnB),
       ...Object.keys(salesEnC),

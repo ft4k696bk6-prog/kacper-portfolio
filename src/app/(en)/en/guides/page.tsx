@@ -10,9 +10,9 @@ const parsePage=(v?:string)=>{const n=Number(v??1);return Number.isSafeInteger(n
 export async function generateMetadata({searchParams}:Props):Promise<Metadata>{
  const params=await searchParams;const {page}=listEnglishGuides({query:params.q,page:parsePage(params.page)});
  const url=root+(page>1&& !params.q?`?page=${page}`:"");
- return {title:{absolute:seoTitle("Guides for businesses: CRM, online ads, websites and automation")},
+ return {title:{absolute:seoTitle("Business guides on CRM, ads, websites and automation")},
  description:"Practical guides on choosing a CRM, Google and Meta Ads, advertising budgets, business automation and website problems.",
- openGraph:{url,type:"website",locale:"en_US",title:"Practical technical guides"},
+ openGraph:{url,type:"website",locale:"en_US",title:"Business guides on CRM, ads, websites and automation"},
  alternates:{canonical:url,...(page===1&&!params.q?{languages:{en:url,"pl-PL":"https://bernecki.dev/poradniki"}}:{})},robots:params.q?{index:false,follow:true}:{index:true,follow:true}};
 }
 export default async function EnglishGuideCatalog({searchParams}:Props){
