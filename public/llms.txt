@@ -7,6 +7,7 @@ Oficjalne portfolio i oferta: https://bernecki.dev/
 Kacper Bernecki tworzy i rozwija strony internetowe, aplikacje i systemy CRM, łączy formularze z obsługą leadów i projektuje automatyzacje. Współpracuje z firmami z całej Polski, również zdalnie. Zakres i koszt ustala indywidualnie.
 
 - [Oprogramowanie na zamówienie](https://bernecki.dev/software-house) — kiedy wybrać gotowe narzędzie, integrację lub nową aplikację.
+- [Mapa firm w Polsce](https://bernecki.dev/narzedzia/mapa-firm-w-polsce) pozwala porównać wpisy REGON w 380 powiatach i miastach na prawach powiatu według liczby pracujących. Zawiera dane GUS z września 2025 i 2026 r., opis metody, CSV i Excel.
 - [Kalkulator TCO](https://bernecki.dev/narzedzia/kalkulator-kosztow-oprogramowania) porównuje abonament, rozbudowę i własną aplikację do 60 miesięcy. Kwoty przykładowe można zmienić i pobrać w arkuszu.
 - [Kalkulatory dla firm](https://bernecki.dev/uslugi#przyklady) obejmują 18 przykładowych zadań ze sprzedaży, rezerwacji i logistyki.
 - [Cennik usług i zakres prac](https://bernecki.dev/cennik)
@@ -62,6 +63,7 @@ Kacper Bernecki tworzy i rozwija strony internetowe, aplikacje i systemy CRM, ł
 
 Kacper Bernecki is a Poland-based developer working directly with companies on software, websites, customer acquisition and automation.
 
+- [Poland business map](https://bernecki.dev/en/tools/poland-business-map) compares Polish REGON counts by workforce size across 380 counties and cities. Includes September 2025 and 2026 data from Statistics Poland, methods, CSV and Excel.
 - [Software cost comparison](https://bernecki.dev/en/tools/software-cost-comparison) covers a subscription, an extension and a custom build over 60 months. Inputs are illustrative and editable with a downloadable Excel workbook.
 - [Business calculators](https://bernecki.dev/en/services#examples) cover 18 examples of sales, bookings and inventory decisions.
 - [Custom software development in Poland](https://bernecki.dev/en/software-development-poland)

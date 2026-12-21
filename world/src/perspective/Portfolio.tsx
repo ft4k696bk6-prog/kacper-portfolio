@@ -1,5 +1,6 @@
 import { PageIdentity } from "./PageIdentity"
 import { engineeringPath, projectLinks } from '../engineering/bridge'
+import { resourcePath } from '@/content/decision-resources'
 import { automationRoutes } from '@/content/automation-routes'
 import { EngineeringModes } from '../engineering/EngineeringHeader'
 import { Line } from './Line'
@@ -230,7 +231,7 @@ export default function Portfolio({engineering,en,view}: Perspective & {view?:Vi
       <div className="restored">
         <AnalyticsConsent/>
         {client && <Activity mode={page.engineering || projectLinks(page.path, page.en)?.slug === 'b-ai' ||
-          page.path === automationRoutes.workers[page.en ? 'en' : 'pl'] ? 'hidden' : 'visible'}>
+          page.path === resourcePath('market',page.en) || page.path === automationRoutes.workers[page.en ? 'en' : 'pl'] ? 'hidden' : 'visible'}>
           <Suspense fallback={null}><Assistant/></Suspense>
         </Activity>}
       </div>

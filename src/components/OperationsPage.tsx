@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { automationRoutes, portfolioOrigin } from "@/content/automation-routes";
+import { countyId, resourcePath } from "@/content/decision-resources";
+import cityCounts from "@/content/regon-cities.json";
 import { commercialServiceDetails } from "@/content/commercial-services";
 import { operationsExamples } from "@/content/operations-examples";
 import { scenarioAlternates, scenarioUrl } from "@/content/operations-paths";
@@ -44,6 +46,10 @@ export function OperationsPage({scenario:key,en}:{scenario:ScenarioKey;en:boolea
   const i = en ? 1 : 0;
   const t = (pl:string,eng:string) => en ? eng : pl;
   const city = getServiceCity(key)!;
+  const [county, previous, current, previousTen, currentTen] = cityCounts[key] as [string,number,number,number,number];
+  const localFormat = en ? "en-GB" : "pl-PL";
+  const count = new Intl.NumberFormat(localFormat, { useGrouping:"always" }).format;
+  const diff = new Intl.NumberFormat(localFormat, { useGrouping:"always", signDisplay:"exceptZero" }).format;
   const { service, proof, topic, title, situation, question, rule, proposal, check, scope, next } = operationsExamples[key];
   const url = portfolioOrigin + scenarioUrl(key,en);
   const support = service==="automatyzacja-obslugi-klienta";
@@ -97,6 +103,28 @@ export function OperationsPage({scenario:key,en}:{scenario:ScenarioKey;en:boolea
           </div>
         </section>
       </div>
+      <aside className="ops-region" aria-labelledby="ops-region-title">
+        <div>
+          <h2 id="ops-region-title">{city.name} · REGON</h2>
+          <p>{t("Wrzesień 2026 i zmiana w ciągu roku", "September 2026 and annual change")}</p>
+        </div>
+        <dl>
+          <div>
+            <dt>{t("Podmioty ogółem", "All registered entities")}</dt>
+            <dd>{count(current)} <small>({diff(current-previous)})</small></dd>
+          </div>
+          <div>
+            <dt>{t("Co najmniej 10 pracujących", "At least 10 people working")}</dt>
+            <dd>{count(currentTen)} <small>({diff(currentTen-previousTen)})</small></dd>
+          </div>
+        </dl>
+        <div className="ops-region-source">
+          <Link prefetch={false} href={resourcePath("market", en)+"#"+countyId(county,en)}>
+            {t("Porównaj z innymi powiatami", "Compare with other counties")}
+          </Link>
+          <small>{t("Dane GUS, BDL P2613", "Statistics Poland, BDL P2613")} · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></small>
+        </div>
+      </aside>
       <section className="resource-card ops-request">
         <h2>{t("Co wpływa na wycenę?","What affects the price?")}</h2>
         <p>{scope[i]}</p>

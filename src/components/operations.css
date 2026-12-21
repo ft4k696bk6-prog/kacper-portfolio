@@ -65,3 +65,20 @@
   .ops-out dl>div {grid-template-columns:1fr}
   .ops-out dd {text-align:left}
 }
+
+.ops-region { display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;border-top:1px solid var(--rule);padding:30px 0;margin:-12px 0 34px;font-variant-numeric:tabular-nums }
+.ops-region h2 { font-size:clamp(23px,2vw,29px);font-weight:550;letter-spacing:-.03em }
+.ops-region dl { display:flex;flex-wrap:wrap;gap:18px 32px }
+.ops-region p,.ops-region dt,.ops-region small { color:var(--muted);font-size:14px;line-height:1.55 }
+.ops-region p,.ops-region dd { margin-top:5px }
+.ops-region dd { font-size:22px;font-weight:550;letter-spacing:-.015em }
+.ops-region-source { display:grid;gap:12px }
+.ops-region a { text-decoration:underline;text-underline-offset:4px;line-height:1.55 }
+.ops-region-source>a { color:var(--paper);font-weight:510 }
+@media(max-width:600px) {
+  .ops-region { display:grid;gap:20px;margin-bottom:16px }
+  .ops-region dl { display:grid;gap:13px }
+  .ops-region dl>div { display:flex;justify-content:space-between;align-items:center;gap:9px }
+  .ops-region dd { font-size:18px;white-space:nowrap;margin:0 }
+  .ops-region dd small { font-size:13px }
+}
