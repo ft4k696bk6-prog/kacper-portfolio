@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { completionRequest, readReply, requestSchema } from './adviser'
-import { changeBoard, initialBoard, validBoard } from './board'
+import { changeBoard, initialBoard, metrics, titleOf, validBoard } from './board'
+import { chartData } from './data'
 import { choicesOf, coach, introduction, proposalOf } from './guide'
-import { directReply, editedChart, followUp } from './intent'
+import { directReply, editedChart, followUp, requestedCategory, wantsEdit } from './intent'
 import photos from './photos.json'
 import { pictogram } from './pictogram'
 import { isTopic, researchRequest, topicFor, topics } from './references'
@@ -92,7 +93,7 @@ describe('guided chart design', () => {
   it('does not execute provider edits in chart design mode even for imperative requests', async () => {
     vi.stubEnv('OPENROUTER_API_KEY', 'test')
     const fetch = vi.fn(async () => model({
-      edits: [{ op: 'reset', metric: '', id: 0, style: '', colour: '', size: '', part: -1, value: -1, name: '' }],
+      edits: [{ op: 'reset', measure: '', id: 0, style: '', colour: '', size: '', value: -1, name: '' }],
     }))
     vi.stubGlobal('fetch', fetch)
     vi.spyOn(console, 'warn').mockImplementation(() => undefined)
@@ -104,12 +105,101 @@ describe('guided chart design', () => {
   })
 
   it('reads a valid model proposal, strips unrelated fields and refuses untrusted links', () => {
-    const raw = { ...answer, proposal: plan, choices: ['Over the phone', 'In person'], symbol: '🛶', illustration: 'boats' }
+    const raw = { ...answer, proposal: { ...plan, measure: 'bookings.cancelled' }, choices: ['Over the phone', 'In person'], symbol: '🛶', illustration: 'boats' }
     const result = readReply(JSON.stringify(raw), board, true, false)
     expect(result).toMatchObject({ symbol: '🛶', illustration: 'boats', proposal: { part: 3, metric: 'bookings' } })
     expect(result?.edits).toBeUndefined()
-    const untrusted = { ...answer, symbol: '<img>', proposal: { ...plan, name: 'https://example.test' }, illustration: '__proto__' }
+    const untrusted = { ...answer, symbol: '<img>', proposal: { ...plan, measure: 'custom', name: 'https://example.test' }, illustration: '__proto__' }
     expect(readReply(JSON.stringify(untrusted), board, true, false)).toEqual({ answer: answer.answer, contact: false })
+  })
+})
+
+describe('chart category matching', () => {
+  const proposal = { measure: 'bookings.pending', colour: 'mint', size: 'medium', name: '', style: 'bars' }
+  const kayak = 'Wypożyczamy kajaki. Część osób rezerwuje telefonicznie, a potem nie przyjeżdża. Chcę rano zobaczyć, ile rezerwacji czeka na potwierdzenie. Zaproponuj wykres.'
+
+  it('keeps the series, localised heading and total consistent for the kayak rental case', async () => {
+    vi.stubEnv('OPENROUTER_API_KEY', 'test')
+    const fetch = vi.fn(async (...args: [string, RequestInit]) => {
+      expect(args[0]).toContain('openrouter.ai')
+      return model({ proposal: { ...proposal, measure: 'bookings.confirmed', name: 'Oczekujące' } })
+    })
+    vi.stubGlobal('fetch', fetch)
+    const response = await send(kayak, { guide: true, language: 'pl' })
+    const result = await response.json()
+    const request = JSON.parse(String(fetch.mock.calls[0][1]?.body))
+    expect(JSON.parse(request.messages[1].content).requestedMeasure).toBe('bookings.pending')
+    const card = { ...result.proposal, id: 8 }
+    expect(card).toMatchObject({ metric: 'bookings', part: 2 })
+    expect(card).not.toHaveProperty('name')
+    expect(titleOf(card, false)).toBe('Rezerwacje · Oczekujące')
+    expect(titleOf(card, true)).toBe('Bookings · Pending')
+    expect(chartData(card, 14, false).total).toBe(38)
+    expect(wantsEdit(kayak)).toBe(false)
+  })
+
+  it('can show an explicit single-series example when the service is offline', async () => {
+    vi.stubEnv('OPENROUTER_API_KEY', '')
+    const response = await send(kayak, { guide: true, language: 'pl' })
+    const result = await response.json()
+    expect(result.fallback).toBe(true)
+    expect(result.proposal).toMatchObject({ metric: 'bookings', part: 2 })
+    expect(result.edits).toBeUndefined()
+    const green = coach('Zmień go na zielony', false, result.proposal)?.proposal
+    const line = coach('Teraz liniowy', false, green)?.proposal
+    expect(line).toMatchObject({ metric: 'bookings', part: 2, colour: 'mint', style: 'line' })
+  })
+
+  it('supplies a missing example only on a clear request, preserving custom filters', () => {
+    const text = 'Suggest a chart for cancelled bookings'
+    const example = JSON.stringify({ ...answer, proposal: null })
+    expect(readReply(example, board, true, false, text)?.proposal).toMatchObject({ metric: 'bookings', part: 3 })
+    for (const q of ['Do not suggest a chart for unpaid orders', 'How many unconfirmed bookings?', 'Suggest a chart comparing enquiries and orders']) {
+      expect(readReply(example, board, true, false, q)?.proposal).toBeUndefined()
+    }
+    const detail = JSON.stringify({ ...answer, proposal: { ...proposal, measure: 'custom', name: 'Late cancellations' } })
+    expect(readReply(detail, board, true, false, text + ' less than an hour in advance')?.proposal).toMatchObject({
+      metric: 'custom', name: 'Late cancellations', part: 0,
+    })
+  })
+
+  it.each([
+    ['Unconfirmed bookings', 'bookings', 2], ['Rezerwacje do potwierdzenia', 'bookings', 2],
+    ['Rezerwacje niepotwierdzone', 'bookings', 2], ['Appointments not yet confirmed', 'bookings', 2],
+    ['Confirmed reservations', 'bookings', 1], ['Odwołane wizyty', 'bookings', 3],
+    ['Nieopłacone zamówienia', 'orders', 2], ['Orders not paid yet', 'orders', 2],
+    ['Zamówienia opłacone', 'orders', 1], ['Pytania bez odpowiedzi', 'messages', 2],
+    ['Paczki do wysłania', 'parcels', 2], ['Parcels to pack', 'parcels', 3],
+  ])('recognises %s', (text, metric, part) => {
+    expect(requestedCategory(text)).toEqual({ metric, part })
+  })
+
+  it('leaves comparisons alone and never changes the panel on a request for advice', () => {
+    expect(requestedCategory('Confirmed and pending bookings')).toBeUndefined()
+    expect(requestedCategory('Porównaj zwroty i liczbę wiadomości')).toBeUndefined()
+    expect(wantsEdit('Please suggest a chart for pending orders')).toBe(false)
+    expect(wantsEdit('Pokaż przykład wykresu zamówień')).toBe(false)
+  })
+
+  it('uses the same series names for proposals, edits and subsequent context', () => {
+    const context = completionRequest(body('Suggest a chart'))
+    const schema = context.response_format.json_schema.schema.properties
+    const choices = schema.edits.items.properties.measure.enum
+    expect(choices).toContain('orders.awaiting_payment')
+    expect(schema.edits.items.properties).not.toHaveProperty('part')
+    for (const key of choices.filter(Boolean)) {
+      const request = { ...proposal, measure: key, name: key === 'custom' ? 'Visitors' : '' }
+      const raw = JSON.stringify({ ...answer, proposal: request })
+      const item = readReply(raw, board, true, false)?.proposal
+      expect(item).toBeDefined()
+      if (!item) continue
+      if (item.part) expect(key).toBe(item.metric + '.' + metrics[item.metric].parts[item.part - 1][1].toLowerCase().replaceAll(' ', '_'))
+      const proposed = completionRequest({ ...body('Different colour'), guide: true, draft: item })
+      expect(JSON.parse(proposed.messages[1].content).draft.measure).toBe(key)
+      const edits = [{ ...request, op: 'add', id: 0, value: -1 }]
+      const result = readReply(JSON.stringify({ ...answer, edits }), board, true, true)
+      expect(result?.edits?.[0]).toMatchObject({ metric: item.metric, part: item.part })
+    }
   })
 })
 

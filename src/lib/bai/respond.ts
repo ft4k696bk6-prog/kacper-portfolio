@@ -78,7 +78,7 @@ export async function respond(request: Request) {
   const question = messages.at(-1)!.content
   const local = input.data.guide ? coach(question, en, input.data.draft) : directReply(question, board, en)
   if (local) return json(local)
-  const fallback = () => json(input.data.guide ? guideFallback(en, input.data.draft) : offlineReply(messages, en))
+  const fallback = () => json(input.data.guide ? guideFallback(en, input.data.draft, question) : offlineReply(messages, en))
   const key = process.env.OPENROUTER_API_KEY?.trim()
   if (!key) return fallback()
   if (throttled(headers)) return json({ error: 'limit' }, 429)
@@ -100,7 +100,7 @@ export async function respond(request: Request) {
       const result = await upstream.json()
       const rawAnswer = result?.choices?.[0]?.message?.content
       if (typeof rawAnswer === 'string') {
-        const reply = readReply(rawAnswer, board, en, !input.data.guide && wantsEdit(question))
+        const reply = readReply(rawAnswer, board, en, !input.data.guide && wantsEdit(question), question)
         if (reply) return json(evidence && reply.answer !== scopeReply(en).answer
           ? { ...reply, reference: evidence.topic, articlePhoto: evidence.articlePhoto } : reply)
       }

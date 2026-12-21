@@ -62,7 +62,7 @@ async function ask(messages: Message[], board: Board, en: boolean, controller: A
       signal: controller.signal,
     })
     if (response.status === 429) return {
-      ...(guide && guideFallback(en, draft)),
+      ...(guide && guideFallback(en, draft, question)),
       answer: en
         ? 'Please wait a few minutes before asking another question. You can still customise the charts here or contact Kacper.'
         : 'Kolejne pytanie możesz zadać za kilka minut. Nadal możesz edytować wykresy i skontaktować się z Kacprem.',
@@ -81,7 +81,7 @@ async function ask(messages: Message[], board: Board, en: boolean, controller: A
     }
   } catch { /* The examples and local dashboard stay usable offline. */ }
   finally { clearTimeout(timer) }
-  return { ...(guide ? guideFallback(en, draft) : offlineReply(turns, en)), retry: true }
+  return { ...(guide ? guideFallback(en, draft, question) : offlineReply(turns, en)), retry: true }
 }
 
 export function useSession(en: boolean, revealPanel: (cardId?: number) => void) {
@@ -279,7 +279,11 @@ export function useSession(en: boolean, revealPanel: (cardId?: number) => void) 
     save(messages)
     setActive(thread.id)
     const requested = latest.current
-    const result = await ask(messages, requested, en, controller, thread.guide)
+    // Chart suggestions can also appear in ordinary conversation. Keep
+    // "make it green" scoped to a pending preview until it is saved.
+    const revision = draft && !thread.guide ? coach(question, en, draft) : undefined
+    const result: Reply & { retry?: boolean } = revision?.proposal ? revision
+      : await ask(messages, requested, en, controller, thread.guide)
     if (request.current !== controller) return
     request.current = null
     setPending(false)
