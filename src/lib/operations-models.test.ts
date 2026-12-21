@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { evaluateModel, getModel, operationsModels, readParameter, type ScenarioKey } from "./operations-models";
+import { readParameter } from "./local-number";
+import { evaluateModel, getModel, operationsModels, type ScenarioKey } from "./operations-models";
 import { serviceCities } from "./service-cities";
 import { scenarioAlternates, scenarioCities, scenarioForSlug } from "../content/operations-paths";
 import { operationsExamples } from "../content/operations-examples";

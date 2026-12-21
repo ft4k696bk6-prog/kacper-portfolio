@@ -27,6 +27,12 @@ export function toolDirectory(lang: Language): Entry[] {
     category: en ? "Documents & files" : "Dokumenty i pliki",
   });
   entries.push({
+    mode: "software-cost",
+    title: en ? "Software cost comparison and TCO calculator" : "Kalkulator kosztów oprogramowania i TCO",
+    description: en ? "Compare a subscription, extending a system and a custom build for up to five years. Download your figures in Excel." : "Porównaj abonament, rozbudowę i własną aplikację przez pięć lat. Pobierz koszty do Excela.",
+    category: en ? "Calculators" : "Kalkulatory",
+    href: resourcePath("ownership", en),
+  }, {
     mode: "google-ads-budget",
     title: en ? "Google Ads budget calculator" : "Kalkulator Google Ads — budżet, CPC i CPL",
     description: en ? "Estimate enquiries, cost per sale and break-even purchases using your own CPC, close rate and fees." : "Oszacuj liczbę zapytań i koszt klienta na podstawie CPC, skuteczności sprzedaży i kosztu obsługi.",

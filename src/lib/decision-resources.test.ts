@@ -40,11 +40,11 @@ describe("Bilingual resource discovery", () => {
       }
     }
   });
-  it("links both tools from each local directory without replacing the target-CPL tool", () => {
+  it("links all decision tools from each local directory without replacing the target-CPL tool", () => {
     for (const language of ["pl","en"] as const) {
       const entries = toolListSchema(language).itemListElement.map(item=>item.url);
       expect(new Set(entries).size).toBe(entries.length);
-      for (const tool of ["mobile", "google"] as const) {
+      for (const tool of ["mobile", "google", "ownership"] as const) {
         expect(entries).toContain("https://bernecki.dev"+resourcePath(tool,language==="en"));
       }
       if (language === "en") expect(entries).toContain("https://bernecki.dev/en/tools/ad-budget-calculator");

@@ -1,3 +1,4 @@
+import { resourcePath } from "@/content/decision-resources";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { directoryPath, pair, softwareLabels, softwarePath } from "@/content/service-routes";
@@ -109,6 +110,7 @@ export function SoftwareDevelopment({ en }: { en: boolean }) {
           <h2>{t("Ile kosztuje pierwsza wersja?", "What will a first release cost?")}</h2>
           <p>{t("To kwoty początkowe netto za różne zakresy. Przy wycenie uwzględniam liczbę ról, integracje i migrację. Osobno liczymy hosting, licencje, płatne API i stałą opiekę.", "These are net starting prices for different scopes. Roles, integrations and data migration affect the quote. Hosting, licences, paid APIs and continuing support are separate.")}</p>
           <div className="svc-subnav">
+            <Link href={resourcePath("ownership",en)}>{t("Porównaj koszty trzech ofert","Compare the costs of three quotes")}</Link>
             <Link href={t("/cennik","/en/pricing")}>{t("Cennik usług","Service prices")}</Link>
             <Link href={t("/pakiety","/en/packages")}>{t("Pakiety","Packages")}</Link>
           </div>

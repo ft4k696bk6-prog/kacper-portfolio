@@ -1,7 +1,8 @@
 "use client";
 
 import { useId, useState } from "react";
-import { evaluateModel, getModel, readParameter, type Parameter, type ScenarioKey } from "@/lib/operations-models";
+import { readParameter } from "@/lib/local-number";
+import { evaluateModel, getModel, type Parameter, type ScenarioKey } from "@/lib/operations-models";
 
 function format(value: number, en: boolean, unit: string, precision?: number) {
   const max = precision ?? (unit === "PLN/EUR" || unit === "PLN/km" ? 4 : 2);

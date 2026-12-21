@@ -29,6 +29,7 @@
     "@noble/hashes": "^2.5.0",
     "@studio-freight/lenis": "^1.0.42",
     "botid": "1.5.16",
+    "fflate": "0.8.4",
     "framer-motion": "^12.38.0",
     "gsap": "^3.15.1",
     "lucide-react": "^0.487.0",
