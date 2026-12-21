@@ -7,7 +7,7 @@ import { briefPaths } from "./specialist-routes";
 type Pair = readonly [pl: string, en: string];
 type Tool = { paths: Pair; labels: Pair; guides: readonly string[] };
 const catalog = (name: string): Pair => [localizedToolPath(name, "pl"), localizedToolPath(name, "en")];
-const decision = (name: "ownership" | "google" | "mobile"): Pair => [resourcePath(name, false), resourcePath(name, true)];
+const decision = (name: "ownership" | "google" | "mobile" | "market"): Pair => [resourcePath(name, false), resourcePath(name, true)];
 
 export const guideTools: readonly Tool[] = [
   {
@@ -68,7 +68,12 @@ export const guideTools: readonly Tool[] = [
   {
     paths: catalog("kalkulator-budzetu-reklam"),
     labels: ["Zaplanuj wydatki na reklamy", "Estimate your advertising budget"],
-    guides: ["ile-kosztuje-prowadzenie-reklam-facebook-google", "ile-wydac-na-facebook-instagram-ads", "linkedin-ads-kiedy-maja-sens-dla-b2b"],
+    guides: ["ile-kosztuje-prowadzenie-reklam-facebook-google", "ile-wydac-na-facebook-instagram-ads"],
+  },
+  {
+    paths: decision("market"),
+    labels: ["Sprawdź wielkość firm w regionie", "Explore Polish businesses by size"],
+    guides: ["linkedin-ads-kiedy-maja-sens-dla-b2b"],
   },
   {
     paths: catalog("generator-utm"),

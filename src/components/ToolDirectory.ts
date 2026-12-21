@@ -33,6 +33,12 @@ export function toolDirectory(lang: Language): Entry[] {
     category: en ? "Calculators" : "Kalkulatory",
     href: resourcePath("ownership", en),
   }, {
+    mode: "market",
+    title: en ? "Poland business map • REGON" : "Mapa firm w Polsce • REGON",
+    description: en ? "Compare the number of registered entities in 380 counties by workforce size. Download the data in Excel or CSV." : "Porównaj liczbę podmiotów w 380 powiatach według liczby pracujących. Pobierz dane w Excelu lub CSV.",
+    category: en ? "CRM & sales" : "CRM i sprzedaż",
+    href: resourcePath("market", en),
+  }, {
     mode: "google-ads-budget",
     title: en ? "Google Ads budget calculator" : "Kalkulator Google Ads — budżet, CPC i CPL",
     description: en ? "Estimate enquiries, cost per sale and break-even purchases using your own CPC, close rate and fees." : "Oszacuj liczbę zapytań i koszt klienta na podstawie CPC, skuteczności sprzedaży i kosztu obsługi.",

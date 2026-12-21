@@ -133,6 +133,15 @@ export async function visit(url:URL,entry:Entry):Promise<View>{
 }
 export function restorePosition(view:View,previous:View|undefined,push:boolean){
   const pos=positions.get(current.id)
+  const fragment=location.hash && CSS.escape(location.hash.slice(1))
+  const target=fragment ? Array.from(document.querySelectorAll<HTMLElement>('#'+fragment)).find(t=>!t.closest('[hidden]')) : undefined
+  // A county is a small SVG path. Keep the controls and selected value in
+  // view when opening a regional link or navigating to another county.
+  const context=target?.closest('[data-fragment-context]')
+  if(context && !view.panel && !previous?.panel && (push || !previous || previous.page.path===view.page.path)) {
+    context.scrollIntoView({behavior:'instant'})
+    return
+  }
   // Back/Forward target their own history entry, even if a more recent
   // visit to the same mode ended somewhere else.
   if(!push && pos) {
@@ -141,11 +150,11 @@ export function restorePosition(view:View,previous:View|undefined,push:boolean){
     return
   }
   if(view.panel)return
-  if(location.hash){
-    const target=Array.from(document.querySelectorAll<HTMLElement>('#'+CSS.escape(location.hash.slice(1)))).find(t=>!t.closest('[hidden]'))
-    const details=target?.closest('details') || target?.querySelector(':scope > details')
+  if(target){
+    const details=target.closest('details') || target.querySelector(':scope > details')
     if(details instanceof HTMLDetailsElement)details.open=true
-    if(target){target.scrollIntoView({behavior:'instant'});return}
+    target.scrollIntoView({behavior:'instant'})
+    return
   }
   if(previous && !previous.page.content && !view.page.content && !previous.page.caseId && !view.page.caseId){
     const mode = view.page.engineering

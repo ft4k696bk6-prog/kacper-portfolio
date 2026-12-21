@@ -16,7 +16,7 @@ const dailyTools = [
   { id: "signature", pl: "Darmowy generator stopki e-mail", en: "Free email signature generator", plDesc: "Stopki klasyczne i animowane GIF, logo, zdjęcie oraz klikalne social media.", enDesc: "Classic and animated GIF signatures with photos, logos and clickable socials." },
 ] as const;
 
-const priority = ["signature", "pdf", "ai-image", "software-cost", "vat", "image", "jwt", "google-ads-budget"];
+const priority = ["signature", "pdf", "ai-image", "software-cost", "market", "vat", "image", "jwt", "google-ads-budget"];
 const cardClass = "group flex min-w-0 min-h-[142px] flex-col justify-between gap-4 rounded-2xl border border-white/15 bg-[#111] p-5 transition-colors hover:border-white/50 hover:bg-[#1b1b1b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
 
 export function ToolboxHub({ lang }: { lang: Language }) {
@@ -61,7 +61,7 @@ export function ToolboxHub({ lang }: { lang: Language }) {
     <section className="mt-12" aria-label={en ? "Tool directory" : "Katalog narzędzi"}>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-[11px] uppercase tracking-[.2em] text-white/45">{en ? "TOOLS LIBRARY" : "KATALOG NARZĘDZI"}</p>
+          <p className="text-[11px] uppercase tracking-[.2em] text-white/65">{en ? "TOOLS LIBRARY" : "KATALOG NARZĘDZI"}</p>
           <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">{en ? "Choose a tool" : "Wybierz narzędzie"}</h2>
           <p className="mt-2 max-w-xl text-sm leading-6 text-white/55">{en ? "Choose a free online tool. No registration, no login, no credit card required." : "Wybierz darmowe narzędzie online. Bez rejestracji, bez logowania i bez karty kredytowej."}</p>
         </div>
@@ -99,7 +99,7 @@ export function ToolboxHub({ lang }: { lang: Language }) {
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {filtered.map(t => <Link key={t.id} href={t.href} className={cardClass}>
               <div className="min-w-0">
-                <p className="text-[10px] uppercase tracking-[.14em] text-white/45">{t.category}</p>
+                <p className="text-[11px] uppercase tracking-[.12em] text-white/65">{t.category}</p>
                 <h3 className="mt-3 text-lg font-semibold leading-snug">{en ? (/^free\b/i.test(t.title) ? t.title : "Free " + t.title) : (/^darmow/i.test(t.title) ? t.title : "Darmowe narzędzie: " + t.title)}</h3>
                 <p className="mt-2 text-sm leading-6 text-white/60">{t.description}</p>
               </div>
