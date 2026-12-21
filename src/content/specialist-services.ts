@@ -105,7 +105,7 @@ export const specialistServices: Record<Specialty, SpecialistService> = {
       ["Can you guarantee a number of leads?", "No. The budget, competition, season, page and sales process all affect results. We agree on a test budget and review point."],
       ["Can we start with an audit?", "Yes. Read access is enough for the initial review. Changes to live campaigns require an agreed scope."]
     ],
-    links: [["Google Ads audit", "/en/services/google-ads-audit"], ["Conversion tracking", "/en/services/conversion-tracking"], ["Campaign landing pages", "/en/services/landing-page-design"]]
+    links: [["Google Ads budget calculator", "/en/tools/google-ads-budget-calculator"], ["Google Ads audit", "/en/services/google-ads-audit"], ["Conversion tracking", "/en/services/conversion-tracking"], ["Campaign landing pages", "/en/services/landing-page-design"]]
   },
   advisor: {
     title: "Business growth partner | Marketing, sales and operations",

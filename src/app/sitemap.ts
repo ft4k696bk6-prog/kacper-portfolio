@@ -1,3 +1,4 @@
+import { resourcePaths } from "../content/decision-resources";
 import { buyerGuides, guidePath } from "../content/buyer-guides";
 import { briefPaths, specialties, specialistAlternates, specialistPath } from "../content/specialist-routes";
 import { directoryPath, softwarePath, isServiceKey, pair, serviceAlternates, serviceKeys, servicePath } from "../content/service-routes";
@@ -66,7 +67,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
         {url:siteUrl+en,changeFrequency:"monthly" as const,priority,alternates:{languages}}
       ];
     }),
-    {url:siteUrl+"/narzedzia/test-mobilnosci-strony",changeFrequency:"monthly",priority:0.82},
+    ...Object.values(resourcePaths).flatMap(languages => Object.values(languages).map(url => ({
+      url, alternates: { languages }, lastModified: new Date("2026-12-21"), changeFrequency: "monthly" as const,
+    }))),
     {url:siteUrl+"/narzedzia",changeFrequency:"monthly",priority:0.9,alternates:{languages:{"pl-PL":siteUrl+"/narzedzia",en:siteUrl+"/en/tools"}}},
     {url:siteUrl+"/en/tools",changeFrequency:"monthly",priority:0.9,alternates:{languages:{"pl-PL":siteUrl+"/narzedzia",en:siteUrl+"/en/tools"}}},
     {url:siteUrl+"/narzedzia/codzienne",changeFrequency:"monthly",priority:0.8,alternates:{languages:{"pl-PL":siteUrl+"/narzedzia/codzienne",en:siteUrl+"/en/tools/everyday"}}},
@@ -80,7 +83,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
 
 
-    { url: siteUrl + "/case-studies/isto-kebab", changeFrequency: "monthly", priority: 0.9 },
     ...specialties.flatMap(key => [true, false].map(en => ({
       url: siteUrl + specialistPath(key, en),
       alternates: { languages: specialistAlternates(key) },
@@ -111,7 +113,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly" as const,
       alternates: { languages: serviceAlternates(key) },
     })),
-    { url: siteUrl + "/narzedzia/kalkulator-budzetu-google-ads", changeFrequency: "monthly", priority: 0.85 },
 
     {url:siteUrl+"/blog",lastModified:new Date(BLOG_PUBLISHED_DATE),alternates:{languages:{"pl-PL":siteUrl+"/blog",en:siteUrl+"/en/blog"}}},
     {url:siteUrl+"/en/blog",lastModified:new Date(BLOG_PUBLISHED_DATE),alternates:{languages:{"pl-PL":siteUrl+"/blog",en:siteUrl+"/en/blog"}}},

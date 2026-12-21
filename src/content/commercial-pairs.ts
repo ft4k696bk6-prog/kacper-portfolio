@@ -308,7 +308,7 @@ export const editions: Record<ServiceKey, ServiceEdition> = {
       "Variants, catalogue migration, payments, shipping and stock integration drive the quote. Platform subscriptions and transaction fees are separate."
     ],
     evidence: [
-      { path: ["/case-studies/isto-kebab", "/en/projects/isto-kebab-strona"], label: ["Mobilna oferta i zamówienia w ISTO", "ISTO’s mobile ordering journey"] },
+      { path: ["/case-studies/isto-kebab", "/en/case-studies/isto-kebab"], label: ["Mobilna oferta i zamówienia w ISTO", "ISTO’s mobile ordering journey"] },
       recovery
     ],
     related: ["integracje-api", "kalkulator-wyceny-na-strone", "konfiguracja-pomiaru-konwersji"],

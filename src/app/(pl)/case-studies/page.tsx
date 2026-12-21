@@ -27,7 +27,7 @@ export default function CaseStudiesIndex() {
       "@type": "ItemList",
       itemListOrder: "https://schema.org/ItemListOrderAscending",
       numberOfItems: pl.projects.items.length + 3 + realizations.length,
-      itemListElement: [{title:cardevoPl.title,caseStudyUrl:cardevoCasePath.pl},{title:"B-AI dla firm – czat i panel sterowania",caseStudyUrl:"/case-studies/b-ai"},...realizations.map(p=>({title:p.title,caseStudyUrl:`/realizacje/${p.slug}`})),{title:"Re-Energy System — Meta Ads", caseStudyUrl:"/case-studies/re-energy-meta-ads"}, ...pl.projects.items].map((p, index) => ({
+      itemListElement: [{title:cardevoPl.title,caseStudyUrl:cardevoCasePath.pl},{title:"B-AI dla firm – czat i panel sterowania",caseStudyUrl:"/case-studies/b-ai"},...realizations.map(p=>({title:p.title,caseStudyUrl:p.slug === "isto-kebab-strona" ? "/case-studies/isto-kebab" : `/realizacje/${p.slug}`})),{title:"Re-Energy System — Meta Ads", caseStudyUrl:"/case-studies/re-energy-meta-ads"}, ...pl.projects.items].map((p, index) => ({
         "@type": "ListItem",
         position: index + 1,
         name: p.title,
@@ -57,7 +57,7 @@ export default function CaseStudiesIndex() {
         <span className="mt-6 inline-block text-sm text-white underline underline-offset-4">Przeczytaj case study</span>
       </Link>
       <div className="mt-12 grid gap-6 md:grid-cols-2">
-        {realizations.map(p=><Link key={p.slug} href={`/realizacje/${p.slug}`} className="surface-card rounded-2xl border border-white/15 p-6"><p className="text-xs text-[var(--brand-accent)]">{p.category}</p><h2 className="mt-4 text-2xl">{p.title}</h2><p className="mt-4 leading-7 text-white/70">{p.summary}</p></Link>)}
+        {realizations.map(p=><Link key={p.slug} href={p.slug === "isto-kebab-strona" ? "/case-studies/isto-kebab" : `/realizacje/${p.slug}`} className="surface-card rounded-2xl border border-white/15 p-6"><p className="text-xs text-[var(--brand-accent)]">{p.category}</p><h2 className="mt-4 text-2xl">{p.title}</h2><p className="mt-4 leading-7 text-white/70">{p.summary}</p></Link>)}
         {pl.projects.items.map((p) => (
           <Link
             key={p.title}
