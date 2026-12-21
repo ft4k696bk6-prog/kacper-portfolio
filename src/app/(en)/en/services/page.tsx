@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { serviceCities } from "@/lib/service-cities";
+import { OperationsDirectory } from "@/components/OperationsDirectory";
 import { serviceGroups, serviceKeys, servicePath, serviceRoutes, softwarePath, directoryPath, pair } from "@/content/service-routes";
 import { editions } from "@/content/commercial-pairs";
 import "@/components/services.css";
@@ -102,11 +102,11 @@ export default function ServicesIndex() {
           <Link className="svc-evidence" href="/en/services/customer-service-automation"><span>Customer service automation</span></Link>
         </div>
       </section>
+      <OperationsDirectory en />
       <section className="svc-close">
         <div>
           <h2>Remote delivery from Poland</h2>
           <p>I work with companies across Poland and abroad. We agree on the person responsible, communication hours and the criteria for accepting each stage.</p>
-          <details><summary>Locations served remotely in Poland</summary><p>{serviceCities.map(city => city.name).join(", ")}.</p></details>
         </div>
         <Link href="/en/contact#zapytanie">Discuss your project</Link>
       </section>

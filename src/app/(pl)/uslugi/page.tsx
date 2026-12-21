@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { serviceCities } from "@/lib/service-cities";
+import { OperationsDirectory } from "@/components/OperationsDirectory";
 import { commercialServiceDetails, commercialServiceSlugs } from "@/content/commercial-services";
 
 export const metadata: Metadata = {
@@ -210,11 +210,7 @@ export default function ServicesIndex() {
           </div>
         </section>
 
-        <h2 className="mt-14 text-2xl font-semibold">Zdalna współpraca w Polsce</h2>
-        <p className="mt-3 text-white/65">Wybierz miasto i sprawdź zakres współpracy, etapy realizacji oraz dostępne usługi.</p>
-        <div className="mt-8 grid gap-3 sm:grid-cols-2 md:grid-cols-3">
-          {serviceCities.map(city => <Link key={city.slug} href={`/uslugi/${city.slug}`} className="rounded-xl border border-white/10 bg-white/[0.04] px-5 py-5 font-medium hover:border-white/35 hover:bg-white/[0.08]">{city.name}</Link>)}
-        </div>
+        <OperationsDirectory en={false} />
         <Link href="/kontakt" className="mt-14 inline-block rounded-full bg-white px-7 py-4 font-semibold text-black">Omów projekt i wycenę</Link>
       </div>
     </main>
