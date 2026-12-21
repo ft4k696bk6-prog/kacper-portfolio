@@ -33,8 +33,14 @@ const subjects: [Metric, RegExp, RegExp[]][] = [
   ['contracts', /\bumow(?:[aey]|ami|om|ach)?\b|kontrakt|contract/, [/nowe|new/, /przedlu|renew/]],
   ['revenue', /przych|obrot|sprzedaz|revenue|sales/, [/online|internet/, /na miejscu|in store/]],
   ['wallet', /\bkart(?:[aye]|ami|om|ach)?\b|lojalno|wallet|cardevo|passes|cards/, [/apple/, /google/]],
-  ['bookings', /rezerwac|termin|wizyt|bookings?|appointments?|reservations?/, [/potwierdz|confirm/, /oczekuj|pending/, /anulow|cancel/]],
-  ['orders', /zamowien|platnos|orders?|payments?/, [/\boplacon|\bpaid/, /do oplac|awaiting|unpaid/, /anulow|cancel/]],
+  ['bookings', /rezerwac|termin|wizyt|bookings?|appointments?|reservations?/, [
+    /\bpotwierdzon|\bconfirmed/,
+    /oczekuj|niepotwierdz|(?:bez|do|na|brak|wymaga\w*) potwierdzen|pending|unconfirmed|awaiting confirmation|to be confirmed|waiting for confirmation/,
+    /anulow|odwolan|cancel/,
+  ]],
+  ['orders', /zamowien|platnos|orders?|payments?/, [
+    /\boplacon|\bpaid/, /do oplac|nieoplacon|bez platnosc|na platnosc|awaiting payment|unpaid|pending payment/, /anulow|cancel/,
+  ]],
   ['leads', /zapytan|lead|enquir|inquir/, [/formularz|website/, /wiadom|message/, /telefon|phone/]],
   ['production', /produkcyj|produkcj|production|manufactur/, [/gotow|completed/, /w toku|in progress/, /kolej|queued/]],
   ['social', /instagram|facebook|whatsapp|social media/, [/instagram/, /facebook/, /whatsapp/]],
@@ -63,9 +69,11 @@ const chartNoun = /wykres|panel|pulpit|dashboard|widzet|widget|chart|graph|kafel
 const imperative = /\b(zmien|pomniejsz|powieksz|zmniejsz|shrink|resize|enlarge|expand|zrob|ustaw|dodaj|ukryj|usun|pokaz|zastap|zamien|przenies|przesun|wstaw|stworz|dopasuj|uloz|przywroc|wyzeruj|przelacz|narysuj|przestaw|zmienic|zmienil|wyswietl|podmien|change|set|add|hide|remove|show|replace|move|make|use|switch|create|reset|customi[sz]e|adjust|build|turn|put|display|plot)\b/
 const noEdit = /\b(nie (zmieniaj|ruszaj|edytuj|dodawaj|usuwaj|chce|pokazuj|przestawiaj|ustawiaj|rob)|bez zmian\w*|do not|don['’]t|never|without changing|jak (zmienic|ustawic|moge|dodac|zrobic|usunac)|how (can|to|do i|would)|czy (da sie|mozna|potrafisz|moge)|is it possible|what if|if i|can i|could i|co jesli|jesli|gdyby\w*)\b/
 
+const advice = /\b(zaproponuj|doradz|podpowiedz|pokaz (mi )?przyklad|jaki (wykres|widzet)|suggest|recommend|show (me )?(an? )?example|which chart)\b/
+
 export function wantsEdit(question: string) {
   const q = plain(question)
-  if (noEdit.test(q)) return false
+  if (noEdit.test(q) || advice.test(q)) return false
   return (imperative.test(q) || /\b(poprosze|prosze|please|chce|i want|cofnij|undo|daj|zamienic|dodac|usunac|ustawic|pokoloruj|przemaluj|rename|reorder|unhide)\b/.test(q))
     && (chartNoun.test(q) || sizeTerms.some(([, re]) => re.test(q)) || styleTerms.some(([, re]) => re.test(q))
       || colourTerms.some(([, re]) => re.test(q)) || /\b(7|14|30)\s*(dni|days)\b/.test(q)
@@ -73,11 +81,28 @@ export function wantsEdit(question: string) {
 }
 
 function matchingSubjects(q: string) {
+  q = q.replace(/(?:jeszcze )?nie (potwierdzon|oplacon)/g, 'nie$1')
+    .replace(/(?:not(?: yet)?|yet to be|to be) confirmed/g, 'unconfirmed').replace(/not(?: yet)? paid/g, 'unpaid')
   return subjects.filter(([, re]) => re.test(q)).map(([metric, , parts]) => {
     const matches = parts.map((r, i) => r.test(q) ? i + 1 : 0).filter(Boolean)
     const part = metric === 'parcels' && matches.includes(2) ? 2 : matches.length === 1 ? matches[0] : 0
     return { metric, part }
   })
+}
+
+// Keep a category explicit in a visitor's description through to the
+// preview. Ambiguous comparisons and multiple subjects have no single hint.
+export function requestedCategory(text: string) {
+  const q = plain(text)
+  const matches = matchingSubjects(q)
+  if (matches.length !== 1 || !matches[0].part || /\b(porownaj|zamiast|oprocz|wszystk\w*|compare|instead|except|all|both|vs)\b/.test(q)) return
+  return matches[0]
+}
+
+export function suggestedCategory(text: string) {
+  const q = plain(text)
+  if (noEdit.test(q) || !advice.test(q) || !chartNoun.test(q) || outsideScope(q)) return
+  return requestedCategory(q)
 }
 
 export function outsideScope(question: string) {

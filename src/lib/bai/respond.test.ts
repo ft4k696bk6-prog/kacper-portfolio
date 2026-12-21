@@ -9,7 +9,7 @@ const question = 'Prowadzę sklep z butami. Czy możesz pomóc przy zwrotach?'
 function input(content = question) {
   return { language: 'pl' as const, messages: [{ role: 'user' as const, content }], board }
 }
-const plan = { op: 'add', id: 0, metric: 'bookings', style: 'line', colour: 'mint', part: -1, name: '', value: -1 }
+const plan = { op: 'add', id: 0, measure: 'bookings', style: 'line', colour: 'mint', name: '', value: -1 }
 const result = { answer: 'Tak, po zgłoszeniu zwrotu klient może dostać etykietę.', relevant: true, contact: true, edits: [] }
 function request(body: unknown = input(), headers: Record<string, string> = {}) {
   return new Request(origin + '/api/b-ai', {
@@ -109,13 +109,13 @@ describe('public B-AI chat boundary', () => {
   it('validates a batch against the current board and converts 1-based positions', () => {
     const edits = [
       { ...plan, op: 'period', value: 30 }, { ...plan, op: 'move', id: 3, value: 1 },
-      { ...plan, op: 'update', id: 1, metric: '', style: '', colour: 'rose', value: 10 },
+      { ...plan, op: 'update', id: 1, measure: '', style: '', colour: 'rose', value: 10 },
     ]
     expect(readReply(JSON.stringify({ ...result, edits }), board, true, true)?.edits).toMatchObject([
       { op: 'period', days: 30 }, { op: 'move', id: 3, index: 0 }, { op: 'update', id: 1, total: 10, colour: 'rose' },
     ])
     for (const bad of [{ op: 'publish' }, { op: 'move', id: 7 }, { op: 'period', value: 10 }, { name: '<img>' },
-      { op: 'add', part: 4 }, { op: 'remove', id: 100 }, { url: 'anything' }, { metric: 'secrets' }, { colour: 'random' }]) {
+      { op: 'add', part: 4 }, { op: 'remove', id: 100 }, { url: 'anything' }, { measure: 'secrets' }, { colour: 'random' }]) {
       expect(readReply(JSON.stringify({ ...result, edits: [plan, { ...plan, ...bad }] }), board, true, true)).toBeNull()
     }
   })

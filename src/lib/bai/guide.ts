@@ -1,5 +1,5 @@
 import { changeBoard, label, newCard, validBoard, type Card, type Metric } from './board'
-import { followUp, outsideScope, plain, scopeReply, wantsEdit, type Reply } from './intent'
+import { followUp, outsideScope, plain, scopeReply, suggestedCategory, wantsEdit, type Reply } from './intent'
 
 export type Proposal = Omit<Card, 'id'>
 type Copy = readonly [string, string]
@@ -72,9 +72,9 @@ export function coach(text: string, en: boolean, draft?: Proposal): Reply | unde
     if (edit?.op === 'update') {
       const proposal = proposalOf(changeBoard(sandbox, [edit])?.cards[0])
       if (proposal) return {
-        answer: en ? 'Here’s the updated preview. Would you use this chart every morning or at a weekly review?'
-          : 'Tak wygląda zmieniony wykres. Będziesz do niego zaglądać codziennie rano czy przy podsumowaniu tygodnia?',
-        proposal, choices: en ? ['Every morning', 'Once a week'] : ['Codziennie rano', 'Raz w tygodniu'],
+        answer: en ? 'I’ve updated the preview. You can refine it further or add it to your dashboard.'
+          : 'Podgląd jest już zmieniony. Możesz jeszcze coś poprawić albo dodać wykres do panelu.',
+        proposal,
       }
     }
   }
@@ -141,7 +141,22 @@ export function coach(text: string, en: boolean, draft?: Proposal): Reply | unde
   ])
 }
 
-export function guideFallback(en: boolean, draft?: Proposal): Reply {
+// An explicit request for one recognised series can still have a preview
+// when the adviser only supplies the explanation or is unavailable.
+export function seriesPreview(text: string): Proposal | undefined {
+  const filter = suggestedCategory(text)
+  if (!filter) return
+  const { colour } = newCard(filter.metric, 1)
+  return { ...filter, colour, style: 'bars', size: 'medium' }
+}
+
+export function guideFallback(en: boolean, draft?: Proposal, question = ''): Reply {
+  const proposal = seriesPreview(question)
+  if (proposal) return {
+    answer: en ? 'Here’s an example using sample data. When the number rises, who in your team needs to know first?'
+      : 'Tak może wyglądać wykres na przykładowych danych. Kto w Twoim zespole powinien pierwszy dowiedzieć się o wzroście tej liczby?',
+    proposal, fallback: true,
+  }
   if (draft) return {
     answer: en ? 'I kept the previous preview. You can still change its colour, size or chart type.'
       : 'Zachowałem ostatni podgląd. Nadal możesz zmienić kolor, rozmiar albo rodzaj wykresu.',

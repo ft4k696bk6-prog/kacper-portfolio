@@ -24,6 +24,8 @@ The route allows a maximum of 720 completion tokens. It uses a provider price ce
 
 The guided conversation handles its initial choices and short draft refinements locally. Open questions use the same bounded request as normal chat. The server validates suggestions, chart proposals, topics, icons and edits independently. A conversation in chart design mode has no permission to edit the dashboard. Saving is a separate action in the browser.
 
+The adviser selects a complete measure by name, such as `bookings.pending`. The server resolves this to a widget and series, using the same category table as the chart. The page supplies translated titles for standard previews. A single explicit status in the latest question takes precedence over a contradictory suggestion for that metric. Saved dashboards keep their existing numeric series format.
+
 ## Sources and images
 
 The optional research step uses 52 public subjects in `src/lib/bai/references.ts`. On an explicit request for ideas, examples, photos or comparisons, a matched topic permits a single Wikipedia query using its fixed English article title. No conversation or search string goes to Wikipedia. The server allows 2.4 seconds, caps the extract at 700 characters and caches the result in memory for up to six hours. The adviser receives it as untrusted text. It cannot search arbitrary URLs, check current prices or retrieve a competitor’s private information.
