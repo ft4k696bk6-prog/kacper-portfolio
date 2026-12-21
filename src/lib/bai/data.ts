@@ -58,6 +58,26 @@ export function chartData(card: Card, days: Days, en: boolean) {
   return { values, total, prior, change, series: parts.map(s => ({ ...s, total: sum(s.values) })) }
 }
 export type ChartData = ReturnType<typeof chartData>
+
+// A filtered count is the headline, not its own denominator. Keep the
+// selected series first so its arc uses the visitor's chosen accent colour.
+export function ringBreakdown(card: Card, days: Days, en: boolean, data = chartData(card, days, en)) {
+  if (data.series.length > 1) return { series: data.series, total: data.total, focused: false }
+  if (card.part && metrics[card.metric].parts.length > 1) {
+    const all = chartData({ ...card, part: 0, total: undefined }, days, en)
+    const series = [...data.series, ...all.series.filter((_, i) => i !== card.part - 1)]
+    return { series, total: sum(series.map(s => s.total)), focused: true }
+  }
+  // A custom count has no other categories. Split the visible days into
+  // three consecutive ranges instead of rendering a solid 100% circle.
+  const series = [0, 1, 2].map(i => {
+    const start = Math.round(days * i / 3)
+    const end = Math.round(days * (i + 1) / 3)
+    return { name: (en ? 'Days ' : 'Dni ') + (start + 1) + '–' + end, total: sum(data.values.slice(start, end)) }
+  })
+  return { series, total: data.total, focused: false }
+}
+
 export function format(value: number, en: boolean, currency = false) {
   const amount = new Intl.NumberFormat(en ? 'en-GB' : 'pl-PL', { useGrouping: true, maximumFractionDigits: 1 }).format(value)
   return amount + (currency ? en ? ' PLN' : ' zł' : '')

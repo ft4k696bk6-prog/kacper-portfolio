@@ -12,6 +12,10 @@ The public product pages live at [/b-ai/](https://bernecki.dev/b-ai/) and [/en/b
 
 ## Architecture and limits
 
+A filtered ring highlights the selected count relative to all categories for the current period. For example, the default sample has 38 pending bookings out of 228. Replacing a count affects only the selected category. A custom metric without categories uses three consecutive date ranges. Timelines and chat still report the selected count.
+
+The adviser supplies the closing discovery question separately. The server validates it, appends it to the conversation and only returns suggested replies alongside a question. The UI presents the question next to the reply buttons below the chart or photos. The next turn includes it as part of the assistant message.
+
 The server renders the landing and its metadata during the World build. The page hydrates using its own entry in `world/src/bai`. Keep shared logic in `src/lib/bai`. The build copies shared code into the World workspace. Edit the sources only. The artwork uses Three.js math and a canvas renderer with a static fallback. Chart credits and licensing live in `world/licenses/evilcharts.txt`.
 
 The renderer projects up to 4,096 points per mark. The brain, light bulb, torch, parcel, cup and other solids support full rotation. Outlined shapes have a tube cross-section. Pictograms, lettering and freehand work use restrained rotation to stay legible. The generator uses six procedural families and a 32-bit seed. Different seeds can produce similar forms. The local Noto Emoji face covers 1,404 supported single pictographs, with optional presentation selectors. It loads only when needed. See `public/bai/noto-emoji-LICENSE.txt` for the SIL Open Font License.
@@ -40,7 +44,7 @@ Run the project release gates in `AGENTS.md` and `docs/RELEASE-CHECKLIST.md`. Af
 (cd world && node --test tests/*.test.mjs)
 (cd world && node tests/bai-ui.mjs)
 (cd world && WEBKIT=1 node tests/bai-ui.mjs)
-(cd world && for feature in reactions guide widgets photos; do node tests/bai-$feature.mjs || exit 1; done)
+(cd world && for feature in reactions guide ring widgets photos; do node tests/bai-$feature.mjs || exit 1; done)
 (cd world && WEBKIT=1 node tests/bai-widgets.mjs)
 (cd world && MOTION=1 node tests/bai-reactions.mjs)
 (cd world && NOGL=1 STILL=1 node tests/integrated.mjs)

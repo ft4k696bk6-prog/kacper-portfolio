@@ -215,7 +215,9 @@ html[data-scene=bai]:has(dialog[open]) { overflow: hidden; }
 .ba .ba-prose ul { list-style: disc; padding: 0 0 0 1.18em; }
 .ba .ba-prose li + li { margin-top: .45em; }
 .ba-prose li::marker { color: #b6a4ff; }
-.ba-answer small { display: block; color: #cfbc9b; font-size: 13px; margin-bottom: 7px; }
+.ba-answer > div > small { display: block; color: #cfbc9b; font-size: 13px; margin-bottom: 7px; }
+.ba .ba-answer .ba-followup { margin-top: .9em; color:var(--ba-ink); font-weight:500; text-wrap:pretty; }
+.ba .ba-followup + .ba-replies { margin-top: 10px; }
 .ba-answer-actions { gap: 16px; margin-top: 7px; flex-wrap: wrap; }
 .ba-answer-actions .ba-text { color: #bfb3ff; font-weight: 510; }
 .ba-answer-actions .ba-text:hover { color: white; }

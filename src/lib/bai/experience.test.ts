@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { completionRequest, readReply, requestSchema } from './adviser'
-import { changeBoard, initialBoard, metrics, titleOf, validBoard } from './board'
-import { chartData } from './data'
+import { changeBoard, initialBoard, metricKeys, metrics, newCard, periods, titleOf, validBoard } from './board'
+import { chartData, ringBreakdown } from './data'
 import { choicesOf, coach, introduction, proposalOf } from './guide'
 import { directReply, editedChart, followUp, requestedCategory, wantsEdit } from './intent'
 import photos from './photos.json'
@@ -34,6 +34,24 @@ function send(content: string, extra?: object) {
 }
 
 describe('guided chart design', () => {
+  it('keeps the discovery question in the transcript with the possible replies', () => {
+    const ask = 'How much notice do you give your customers?'
+    const choices = ['One hour', 'A day', 'Three days']
+    const input = { ...answer, ask, choices }
+    const result = readReply(JSON.stringify(input), board, true, false)
+    expect(result).toMatchObject({ answer: answer.answer + '\n\n' + ask, choices })
+    expect(readReply(JSON.stringify({ ...input, answer: result!.answer }), board, true, false)).toEqual(result)
+    const schema = completionRequest(body('Suggest a chart')).response_format.json_schema.schema
+    expect(schema.required).toContain('ask')
+  })
+
+  it.each(['', undefined, 'Incomplete', 'When? When?', 'Send your phone number?', 'Podasz numer telefonu?',
+    'See https://example.test?', '<a>Account</a>?', 'Can you share your API key?', 'a'.repeat(220) + '?'])(
+    'does not show orphaned suggestions or unsafe questions (%s)', ask => {
+      const input = { ...answer, ask, choices: ['Yes', 'No'] }
+      expect(readReply(JSON.stringify(input), board, true, false)).toEqual({ answer: answer.answer, contact: false })
+    })
+
   it.each([false, true])('takes every starter through to a valid, optional preview, en=%s', en => {
     const start = introduction(en)
     expect(start.choices).toHaveLength(4)
@@ -199,6 +217,53 @@ describe('chart category matching', () => {
       const edits = [{ ...request, op: 'add', id: 0, value: -1 }]
       const result = readReply(JSON.stringify({ ...answer, edits }), board, true, true)
       expect(result?.edits?.[0]).toMatchObject({ metric: item.metric, part: item.part })
+    }
+  })
+})
+
+describe('chart proportions', () => {
+  it('shows pending bookings as 38 out of 228 even when that is the only selected category', () => {
+    const card = { ...newCard('bookings', 1), part: 2 }
+    const ring = ringBreakdown(card, 14, false)
+    expect(ring.focused).toBe(true)
+    expect(ring.series.map(s => [s.name, s.total])).toEqual([['Oczekujące', 38], ['Potwierdzone', 178], ['Anulowane', 12]])
+    expect(ring.total).toBe(228)
+    expect(chartData(card, 14, false).total).toBe(38)
+    const adjusted = ringBreakdown({ ...card, total: 40 }, 14, true)
+    expect(adjusted.total).toBe(230)
+    expect(adjusted.series.map(s => s.total)).toEqual([40, 178, 12])
+  })
+
+  it.each(periods)('keeps every filtered series and sector total consistent across %i days', days => {
+    for (const metric of metricKeys.filter(m => m !== 'custom')) {
+      const card = newCard(metric, 1)
+      const all = chartData(card, days, false)
+      const summary = ringBreakdown(card, days, false)
+      expect(summary.series).toEqual(all.series)
+      for (let part = 1; part <= metrics[metric].parts.length; part++) {
+        const selected = ringBreakdown({ ...card, part }, days, false)
+        expect(selected.total).toBe(all.total)
+        expect(selected.series[0]).toEqual(all.series[part - 1])
+        expect(selected.series.reduce((n, item) => n + item.total, 0)).toBe(all.total)
+      }
+    }
+  })
+
+  it.each(periods)('shows a real split of custom counts across %i days', days => {
+    for (const count of [1, 200, 3005]) {
+      const card = { ...newCard('custom', 1), total: count, name: 'New members' }
+      const ring = ringBreakdown(card, days, true)
+      const data = chartData(card, days, true)
+      expect(ring.series).toHaveLength(3)
+      expect(ring.focused).toBe(false)
+      let next = 1
+      for (const slice of ring.series) {
+        const [from, to] = slice.name.replace('Days ', '').split('–').map(Number)
+        expect(from).toBe(next)
+        expect(slice.total).toBe(data.values.slice(from - 1, to).reduce((a, b) => a + b, 0))
+        next = to + 1
+      }
+      expect(next).toBe(days + 1)
     }
   })
 })
