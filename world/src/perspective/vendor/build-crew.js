@@ -13,6 +13,7 @@
  *   <section data-build>…</section>          wipes in from top to bottom (default)
  *   <h1 data-build="fade">…</h1>             fades in
  *   <img data-build="pop">                   scales in
+ *   <div data-build="trace">…</div>          frame only, content stays visible throughout
  *   <div data-build="none">…</div>           just appears; its own CSS animations wait
  *                                            until it is built, then run ("own" = alias)
  * Or let a selector pick targets: data-targets="h1, p, .card"
@@ -166,6 +167,7 @@
   }
 
   function hidePending(selector) {
+    selector += ':not([data-build="trace"])';
     return addStyle(document, "build-crew-pending",
       selector + "{opacity:0!important}" +
       selector + "," + selector + " *{animation-play-state:paused!important}");
@@ -177,7 +179,7 @@
     revealStyle = addStyle(
       document,
       "build-crew-reveal",
-      `[${BUILT}]:not([data-build="none"]):not([data-build="own"]){animation:bc-wipe .46s cubic-bezier(.22,1,.36,1) backwards}` +
+      `[${BUILT}]:not([data-build="none"]):not([data-build="own"]):not([data-build="trace"]){animation:bc-wipe .46s cubic-bezier(.22,1,.36,1) backwards}` +
         `[${BUILT}][data-build="fade"]{animation-name:bc-fade}` +
         `[${BUILT}][data-build="pop"]{animation-name:bc-pop}` +
         `@keyframes bc-wipe{from{opacity:0;clip-path:inset(0 0 100% 0)}to{opacity:1;clip-path:inset(0 0 0 0)}}` +

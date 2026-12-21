@@ -3926,52 +3926,6 @@
       }
     ]
   },
-  "ile-kosztuje-strona-internetowa": {
-    "sourceHash": "72c00abe4f8a9fd9060f956f892dad45effea53961ccc0e16927b16353c37bcd",
-    "status": "machine",
-    "title": "How much does a small business website cost?",
-    "description": "Compare landing pages, company websites and integrated services. See which design, content and support details to include in a request for a quote.",
-    "intro": "Price depends on what the site does, who prepares the content and which systems it connects to. A single offer page and a multilingual site with editing tools and a calculator have different scopes.",
-    "serviceLabel": "Website development",
-    "sections": [
-      {
-        "title": "Which decisions change the price?",
-        "paragraphs": [
-          "Allow for design, writing, photography, languages, forms and integrations. Sending an email takes less work than creating a CRM record, assigning an owner and sending confirmation.",
-          "Decide who updates the site after launch. A team publishing new work frequently may need an editor and instructions. A simpler setup may suit occasional changes."
-        ]
-      },
-      {
-        "title": "Three common types of project",
-        "paragraphs": [
-          "A landing page presents one offer with a clear next step, such as a booking or an enquiry. It can support a campaign or introduce a new service.",
-          "A company website brings together services, information about the provider, completed projects and contact details. Separate pages can answer buyers’ questions in search.",
-          "A site with a calculator, bookings, accounts or CRM integration requires business logic, security and error handling. StarCars shows a service with a calculator. Motomizer illustrates product presentation."
-        ]
-      },
-      {
-        "title": "Compare suppliers on the same basis",
-        "paragraphs": [
-          "Request a breakdown of design, build, content, mobile testing, revisions and publication. Agree on domain and hosting ownership, access and handover. Check whether analytics and indexing preparation are included.",
-          "Budget for renewals, hosting and any subscriptions. Advertising, ongoing publishing and new development usually need separate estimates."
-        ]
-      },
-      {
-        "title": "Save money while protecting the main task",
-        "paragraphs": [
-          "Start with one well-explained offer, a visible way to make contact and the forms you need. Gather branding, images, descriptions and examples early. Identify what can wait.",
-          "Keep mobile tests and end-to-end form delivery checks. Even a small site should let customers find the service and reach the right person."
-        ]
-      },
-      {
-        "title": "What to send for an estimate",
-        "paragraphs": [
-          "Describe the industry, main offer, audience, pages and features. Include your current site, two visual references, available material, timing and an approximate budget.",
-          "I price the agreed scope individually. Email kacper@bernecki.dev with “Website estimate” in the subject and we can identify the first release and any later work."
-        ]
-      }
-    ]
-  },
   "mail-dkim-signature-fail": {
     "sourceHash": "fd194c8fa5df30235208ae2d9b384e3f0e952c6272b29f9a3cc933693eb0fa3a",
     "status": "machine",

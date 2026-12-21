@@ -20,7 +20,7 @@ const offers=[
 ] as const;
 export default function EnglishPricing(){
  return <main lang="en" className="site-page min-h-screen bg-[var(--brand-black)] px-5 pb-24 pt-32 text-white md:px-8 md:pt-40"><div className="mx-auto max-w-6xl">
-  <nav className="text-sm text-white/65"><Link href="/">Home</Link> / Pricing</nav>
+  <nav className="text-sm text-white/65"><Link href="/en">Home</Link> / Pricing</nav>
   <p className="mt-12 text-xs uppercase tracking-widest text-white/55">Clear starting prices · No hidden advertising spend</p>
   <h1 className="mt-5 max-w-5xl text-4xl leading-tight md:text-6xl">How much does a website, CRM, ad campaign or automation cost?</h1>
   <p className="mt-7 max-w-4xl text-lg leading-8 text-white/75">These are indicative starting prices in PLN excluding tax for the simplest practical scope. They are not fixed quotations. After a short review, I can provide a tailored proposal with deliverables, stages and external costs.</p>
@@ -29,6 +29,7 @@ export default function EnglishPricing(){
    <Link href="/en/pricing" aria-current="page" className="rounded-xl border border-white/70 bg-white/15 p-5 font-semibold">Individual service pricing</Link>
   </nav>
   <div className="mt-8 flex flex-wrap gap-4"><Link href="/en/contact" className="brand-action rounded-xl px-6 py-3 font-semibold text-black">Request a quote</Link><Link href="/en/case-studies" className="rounded-xl border border-white/25 px-6 py-3">View completed work</Link></div>
+  <Link href="/en/guides/ile-kosztuje-strona-internetowa" className="mt-5 inline-block py-3 underline underline-offset-4">Calculate the first two years of website costs</Link>
   <section className="mt-16 grid gap-5 sm:grid-cols-2" aria-label="Service price list">{offers.map(item=><article key={item.name} className="surface-card rounded-2xl border border-white/20 p-6 md:p-8">
    <h2 className="text-2xl font-semibold">{item.name}</h2><p className="mt-4 text-3xl font-semibold">from {item.price} <span className="text-sm font-normal text-white/60">net · {item.unit}</span></p>
    <p className="mt-4 leading-7 text-white/75">{item.description}</p>

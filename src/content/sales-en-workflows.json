@@ -558,5 +558,50 @@
         ]
       }
     ]
+  },
+  "ile-kosztuje-strona-internetowa": {
+    "sourceHash": "3cbb48f951d7a862a80616853925bc5dc54d7b8825f188d92b4dd71577a9d581",
+    "status": "reviewed",
+    "title": "How much does a small business website cost in Poland?",
+    "description": "Landing pages start at PLN 1,900 and business websites at PLN 3,900 before VAT. Calculate your first year including hosting, domain and support.",
+    "intro": "I charge from PLN 1,900 for a landing page with one offer, an enquiry form and basic tracking. A business website with service pages, project examples and contact details starts at PLN 3,900. Prices exclude VAT, domain registration, hosting and paid tools.",
+    "serviceLabel": "Website development",
+    "sections": [
+      {
+        "title": "What does the starting price cover?",
+        "paragraphs": [
+          "For a campaign promoting one service, a single page can explain the offer, show an example, set out the terms and collect enquiries. I also test whether someone can send an enquiry on a phone and whether it reaches the right person.",
+          "If people look for several distinct services, each one may need its own page, relevant work samples and a clear answer on price. For a business website we agree on the number of pages, who writes the copy and who keeps it current."
+        ]
+      },
+      {
+        "title": "What needs a separate quote?",
+        "paragraphs": [
+          "Consider a joinery business. A customer might send a phone number and a photo of the space. Letting them enter dimensions, choose fittings and get an estimate also requires pricing rules. Which combinations are available? What happens when a measurement falls outside the price list?",
+          "For a CRM integration, decide who receives the enquiry and how to recognise a returning customer. For a second language, agree on who supplies translations and approves price changes."
+        ]
+      },
+      {
+        "title": "How do first-year and renewal costs differ?",
+        "paragraphs": [
+          "Add the build price, annual charges and twelve monthly payments. Count a licence only once if it is included in a support plan. Compare prices on the same VAT basis and check when introductory domain pricing expires.",
+          "At the example rates, year two would cost PLN 1,650 before VAT with no extra development. If hosting goes up by PLN 200 at renewal, the second year costs PLN 1,850. Ask for renewal prices before choosing a supplier."
+        ]
+      },
+      {
+        "title": "How can you check whether the quote covers the whole job?",
+        "paragraphs": [
+          "Ask the developer to walk you through one enquiry. Send the form on your phone, find the message in the inbox and try replying. If the quote includes CRM entry, also check who owns the record and what happens if the same form is submitted twice.",
+          "Confirm who can access the domain, hosting, files and analytics. If you change suppliers later, you will need to know whether the website can move and what the handover costs."
+        ]
+      },
+      {
+        "title": "What do I need for an initial quote?",
+        "paragraphs": [
+          "Tell me what you sell, what a customer should do on the site and what happens after an enquiry. Include the number of services, languages and your target date. Mention any photos, copy or domain name you already have.",
+          "To reduce upfront costs, separate what you need for the first sale from what can wait. The joinery business could start by accepting enquiries with a photo. A calculator may be worthwhile once the same questions about options and prices keep coming up."
+        ]
+      }
+    ]
   }
 }

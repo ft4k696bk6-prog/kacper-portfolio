@@ -8,16 +8,31 @@ export const guides = [...crmProblemGuides, ...deployProblemGuides, ...integrati
   {
     slug: "ile-kosztuje-strona-internetowa",
     title: "Ile kosztuje strona internetowa dla małej firmy?",
-    description: "Co wpływa na wycenę strony, jak porównać oferty i które koszty utrzymania uwzględnić przed rozpoczęciem projektu.",
+    description: "Landing page od 1 900 zł netto, strona firmowa od 3 900 zł netto. Oblicz budżet na pierwszy rok z domeną, hostingiem i bieżącą obsługą.",
     service: "/tworzenie-stron-internetowych",
     serviceLabel: "Tworzenie stron internetowych",
-    intro: "Cena strony zależy od tego, co ma robić, kto przygotuje materiały i jakie systemy trzeba połączyć. Żeby porównać dwie wyceny, najpierw porównaj zakres. Jedna strona z ofertą i kontaktem to inne zlecenie niż serwis z kalkulatorem, kilkoma językami i panelem do edycji.",
+    intro: "Za landing page z jedną ofertą, formularzem i podstawowym pomiarem zapytań zapłacisz u mnie od 1 900 zł netto. Strona firmowa z opisami usług, realizacjami i kontaktem kosztuje od 3 900 zł netto. Domenę, hosting i płatne narzędzia rozliczasz osobno.",
     sections: [
-      { title: "Co najbardziej zmienia wycenę?", paragraphs: ["Liczba podstron jest tylko początkiem. Znaczenie mają indywidualny projekt graficzny, przygotowanie tekstów i zdjęć, wersje językowe, formularze oraz integracje. Formularz wysyłający wiadomość wymaga mniej pracy niż formularz, który zapisuje zapytanie w CRM, przypisuje opiekuna i wysyła potwierdzenie.", "Warto opisać też obsługę strony po publikacji. Jeśli chcesz samodzielnie zmieniać ofertę i dodawać realizacje, uwzględnij panel edycji i instrukcję. Jeśli treść zmienia się rzadko, prostsza strona może wystarczyć."] },
-      { title: "Trzy zakresy, które warto rozróżnić", paragraphs: ["Landing page skupia się na jednej ofercie i jednej akcji: zapytaniu, rezerwacji albo zakupie. Sprawdza się jako strona kampanii lub pierwsza prezentacja nowej usługi.", "Strona firmowa porządkuje kilka usług, informacje o wykonawcy, realizacje i kontakt. Daje miejsce na osobne odpowiedzi na pytania klientów i rozbudowę treści w wyszukiwarce.", "Serwis z funkcjami biznesowymi zawiera na przykład kalkulator, rezerwacje, konta użytkowników lub integrację z CRM. W tym wariancie trzeba wycenić również logikę, bezpieczeństwo i obsługę błędów. W moim portfolio StarCars pokazuje stronę usługową z kalkulatorem, a Motomizer — prezentację produktu."] },
-      { title: "Jak porównać oferty wykonawców?", paragraphs: ["Poproś o wyszczególnienie projektu, wdrożenia, treści, testów mobilnych, poprawek i publikacji. Ustal, kto zakłada konta domeny i hostingu, kto ma do nich dostęp i co otrzymujesz po zakończeniu współpracy. Zapytaj, czy cena obejmuje konfigurację analityki i podstawowe przygotowanie do indeksowania.", "Do budżetu dolicz odnawianie domeny, hosting i ewentualne płatne narzędzia. Reklamy, regularne prowadzenie treści i dalszy rozwój zwykle wymagają osobnego zakresu. Niska cena uruchomienia nie mówi jeszcze, ile będzie kosztować utrzymanie całości."] },
-      { title: "Jak ograniczyć koszt bez pogarszania najważniejszych funkcji?", paragraphs: ["Zacznij od jednej dobrze opisanej oferty, widocznego kontaktu i potrzebnych formularzy. Zbierz logo, zdjęcia, opisy usług i przykłady realizacji przed rozpoczęciem projektowania. Ustal osobno funkcje konieczne do startu oraz te, które mogą poczekać.", "Nie rezygnuj z testów na telefonie ani sprawdzenia drogi zapytania od formularza do odbiorcy. Nawet mała strona powinna pozwalać klientowi znaleźć ofertę i skutecznie się skontaktować."] },
-      { title: "Co wysłać mi do wyceny?", paragraphs: ["Opisz branżę, główną ofertę, odbiorców, planowane podstrony i funkcje. Dołącz obecną stronę, jeśli ją masz, oraz dwa przykłady stylistyki, którą lubisz. Napisz, jakie materiały są gotowe, jaki masz termin i orientacyjny budżet.", "Wyceniam ustalony zakres indywidualnie. Te informacje pozwalają zaproponować sensowną pierwszą wersję i wskazać, co można wdrożyć później. Napisz na kacper@bernecki.dev z tematem „Wycena strony”."] },
+      { title: "Co obejmuje cena startowa?", paragraphs: [
+        "Jeśli reklama dotyczy jednej usługi, wystarczy miejsce na opis oferty, warunki, przykład wykonanej pracy i kontakt. Na takiej stronie sprawdzam też, czy można wysłać zapytanie z telefonu i czy dociera ono do właściwej osoby.",
+        "Gdy klienci szukają kilku różnych usług, warto dać im osobne podstrony, dopasowane realizacje i odpowiedzi na pytania o koszt. Przy wycenie strony firmowej ustalamy liczbę takich podstron, zakres tekstów oraz to, kto będzie je później aktualizował."
+      ] },
+      { title: "Kiedy potrzebna jest osobna wycena?", paragraphs: [
+        "Pomyśl o zakładzie stolarskim. Klient może zostawić numer telefonu i zdjęcie wnęki. Jeśli ma też wpisać wymiary, wybrać okucia i dostać wstępną cenę, potrzebne będą reguły wyceny. Trzeba ustalić, które kombinacje są dostępne i co zrobić, gdy wymiar wykracza poza cennik.",
+        "Przy integracji z CRM ustal, kto dostaje zapytanie i jak rozpoznać, że ta sama osoba napisała drugi raz. Przy drugiej wersji językowej określ, kto dostarcza tłumaczenia i zatwierdza zmiany cen."
+      ] },
+      { title: "Jak porównać koszt pierwszego roku i odnowienia?", paragraphs: [
+        "Pierwszy rok to koszt wykonania plus opłaty roczne i dwanaście opłat miesięcznych. Jeżeli roczna licencja jest już w abonamencie, policz ją tylko raz. Porównuj kwoty netto z netto i sprawdź, kiedy kończy się promocja na domenę.",
+        "W przykładzie z kalkulatora drugi rok kosztowałby 1 650 zł netto przy tych samych stawkach i bez rozbudowy. Jeśli hosting przy odnowieniu zdrożeje o 200 zł, budżet na drugi rok wyniesie 1 850 zł. Poproś o cenę odnowienia przed wyborem wykonawcy."
+      ] },
+      { title: "Jak sprawdzić, czy oferta obejmuje cały proces?", paragraphs: [
+        "Poproś o pokazanie drogi jednego zapytania. Wypełnij formularz na telefonie, znajdź wiadomość w skrzynce i sprawdź, czy można odpowiedzieć klientowi. Jeśli zamawiasz zapis w CRM, sprawdź też przypisanie opiekuna i ponowną wysyłkę tego samego formularza.",
+        "Ustal, kto ma dostęp do domeny, hostingu, plików i statystyk. Przy późniejszej zmianie wykonawcy liczy się możliwość przeniesienia strony oraz koszt przekazania danych."
+      ] },
+      { title: "Co wystarczy do pierwszej wyceny?", paragraphs: [
+        "Napisz, co sprzedajesz, jaką czynność ma wykonać klient i co dzieje się po jego zgłoszeniu. Podaj liczbę usług, potrzebne języki i planowany termin. Zaznacz, czy masz już zdjęcia, opisy i domenę.",
+        "Jeśli trzeba ograniczyć budżet, oddziel elementy potrzebne do pierwszej sprzedaży od tych, które można dołożyć później. Dla stolarni pierwszy etap może kończyć się na kontakcie ze zdjęciem. Kalkulator warto dodać, kiedy powtarzają się te same pytania o warianty i ceny."
+      ] },
     ],
   },
   {

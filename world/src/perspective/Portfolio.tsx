@@ -1,6 +1,7 @@
 import { PageIdentity } from "./PageIdentity"
 import { engineeringPath, projectLinks } from '../engineering/bridge'
 import { resourcePath } from '@/content/decision-resources'
+import { projectPreview } from '@/lib/project-preview'
 import { automationRoutes } from '@/content/automation-routes'
 import { EngineeringModes } from '../engineering/EngineeringHeader'
 import { Line } from './Line'
@@ -80,21 +81,21 @@ function Portrait({ en, engineering }: Perspective) {
   ]
   return (
     <div className="heroScene" ref={scene}>
-      <div className="portrait" data-portfolio-portrait data-build="">
+      <div className="portrait" data-portfolio-portrait data-build="trace">
         <img srcSet="/images/portrait-480.webp 480w, /images/portrait-768.webp 768w, /images/portrait-1024.webp 1024w"
           sizes="(max-width:767px) min(86vw,410px), (max-width:1023px) 40vw, min(41vw,560px)"
           src="/images/profile-3-cutout.png" alt={en ? 'Portrait of Kacper Bernecki' : 'Portret Kacpra Berneckiego'} width="1024" height="1280" fetchPriority="high"/>
       </div>
       {examples.map(([name, tile, slug, image, path]) => (
-        <a key={slug} data-build="none" href={engineering && slug !== 'isto' ? tech + (slug === 'crm' ? 'b-crm/' : 'starcars/') : site + path} className={'heroTile ' + tile} data-portfolio-tile={slug}>
-          <div className="tileVisual"><img src={'/images/projects/' + image + '.jpg'} alt="" width="640" height="400" /></div>
+        <a key={slug} data-build="trace" href={engineering && slug !== 'isto' ? tech + (slug === 'crm' ? 'b-crm/' : 'starcars/') : site + path} className={'heroTile ' + tile} data-portfolio-tile={slug}>
+          <div className="tileVisual"><img {...projectPreview('/images/projects/' + image + '.jpg', 'tile')} alt="" width="640" height="400" /></div>
           <div className="tileCaption"><strong>{name}</strong></div>
         </a>
       ))}
-      <a data-build="none" href={engineering ? tech + 'cardevo/' : site + (en ? '/en' : '') + '/case-studies/cardevo'} className="tileCardevo" data-portfolio-tile="cardevo" aria-label="Cardevo">
+      <a data-build="trace" href={engineering ? tech + 'cardevo/' : site + (en ? '/en' : '') + '/case-studies/cardevo'} className="tileCardevo" data-portfolio-tile="cardevo" aria-label="Cardevo">
         <div className="cardevoArtwork" data-portfolio-art="cardevo">
           <div className="cardevoCutout">
-            <img src="/images/projects/cardevo-website-r2.jpg" alt="" width="1500" height="913" draggable={false}/>
+            <img {...projectPreview('/images/projects/cardevo-website-r2.jpg', 'tile')} alt="" width="1500" height="913" draggable={false}/>
           </div>
         </div>
       </a>
@@ -131,17 +132,17 @@ function Home({ engineering, en }: Perspective) {
             <h1 id="hero-title">
               {active.title.map((line, i) => <Line key={i} value={(i ? ' ' : '') + line} other={alternate.title[i]}/>)}
             </h1>
-            <p className="intro" data-build=""><Line value={active.intro} other={alternate.intro}/></p>
+            <p className="intro" data-build="trace"><Line value={active.intro} other={alternate.intro}/></p>
             <div className="actions">
-              <a className="primary" href={contact(en)} data-build="">
+              <a className="primary" href={contact(en)} data-build="trace">
                 <span data-decode className="wide-action">{engineering ? (en ? 'Get in touch' : 'Skontaktuj się') : en ? 'Request a quote' : 'Zapytaj o wycenę'}</span>
                 <span data-decode className="small-action">{engineering ? (en ? 'Contact' : 'Kontakt') : en ? 'Get a quote' : 'Wycena'}</span>
               </a>
-              <a className="secondary" href="#projects" data-build="">
+              <a className="secondary" href="#projects" data-build="trace">
                 <span data-decode className="wide-action">{en ? 'View projects' : engineering ? 'Zobacz projekty' : 'Zobacz realizacje'}</span>
                 <span data-decode className="small-action">{en ? 'Projects' : engineering ? 'Projekty' : 'Realizacje'}</span>
               </a>
-              <a className="secondary" {...(engineering ? cvDownload(en) : { href: '#cennik' })} data-build="">
+              <a className="secondary" {...(engineering ? cvDownload(en) : { href: '#cennik' })} data-build="trace">
                 <span data-decode className="wide-action">{engineering ? (en ? 'Download CV' : 'Pobierz CV') : en ? 'See pricing' : 'Sprawdź ceny'}</span>
                 <span data-decode className="small-action">{engineering ? (en ? 'Get CV' : 'Pobierz CV') : en ? 'Pricing' : 'Cennik'}</span>
               </a>

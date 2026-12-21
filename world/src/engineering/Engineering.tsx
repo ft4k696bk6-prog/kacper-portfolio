@@ -1,6 +1,7 @@
 import { experiencePath } from '../routes'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Box, CodeXml, FileText, FlaskConical, Mail, MapPin, ShieldCheck } from 'lucide-react'
+import { projectPreview } from '@/lib/project-preview'
 import { cvDownload } from '@/lib/cv-download'
 import { SocialLinks, BookingCTA, profileURLs } from '../perspective/SocialLinks'
 import { engineeringPath, projectForCase, worldPath } from './bridge'
@@ -219,7 +220,7 @@ function Studies({ en, list }: Listing) {
         {list.map((p) => (
           <a key={p.slug} href={p.url} className="eng-card" data-track="project" data-project={p.slug}>
             <div className="eng-cover">
-              <img src={p.image.src} alt={p.image.alt} width="1600" height="900" loading="lazy" decoding="async" />
+              <img {...projectPreview(p.image.src, 'comparison')} alt={p.image.alt} width="1600" height="900" loading="lazy" decoding="async" />
             </div>
             <div>
               <h3>{p.name}</h3>

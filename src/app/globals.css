@@ -517,9 +517,9 @@ html.lenis,html.lenis body{height:auto}
 }
 
 
-/* The original engine takes over hiding and revealing targets once hydrated. */
+/* Trace targets are readable before hydration and while the crew draws. */
 @media (prefers-reduced-motion: no-preference) {
-  html[data-home-intro="armed"] [data-build] { opacity: 0 !important; }
+  html[data-home-intro="armed"] [data-build]:not([data-build="trace"]) { opacity: 0 !important; }
 }
 
 /* This control is available before React hydrates. Its click is delegated by the intro bootstrap. */

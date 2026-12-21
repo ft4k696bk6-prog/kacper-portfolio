@@ -39,6 +39,9 @@ const nextConfig: NextConfig = {
   async rewrites() {
     // Serve files and API routes first, then look for an HTML document.
     return { fallback: [
+      { source: '/favicon.ico', destination: '/api/site-icon' },
+      { source: '/apple-touch-icon.png', destination: '/apple-icon' },
+      { source: '/apple-touch-icon-precomposed.png', destination: '/apple-icon' },
       { source: '/', destination: '/index.html' },
       { source: '/:page+', destination: '/:page+/index.html' },
     ] };
