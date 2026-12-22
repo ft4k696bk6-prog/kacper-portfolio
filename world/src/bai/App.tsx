@@ -8,7 +8,7 @@ import { useSession } from './session'
 import {useEntrance} from './useEntrance'
 import { useStill } from './Light'
 import Chat from './Chat'
-import { isModule } from './Introduction'
+import { include, isModule, readSelection, selectionParams, type Selection, type View } from '@/lib/bai/selection'
 import { operationDraft } from '@/content/operations'
 import { workerDraft } from '@/lib/bai/planner'
 import Dashboard from './Dashboard'
@@ -34,12 +34,10 @@ if (typeof window !== 'undefined' && location.hostname === 'bernecki.dev') {
 const sections = ['chat', 'przestrzen', 'panel', 'examples'] as const
 type Section = typeof sections[number]
 
-function productPath(key: Example | 'map', tech=false) {
+function productPath(key: View, tech: boolean, selection: Selection) {
   const url = new URL(location.href)
-  for (const param of ['proces','workflow','view','example']) url.searchParams.delete(param)
-  if (key !== 'map') url.searchParams.set('example', key)
-  else if (tech) url.searchParams.set('workflow', 'map')
-  if (tech) url.searchParams.set('view', 'engineering')
+  for (const param of ['proces','workflow','view','example','modules','mode']) url.searchParams.delete(param)
+  selectionParams(key,selection,tech).forEach((value,name)=>url.searchParams.set(name,value))
   return url.pathname + url.search
 }
 
@@ -82,6 +80,7 @@ export default function App({ en, project = false }: { en: boolean; project?: bo
   }, [still])
   const goPanel = useCallback(() => go('panel'), [go])
   const canvasPanel = useRef<((id?:number)=>boolean)|null>(null)
+  const [selection,select]=useState<Selection>({ids:[]})
   const [target,navigate]=useState<Jump>()
   const [{workflow,tech},standing]=useState<{workflow:Example|'map';tech:boolean}>({workflow:'map',tech:false})
   const goCanvas=useCallback((request:Jump)=>{
@@ -89,7 +88,10 @@ export default function App({ en, project = false }: { en: boolean; project?: bo
     if(key){
       if(key==='map')baiEvent('bai_map_open')
       else baiEvent('bai_workflow_open',key)
-      const path=productPath(key,request.tech??tech)
+      const next = key==='map' ? selection : request.group ? {ids:request.group} : include(selection,key,true)
+      if(request.group&&key!=='map')baiEvent('bai_group_open',key)
+      select(next)
+      const path=productPath(key,request.tech??tech,next)
       if(path!==location.pathname+location.search+location.hash){
         const method=location.hash==='#chat'||(workflow==='map'&&key!=='map')?'pushState':'replaceState'
         history[method](history.state,'',path)
@@ -97,7 +99,7 @@ export default function App({ en, project = false }: { en: boolean; project?: bo
     }
     navigate({...request})
     if(!document.querySelector('.fc[data-wide=true]'))go('przestrzen')
-  },[go,workflow,tech])
+  },[go,workflow,tech,selection])
   const session = useSession(en, cardId => {
     if (canvasPanel.current?.(cardId)) return
     const tile = cardId && document.querySelector<HTMLElement>('.ba-slot[data-card="' + cardId + '"]')
@@ -122,18 +124,18 @@ export default function App({ en, project = false }: { en: boolean; project?: bo
     goChat()
   }
   function fromChat(){
-    history.replaceState(history.state,'',productPath(workflow,tech)+'#przestrzen')
+    history.replaceState(history.state,'',productPath(workflow,tech,selection)+'#przestrzen')
     go('przestrzen')
   }
   function changePerspective(value:boolean){
-    const path=productPath(workflow,value)
+    const path=productPath(workflow,value,selection)
     if(location.pathname+location.search+location.hash!==path)history.replaceState(history.state,'',path)
   }
   function overview() {
     setMenu(false)
     setChatOpen(false)
     if(workflow!=='map')baiEvent('bai_map_open')
-    const path = productPath('map',tech)
+    const path = productPath('map',tech,selection)
     if (location.pathname + location.search + location.hash !== path) history.replaceState(history.state, '', path)
     navigate({map:true,tech})
     requestAnimationFrame(() => {
@@ -141,9 +143,10 @@ export default function App({ en, project = false }: { en: boolean; project?: bo
       document.getElementById('przestrzen')?.focus({preventScroll:true})
     })
   }
-  function activate(key: Example | 'map') {
-    const path = productPath(key,tech)
-    if(key==='map')baiEvent('bai_map_open')
+  function activate(key: View, next=key==='map'?selection:include(selection,key)) {
+    select(next)
+    const path = productPath(key,tech,next)
+    if(key==='map'){if(workflow!=='map')baiEvent('bai_map_open')}
     else baiEvent(workflow==='map'?'bai_intro_explore':'bai_intro_select',key)
     const change=workflow==='map'&&key!=='map'?'pushState':'replaceState'
     history[change](history.state,'',path)
@@ -161,6 +164,17 @@ export default function App({ en, project = false }: { en: boolean; project?: bo
         setChapter(visible.at(-1)?.id||'examples')
       }
     }
+    // Inserting the chat above a map at scrollY=0 moves the sections
+    // without a scroll event. Keep the header and the locale link in sync.
+    scroll()
+    addEventListener('scroll', scroll, { passive: true })
+    addEventListener('resize', scroll)
+    return () => {
+      removeEventListener('scroll', scroll)
+      removeEventListener('resize', scroll)
+    }
+  }, [chatOpen])
+  useEffect(() => {
     const hash = location.hash.slice(1)
     const path=linkedWorkflow()
     const linkedChat = () => {
@@ -176,6 +190,7 @@ export default function App({ en, project = false }: { en: boolean; project?: bo
       const hash=location.hash
       if(!hash||hash==='#przestrzen'||hash==='#start'){
         const request=linkedWorkflow()
+        select(readSelection(location.search,request?.example??'map'))
         navigate(request?{tech:false,...request}:{map:true,tech:false})
         if(hash==='#przestrzen'||!hash)setChatOpen(false)
       }
@@ -184,9 +199,12 @@ export default function App({ en, project = false }: { en: boolean; project?: bo
     linkedChat()
     if (field.current?.value.trim()) setChatOpen(true)
     addEventListener('hashchange', linkedChat)
-    if(path&&(!hash||hash==='przestrzen'||hash==='start'||hash==='work-'+path.example)){
+    const showWorkspace=path&&(!hash||hash==='przestrzen'||hash==='start'||hash==='work-'+path.example)
+    const linkedGroup=(hash==='chat'||hash==='panel')&&new URLSearchParams(location.search).has('modules')
+    if(path&&(showWorkspace||linkedGroup)){
+      select(readSelection(location.search,path.example??'map'))
       navigate(path)
-      document.getElementById('przestrzen')?.scrollIntoView({block:'start',behavior:'instant'})
+      if(showWorkspace)document.getElementById('przestrzen')?.scrollIntoView({block:'start',behavior:'instant'})
     }
     const contactFromLink = () => {
       if (location.hash !== '#contact') return
@@ -197,10 +215,7 @@ export default function App({ en, project = false }: { en: boolean; project?: bo
     contactFromLink()
     addEventListener('hashchange',contactFromLink)
     if (sections.some(id=>id===hash)) document.getElementById(hash)?.scrollIntoView({ behavior: 'instant' })
-    scroll()
-    addEventListener('scroll', scroll, { passive: true })
     return () => {
-      removeEventListener('scroll', scroll)
       removeEventListener('popstate',restorePage)
       removeEventListener('hashchange', linkedChat)
       removeEventListener('hashchange', contactFromLink)
@@ -211,6 +226,11 @@ export default function App({ en, project = false }: { en: boolean; project?: bo
     const id=document.getElementById('examples')?.dataset.currentTeam
     if(id)event.currentTarget.href=sectionURL+'?team='+encodeURIComponent(id)+'#examples'
   }
+  const viewParams=selectionParams(workflow,selection,tech,true).toString()
+  const carryGroup=selection.ids.length>1&&(active==='chat'||active==='panel')
+  const localeQuery=viewParams&&(active==='przestrzen'||carryGroup)?'?'+viewParams:''
+  const localeSection=active==='examples'?chapter:active
+  const localeHash=active==='przestrzen'&&!localeQuery?'':'#'+localeSection
   const nav = <nav aria-label={en ? 'Main navigation' : 'Nawigacja główna'}>
     <button onClick={overview} aria-current={active === 'przestrzen' ? 'location' : undefined}>{en ? 'Workflows' : 'Procesy'}</button>
     <button onClick={ask} aria-current={active === 'chat' ? 'location' : undefined}>{en ? 'Chat' : 'Czat'}</button>
@@ -238,7 +258,7 @@ export default function App({ en, project = false }: { en: boolean; project?: bo
     resetChat(value => value + 1)
     const url=new URL(location.href)
     if(linkedWorkflow()){
-      for(const name of ['proces','workflow','view','example'])url.searchParams.delete(name)
+      for(const name of ['proces','workflow','view','example','modules','mode'])url.searchParams.delete(name)
       navigate(undefined)
     }
     if(location.hash||url.search!==location.search)history.replaceState(history.state,'',url.pathname+url.search)
@@ -262,7 +282,7 @@ export default function App({ en, project = false }: { en: boolean; project?: bo
       </div>
       {nav}
       <div className="ba-actions">
-        <a className="ba-locale" href={sectionURL + (active === 'chat' ? '#chat' : active==='przestrzen'? (workflow==='map'&&!tech?'':'?workflow='+workflow+(tech?'&view=engineering':'')+'#przestrzen') : '#' + (active==='examples'?chapter:active))}
+        <a className="ba-locale" href={sectionURL+localeQuery+localeHash}
           onPointerDown={syncTeam} onFocus={syncTeam} onClick={syncTeam}
           hrefLang={en ? 'pl' : 'en'} aria-label={en ? 'PL · Polski' : 'EN · English'} title={en ? 'Polski' : 'English'}>
           <Globe2/>{en ? 'PL' : 'EN'}</a>
@@ -272,7 +292,7 @@ export default function App({ en, project = false }: { en: boolean; project?: bo
     </header>
     <Chat key={chatId} visible={chatOpen} back={overview} project={project} openContact={openContact} en={en} session={session} still={still} goPanel={goPanel} goChat={goChat} field={field} goSpace={fromChat}
         toggleMotion={reduced ? undefined : () => pause(value => !value)}/>
-      <Factory setPerspective={changePerspective} target={target} standing={standing} session={session} goChat={goChat} goPanel={goPanel} canvasPanel={canvasPanel}
+      <Factory selection={selection} setPerspective={changePerspective} target={target} standing={standing} session={session} goChat={goChat} goPanel={goPanel} canvasPanel={canvasPanel}
         project={project} chatOpen={chatOpen} ask={ask} goExamples={()=>go('examples')} activate={activate}
         pause={reduced?undefined:()=>pause(value=>!value)}/>
       <div id="ba-cookie-slot">{!project && <Analytics en={en}/>}</div>

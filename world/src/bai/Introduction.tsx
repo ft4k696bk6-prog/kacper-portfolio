@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
-import { ArrowDown, ArrowRight, BriefcaseBusiness, CodeXml, GripHorizontal, LayoutDashboard, Maximize2, MessageCircle, Minimize2, PanelsTopLeft, Pause, Play, SlidersHorizontal, X } from 'lucide-react'
+import { ArrowDown, ArrowRight, BriefcaseBusiness, Check, Plus, CodeXml, GripHorizontal, LayoutDashboard, Maximize2, MessageCircle, Minimize2, PanelsTopLeft, Pause, Play, SlidersHorizontal, X } from 'lucide-react'
 import { useDay } from '@/components/bai-day/shared'
 import { episodes, type Example, type Scene } from '@/lib/bai/factory'
 import { ServiceMark } from './Brands'
@@ -7,7 +7,7 @@ import { Sculpture } from './Light'
 import type { Signal } from './signals'
 import './introduction.css'
 
-export const modules = ['cases', 'mailroom', 'packing', 'bill', 'campaign', 'stock', 'quality', 'quote', 'hiring', 'payments'] as const satisfies readonly Example[]
+import { modules, type Selection } from '@/lib/bai/selection'
 const cues: Record<Example, Signal> = {
   cases: 'cup', mailroom: 'mail', packing: 'box', bill: 'contract', campaign: 'chart',
   stock: 'cart', quality: 'torch', quote: 'sales', hiring: 'people', payments: 'card',
@@ -17,9 +17,6 @@ const keys: Record<Example,string> = {
   stock:'MOQ',hiring:'job_id',quote:'product_id',quality:'batch_id',payments:'payment_id',
 }
 export const accents = ['#a6bafa','#80aefe','#f6bc83','#c3acfa','#68dcbb','#78c0f6','#ffac6e','#b59bf7','#e7acf9','#7de6cc']
-export function isModule(input: string | null): input is Example {
-  return modules.some(id => id === input)
-}
 const asset = (key: Example, angle=0) => '/bai/work/' + key + '-' + angle + '.webp'
 
 export type StartProps = {
@@ -29,7 +26,8 @@ export type StartProps = {
   ask: () => void
   goExamples: () => void
   goPanel: () => void
-  activate: (key: Example | 'map') => void
+  selection: Selection
+  activate: (key: Example | 'map', next?: Selection) => void
 }
 export type ModeProps = {
   wide: boolean
@@ -43,20 +41,25 @@ export function ViewModes({wide,tech,engineer,expand}:ModeProps) {
   const caption = wide ? t('Wróć do strony','Back to page') : t('Pełny ekran','Full screen')
   return <div className="fc-modes">
     <div role="group" aria-label={t('Perspektywa','Perspective')}>
-      <button data-testid="canvas-business" aria-pressed={!tech} onClick={()=>engineer(false)}><BriefcaseBusiness/>{t('Biznes','Business')}</button>
-      <button data-testid="canvas-engineering" aria-pressed={tech} onClick={()=>engineer(true)}><CodeXml/>Engineering</button>
+      <button data-testid="canvas-business" aria-label={t('Biznes','Business')} title={t('Biznes','Business')} aria-pressed={!tech} onClick={()=>engineer(false)}><BriefcaseBusiness/>{t('Biznes','Business')}</button>
+      <button data-testid="canvas-engineering" aria-label="Engineering" title="Engineering" aria-pressed={tech} onClick={()=>engineer(true)}><CodeXml/>Engineering</button>
     </div>
     <button data-testid="canvas-expand" title={caption} aria-label={caption} onClick={()=>expand(!wide)}>{wide?<Minimize2/>:<Maximize2/>}</button>
   </div>
 }
 
-export function MapHeading({project,chatOpen,tech}:Pick<StartProps,'project'|'chatOpen'> & {tech:boolean}){
+export function MapHeading({project,chatOpen,tech,count,restore,clear}:Pick<StartProps,'project'|'chatOpen'> & {
+  tech:boolean;count?:number;restore?:()=>void;clear?:()=>void
+}){
   const {t}=useDay()
   const Title=chatOpen?'h2':'h1'
   return <div className="bi-title" data-testid={chatOpen?undefined:"product-intro"}>
     <Title id="bi-title">{project?t('Jak działa ','How does '):t('Co może przejąć ','What can ')}<span>B-AI</span>{project?t(' w firmie?',' work in a company?'):t('?',' take on?')}</Title>
-    <p>{tech?t('Wybierz proces i sprawdź reguły na przykładowych danych.','Choose a workflow and check its rules using sample data.'):
-      t('Wybierz zadanie dla cyfrowego pracownika. Dane przykładowe.','Pick a task for your digital worker. Examples use sample data.')}</p>
+    {count?<div className="bj-resume">
+      <button onClick={restore} data-testid="resume-group"><PanelsTopLeft/>{t('Pokaż wybrane','Show selection')} · {count}</button>
+      <button onClick={clear} data-testid="clear-group"><X/>{t('Wyczyść','Clear')}</button>
+    </div>:<p>{tech?t('Wybierz proces i sprawdź reguły na przykładowych danych.','Choose a workflow and check its rules using sample data.'):
+      t('Wybierz kilka zadań dla cyfrowego pracownika. Dane przykładowe.','Choose tasks for your digital worker. See them work together on sample data.')}</p>}
   </div>
 }
 
@@ -135,11 +138,12 @@ export function MapBrand({cue,pause}:{cue?:Example;pause?:()=>void}){
 // The same face is rendered in the initial HTML, the movable map and the
 // persistent list beside a workflow. Only the two large views rotate.
 type FaceProps={
-  id:Example;scene:Scene;tech:boolean;active?:boolean;dock?:boolean;initial?:boolean
+  id:Example;scene:Scene;tech:boolean;active?:boolean;selected?:boolean;dock?:boolean;initial?:boolean
   enter:(key:Example)=>void; point?:(id?:Example)=>void
 }
-export const ModuleTile=memo(function ModuleTile({id,scene,tech,active,dock,enter,point,initial}:FaceProps){
+export const ModuleTile=memo(function ModuleTile({id,scene,tech,active,selected,dock,enter,point,initial}:FaceProps){
   const {t,still,en}=useDay()
+  const hint = selected?t('Zobacz szczegóły','View details'):dock?t('Dodaj do planszy','Add to workspace'):''
   const value=scene.measure
   const hints:Record<Example,string>={
     cases:t('Termin jutro','Due tomorrow'),mailroom:t('3 działy','3 teams'),
@@ -169,11 +173,11 @@ export const ModuleTile=memo(function ModuleTile({id,scene,tech,active,dock,ente
     const rect=e.currentTarget.getBoundingClientRect()
     turn(Math.min(4,Math.max(-4,Math.round(((e.clientX-rect.x)/rect.width-.5)*8)))*6)
   }
-  return <div className="fc-place" data-active={active} data-id={id} style={{['--tone' as string]:accents[modules.indexOf(id)]}}>
+  return <div className="fc-place" data-active={active} data-chosen={selected||undefined} data-id={id} style={{['--tone' as string]:accents[modules.indexOf(id)]}}>
     {!dock&&<span className="fc-grip" title={t('Przeciągnij kartę','Drag this card')} aria-hidden><GripHorizontal/></span>}
     <a className="nodrag nopan" data-testid={(dock?'module-':'station-')+id}
       href={'?'+(en?'workflow':'proces')+'='+id+(tech?'&view=engineering':'')+(initial?'#work-'+id:'#przestrzen')}
-      aria-current={active?'step':undefined} aria-label={scene.title+'. '+(tech?scene.trace:scene.hook)} draggable={false}
+      aria-current={active?'step':undefined} title={hint||undefined} aria-label={[scene.title,hint,tech?scene.trace:scene.hook].filter(Boolean).join('. ')} draggable={false}
       onFocus={()=>point?.(id)} onBlur={()=>point?.()} onPointerEnter={e=>{if(e.pointerType!=='touch')point?.(id)}}
       onPointerDown={e=>{drag.current={x:e.clientX,y:e.clientY,rotated:false}}}
       onPointerCancel={()=>{drag.current=null;turn(0);point?.()}}
@@ -183,10 +187,11 @@ export const ModuleTile=memo(function ModuleTile({id,scene,tech,active,dock,ente
       }} onPointerMove={rotate} onPointerLeave={()=>{turn(0);point?.()}}>
       <img className="fc-model" width="136" height="136" alt="" draggable={false} src={asset(id,still||dock?0:angle)}/>
       <span className="fc-dep">
-        <strong>{id==='mailroom'&&!en?<><span>Wspólna skrzynka</span><span>Skrzynka</span></>:scene.title}</strong>
+        <strong>{id==='mailroom'&&dock?t('Skrzynka','Inbox'):id==='mailroom'&&!en?<><span>Wspólna skrzynka</span><span>Skrzynka</span></>:scene.title}</strong>
         {!dock&&(tech?<code>{scene.trace}</code>:<span>{scene.hook}</span>)}
         {!dock&&<small>{tech?keys[id]:short}</small>}
       </span>
+      {(dock||selected)&&<span className="bj-indicator" aria-hidden>{selected?<Check/>:<Plus/>}</span>}
       {!dock&&<span className="fc-band">
         <span className="fc-services" aria-hidden>{scene.inputs.slice(0,4).map(([source],i)=><ServiceMark key={source+i} from={source}/>)}</span>
         <small>{tech?keys[id]:hints[id]}</small>

@@ -3,7 +3,8 @@ import { ViewportPortal, type NodeProps } from '@xyflow/react'
 import type { Example, Scene } from '@/lib/bai/factory'
 import { useDay } from '@/components/bai-day/shared'
 import { useExample, type Piece } from './StudioObjects'
-import { accents, MapBrand, modules, ModuleTile } from './Introduction'
+import { modules } from '@/lib/bai/selection'
+import { accents, MapBrand, ModuleTile } from './Introduction'
 import './overview.css'
 
 export function overview(frame:HTMLElement,stories:Record<Example,Scene>):Piece[]{
@@ -27,13 +28,27 @@ export function overview(frame:HTMLElement,stories:Record<Example,Scene>):Piece[
 }
 
 export const Station=memo(function Station({data:{station='cases'}}:NodeProps<Piece>){
-  const {stories,tech,enter,point}=useExample()
-  return <ModuleTile id={station} scene={stories[station]} tech={tech} enter={enter} point={point}/>
+  const {stories,tech,enter,point,selection}=useExample()
+  return <ModuleTile id={station} scene={stories[station]} tech={tech} selected={selection.ids.includes(station)} enter={enter} point={point}/>
 })
 
 export const Centre=memo(function Centre(){
-  const {cue,pause}=useExample()
-  return <MapBrand cue={cue} pause={pause}/>
+  const {cue,pause,playback,tech}=useExample()
+  const {t}=useDay()
+  const {current,playing,phase,done}=playback
+  return <>
+    <MapBrand cue={cue} pause={pause}/>
+    {current&&<div className="bj-caption">
+      <img width={65} height={22} alt="B-AI" src="/bai/wordmark.svg" draggable={false}/>
+      <span data-running={playing}>
+        {tech?current.field:done?t('Przepływ zakończony','Workflow complete'):
+          !playing?t('Dane przykładowe','Sample data'):
+          phase===0?t('Odczytuję dane','Reading data'):
+          phase===1?(current.private?t('Sprawdzam dostęp','Checking access'):t('Łączę dane','Matching records')):
+          t('Przekazuję wynik','Sending result')}
+      </span>
+    </div>}
+  </>
 })
 
 // Curves are drawn in world coordinates. Moving any card or changing the
@@ -64,7 +79,7 @@ export function MapLines({nodes,hot}:{nodes:Piece[];hot?:Example}){
 
 export function Modules(){
   const {t,still}=useDay()
-  const {example,stories,tech,enter}=useExample()
+  const {example,stories,tech,enter,selection}=useExample()
   const bar=useRef<HTMLElement>(null)
   useLayoutEffect(()=>{
     const list=bar.current,item=list?.querySelector<HTMLElement>('[data-active=true]')
@@ -80,7 +95,7 @@ export function Modules(){
     center()
     return ()=>observer.disconnect()
   },[example,still])
-  return <nav className="bi-rail" ref={bar} aria-label={t('Zmień proces','Switch workflow')}>
-    {modules.map(id=><ModuleTile key={id} id={id} scene={stories[id]} tech={tech} active={id===example} dock enter={enter}/>)}
+  return <nav className="bi-rail" ref={bar} aria-label={t('Dodaj proces lub otwórz szczegóły','Add a workflow or view details')}>
+    {modules.map(id=><ModuleTile key={id} id={id} scene={stories[id]} tech={tech} active={id===example} selected={selection.ids.includes(id)} dock enter={enter}/>)}
   </nav>
 }

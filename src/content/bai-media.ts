@@ -9,11 +9,11 @@ export function baiFilms(lang: AutomationLanguage) {
     return {
       id, device, lang, duration: 54, poster: id, captions: true, surface: device,
       name: en
-        ? (mobile ? "A claim on your phone" : "A claim on your desktop")
-        : (mobile ? "Reklamacja na telefonie" : "Reklamacja na komputerze"),
+        ? (mobile ? "Five teams on mobile" : "Five teams on desktop")
+        : (mobile ? "Pięć działów na telefonie" : "Pięć działów na komputerze"),
       text: en
-        ? "Five channels feed one queue. Find the urgent case, see what the customer sees, trace Instagram replies and change a chart in chat."
-        : "Z pięciu kanałów powstaje jedna kolejka. Zobacz, komu trzeba odpisać jutro i jaki status widzi klient. Sprawdź odpowiedzi na Instagramie i zmień wykres w czacie.",
+        ? "Follow a single claim from the inbox through customer support, service and shipping to invoice review. Inspect Instagram replies and edit a chart in chat."
+        : "Na jednej planszy zobaczysz, jak zgłoszenie trafia ze skrzynki do obsługi reklamacji, serwisu, wysyłki i kontroli faktur. Sprawdź odpowiedzi na Instagramie i zmień wykres w czacie.",
     } as const;
   };
   return [

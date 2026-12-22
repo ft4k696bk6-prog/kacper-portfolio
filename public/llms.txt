@@ -43,7 +43,7 @@ Kacper Bernecki tworzy i rozwija strony internetowe, aplikacje i systemy CRM, ł
 
 - [Cyfrowi pracownicy dla firm](https://bernecki.dev/cyfrowi-pracownicy) — Kacper Bernecki wdraża B-AI w firmach. Zakres pracy, uprawnienia, źródła danych i zasady akceptacji ustala z zespołem klienta.
 - [B-AI w firmie](https://bernecki.dev/case-studies/b-ai) — obejrzyj pracę na komputerze i telefonie, sprawdź przykładowe zadania i zobacz, od czego zależy wycena.
-- [Wypróbuj B-AI](https://bernecki.dev/b-ai/) — wybierz na mapie jedno z dziesięciu zadań cyfrowego pracownika. Zobacz, z jakich danych korzysta, co otrzyma zespół i jak wygląda wynik dla klienta. Możesz też zmieniać wykresy i zapytać o wdrożenie.
+- [Wypróbuj B-AI](https://bernecki.dev/b-ai/) — wybierz zadania cyfrowego pracownika i połącz do dziesięciu działów na jednej planszy. Odtwórz drogę zgłoszenia ze skrzynki przez reklamacje i serwis do wysyłki i kontroli faktury. Przykładowe dane pomagają ocenić zakres wdrożenia.
 - [Programy dla firm](https://bernecki.dev/programy-dla-firm) — 30 procesów, w tym produkcja, zakupy, dokumenty, obsługa klienta i praca w terenie.
 - [Pozyskiwanie klientów B2B](https://bernecki.dev/programy-dla-firm/pozyskiwanie-klientow-b2b) — powiąż źródło zapytania z ofertą, kolejnym kontaktem i wynikiem sprzedaży.
 - [Zlecenia transportowe](https://bernecki.dev/programy-dla-firm/program-do-zlecen-transportowych) — sprawdź, które opóźnienie może zmienić plan kolejnej dostawy.
@@ -92,7 +92,7 @@ Kacper Bernecki is a Poland-based developer working directly with companies on s
 - [AI implementation costs](https://bernecki.dev/en/insights/ai-implementation-cost)
 - [Digital employees for business](https://bernecki.dev/en/services/digital-employees) — Kacper Bernecki deploys B-AI for companies. Each team agrees on tasks, permissions, data sources and approval rules.
 - [B-AI at work](https://bernecki.dev/en/case-studies/b-ai) — watch desktop and mobile walkthroughs, try sample tasks and see what affects the cost of deployment.
-- [Try B-AI](https://bernecki.dev/en/b-ai/) — pick one of ten tasks for a digital worker. Follow the workflow from its data sources to the team and the customer. Customise the dashboard and ask about deployment in your company.
+- [Try B-AI](https://bernecki.dev/en/b-ai/) — choose tasks for a digital worker and connect up to ten teams in one workspace. Follow a sample request from the inbox through claims, service, shipping and invoice review. Customise the dashboard and ask about deployment.
 - [Business software](https://bernecki.dev/en/business-software) — explore 30 workflows across manufacturing, procurement, document management, customer support and field service.
 - [B2B lead generation](https://bernecki.dev/en/business-software/b2b-lead-generation) — track an enquiry from its source to a quote, a follow-up and a sale.
 - [Transport order management](https://bernecki.dev/en/business-software/transport-order-management) — identify delays that could affect the next delivery.

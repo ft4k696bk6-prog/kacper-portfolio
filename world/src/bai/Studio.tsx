@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState,type KeyboardEvent as ReactKeyboardEvent} from 'react'
-import {ReactFlow,Background,BackgroundVariant,applyNodeChanges,type ReactFlowInstance,type Edge, type Viewport} from '@xyflow/react'
+import {ReactFlow,Background,BackgroundVariant,applyNodeChanges,type ReactFlowInstance,type Edge, type Viewport, type NodeChange} from '@xyflow/react'
 import '@xyflow/react/dist/base.css'
 import {
   ArrowDown,ArrowRight,ArrowUp,ChartNoAxesCombined,Check,ChevronDown,ChevronRight,Focus,Grid2x2,Hand,Inbox,
@@ -8,6 +8,8 @@ import {
 } from 'lucide-react'
 import {useDay} from '@/components/bai-day/shared'
 import {cardStage,departments,steps} from '@/components/bai-day/model'
+import {include, removeFrom, type Selection} from '@/lib/bai/selection'
+import {Controls,Joint,Signals,Transfer,groupLayout,usePlayback} from './Joined'
 import {baiEvent} from '@/lib/bai/analytics'
 import {episodes,type Example,type Scene} from '@/lib/bai/factory'
 import {titleOf,type Card} from '@/lib/bai/board'
@@ -28,7 +30,7 @@ import type {FactoryProps} from './Factory'
 type Props=FactoryProps & ModeProps & {map:boolean;showMap:(value:boolean)=>void}
 type Focus='all'|'sources'|'hub'|'team'|'client'|`plot-${number}`
 type Flow=ReactFlowInstance<Piece,Edge>
-const types={...nodeTypes,station:Station,centre:Centre}
+const types={...nodeTypes,station:Station,centre:Centre,joint:Joint}
 const targets=['sources','hub','team','client'] as const
 const icons=[Inbox,Workflow,UsersRound,ChartNoAxesCombined]
 const limit=(v:number,lo:number,hi:number)=>Math.min(hi,Math.max(lo,v))
@@ -104,7 +106,7 @@ function view(list:Piece[],width:number,height:number,focus:Focus,phone:boolean)
   const maxX=Math.max(...visible.map(n=>n.position.x+n.width!))
   const minY=Math.min(...visible.map(n=>n.position.y))-(focus==='hub'?45:0)
   const maxY=Math.max(...visible.map(n=>n.position.y+n.height!))+(focus==='hub'?108:0)
-  const isMap=list[0]?.type==='station'
+  const isMap=list[0]?.type==='station'||list[0]?.type==='joint'
   // The initial map has already been laid out to this exact frame.
   if(isMap && minX>=-1 && maxX<=width+1 && minY>=-1 && maxY<=height+1)return {x:0,y:0,zoom:1}
   const gap=phone?(isMap?18:24):Math.min(96,width*.06)
@@ -162,7 +164,7 @@ function Detail({close,ask}:{close:()=>void;ask:(text:string)=>void}){
   </Dialog>
 }
 
-export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,tech,engineer,target:request,standing,project,chatOpen,pause,ask,goExamples,activate,map,showMap}:Props){
+export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,tech,engineer,target:request,standing,project,chatOpen,pause,ask,goExamples,activate,map,showMap,selection}:Props){
   const {en,t,still,job,goToRole,assign}=useDay()
   const stories=useMemo(()=>episodes(en),[en])
   const [example,story]=useState<Example>(request?.example??'cases')
@@ -202,10 +204,22 @@ export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,t
       focusAfter.current=false
     })
     return ()=>cancelAnimationFrame(handle)
-  },[example,map])
+  },[example,map,selection.detail])
 
   useEffect(()=>{if(open==='machine')baiEvent('bai_service_view')},[open])
   useEffect(()=>{if(tech)baiEvent('bai_technical_view')},[tech])
+  const joined=!map&&selection.ids.length>1&&!selection.detail
+  const playback=usePlayback(selection.ids,en,joined)
+  const [group,reflow]=useState<Piece[]>([])
+  const revision=selection.ids.join(',')
+  const jointSize=useRef('')
+  useLayoutEffect(()=>{
+    if(!joined||!size.w||!size.h||area.current?.clientWidth!==size.w||area.current?.clientHeight!==size.h)return
+    const signature=size.w+'/'+size.h+'/'+revision
+    if(signature===jointSize.current)return
+    jointSize.current=signature
+    reflow(groupLayout(size,selection.ids,stories))
+  },[joined,stories,size,revision,selection.ids])
   const [stations,arrange]=useState<Piece[]>([])
   const measured=useRef('')
   useLayoutEffect(()=>{
@@ -219,7 +233,24 @@ export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,t
     arrange(cells)
     if(instance)void instance.setViewport({x:0,y:0,zoom:1},{duration:0})
   },[stories,size,map,instance])
-  const displayed=map?stations:nodes
+  // Pinned charts keep their positions in the single workflow. Offset
+  // them below the whole group here, without writing the offset to storage.
+  const shift=Math.max(0,size.h-500)
+  function withPlots(base:Piece[],items=nodes){
+    return [...base,...items.filter(n=>n.type==='plot').map(n=>({...n,position:{...n.position,y:n.position.y+shift}}))]
+  }
+  const displayed=map?stations:joined?withPlots(group):nodes
+  function moveNodes(changes:NodeChange<Piece>[]){
+    if(!joined){
+      (map?arrange:update)(old=>applyNodeChanges(changes,old))
+      return
+    }
+    const plot=(change:NodeChange<Piece>)=>'id' in change&&change.id.startsWith('plot-')
+    const widgets=changes.filter(plot).map(c=>c.type==='position'&&c.position?{...c,position:{...c.position,y:c.position.y-shift}}:c)
+    const teams=changes.filter(c=>!plot(c))
+    if(widgets.length)update(old=>applyNodeChanges(widgets,old))
+    if(teams.length)reflow(old=>applyNodeChanges(teams,old))
+  }
   const fit=useCallback((target:Focus,ms=instant,using=nodes)=>{
     show(target)
     if(instance&&size.w&&size.h)void instance.setViewport(view(using,size.w,size.h,target,narrow),{duration:ms})
@@ -273,15 +304,16 @@ export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,t
     if(!instance||!size.w||!size.h)return
     if(map&&!stations.length)return
     // Wait for the resized nodes before taking measurements for the camera.
-    if(!map&&nodes[0]?.data.arrangement!==layoutType)return
+    if(joined&&group.filter(n=>n.type==='joint').map(n=>n.data.station).join(',')!==revision)return
+    if(!map&&!joined&&nodes[0]?.data.arrangement!==layoutType)return
     if(area.current?.clientWidth!==size.w||area.current?.clientHeight!==size.h)return
-    const name=map?'map':(narrow?'focus':layoutType)+example,signature=size.w+'/'+size.h+'/'+name
+    const name=map?'map':joined?'joint-'+revision:(narrow?'focus':layoutType)+example,signature=size.w+'/'+size.h+'/'+name
     if(lastSize.current===signature)return
     const restart=!lastSize.current||lastSize.current.split('/')[2]!==name
     lastSize.current=signature
-    if(map){show('all');void instance.setViewport({x:0,y:0,zoom:1},{duration:0})}
+    if(map||joined){show('all');void instance.setViewport({x:0,y:0,zoom:1},{duration:0})}
     else fit(restart?(narrow?'team':'all'):focus,0)
-  },[size,example,narrow,fit,focus,instance,map,stations,nodes,layoutType])
+  },[size,example,narrow,fit,focus,instance,map,stations,nodes,layoutType,joined,revision,group])
   // Read only at the two ends of a transition. The cards then move on
   // compositor layers without animating React Flow's measured coordinates.
   function rememberPositions(){
@@ -317,13 +349,36 @@ export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,t
     update([...(positions.current.get(style+key)??layout(stories[key],en,style)),...nodes.filter(n=>n.type==='plot')])
     inspect(null);story(key)
   }
-  const switchScene=(key:Example)=>{
+  function present(key:Example,next:Selection){
     if(map)rememberPositions()
-    listing(false);talk(false)
-    if(key===example&&!map)fit(narrow?'team':'all')
-    baiEvent('bai_workflow_open',key)
+    listing(false);talk(false);inspect(null);help(false)
+    if(key===example&&!map&&!joined&&next.ids.length===1)fit(narrow?'team':'all')
     applyScene(key)
-    activate(key)
+    activate(key,next)
+  }
+  function switchScene(key:Example,detail=false){
+    const selected=selection.ids.includes(key)
+    const next=include(selection,key,selected||detail)
+    baiEvent('bai_workflow_open',key)
+    if(next.ids.length>1&&!next.detail)baiEvent('bai_group_open',key)
+    present(key,next)
+  }
+  const together=()=>present(example,{ids:selection.ids})
+  function remove(id:Example){
+    const next=removeFrom(selection,id,example)
+    baiEvent('bai_group_remove',id)
+    const focusBack=!!area.current?.querySelector(':focus-visible')
+    if(next.key==='map'){
+      rememberPositions();showMap(true);activate('map',next.selection)
+    }else{
+      present(next.key,next.selection)
+      if(focusBack)requestAnimationFrame(()=>{
+        const frame=area.current
+        const target=frame?.querySelector<HTMLElement>('[data-testid="remove-'+next.key+'"]')
+        const rail=frame?.closest('.fc')?.querySelector<HTMLElement>('[data-testid="module-'+next.key+'"]')
+        ;(target||rail)?.focus({preventScroll:true})
+      })
+    }
   }
   const jump=()=>{
     if(scene.href){
@@ -345,7 +400,7 @@ export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,t
       stack=[...placed,newPin(placed,entry,en)]
       update(stack)
     }
-    requestAnimationFrame(()=>fit(dest,instant,stack))
+    requestAnimationFrame(()=>fit(dest,instant,joined?withPlots(group,stack):stack))
   }
   const pin=(entry:Card)=>{
     listing(false);talk(false)
@@ -353,7 +408,7 @@ export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,t
   }
   const unpin=(id:number)=>{
     const remaining=nodes.filter(n=>n.id!=='plot-'+id)
-    update(remaining);fit(narrow?'team':'all',instant,remaining)
+    update(remaining);fit(joined?'all':narrow?'team':'all',instant,joined?group:remaining)
   }
   // The desk and its cards change together. Never write the old team's
   // positions under the incoming key. No chat, titles or values are cached.
@@ -367,7 +422,7 @@ export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,t
       edit(null);sources(null)
       if(nodes.length!==stack.length||stack.some(n=>n.type==='plot')||nodes.some(n=>n.type==='plot')){
         update(stack)
-        if(!map)fit(narrow?'team':'all',0,stack)
+        if(!map&&!joined)fit(narrow?'team':'all',0,stack)
       }
       return
     }
@@ -389,8 +444,8 @@ export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,t
     }
     if(placed.length!==nodes.length||placed.some((n,i)=>n!==nodes[i])){
       update(placed)
-      if(focus.startsWith('plot-')&&!placed.some(n=>n.id===focus))fit(narrow?'team':'all',instant,placed)
-      else if(resized.some(n=>n.id===focus))fit(focus,instant,placed)
+      if(focus.startsWith('plot-')&&!placed.some(n=>n.id===focus))fit(joined?'all':narrow?'team':'all',instant,joined?group:placed)
+      else if(resized.some(n=>n.id===focus))fit(focus,instant,joined?withPlots(group,placed):placed)
       return
     }
     if(placed.some(n=>n.dragging))return
@@ -399,7 +454,7 @@ export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,t
       if(pins.length)sessionStorage.setItem(key,JSON.stringify(pins))
       else sessionStorage.removeItem(key)
     }catch{ /* Session storage is optional. */ }
-  },[key,pinKey,session.ready,session.bound,session.board,job,nodes,en,fit,instant,narrow,focus,map])
+  },[key,pinKey,session.ready,session.bound,session.board,job,nodes,en,fit,instant,narrow,focus,map,joined,group,shift])
   const here=useRef(false)
   const liveBoard=useRef(session.board)
   useLayoutEffect(()=>{liveBoard.current=session.board},[session.board])
@@ -427,6 +482,10 @@ export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,t
   }
   const choose=(target:Focus)=>{listing(false);talk(false);fit(target,instant,displayed)}
   function reset(){
+    if(joined){
+      const initial=groupLayout(size,selection.ids,stories)
+      reflow(initial);fit('all',instant,initial);return
+    }
     if(map){
       if(!area.current)return
       const initial=overview(area.current,stories)
@@ -469,7 +528,8 @@ export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,t
     if(guide){event.preventDefault();help(false);return}
     if(!map){
       event.preventDefault()
-      toggleMap()
+      if(selection.detail&&selection.ids.length>1)together()
+      else toggleMap()
       focusAfter.current=true
     }
   }
@@ -498,6 +558,7 @@ export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,t
     previousRequest.current=request
     const entry=session.board.cards.find(c=>c.id===request.card)
     if(entry){placePin(entry);return}
+    if(joined){fit('all',0,group);return}
     if(request.appliance&&example==='cases'){
       fit(narrow?'client':'all',0)
       inspect('machine')
@@ -519,44 +580,57 @@ export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,t
           <button className="fc-instructions" onClick={()=>help(v=>!v)} aria-expanded={guide} {...micro(t('Jak przesuwać obiekty','Moving objects'))}>?</button>
         </div>
   )
-  return <Workspace.Provider value={{arrangement:layoutType,stories,enter:switchScene,cue,point,pause,scene,example,tech,prioritise,sort:()=>sort(v=>!v),inspect,jump,open,session,today:now,unpin,edit,sources}}>
-    {map?<MapHeading chatOpen={chatOpen} project={project} tech={tech}/>:
-    <div className="fc-title fc-company" onKeyDown={onEscape}>
+  return <Workspace.Provider value={{arrangement:layoutType,stories,enter:switchScene,selection,remove,playback,
+      cue:joined&&playback.playing?playback.current?.to:cue,point,pause,scene,example,tech,prioritise,sort:()=>sort(v=>!v),inspect,jump,open,session,today:now,unpin,edit,sources}}>
+    {map?<MapHeading chatOpen={chatOpen} project={project} tech={tech}
+      count={selection.ids.length} restore={()=>present(selection.ids.at(-1)??example,{ids:selection.ids})}
+      clear={()=>activate('map',{ids:[]})}/>:
+    <div className="fc-title fc-company" data-many={selection.ids.length>1} data-joined={joined} onKeyDown={onEscape}>
       <div className="fc-picker">
         <button className="fcmap" data-testid="company-map" onClick={toggleMap}
           {...micro(t('Mapa firmy','Company map'))}>
           <MapIcon/><span>{t('Mapa','Map')}</span>
         </button>
-        <div className="fc-select">
+        {joined?<Controls/>:<>
+          {selection.ids.length>1&&
+          <button type="button" className="bj-together" data-testid="flow-together" onClick={together}>
+            <Layers3/>{t('Razem','Together')}<b>{selection.ids.length}</b>
+          </button>}
+          <div className="fc-select">
           <Layers3/><b>{scene.title}</b><ChevronDown/>
-          <select aria-label={t('Wybierz proces','Choose a workflow')} value={example} data-testid="choose-workflow"
-            onChange={e=>switchScene(e.target.value as Example)}>
-            {Object.entries(stories).map(([id,obj])=><option key={id} value={id}>{obj.title}</option>)}
+          <select aria-label={t('Dodaj proces lub otwórz szczegóły','Add a workflow or view details')} value={example} data-testid="choose-workflow"
+            onChange={e=>{
+              focusAfter.current=e.currentTarget.matches(':focus-visible')
+              switchScene(e.currentTarget.value as Example)
+            }}>
+            {Object.entries(stories).map(([id,obj])=><option key={id} value={id}>
+              {id===example?'':selection.ids.includes(id as Example)?'✓ ':'+ '}{obj.title}
+            </option>)}
           </select>
-        </div>
+        </div></>}
       </div>
-      <div className="fc-question" aria-live="polite">
+      {joined?<Transfer chatOpen={chatOpen}/>:<div className="fc-question" aria-live="polite">
         {chatOpen?<h2>{scene.hook}</h2>:<h1>{scene.hook}</h1>}
         <div hidden={!tech}><Inspector/></div>
         {!tech&&<p>{scene.lead}</p>}
-      </div>
+      </div>}
       <ViewModes tech={tech} engineer={engineer} wide={wide} expand={tool}/>
     </div>}
-    <div className="bi-stage" onKeyDown={onEscape} data-workflow={map?undefined:example}>
+    <div className="bi-stage" onKeyDown={onEscape} data-workflow={map?undefined:example} data-joined={joined} data-count={selection.ids.length}>
       {!map&&<>
       <Modules/>
-      <div className="fc-targets" role="group" aria-label={t('Przejdź do elementu','Focus object')}>
+      {!joined&&<div className="fc-targets" role="group" aria-label={t('Przejdź do elementu','Focus object')}>
         {targets.map((id,i)=>{const Icon=id==='client'&&example==='cases'?UserRound:icons[i];return <button key={id} onClick={()=>choose(id)} aria-pressed={focus===id} data-testid={'focus-'+id}>
           {id==='sources'?<span aria-hidden className="bi-origins">{scene.inputs.slice(0,3).map(([source],k)=><ServiceMark key={source+k} from={source}/>)}</span>
             :id==='hub'?<img width={31} height={31} src="/bai/orbit.svg" alt="" draggable={false}/>:<Icon/>}
           <span>{stepsNames[i]}</span></button>})}
-      </div>
+      </div>}
     </>}
-    <div className="fc-frame" data-arrangement={map?undefined:layoutType} ref={area} data-pan={canPan} data-grid={gridmode}>
+    <div className="fc-frame" data-arrangement={map||joined?undefined:layoutType} ref={area} data-pan={canPan} data-grid={gridmode}>
       {map&&<MapLayout/>}
       {size.w>0&&displayed.length>0&&<ReactFlow<Piece,Edge> colorMode="dark" nodeTypes={types} edgeTypes={edgeTypes}
-        nodes={displayed} edges={map?[]:edges} onNodesChange={changes=>(map?arrange:update)(old=>applyNodeChanges(changes,old))}
-        defaultViewport={view(displayed,size.w,size.h,!map&&narrow?'team':'all',narrow)}
+        nodes={displayed} edges={map||joined?[]:edges} onNodesChange={moveNodes}
+        defaultViewport={view(displayed,size.w,size.h,!map&&!joined&&narrow?'team':'all',narrow)}
         onInit={flow=>{setInstance(flow);zoom(flow.getZoom())}} onMove={(_,v:Viewport)=>zoom(v.zoom)}
         onPaneClick={()=>{talk(false);listing(false)}} nodesConnectable={false} edgesReconnectable={false} deleteKeyCode={null}
         elementsSelectable nodesFocusable autoPanOnNodeFocus autoPanOnNodeDrag nodeDragThreshold={4}
@@ -569,6 +643,7 @@ export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,t
           'node.a11yDescription.ariaLiveMessage':({x,y})=>t(`Nowe położenie obiektu. X ${x}, Y ${y}.`,`New card position. X ${x}, Y ${y}.`),
         }}
         aria-label={t('Przesuwaj obiekty uchwytem lub klawiszami strzałek.','Move objects with a grip or the arrow keys.')}>
+          {joined&&<Signals nodes={group}/>}
           {map&&<MapLines nodes={stations} hot={cue}/>}
           <Background variant={BackgroundVariant.Dots} gap={gridmode?16:21} size={gridmode?1.55:1} color={gridmode?'#484f70':'#343543'}/>
       </ReactFlow>}
@@ -597,6 +672,9 @@ export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,t
               {suggested&&<button data-testid="mini-example" onClick={()=>session.goCanvas({example:suggested})}><Workflow/>{stories[suggested].title}</button>}
               {proposalOf(last?.proposal)&&<button onClick={()=>move('chat',wide,expand,goChat)}>{t('Otwórz szkic','Open draft')}<ArrowUp/></button>}
               {choicesOf(last?.choices)?.slice(0,3).map(choice=><button key={choice} onClick={()=>{here.current=true;type('');void session.send(choice)}}>{choice}</button>)}
+              <button data-testid="flow-suggestion" onClick={()=>input(t('Połącz skrzynkę, reklamacje, serwis, wysyłkę i faktury','Connect inbox, claims, service, shipping and invoices'))}>
+                <Layers3/>{t('Połącz pięć działów','Connect five teams')}
+              </button>
               <button onClick={()=>input(scene.ask)}>{scene.ask}</button>
               <button onClick={()=>input(t('Zmień wykres wiadomości na diagram Sankeya','Change messages to a Sankey chart'))}>{t('Pokaż przepływ wiadomości','Plot message flow')}</button>
             </div>
@@ -642,7 +720,10 @@ export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,t
       </div>
       <p className="fc-instruction">
         <button onClick={()=>help(v=>!v)} aria-expanded={guide}><Hand/>{wide?t('Przewijaj w dowolnym kierunku','Pan in any direction'):t('Przeciągnij tło lub uchwyt karty','Drag the background or a card grip')}</button>
-        <span aria-hidden="true">·</span><button onClick={()=>star?choose('all'):jump()}>{star?t('Wszystkie obiekty','All objects'):scene.action}<ChevronRight/></button>
+        <span aria-hidden="true">·</span>{joined?
+          <button data-testid="flow-open-current" onClick={()=>switchScene(playback.current.to,true)}>
+            {stories[playback.current.to].title} · {t('Szczegóły','Details')}<ChevronRight/>
+          </button>:<button onClick={()=>star?choose('all'):jump()}>{star?t('Wszystkie obiekty','All objects'):scene.action}<ChevronRight/></button>}
       </p>
     </div>}
     {open==='machine'?<ServiceSheet tech={tech} close={()=>inspect(null)}/>:open==='access'?<Verify close={()=>inspect(null)}/>:open!==null&&<Detail close={()=>inspect(null)} ask={input}/>}

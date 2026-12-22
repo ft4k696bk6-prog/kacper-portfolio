@@ -1,3 +1,5 @@
+import type { Selection } from '@/lib/bai/selection'
+import type { Playback } from './Joined'
 import {rowDetail} from '@/lib/bai/event'
 import {createContext, memo, useContext, useId, useRef, useState, type PointerEvent} from 'react'
 import {Handle, Position, getBezierPath, type EdgeProps, type Node, type NodeProps} from '@xyflow/react'
@@ -16,10 +18,11 @@ import {SourceBar} from './OriginFlow'
 import {ServiceMark,hue} from './Brands'
 import type {Session} from './session'
 
-export type Piece=Node<{station?:Example;index?:number;cardId?:number;arrangement?:Arrangement},'station'|'centre'|'port'|'hub'|'team'|'client'|'plot'>
+export type Piece=Node<{station?:Example;index?:number;cardId?:number;arrangement?:Arrangement},'joint'|'station'|'centre'|'port'|'hub'|'team'|'client'|'plot'>
 export type Inspect='access'|'hub'|'team'|'client'|'mark'|'process'|'machine'|number
 export type Arrangement='row'|'stacked'|'compact'
 type BoardContext={
+  selection:Selection; remove:(id:Example)=>void; playback:Playback
   arrangement:Arrangement
   cue?:Example;point:(key?:Example)=>void;pause?:()=>void
   stories:Record<Example,Scene>;enter:(id:Example)=>void

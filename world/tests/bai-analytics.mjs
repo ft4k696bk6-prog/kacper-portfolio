@@ -62,6 +62,7 @@ try {
     if (project) await page.waitForFunction(()=>!!document.querySelector('script[src="/_vercel/insights/script.js"]'))
     await tap('company-map')
     assert.equal((await read()).some(([name])=>name==='bai_workflow_open'),false)
+    await tap('clear-group')
     await tap('open-chat')
     await loc('.ba-composer textarea').fill(en?'Thanks':'Dziękuję')
     await loc('.ba-send').click()
@@ -81,6 +82,7 @@ try {
     await page.getByTestId('service-confirmed').waitFor()
     await page.keyboard.press('Escape')
     await tap('module-packing')
+    await tap('flow-play')
     await tap('company-map')
     await tap('station-bill')
     await tap('canvas-engineering')
@@ -102,6 +104,7 @@ try {
     const events=await read()
     const visits={
       bai_intro_chat:['hero'],bai_intro_select:['packing'],bai_intro_explore:['cases','bill'],
+      bai_group_play:[undefined],bai_group_open:['packing','bill'],
       bai_workflow_open:['cases','packing','bill'],bai_map_open:[undefined,undefined]
     }
     for (const [id,expected] of Object.entries(visits)) {

@@ -117,8 +117,13 @@ async function run(width,en){
     await controls()
     await test('canvas-expand').click()
     await p.waitForTimeout(300)
-    for(const id of ids){
+    for(const [index,id] of ids.entries()){
       await unit(id).click()
+      if(index){
+        await test('joint-'+id).waitFor()
+        assert.equal(await p.locator('.bj-card').count(),index+1)
+        await test('detail-'+id).click()
+      }
       await p.waitForTimeout(150)
       assert.equal(await test('choose-workflow').inputValue(),id)
       assert.equal(await p.locator('.react-flow__node-station').count(),0)
