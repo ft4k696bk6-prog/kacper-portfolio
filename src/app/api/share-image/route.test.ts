@@ -32,3 +32,12 @@ for (const view of ['business', 'engineering']) {
     })
   }
 }
+
+for (const lang of ['pl', 'en']) {
+  test(`world (${lang}) renders the public cover and font as a 1200×630 PNG`, async () => {
+    const response = await GET(new Request(`https://bernecki.dev/api/share-image?view=world&lang=${lang}`))
+    expect(response.headers.get('content-type')).toBe('image/png')
+    const image = sharp(await response.arrayBuffer())
+    expect(await image.metadata()).toMatchObject({ format: 'png', width: 1200, height: 630 })
+  })
+}
