@@ -1,25 +1,34 @@
 WEBVTT
 
-00:00:00.120 --> 00:00:05.520
-Choose a task and open it in the workspace.
+00:00:00.120 --> 00:00:03.920
+What can B-AI take on? Select claims on the map.
 
-00:00:05.720 --> 00:00:12.720
+00:00:04.120 --> 00:00:09.320
 Five sources feed one queue. The nearest deadline comes first.
 
-00:00:12.920 --> 00:00:18.320
+00:00:09.520 --> 00:00:14.120
 The team advances a claim. The pass keeps the last confirmed status.
 
-00:00:18.520 --> 00:00:25.520
-Choose a workflow. After costs and returns the second campaign earns more.
+00:00:14.320 --> 00:00:24.420
+Add the inbox, service, shipping and invoices. Each workflow has its own sources, rules and results.
 
-00:00:25.720 --> 00:00:33.120
+00:00:24.620 --> 00:00:31.120
+In the inbox, open RMA-024. Order Z-714 links the message to the claim.
+
+00:00:31.320 --> 00:00:40.220
+Service checks the batch. Shipping selects a 46 cm carton. The invoice for P-319 includes a PLN 3.40 surcharge.
+
+00:00:40.420 --> 00:00:47.720
+Test the invoice rule. Missing data stops an entry. Replaying a valid entry leaves a single task.
+
+00:00:47.920 --> 00:00:54.120
 Open the chart sources to see how many Instagram messages got a reply.
 
-00:00:33.320 --> 00:00:38.720
+00:00:54.320 --> 00:00:59.720
 Move and resize a chart. The layout stays in this browser.
 
-00:00:38.920 --> 00:00:44.720
+00:00:59.920 --> 00:01:05.720
 Pick a chart for your dashboard. Compare different views using sample data.
 
-00:00:44.920 --> 00:00:53.920
+00:01:05.920 --> 00:01:14.920
 You can also edit a chart in chat. Here is an hourly heatmap.
