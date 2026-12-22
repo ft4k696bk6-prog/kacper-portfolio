@@ -149,9 +149,12 @@ export default function App({ en, project = false }: { en: boolean; project?: bo
     go('chat')
     requestAnimationFrame(() => field.current?.focus({ preventScroll: true }))
   }
-  const contact = <button className="ba-light" type="button" onClick={openContact} aria-haspopup="dialog">
+  const contact = <a className="ba-light" href="#contact" onClick={event => {
+    event.preventDefault()
+    openContact()
+  }} aria-haspopup="dialog">
     <span>{en ? 'Discuss your project' : 'Omów wdrożenie'}</span><span>{en ? 'Contact' : 'Kontakt'}</span>
-  </button>
+  </a>
   const brand = <button className="ba-brand" type="button" onClick={newChat} aria-label={en ? 'B-AI · New chat' : 'B-AI · Nowa rozmowa'}>
     <img width="34" height="34" src="/bai/orbit.svg" alt=""/><span>B-AI</span>
   </button>

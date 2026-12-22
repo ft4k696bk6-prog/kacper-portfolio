@@ -2,7 +2,7 @@ import type { Board, Metric } from './board'
 import type { Example } from './factory'
 import { matchingSubjects, outsideScope, plain, wantsEdit, type Reply } from './intent'
 import { money, words } from '@/components/bai-day/model'
-import {businessArea,invoicing,otherCapability,toolFollowUp,printMetric} from './buyer'
+import {businessArea,invoicing,otherCapability,toolFollowUp,printMetric,scheduleAnswer} from './buyer'
 import { areaKeys, workflowIndex,type AreaKey } from '@/content/operations'
 import { discovery } from './discovery'
 import { requestedTeam } from './explorer'
@@ -127,7 +127,7 @@ export function advice(input:string,en:boolean,old?:Context):LocalReply|undefine
   const area=fromGuide??(!calc&&choice<0?businessArea(q):undefined)
   if(area){
     const entry=workflowIndex[area]
-    return {answer:entry.opening[lang]+'\n\n'+entry.next[lang],context:{example:entry.scene,step:1,area},
+    return {answer:scheduleAnswer(q,en)??entry.opening[lang]+'\n\n'+entry.next[lang],context:{example:entry.scene,step:1,area},
       choices:[t('Jak zmierzyć efekt?','What should we measure?'),t('Chcę wycenę','Request a quote')]}
   }
   const again=prior&&(choice>=0||calc||/^(?:od czego zaczac|co bedzie potrzebne|jak to wdrozyc|ile (?:to )?kosztuje|jak policzyc|przedstaw plan|zobaczmy|zacznijmy|omowmy|ile czasu|tak|koszt wdrozen|jak sprawdzimy efekt|jak zmierzyc efekt|chce wycene|how to start|what do you need|how much|how to measure|estimate time|show the plan|let.s start|yes|request a quote|what should we measure)/.test(q))
@@ -154,8 +154,8 @@ export function advice(input:string,en:boolean,old?:Context):LocalReply|undefine
   const quote=/koszt (?:wdrozenia|projektu)|wycena wdrozenia|chce wycene|ile (?:to )?kosztuje|(?:request|need) a quote|how much|rollout cost|pricing/.test(q)
   if(quote||again||(prior?.example===example&&prior.step>0)){
     const start=quote?t('Wycena zależy od liczby systemów, zakresu danych i wyjątków wymagających kontroli. By ustalić zakres, wybierzmy jeden proces.','The quote depends on connected systems, data coverage and exceptions requiring review. Let’s scope one workflow first.'):
-      t('Zacznijmy od krótkiej próby na przykładach bez danych osobowych. Wybierz kilka zwykłych spraw i jeden wyjątek, który ostatnio zatrzymał pracę.','Start with a short trial using anonymised examples. Choose a few routine cases and one exception that recently held up the team.')
-    return {answer:start+'\n\n'+t('Proponuję porównać ','We can compare ')+measure+t(' przed i po zmianie. Do pierwszej rozmowy wystarczą nazwy narzędzi i opis tego, kto dziś zatwierdza wynik.',' before and after the trial. For our first conversation, all we need is which tools you use and who approves the outcome.')+
+      t('Przy wdrożeniu ustalimy, które sprawy B-AI zamyka samodzielnie, a które przekazuje zespołowi. Opisz jeden wyjątek bez danych osobowych.','During deployment we agree which cases B-AI can close independently and which go to your team. Describe one exception without sharing personal data.')
+    return {answer:start+'\n\n'+t('Proponuję porównać ','We can compare ')+measure+t(' przed i po zmianie. Do pierwszej rozmowy wystarczą nazwy narzędzi i opis tego, kto dziś zatwierdza wynik.',' before and after deployment. For our first conversation, all we need is which tools you use and who approves the outcome.')+
       '\n\n'+t('W którym programie zaczyna się dziś ta praca?','Which tool does your team start in today?'),
       context:{...base,step:2},contact:true,symbol}
   }

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState, type RefObject } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { ArrowDown, ArrowUp, ArrowUpRight, Check, ChevronDown, Copy, History as HistoryIcon, LayoutGrid, MessageCircle, Package, Plus, RotateCw, Shapes, ShieldCheck, SlidersHorizontal, Square, SquarePen } from 'lucide-react'
 import { departments, roles } from '@/components/bai-day/model'
 import { ServiceMark } from './Brands'
@@ -13,7 +13,9 @@ import { choicesOf, proposalOf, type Proposal } from '@/lib/bai/guide'
 import { isTopic, topics } from '@/lib/bai/references'
 import { operationDraft } from '@/content/operations'
 import { workerDraft } from '@/lib/bai/planner'
-import { questionLimit } from '@/lib/bai/intent'
+import { plain, questionLimit } from '@/lib/bai/intent'
+import { delayedSchedule, scheduleAnswer } from '@/lib/bai/buyer'
+import ScheduleNote from './ScheduleNote'
 import { Greeting, Sculpture } from './Light'
 import { Chart } from './Charts'
 import type { Signal } from './signals'
@@ -81,6 +83,8 @@ function Answer({ openContact, en, message, goPanel, retry, session, respond, as
   const [copied, copy] = useState(false)
   const [failed, fail] = useState(false)
   const context=checkContext(message.context)
+  const delayed = !message.visual && context?.area && asked && scheduleAnswer(plain(asked), en) === message.content
+    ? delayedSchedule(plain(asked)) : undefined
   const scene=context&&episodes(en)[context.example]
   const estimate=context&&asked?estimateTime(asked):undefined
   const proposal = respond && proposalOf(message.proposal)
@@ -89,7 +93,7 @@ function Answer({ openContact, en, message, goPanel, retry, session, respond, as
   // fills the phone screen. Copy and chat history use the full transcript.
   const prompt = choices && message.content.match(/\n\n([^\n?？]{5,178}[?？])$/)
   const body = prompt ? message.content.slice(0, prompt.index) : message.content
-  const photos = isTopic(message.topic) && <Suspense fallback={<div className="ba-photo-loading" aria-hidden="true"/>}>
+  const photos = !delayed && isTopic(message.topic) && <Suspense fallback={<div className="ba-photo-loading" aria-hidden="true"/>}>
     <References topic={message.topic} en={en} articlePhoto={message.topic === message.reference ? message.articlePhoto : undefined}/>
   </Suspense>
   async function copyAnswer() {
@@ -102,7 +106,7 @@ function Answer({ openContact, en, message, goPanel, retry, session, respond, as
   return <article className="ba-answer">
     <img src="/bai/orbit.svg" width="32" height="32" alt="B-AI"/>
     <div>
-      {message.fallback && <small>{en ? 'Chat temporarily unavailable · Example answer' : 'Czat chwilowo niedostępny · Przykładowa odpowiedź'}</small>}
+      {message.fallback && <small>{en ? 'Example from the catalogue · Live chat unavailable' : 'Przykład z katalogu · Czat chwilowo niedostępny'}</small>}
       {message.visual && photos}
       <div className="ba-prose">{prose(body)}</div>
       {!message.visual && photos}
@@ -111,7 +115,7 @@ function Answer({ openContact, en, message, goPanel, retry, session, respond, as
         href={'https://en.wikipedia.org/wiki/' + topics[message.reference][3]} target="_blank" rel="noopener noreferrer">
         {en ? 'Source' : 'Źródło'} · Wikipedia (EN) · {topics[message.reference][en ? 2 : 1]}<ArrowUpRight/>
       </a>}
-      {scene&&context&&!context.invoice&&<button type="button" className="ba-open-workflow" data-testid="open-example" data-example={context.example}
+      {delayed ? <ScheduleNote en={en} kind={delayed}/> : scene&&context&&!context.invoice&&<button type="button" className="ba-open-workflow" data-testid="open-example" data-example={context.example}
         onClick={()=>session.goCanvas({example:context.example})}>
         <span className="ba-route-in">{scene.inputs.slice(0,3).map(([id],i)=><ServiceMark from={id} key={i}/>)}</span>
         <span className="ba-route-name"><b>{scene.title}</b><small>{en?'See on the canvas':'Zobacz na planszy'}</small></span>
@@ -153,16 +157,16 @@ export default function Chat({ project, openContact, en, session, still, goPanel
   const privacy = en ? 'How chat data is used' : 'Co dzieje się z treścią rozmowy?'
   const feed = useRef<HTMLDivElement>(null)
   const { current, pending, send, stop, ready } = session
-  // Start a fresh editable draft only for one of the published service examples.
-  // Never send on navigation or append a new example to an earlier conversation.
-  useEffect(() => {
-    if (!ready) return
-    const question = operationDraft(location.hash, en) || workerDraft(location.hash, en)
-    if (!question) return
-    session.select()
-    type(question)
-    window.history.replaceState(window.history.state, '', location.pathname + location.search)
-  }, [ready, en, session])
+  // The static composer is already editable while the application downloads.
+  // Read it before the first controlled re-render can clear the browser value.
+  const earlyDraft = useRef('')
+  useLayoutEffect(() => {
+    const text = field.current?.value.slice(0, questionLimit)
+    if (text?.trim()) {
+      earlyDraft.current = text
+      type(text)
+    }
+  }, [field])
   const events = current?.messages
   const last = events?.at(-1)
   const active = !!events?.length
@@ -182,6 +186,19 @@ export default function Chat({ project, openContact, en, session, still, goPanel
       if (matchMedia('(pointer:coarse)').matches) field.current?.blur()
     }
   }, [current?.id, current?.guide, current?.messages.length, field])
+
+  // A visitor's own words take precedence over a preset. Never send a draft
+  // automatically or attach a new question to a restored thread.
+  useEffect(() => {
+    if (!ready) return
+    const preset = operationDraft(location.hash, en) || workerDraft(location.hash, en)
+    const question = earlyDraft.current || preset
+    if (!question) return
+    earlyDraft.current = ''
+    session.select()
+    type(question)
+    if (preset) window.history.replaceState(window.history.state, '', location.pathname + location.search)
+  }, [ready, en, session])
 
   useEffect(() => {
     const area = field.current
