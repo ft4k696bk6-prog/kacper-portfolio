@@ -299,10 +299,6 @@ html[data-scene=bai]:has(dialog[open]) { overflow: hidden; }
 .ba-menu nav button { text-align:left; padding-block: 14px; border-top: 1px solid var(--ba-line); justify-content:flex-start; }
 .ba-menu nav button[aria-current] { color:#b6acff; }
 .ba-menu .ba-light { width: 100%; }
-.ba-end { padding: 105px 24px 120px; text-align: center; border-top: 1px solid var(--ba-line); background: radial-gradient(ellipse at 50% 100%, #28215477, transparent 70%); }
-.ba-end h2 { font-size: clamp(36px, 4vw, 62px); font-weight: 510; letter-spacing:-.06em; line-height: 1.13; margin-top: 20px; }
-.ba-end p { color:var(--ba-copy); margin: 18px auto 28px; max-width: 600px; line-height:1.75; text-wrap: pretty; }
-.ba-end .ba-light { font-size: 16px; padding: 0 25px; min-height: 52px; }
 .ba > footer, .ba > footer nav { display:flex; align-items:center; justify-content:space-between; gap: 24px; }
 .ba > footer { border-top: 1px solid var(--ba-line); padding: 26px var(--ba-sides); }
 .ba > footer nav :is(a,button) { min-height: 44px; font-size: 14px; color: var(--ba-copy); }
@@ -367,8 +363,6 @@ html[data-scene=bai]:has(dialog[open]) { overflow: hidden; }
   .ba .ba-privacy { font-size: 11px; }
   .ba-dialog-content { padding: 16px 18px 22px; }
   .ba-dialog-content input { font-size: 16px; }
-  .ba-end { padding: 74px 20px; }
-  .ba-end p { font-size: 15px; }
   .ba > footer { display:grid; grid-template-columns:1fr auto; gap: 12px; }
   .ba > footer nav { grid-row: 2; grid-column:1/-1; justify-content: flex-start; gap: 18px; }
   .ba > footer nav :is(a,button) { font-size:13px; }
@@ -444,7 +438,3 @@ html[data-scene=bai]:has(dialog[open]) { overflow: hidden; }
   .ba-consent div {margin-top:8px}
   .ba footer nav {flex-wrap:wrap}
 }
-
-.ba-more {display:flex;flex-wrap:wrap;justify-content:center;gap:4px 24px;margin-top:22px}
-.ba-more a {display:inline-flex;align-items:center;min-height:44px;font-size:15px;color:#c5c7e4;text-decoration:underline;text-underline-offset:5px;text-decoration-color:#8f95cc80}
-.ba-more a:hover {color:#fff}

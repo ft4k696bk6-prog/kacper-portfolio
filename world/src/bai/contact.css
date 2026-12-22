@@ -11,6 +11,8 @@
 .ba-contact-intro img { display:block; margin:0 auto 16px; filter:drop-shadow(0 0 15px #8f99ff90); }
 .ba-contact-intro h3 { font-weight:520; font-size:clamp(23px,6.8vw,30px); letter-spacing:-.052em; line-height:1.15; }
 .ba-contact-intro p { margin:10px auto 0; line-height:1.5; font-size:15px; color:var(--ba-copy); text-wrap:balance; }
+.ba-contact .ba-contact-intro p[role=status]{color:#dedfff}
+.ba-contact form :is(input,textarea):disabled{cursor:default;opacity:.72}
 .ba-contact form { display:grid; gap:17px; }
 .ba-contact form label { display:block; font-size:14px; font-weight:510; }
 .ba-contact label > span:not(.ba-phone) { margin-left:4px; font-size:12px; color:var(--ba-dim); font-weight:400; }

@@ -89,7 +89,7 @@ export function DigitalWorkers({ en }: { en: boolean }) {
           "Use whole numbers. Enter 1 to 50,000 cases, 1 to 180 minutes now and a goal between zero and the current time."
         )}</p>}
       </div>
-      <p className="dw-note">{t("To cel do sprawdzenia w pilotażu. Różnica to liczba spraw razy zmiana czasu obsługi.", "Test this target in a pilot. The difference is case volume multiplied by the change in handling time.")}</p>
+      <p className="dw-note">{t("Porównaj ten cel z wynikiem po wdrożeniu. Różnica to liczba spraw razy zmiana czasu obsługi.", "Compare this target with actual results after launch. The difference is case volume multiplied by the change in handling time.")}</p>
       <a className="dw-ask" href={url + "#ask-" + task.id} onClick={() => {
         if (input) passEstimate(task, input);
         baiEvent("bai_try", "workers");

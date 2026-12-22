@@ -43,21 +43,6 @@ export const automationExamples = {
   },
 } satisfies Record<AutomationKind, Record<AutomationLanguage, string[][]>>;
 
-export const caseEvidence = {
-  pl: [
-    ["Udokumentowane", "W środowisku testowym wyrenderowano i obejrzano ofertę PDF z brandingiem Cardevo. Panel zadań przyjął jedno zlecenie i zwrócił ten sam rekord przy ponowieniu. Wykonanie tego zadania zakończyło się błędem bez dostępu do modelu."],
-    ["Testy operacyjne", "Częściowy odczyt DM i Gmaila, jeden szkic odpowiedzi i cztery szkice postów przypisane do marek. Sprawdzono zapis szkiców. Integracje publikacji i automatycznej wysyłki mają odrębne testy odbioru."],
-    ["Symulacje na stronie", "Odpowiedź, kwalifikacja i zadanie w CRM oraz trzy ścieżki przygotowania publikacji. Symulacje używają przykładowych danych, a decyzje zmieniają stan ekranu."],
-    ["Zakres do potwierdzenia", "Kanały, formaty, dostęp do WhatsApp i TikToka, synchronizacja konkretnego CRM, jakość grafik i filmów oraz publikacja z harmonogramu wymagają sprawdzenia dla danego konta i dostawcy."],
-  ],
-  en: [
-    ["Documented", "A Cardevo-branded PDF proposal was rendered and reviewed in testing. The task panel accepted one assignment and returned the same record on retry. The assignment failed to finish because the model was unavailable."],
-    ["Operational tests", "Partial DM and Gmail retrieval, one reply draft and four brand-specific post drafts. Draft storage was verified. Publishing and automatic sending require separate acceptance tests."],
-    ["On-page simulations", "Reply review, qualification and a CRM task, plus three ways to prepare a post. These examples use sample data and update the interface locally."],
-    ["Scope to validate", "Channel and format eligibility, WhatsApp and TikTok access, CRM synchronisation, image and video quality, and scheduled publication depend on the account and provider."],
-  ],
-};
-
 const reenergy = {
   pl: ["/realizacje/reenergy-crm", "Re-Energy System: CRM i praca handlowców"],
   en: ["/en/projects/reenergy-crm", "Re-Energy System: sales CRM workflow"],

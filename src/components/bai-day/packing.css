@@ -1,0 +1,93 @@
+.day .sh-story{width:min(1216px,100%);margin:clamp(72px,8vw,134px) auto;scroll-margin-top:calc(var(--ba-header,75px) + 32px);outline:none}
+.ba-workspace .ba-eyeline{display:flex;align-items:center;gap:9px;color:#bfbcf4;font-size:14px;letter-spacing:-.01em;font-weight:510}
+.ba-workspace .ba-eyeline svg{color:#aa9eff}
+.day .sh-heading{margin:0 0 34px}
+.day .sh-heading h2{color:#f5f6ff;font-size:clamp(34px,4vw,60px);font-weight:540;line-height:1.04;letter-spacing:-.058em;margin:19px 0 17px;text-wrap:balance}
+.day .sh-heading p{color:#b4b6c8;max-width:760px;font-size:clamp(16px,1.42vw,20px);line-height:1.52;letter-spacing:-.021em}
+.day .sh-surface{border:1px solid #bac2ff31;border-radius:28px;background:linear-gradient(130deg,#141421 0%,#101119 52%,#0d0e16);box-shadow:0 30px 90px -50px #19256855;--pad:clamp(22px,3vw,42px)}
+.day .sh-origin,.day .sh-approved,.day .sh-cta,.day .sh-origin>:is(a,span),.day .sh-nums,.day .sh-explain summary{display:flex;align-items:center}
+.day .sh-origin{border-bottom:1px solid #acb6ed22;gap:10px 18px;font-size:14px;padding:17px var(--pad);flex-wrap:wrap}
+.day .sh-origin>:is(a,span){gap:8px;color:#d8d9f4}
+.day .sh-origin svg{color:#a7aaf3}
+.day .sh-origin a{text-decoration-line:underline;text-underline-offset:4px;text-decoration-color:#ada7fb77}
+.day .sh-origin small{font-size:13px;margin-left:auto;color:#afb2c9}
+.day .sh-pair{display:grid;grid-template-columns:1fr 1.06fr;gap:clamp(28px,4.4vw,68px);padding:var(--pad)}
+.day .sh-view{border-radius:20px;align-self:stretch;background:radial-gradient(ellipse 75% 55% at 50% 48%,#37357770,transparent),#0b0d17;box-shadow:inset 0 0 0 1px #cad3ff18;padding:24px;display:grid;grid-template-rows:auto 1fr auto;align-items:center;justify-items:center;min-width:0}
+.day .sh-box{width:100%;max-width:440px;margin:12px auto;overflow:visible}
+.day .sh-modes{display:flex;gap:3px;padding:4px;background:#ffffff09;border:1px solid #ffffff0f;border-radius:15px;max-width:100%}
+.day .sh-modes button{min-height:40px;padding:6px clamp(10px,1.5vw,19px);border-radius:11px;color:#b9bdd1;font-size:14px;line-height:1.22;text-align:center}
+.day .sh-modes button[aria-pressed=true]{color:white;background:#2c2d48;box-shadow:inset 0 1px 0 #b8bfff36,0 3px 8px #0001}
+.day .sh-modes button:hover{color:white;background-color:#393c5866}
+.day .sh-dimension{text-align:center;color:#a6abc8;font-size:14px}
+.day .sh-dimension strong{display:block;font-size:clamp(21px,1.8vw,28px);font-weight:530;letter-spacing:-.036em;color:#e8eaff}
+.day .sh-choice{align-self:center;max-width:560px;min-width:0}
+.day .sh-approved{gap:9px;color:#89e1cc;font-size:14px;font-weight:520}
+.day .sh-choice h3{margin:15px 0 18px;font-size:clamp(30px,3vw,46px);font-weight:530;line-height:1.04;letter-spacing:-.052em;text-wrap:balance}
+.day .sh-choice h3 span{color:#bec6ff;white-space:nowrap}
+.day .sh-choice p,.day .sh-explain p{color:#c3c4d2;line-height:1.57;font-size:16px}
+.day .sh-share{height:13px;background:#36374a;border-radius:4px;position:relative;margin:26px 0 9px;overflow:hidden}
+.day .sh-share:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(2.5% - 2px),#131420 calc(2.5% - 2px) 2.5%)}
+.day .sh-share i{display:block;height:100%;background:linear-gradient(90deg,#8170ec,#c1c6ff)}
+.day .sh-nums{justify-content:space-between;font-size:14px;color:#b3b4ca;gap:10px}
+.day .sh-nums span:first-child{color:#c9caff}
+.day .sh-sum{display:grid;grid-template-columns:1fr 1fr;margin:24px 0 18px;gap:14px}
+.day .sh-sum b{display:block;font-size:clamp(30px,3vw,45px);line-height:1.18;font-weight:540;letter-spacing:-.056em;color:#babdff}
+.day .sh-sum>div+div{padding-left:clamp(14px,2.1vw,36px);border-left:1px solid #cad6ff26}
+.day .sh-sum>div+div b{color:#edecff}
+.day .sh-sum small{font-size:14px;color:#d2d3e2}
+.day .sh-note{display:block;font-size:13px;color:#a7abc0;line-height:1.5}
+.day .sh-explain{margin:0 var(--pad)}
+.day .sh-explain details{border-top:1px solid #bbc1ed23}
+.day .sh-explain summary{list-style:none;padding:17px 0;cursor:pointer;gap:13px;color:#e4e6f4;font-size:16px;font-weight:500;line-height:1.35}
+.day .sh-explain summary::-webkit-details-marker{display:none}
+.day .sh-explain summary:hover{color:#c7c5ff}
+.day .sh-explain summary svg{color:#b4b9fc}
+.day .sh-explain summary svg:last-child{margin-left:auto}
+.day .sh-explain details[open] summary svg:last-child{transform:rotate(180deg)}
+.day .sh-explain details>div{max-width:820px;padding:2px 0 24px 32px}
+.day .sh-explain table{width:100%;font-size:15px;margin:20px 0 18px;border-collapse:collapse}
+.day .sh-explain caption{color:#adb1c7;text-align:left;padding-bottom:12px}
+.day .sh-explain :is(th,td){text-align:right;padding:10px 0;border-bottom:1px solid #bccaf322}
+.day .sh-explain td{padding-left:8px;white-space:nowrap}
+.day .sh-explain th{font-weight:470}
+.day .sh-explain th:first-child{text-align:left}
+.day .sh-explain tr:last-child td{font-weight:550;color:#c5c6ff}
+.day .sh-explain p+ul{margin-top:16px}
+.day .sh-explain li{display:flex;align-items:baseline;gap:6px 16px;flex-wrap:wrap;color:#cdd0e2;padding:10px 0}
+.day .sh-explain li b{font-weight:570;color:#c2c0ff;min-width:30px}
+.day .sh-cta{flex-wrap:wrap;gap:10px;padding:8px var(--pad) var(--pad)}
+@media(prefers-reduced-motion:no-preference){
+.day[data-still=false] .sh-breathe{animation:sh-in .55s cubic-bezier(.15,.64,.2,1);transform-origin:center}
+@keyframes sh-in{from{opacity:.15;transform:translateY(-7px) scale(.93)}to{opacity:1;transform:none}}
+}
+@media(max-width:940px){
+.day .sh-pair{grid-template-columns:1fr;gap:28px}
+.day .sh-choice{max-width:none}
+.day .sh-view{padding:18px}
+.day .sh-box{max-width:360px}
+}
+@media(max-width:640px){
+.day .sh-heading{margin-bottom:22px}
+.day .sh-surface{--pad:18px;border-radius:22px}
+.day .sh-origin{gap:9px 13px;font-size:13px}
+.day .sh-origin small{width:100%;margin-left:0}
+.day .sh-view{padding:10px 9px 16px;border-radius:15px}
+.day .sh-modes{width:100%;gap:0;justify-content:space-between}
+.day .sh-modes button{padding:5px 7px;font-size:13px;flex:auto;min-width:0}
+.day .sh-choice h3{font-size:clamp(26px,7vw,34px);margin:14px 0}
+.day .sh-explain summary,.day .sh-explain p,.day .sh-choice p{font-size:15px}
+.day .sh-explain details>div{padding-left:0}
+.day .sh-explain li{display:grid;grid-template-columns:auto 1fr;gap:8px;font-size:14px}
+.day .sh-explain table,.day .sh-sum small,.day .sh-nums{font-size:13px}
+.day .sh-sum b{font-size:clamp(23px,6.6vw,32px)}
+.day .sh-cta>button{width:100%}
+}
+@media(max-width:360px){
+.day .sh-surface{--pad:13px}
+.day .sh-origin{gap:8px 11px}
+.day .sh-origin>:is(a,span){gap:4px}
+.day .sh-modes button{font-size:12px;padding:4px}
+.day .sh-explain table{font-size:12px}
+.day .sh-explain li{display:block}
+.day .sh-explain li b{display:block}
+}

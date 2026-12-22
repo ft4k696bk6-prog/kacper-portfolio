@@ -181,7 +181,7 @@ const greetings = [
   ['ja', '何をお手伝いしましょうか？'], ['uk', 'Що мені зробити для вас?'],
 ]
 const codes = '⌁↗✦/░Σ#010≡×<>01Δ▒+'
-export function Greeting({ en, paused }: { en: boolean; paused: boolean }) {
+export function Greeting({ en, paused, project }: { en: boolean; paused: boolean; project: boolean }) {
   const initial = en ? 1 : 0
   const [text, setText] = useState(greetings[initial][1])
   const [lang, setLang] = useState(greetings[initial][0])
@@ -227,8 +227,10 @@ export function Greeting({ en, paused }: { en: boolean; paused: boolean }) {
     let timer = window.setTimeout(start, 16000)
     return () => { clearTimeout(timer); cancelAnimationFrame(frame) }
   }, [paused, initial])
-  return <h1 className="ba-greeting">
-    <span className="ba-sr">{greetings[initial][1]}</span>
+  // Keep the accessible heading stable while the visible question animates.
+  const title = project ? (en ? 'B-AI for business' : 'B-AI dla firm') : 'B-AI'
+  return <h1 className="ba-greeting" aria-label={title + ' · ' + greetings[initial][1]}>
+    <span className="ba-sr">{title} · </span>
     <span aria-hidden="true" lang={lang}>{text.replace('za Ciebie','za\u00a0Ciebie')}</span>
   </h1>
 }

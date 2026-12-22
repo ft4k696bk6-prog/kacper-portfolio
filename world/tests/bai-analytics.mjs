@@ -50,13 +50,42 @@ try {
     await loc('.ba-header .ba-light').click()
     await loc('.ba-contact[open] input[type=tel]').fill('123456789')
     await page.keyboard.press('Escape')
-    await loc('#panel').evaluate(e=>e.scrollIntoView({behavior:'instant'}))
+    const tap=key=>page.getByTestId(key).first().click()
+    await tap('go-space')
+    await page.waitForFunction(()=>window.dataLayer?.some(row=>row[1]==='bai_canvas_view'))
+    await page.getByTestId('sample-team').first().waitFor()
+    if(!en)await tap('focus-client')
+    await tap('service-open')
+    await tap('part-outlet')
+    await tap('symptom-0')
+    await tap('service-save')
+    await page.getByTestId('service-confirmed').waitFor()
+    await page.keyboard.press('Escape')
+    await tap('company-map')
+    await tap('station-bill')
+    await tap('canvas-engineering')
+    await tap('pin-menu')
+    await tap('pin-1')
+    await tap('to-dashboard')
+    await tap('open-gallery')
+    await page.getByTestId('gallery').waitFor()
+    await page.keyboard.press('Escape')
+    await loc('dialog[open]').waitFor({state:'hidden'})
     await page.waitForFunction(()=>window.dataLayer?.some(row=>row[1]==='bai_dashboard_view'))
+    // A scroll across the section boundary, or returning to the same section,
+    // should not create multiple funnel entries in a single page visit.
+    for(const id of ['przestrzen','panel']){
+      await loc('#'+id).evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}))
+      await loc('.ba-top[data-section='+id+']').waitFor({state:'attached'})
+      await page.waitForTimeout(600)
+    }
     const events=await read()
-    for(const name of ['page_view','bai_contact_open','bai_chat_start','bai_message','bai_dashboard_view']){
+    for(const name of ['page_view','bai_contact_open','bai_chat_start','bai_message','bai_dashboard_view',
+      'bai_canvas_view','bai_map_open','bai_workflow_open','bai_technical_view','bai_chart_pin','bai_gallery_open','bai_service_view','bai_service_note']){
       assert.equal(events.filter(([label,data])=>label===name&&data.page_path===path).length,1,name)
     }
-    assert.doesNotMatch(JSON.stringify(events),/Dziękuję|Thanks|123456789|private_query|generate_lead/)
+    assert.equal(events.find(([key])=>key==='bai_workflow_open')[1].content_id,'bill')
+    assert.doesNotMatch(JSON.stringify(events),/Dziękuję|Thanks|123456789|private_query|generate_lead|outlet|symptom|RMA-024|wylewka|spout/i)
     await settings()
     await loc('.ba-consent button').first().click()
     await loc('.ba-header .ba-light').click()

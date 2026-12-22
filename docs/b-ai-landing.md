@@ -10,6 +10,17 @@ The public product pages live at [/b-ai/](https://bernecki.dev/b-ai/) and [/en/b
 - Edit one to eight sample charts, apply a preset, drag and drop widgets and undo changes. Use the drag handle on touch screens or focus it and use arrows, Home or End. Resize using the diagonal arrow, editor or chat. Small, medium and large adapt to the available space. On narrow screens the height changes.
 - Start a chart from the dashboard. The conversation asks about a business problem, shows a preview and lets the visitor revise it before saving. At eight charts the visitor chooses a replacement. They can accept by button or an explicit message such as “Dodaj do panelu”. Direct dashboard commands still work in their own right. Try “Pokaż wiadomości jako niebieskie słupki za ostatnie 7 dni.” or “Show messages as blue bars for the last 7 days.” Totals and chat summaries use the same synthetic daily values.
 
+## The workspace and rollout
+
+- One scroll or the workspace button moves from the conversation to the canvas. A visitor can pan, zoom, inspect a station, switch to its engineering view and bring the chat back. The canvas, editable charts and explanatory pages share examples. Unfiltered links such as `/b-ai/?proces=cases#przestrzen` contain a public workflow identifier only.
+- Keep the gallery filters, search and previews. The gallery currently lists 245 designs. 227 can be added to the dashboard. The remaining 18 have preview mode only. Preserve the upstream copyright and licence notices when updating the gallery.
+- `#examples` matches work in 21 areas to 210 named software, channel, data and file examples. The catalogue describes deployment possibilities. Check the customer's version, data rights, access, contract and API before offering a connection. A logo does not imply a partnership. `?team=transport#examples` plus the equivalent English URL selects a single public area. The on-page free-text filter stays local.
+- `#paczki` presents the result of a packing decision from synthetic shipments and a cost schedule. `src/lib/bai/parcel.ts` checks fit and protection, accounts for packing time and damage, and retains exceptions. Keep its recommendation aligned with the canvas and chat. The data are fixtures. There is no live supplier account or order submission. Verify each deployment's data sources, including A4G where available.
+- `#wdrozenie` describes deployment and lets visitors download the agreed scope as a local file. `#pilot` remains a compatibility anchor for previously shared links.
+- The paired routes under `/programy-dla-firm` and `/en/business-software` cover 30 processes. Author both versions in `src/content/operations.ts` and `src/content/operating-stories.ts`. Check their links, matching chat prompts, privacy and cross-language navigation when changing an example.
+
+Run `cd world && node tests/bai-suite.mjs` after the production build for the read-only browser checks. Set `WEBKIT=1` for WebKit. The local preview declines analytics cookies and cannot submit enquiries or call the paid adviser.
+
 ## Architecture and limits
 
 A filtered ring highlights the selected count relative to all categories for the current period. For example, the default sample has 38 pending bookings out of 228. Replacing a count affects only the selected category. A custom metric without categories uses three consecutive date ranges. Timelines and chat still report the selected count.
@@ -56,11 +67,11 @@ Check the production chat separately using fictitious business details, includin
 
 ## Project, measurement and bot controls
 
-The project shelf links to /case-studies/b-ai and /en/case-studies/b-ai. The chat and dashboard each have a separate image for each language and device under public/bai/showcase. The three original silent recordings show the Polish UI. Their summaries, the five FAQ answers, service and video metadata are shared with the HTML content. Recheck the gallery, project links, language switch and video playback using BASE_URL=http://localhost:3111 node tests/bai-showcase.mjs from world after a production build.
+The project shelf links to /case-studies/b-ai and /en/case-studies/b-ai. The chat and dashboard each have a separate image for each language and device under public/bai/showcase. Each language has two 54-second walkthroughs for desktop and mobile, with timed captions. Three earlier silent recordings show the Polish UI. Keep titles, summaries, video metadata and the twelve visible FAQ answers in sync with structured data. Recheck the gallery, project links, language switch and video playback using BASE_URL=http://localhost:3111 node tests/bai-showcase.mjs from world after a production build.
 
 The landing uses the portfolio GA4 tag only after an affirmative site-cookie-consent choice. The Cookies button in the footer reopens that choice. Filter GA4 Pages and screens by /b-ai/ and /en/b-ai/. The landing drops query strings from manual page views. The case study uses the normal portfolio reporting path. The offline analytics test checks the event queue and never contacts Google.
 
-- bai_try identifies a trial CTA. bai_video_start counts the first playback of a selected gallery video.
+- bai_try identifies the button that opens the live experience. bai_video_start counts the first playback of a selected gallery video.
 - bai_chat_start counts the first user message in a thread. bai_message counts submissions, including locally handled commands. Neither is a billing counter.
 - bai_dashboard_view counts entry into the panel. bai_dashboard_edit marks a change to the board.
 - bai_contact_open records opening the dialog by a button. Only a confirmed number capture counts as generate_lead.

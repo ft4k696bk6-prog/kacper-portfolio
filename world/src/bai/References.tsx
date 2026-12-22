@@ -31,10 +31,10 @@ export default function References({ topic, en, articlePhoto }: { topic: Topic; 
       </button>)}
     </div>
     <div className="ba-reference-caption">
-      <span>{partner ? 'Cardevo' : title}</span>
+      <span>{partner ? 'Wallet' : title}</span>
       <button onClick={() => select(0)}><Images/>{en ? 'Photos and credits' : 'Zdjęcia i autorzy'}</button>
     </div>
-    {item && <Dialog en={en} title={partner ? 'Cardevo' : title} close={() => select(-1)} type="ba-viewer">
+    {item && <Dialog en={en} title={partner ? 'Wallet' : title} close={() => select(-1)} type="ba-viewer">
       <div className="ba-lightbox" onKeyDown={e => {
         if (e.key === 'ArrowLeft') move(-1)
         if (e.key === 'ArrowRight') move(1)
@@ -50,9 +50,9 @@ export default function References({ topic, en, articlePhoto }: { topic: Topic; 
         </div>
         <div className="ba-credits">
           <div aria-live="polite">
-            <a href={partner && en ? '/en/case-studies/cardevo' : item.url} target="_blank" rel="noopener noreferrer">
-              {partner ? 'Cardevo' : item.creator} <ArrowUpRight/>
-            </a>
+            {partner ? <span>{item.creator}</span> : <a href={item.url} target="_blank" rel="noopener noreferrer">
+              {item.creator} <ArrowUpRight/>
+            </a>}
             {partner ? <span>Apple Wallet · Google Wallet</span>
               : <a className="ba-credit-terms" href={item.terms} target="_blank" rel="noopener noreferrer">
                 {item.licence === 'Pexels' ? en ? 'Pexels licence' : 'Licencja Pexels' : 'Wikimedia Commons · ' + item.licence}

@@ -3,8 +3,9 @@ import { label, metricKeys, metrics, type Card, type Days } from './board'
 // Stick to the same rolling sample when zooming between 7, 14 and 30 days.
 // Rounding cumulative proportions keeps the displayed totals equal to the sum
 // of their points, even for small, manually entered values.
-function distribute(amount: number, weights: number[]) {
+export function distribute(amount: number, weights: number[]) {
   const sum = weights.reduce((n, w) => n + w, 0)
+  if (!sum) return weights.map(() => 0)
   let soFar = 0, last = 0
   return weights.map(w => {
     soFar += w
@@ -40,7 +41,8 @@ export function chartData(card: Card, days: Days, en: boolean) {
   const spec = metrics[card.metric]
   const parts = spec.parts.map((pair, i) => {
     const history = sample(card, i, spec.weights[i])
-    return { name: label(pair, en), values: history.slice(-days), prior: sum(history.slice(-days * 2, -days)) }
+    const previous = history.slice(-days * 2, -days)
+    return { name: label(pair, en), values: history.slice(-days), prior: sum(previous), previous }
   }).filter((_, i) => !card.part || card.part === i + 1)
   if (card.total) {
     // A visitor's explicit figure is the sample total for the visible window.
@@ -49,13 +51,15 @@ export function chartData(card: Card, days: Days, en: boolean) {
       const was = sum(part.values)
       part.values = adjusted.splice(0, days)
       part.prior = Math.round(part.prior * sum(part.values) / Math.max(was, 1))
+      part.previous = part.prior ? distribute(part.prior, part.previous) : part.previous.map(() => 0)
     }
   }
   const values = Array.from({ length: days }, (_, i) => sum(parts.map(s => s.values[i])))
   const total = sum(values)
   const prior = sum(parts.map(s => s.prior))
   const change = prior ? Math.round((total / prior - 1) * 1000) / 10 : null
-  return { values, total, prior, change, series: parts.map(s => ({ ...s, total: sum(s.values) })) }
+  const previous = Array.from({ length: days }, (_, i) => sum(parts.map(s => s.previous[i])))
+  return { values, total, prior, previous, change, series: parts.map(s => ({ ...s, total: sum(s.values) })) }
 }
 export type ChartData = ReturnType<typeof chartData>
 

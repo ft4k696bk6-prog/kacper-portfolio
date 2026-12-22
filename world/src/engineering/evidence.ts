@@ -45,7 +45,7 @@ export const implementationEvidence: Evidence[] = [
     title: copy('Direct message items / Gmail results', 'Pozycje w wiadomościach prywatnych / wyniki z Gmaila'),
     detail: copy('On 1 December 2026 a retrieval test returned 85 direct message items and 18 Gmail results. One reply was saved as a draft. In another test the task panel returned the same record on retry. The task then stopped when model access failed.', '1 grudnia 2026 r. w teście odczytu uzyskano 85 pozycji z wiadomości prywatnych i 18 wyników z Gmaila. Jedna odpowiedź trafiła do szkiców. W osobnym teście po ponowieniu zlecenia panel zwrócił ten sam rekord. Brak dostępu do modelu zatrzymał wykonanie zadania.'),
     limitation: copy('These counts describe a partial read. They do not measure unique customers, sent replies or time saved. The shop example below uses sample data.', 'Wyniki dotyczą częściowego odczytu. Nie określają liczby klientów, wysłanych odpowiedzi ani oszczędności czasu. Poniższy przykład sklepu działa na danych testowych.'),
-    measure: copy('For a pilot, compare median time to first reply, duplicate cases and the share of drafts requiring edits for the same channel and working hours.', 'W pilotażu porównujemy medianę czasu do pierwszej odpowiedzi, liczbę powielonych spraw i udział szkiców wymagających poprawy w tym samym kanale i godzinach pracy.'),
+    measure: copy('After launch, compare median time to first reply, duplicate cases and the share of drafts requiring edits for the same channel and working hours.', 'Po wdrożeniu porównujemy medianę czasu do pierwszej odpowiedzi, liczbę powielonych spraw i udział szkiców wymagających poprawy w tym samym kanale i godzinach pracy.'),
   },
   {
     slug: 'cardevo', value: '1 / 8',

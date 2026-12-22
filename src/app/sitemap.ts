@@ -1,3 +1,4 @@
+import { areaKeys, operationPath } from "../content/operations";
 import { resourcePaths } from "../content/decision-resources";
 import { buyerGuides, guidePath } from "../content/buyer-guides";
 import { briefPaths, specialties, specialistAlternates, specialistPath } from "../content/specialist-routes";
@@ -30,6 +31,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
   ];
 
   const entries: MetadataRoute.Sitemap = [
+    ...[undefined, ...areaKeys].flatMap(id => {
+      const pl = siteUrl + operationPath("pl", id);
+      const en = siteUrl + operationPath("en", id);
+      return [pl, en].map(url => ({
+        url,
+        lastModified: new Date("2026-12-22"),
+        alternates: { languages: { "pl-PL": pl, en } },
+      }));
+    }),
     ...growthOffers.flatMap(offer => {
       const pl = siteUrl + growthOfferPath(offer, "pl");
       const en = siteUrl + growthOfferPath(offer, "en");

@@ -772,7 +772,7 @@ export const projects: Project[] = [
         'ai crm',
         site + '/cyfrowi-pracownicy',
         'Jak oszacować czas pracy przed wdrożeniem?~How do you estimate workload before implementation?',
-        'Kalkulator pozwala określić cel pilotażu i przygotować pytanie do B-AI.~The calculator helps define a pilot target and draft a question for B-AI.',
+        'Porównaj czas pracy i przygotuj pytanie o wdrożenie B-AI.~Compare time spent and prepare a question about deploying B-AI.',
         'Nakład pracy~Workload',
         'Liczba spraw i czas obsługi pozwalają porównać obecną pracę z celem.~Case volume and handling time let the team compare current workload with a target.',
         'Pytanie do B-AI~Question for B-AI',

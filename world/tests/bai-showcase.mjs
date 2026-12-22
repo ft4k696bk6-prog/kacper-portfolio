@@ -14,6 +14,13 @@ async function exercise(width,height,en) {
   const url = base+(en?'/en':'')
   const tag=width+(en?'-en':'-pl')
   const loc=s=>page.locator(s)
+  async function imageReady(target) {
+    // WebKit can reject decode() while a lazy image is being selected.
+    // Wait for the visible resource, then require a successful decode.
+    await target.scrollIntoViewIfNeeded()
+    await page.waitForFunction(img=>img.complete && img.naturalWidth>0,await target.elementHandle())
+    await target.evaluate(img=>img.decode())
+  }
   async function shot(id) {
     await page.evaluate(()=>document.fonts.ready)
     await page.waitForTimeout(process.env.MOTION?720:160)
@@ -21,34 +28,51 @@ async function exercise(width,height,en) {
     if(process.env.SHOTS)await page.screenshot({path:process.env.SHOTS+'/'+tag+'-'+id+'.png'})
   }
   await page.goto(url+'/case-studies/b-ai')
-  await loc('.bcs-frame img').first().evaluate(img=>img.decode())
   await shot('study')
+  await imageReady(loc('.bcs-frame img').first())
   assert.equal(await loc('h1').count(),1)
   assert.equal(await loc('.bcs-intro .bcs-try').getAttribute('href'),(en?'/en':'')+'/b-ai/')
   const group = loc('.bcs-toolbar div')
   const tab=i=>group.first().locator('button').nth(i).click()
   const device=i=>group.last().locator('button').nth(i).click()
   await tab(1)
-  await loc('.bcs-frame img[src*="desktop-panel"]').evaluate(e=>e.decode())
+  await imageReady(loc('.bcs-frame img[src*="desktop-panel"]'))
   await loc('.bcs-frame').click()
   await loc('.bcs-zoom[open]').waitFor()
   await page.keyboard.press('Escape')
   await loc('.bcs-zoom[open]').waitFor({state:'detached'})
   await device(1)
-  await loc('.bcs-frame img[src*="mobile-panel"]').evaluate(e=>e.decode())
+  await imageReady(loc('.bcs-frame img[src*="mobile-panel"]'))
   await loc('.bcs-toolbar').evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}))
   await shot('mobile')
   await tab(0)
-  await loc('.bcs-frame img[src*="mobile-chat"]').evaluate(e=>e.decode())
+  await imageReady(loc('.bcs-frame img[src*="mobile-chat"]'))
   await tab(2)
   const video=loc('.bcs video')
-  for(const name of ['mobile','desktop','shapes']){
-    if(name==='desktop')await device(0)
-    if(name==='shapes')await loc('.bcs-caption button').click()
-    assert.ok((await video.getAttribute('src')).endsWith('/'+name+'.mp4'))
+  const lang = en?'en':'pl'
+  const tour=lang+'-tour-'
+  const clips=[tour+'mobile','mobile',tour+'desktop','desktop','shapes']
+  for(const name of clips){
+    const isTour=name.startsWith(tour)
+    if(name===tour+'desktop')await device(0)
+    if(!isTour)await loc('.bcs-caption button[data-film="'+name+'"]').click()
+    assert.ok((await video.getAttribute('src')).endsWith('/'+name+'.mp4'), 'Expected '+name)
+    assert.equal(await video.locator('track').count(),isTour ? 1 : 0)
+    if(isTour){
+      assert.ok((await video.getAttribute('poster')).endsWith('/'+name+'.jpg'))
+      assert.equal(await video.locator('track').getAttribute('srclang'),lang)
+      assert.ok((await video.locator('track').getAttribute('src')).endsWith('/'+name+'.vtt'))
+    }
+    assert.equal(await loc('.bcs-films a[href$="/'+name+'.mp4"]').count(),1)
     if(!process.env.WEBKIT && width===1440){
       await video.evaluate(async v=>{ v.muted=true;await v.play() })
       await page.waitForFunction(()=>document.querySelector('.bcs video').currentTime > .1)
+      if(isTour){
+        await video.evaluate(v=>{v.textTracks[v.textTracks.length-1].mode='showing'})
+        await page.waitForFunction(()=>document.querySelector('.bcs video track')?.readyState===2)
+        assert.equal(await video.evaluate(v=>v.textTracks[v.textTracks.length-1].cues.length),8)
+        assert.ok(Math.abs((await video.evaluate(v=>v.duration))-54)<.2)
+      }
       await video.evaluate(v=>v.pause())
     }
   }
@@ -68,7 +92,7 @@ async function exercise(width,height,en) {
   await page.waitForTimeout(500)
   await book.locator('button').scrollIntoViewIfNeeded()
   await book.locator('button').click()
-  await book.locator('img[src*="panel"]').evaluate(img=>img.decode())
+  await imageReady(book.locator('img[src*="panel"]'))
   await book.evaluate(e=>e.scrollIntoView({block:'center',inline:'center',behavior:'instant'}))
   await shot('book')
   assert.equal(await book.locator('a').first().getAttribute('href'),(en?'/en':'')+'/case-studies/b-ai')

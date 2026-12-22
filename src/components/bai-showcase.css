@@ -27,7 +27,8 @@
 .bcs-frame[data-device=mobile] img {width:auto;border-radius:24px;box-shadow:0 0 0 1px #ffffff33}
 .bcs-frame span,.bcs-zoom button {position:absolute;right:10px;bottom:10px;border-radius:50%;display:grid;place-items:center;background:#171921e8;width:36px;height:36px;border:1px solid #ffffff42}
 .bcs .bcs-caption {margin:14px 0 0;color:#a8aabd;font-size:14px;line-height:1.55}
-.bcs-caption button {font-weight:600;color:#c8d8ff;gap:10px;min-height:42px}
+.bcs-clips {display:flex;flex-wrap:wrap;gap:0 20px;margin-top:8px}
+.bcs-caption button {text-align:left;font-weight:600;color:#c8d8ff;gap:10px;min-height:42px}
 .bcs-zoom[open] {position:fixed;inset:0;margin:auto;padding:0;border:0;background:#080910;color:white;width:100%;height:100dvh;max-width:none;max-height:none;display:grid;place-items:center;overflow:auto}
 .bcs-zoom img {max-height:calc(100dvh - 106px);max-width:100%;width:auto;object-fit:contain}
 .bcs-zoom button {top:max(10px,env(safe-area-inset-top));right:16px;width:44px;height:44px}

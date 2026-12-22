@@ -13,8 +13,8 @@ const stories = [
     'Turn the details of a conversation into a quote. B-AI follows up with the customer and hands the scope and deadlines to your team once the contract is signed.'],
   ['Ktoś odwołuje wizytę. Osoby z listy rezerwowej mogą dostać propozycję terminu, a pierwsze potwierdzenie zamyka zapisy.',
     'When someone cancels, people on the waiting list can get an offer for the slot. The first confirmation closes the booking.'],
-  ['Z Cardevo uruchomisz kartę swojej marki w Apple Wallet i Google Wallet. Klient skanuje kod, zbiera punkty i widzi nagrody bez instalowania kolejnej aplikacji.',
-    'Launch a branded Apple Wallet or Google Wallet pass with Cardevo. Customers scan a code, collect points and see rewards without downloading another app.'],
+  ['Klient widzi postęp naprawy w Apple Wallet lub Google Wallet. Po odbiorze może zachować kartę serwisową. W kawiarni taka karta pozwala też zbierać pieczątki.',
+    'Customers can follow a repair in Apple Wallet or Google Wallet and keep the service pass after collection. A café could use a pass to collect stamps.'],
   ['Z rysunku powstaną wizualizacje, materiały do sklepu lub model do próbnego druku 3D. Części użytkowe wymagają wymiarów i weryfikacji przez konstruktora.',
     'A drawing can become product visuals, campaign assets or a model for a trial 3D print. Functional parts need exact dimensions and engineering review.'],
   ['Po ocenie warunków i prywatności kamery mogą zgłosić możliwy upadek lub zablokowane przejście. Dyżurny sprawdza alert. Można liczyć zdarzenia bez identyfikowania osób.',
@@ -30,7 +30,7 @@ const preview = {
 function Visual({ id, en }: { id: Feature; en: boolean }) {
   const pos = en ? 1 : 0
   if (id === 'wallet') return <div className="ba-wallet">
-    <strong>Luma Café</strong><span>Cardevo</span>
+    <strong>Luma Café</strong><span>Wallet</span>
     <div>{Array.from({ length: 8 }, (_, i) => <i key={i} data-stamped={i < 6}/>)}</div>
     <small>{en ? '6 of 8 stamps' : '6 z 8 pieczątek'}</small>
   </div>
@@ -61,7 +61,7 @@ export default function Capabilities({ en, ask, pending }: { en: boolean; ask: (
   const [selected, select] = useState(0)
   const pos = en ? 1 : 0
   const story = examples[selected]
-  return <section className="ba-examples" id="examples" aria-labelledby="ba-examples-title">
+  return <section className="ba-examples" id="zastosowania-bai" aria-labelledby="ba-examples-title">
     <div className="ba-container">
       <p className="ba-kicker"><span/>{en ? 'Custom implementations' : 'Wdrożenia dla firm'}</p>
       <h2 id="ba-examples-title">{en ? 'What can B-AI take on?' : 'Co może przejąć B-AI?'}</h2>
@@ -86,6 +86,9 @@ export default function Capabilities({ en, ask, pending }: { en: boolean; ask: (
           </div>
         </div>
       </div>
+      <a className="ba-directory" href={en?"/en/business-software":"/programy-dla-firm"}>
+        {en?"Explore all business workflows":"Zobacz wszystkie procesy"}
+      </a>
     </div>
   </section>
 }

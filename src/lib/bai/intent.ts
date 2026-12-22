@@ -1,7 +1,7 @@
 import type { Proposal } from './guide'
 import type { Topic } from './references'
 import { layoutRequest } from './layouts'
-import { changeBoard, maxCards, titleOf, type Board, type Colour, type Days, type Edit, type Metric, type Size, type Style } from './board'
+import { changeBoard, isCurrency, maxCards, titleOf, type Board, type Colour, type Days, type Edit, type Metric, type Size, type Style } from './board'
 import { chartData, format } from './data'
 
 export const questionLimit = 900
@@ -28,6 +28,17 @@ export function plain(text: string) {
 }
 
 const subjects: [Metric, RegExp, RegExp[]][] = [
+  ['margin', /marz|margin|net profit/, [/k-?01/, /k-?02/]],
+  ['claims', /reklamac(?:j|yjn)|complaint|\bclaims?\b|\brma\b/, [/zamkn|closed/, /serwisi|repair/, /decyzj|review/]],
+  ['outstanding', /naleznosc|zalegle wplat|receivables?|unpaid balances?/, [/do tygodnia|first week/, /do miesiaca|first month/, /ponad miesiac|over a month/]],
+  ['invoices', /faktur|invoices?/, [/zgodn|matched/, /sprawdzen|review/, /brak danych|incomplete/]],
+  ['surcharges', /doplat|surcharges?/, [/gabaryt|dimension/, /paliw|fuel/, /inne|other/]],
+  ['stock', /ruch towar|stock movement|ruch magazyn/, [/przyjec|inbound/, /wydan|outbound/, /korek|adjust/]],
+  ['supply', /dostaw|deliveries/, [/na czas|on time/, /opozn|delay/, /brak daty|date missing/]],
+  ['interviews', /rozmow\w* rekrutacyj|interviews?/, [/odbyt|held/, /ustalon|scheduled/, /przelozon|rescheduled/]],
+  ['jobs', /zgloszen\w* do pracy|kandydat|aplikacj\w* o prace|job applications?/, [/nowe|new/, /ocen|review/, /zamkni|closed/]],
+  ['spend', /koszt\w* reklam(?!ac(?:j|yjn))|ad spend/, [/k-?01/, /k-?02/]],
+  ['returns', /zwrot\w* towar|returned items|powod\w* zwrot/, [/rozmiar|size/, /uszkodz|damag/, /inne|other/]],
   ['messages', /wiadom|korespondenc|skrzynk|mail|message|inbox|odpowiedz|\bodpisan|unanswered|answered|replie/, [/\bz odpowiedz|\bodpisan|\banswered|\breplied/, /bez odpowiedz|nieodpis|nieodpowiedz|unanswered|unreplied|no repl/]],
   ['parcels', /paczk|pacze|przesyl|wysyl|wyslan|zwrot|pakowa|parcel|package|shipping|shipmen|return|to pack|to ship|shipped/, [/\bwyslan|shipped/, /do wyslan|to ship/, /spakowa|zapakowa|to pack/, /zwrot|return/]],
   ['contracts', /\bumow(?:[aey]|ami|om|ach)?\b|kontrakt|contract/, [/nowe|new/, /przedlu|renew/]],
@@ -46,6 +57,16 @@ const subjects: [Metric, RegExp, RegExp[]][] = [
   ['social', /instagram|facebook|whatsapp|social media/, [/instagram/, /facebook/, /whatsapp/]],
 ]
 const styleTerms: [Style, RegExp][] = [
+  ['sankey', /sankey|przeplyw|\bflow (chart|diagram)/],
+  ['hours', /map\w* (?:godzin|obciazen|ruchu)|godzinow|godzin(?:y|ach) szczytu|heat.?map (?:by |of )?hour|hourly|peak hours/],
+  ['heatmap', /map\w* (ciepl|aktywnosc)|heat[ -]?map/],
+  ['radar', /radar|pajeczyn|spider (web|chart)/],
+  ['radial', /radial|promienist|polkole/],
+  ['pie', /sektorow|tortow/],
+  ['duo', /slup\w* (z lini|i lini)|bars? (with|and) (a )?line|\bcombo\b|mieszan|laczony/],
+  ['stacked', /skumulowan|slup\w+ (z podzial|warstwow)|stacked (?:bars?|columns?)/],
+  ['layers', /warstw|stacked area|area layers|layered/],
+  ['compare', /porownawcz|porownaj okres|poprzedni\w* okres|comparative|compare periods|previous period/],
   ['bars', /slup|kolumn|\bbars?\b|column/],
   ['area', /obszar|powierzchn|\barea\b/],
   ['ring', /pierscien|kolow|donut|doughnut|\bring|pie chart|okrag/],
@@ -71,6 +92,15 @@ const noEdit = /\b(nie (zmieniaj|ruszaj|edytuj|dodawaj|usuwaj|chce|pokazuj|przes
 
 const advice = /\b(zaproponuj|doradz|podpowiedz|pokaz (mi )?przyklad|jaki (wykres|widzet)|suggest|recommend|show (me )?(an? )?example|which chart)\b/
 
+// A mixed chart and stacked bars each include simpler chart nouns.
+function requestedStyles(q:string) {
+  const found=styleTerms.filter(([,test])=>test.test(q)).map(([style])=>style)
+  if(found.includes('hours'))return found.filter(s=>s!=='heatmap')
+  if(found.includes('duo'))return found.filter(s=>s!=='bars'&&s!=='line')
+  if(found.includes('stacked'))return found.filter(s=>s!=='bars'&&s!=='layers')
+  if(found.includes('layers'))return found.filter(s=>s!=='area')
+  return found
+}
 export function wantsEdit(question: string) {
   const q = plain(question)
   if (noEdit.test(q) || advice.test(q)) return false
@@ -80,10 +110,25 @@ export function wantsEdit(question: string) {
       || (/\b(dodaj|przesun|przenies|add|move|rename)\b/.test(q) && subjects.some(([, re]) => re.test(q))))
 }
 
-function matchingSubjects(q: string) {
+// Treat a full metric name as one subject before considering individual words.
+// Keep other, unrelated words so requests comparing two metrics stay ambiguous.
+const namedSubjects: [Metric, RegExp][] = [
+  ['margin', /\b(?:marz\w* po zwrot\w*|margin after returns?)\b/g],
+  ['returns', /\b(?:zwrot\w* towar\w*|returned items?|powod\w* zwrot\w*)\b/g],
+  ['surcharges', /\b(?:doplat\w* (?:do|za) (?:pacz\w*|przesyl\w*)|parcel surcharges?)\b/g],
+  ['outstanding', /\bnaleznosc\w* po terminie\b/g],
+  ['leads', /\bsales (?:enquiries|inquiries)\b/g],
+  ['social', /\bsocial conversations?\b/g],
+  ['jobs', /\b(?:job )?applications\b/g],
+]
+export function matchingSubjects(q: string) {
   q = q.replace(/(?:jeszcze )?nie (potwierdzon|oplacon)/g, 'nie$1')
     .replace(/(?:not(?: yet)?|yet to be|to be) confirmed/g, 'unconfirmed').replace(/not(?: yet)? paid/g, 'unpaid')
-  return subjects.filter(([, re]) => re.test(q)).map(([metric, , parts]) => {
+  const named = new Set<Metric>()
+  for (const [metric, pattern] of namedSubjects) {
+    q = q.replace(pattern, () => { named.add(metric); return ' ' })
+  }
+  return subjects.filter(([metric, re]) => named.has(metric) || re.test(q)).map(([metric, , parts]) => {
     const matches = parts.map((r, i) => r.test(q) ? i + 1 : 0).filter(Boolean)
     const part = metric === 'parcels' && matches.includes(2) ? 2 : matches.length === 1 ? matches[0] : 0
     return { metric, part }
@@ -161,14 +206,14 @@ export function directReply(question: string, board: Board, en: boolean): Reply 
     const n = chartData(card, days ?? board.days, en)
     const detail = part && !card.part ? n.series[part - 1] : undefined
     if (part && card.part && card.part !== part) return
-    const counts = n.series.map(s => s.name + ' · ' + format(s.total, en, card.metric === 'revenue')).join('\n')
+    const counts = n.series.map(s => s.name + ' · ' + format(s.total, en, isCurrency(card.metric))).join('\n')
     return { answer: (en ? 'Sample data for ' + (days ?? board.days) + ' days' : 'Dane przykładowe za ' + (days ?? board.days) + ' dni')
-      + '\n' + titleOf(card, en) + ' · ' + (detail ? detail.name + ' · ' : '') + format(detail?.total ?? n.total, en, card.metric === 'revenue')
+      + '\n' + titleOf(card, en) + ' · ' + (detail ? detail.name + ' · ' : '') + format(detail?.total ?? n.total, en, isCurrency(card.metric))
       + (!detail && n.series.length > 1 ? '\n\n' + counts : ''), showBoard: true }
   }
   if (!wantsEdit(q) || matches.length > 1 || q.length > 145 || /\b(dla|firmy|biznesu|brand|business|company|restaurant|restauracji|oraz|then|potem|nastepnie|tytul|title|nazw\w*|rename|zamiast|zastap|replace|przenies|przesun|move|pierwsz\w*|first|last chart|jedynie|oprocz|except)\b|;/.test(q)
     || /\d/.test(q.replace(/\b(7|14|30)\s*(dni|days?)\b/g, '')) || colourTerms.filter(([, r]) => r.test(q)).length > 1
-    || sizeTerms.filter(([, r]) => r.test(q)).length > 1 || styleTerms.filter(([, r]) => r.test(q)).length > 1) return
+    || sizeTerms.filter(([, r]) => r.test(q)).length > 1 || requestedStyles(q).length > 1) return
   const style = styleTerms.find(([, re]) => re.test(q))?.[0]
   const colour = colourTerms.find(([, re]) => re.test(q))?.[0]
   const size = sizeTerms.find(([, re]) => re.test(q))?.[0]

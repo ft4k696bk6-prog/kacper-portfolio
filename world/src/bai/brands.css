@@ -1,0 +1,11 @@
+.ba .fc-icon{display:inline-flex!important;align-items:center;justify-content:center;width:40px;height:40px;flex:none;
+  color:var(--ink);border-radius:12px;background:color-mix(in srgb,var(--ink) 12%,#13151e);border:1px solid color-mix(in srgb,var(--ink) 20%,#ffffff04)}
+.ba .fc-icon svg{width:21px;height:21px}
+.ba .fc-icon[data-brand=gmail],.ba .fc-icon[data-brand=googleads]{background:white}
+.ba .fc-icon[data-brand=gmail] svg{width:28px;height:28px}
+.ba .fc-icon[data-brand=instagram]{background:radial-gradient(ellipse at 30% 100%,#ffb74d,#fa374b 34%,#ce1da0 60%,#7356f7 93%);color:white}
+.ba .fc-icon[data-brand=instagram] svg{width:24px;height:24px}
+.ba .fc-icon[data-brand=facebook]{background:white;border:0;border-radius:50%;color:#1877f2}
+.ba .fc-icon[data-brand=facebook] svg{width:41px;height:41px}
+.ba .fc-icon[data-brand=whatsapp]{background:#17bb67;color:white}
+.ba .fc-icon[data-brand=ksef] b{font-size:12px}

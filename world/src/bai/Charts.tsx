@@ -1,7 +1,14 @@
-import { useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
-import { ArrowDownRight, ArrowUpRight, BadgeDollarSign, CalendarDays, ClipboardCheck, Factory, Inbox, Layers3, MessageCircle, Package, ShoppingBag, UserRoundPlus, WalletCards } from 'lucide-react'
-import { titleOf, type Card, type Colour, type Days } from '@/lib/bai/board'
+import { lazy, Suspense, useId, useMemo, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { ArrowDownRight, ArrowUpRight, Headset, FileText, CircleDollarSign, Truck, Box, PackageOpen, BriefcaseBusiness, CalendarCheck, Megaphone, Undo2, BadgeDollarSign, CalendarDays, ClipboardCheck, Factory, Inbox, Layers3, MessageCircle, Package, ShoppingBag, UserRoundPlus, WalletCards } from 'lucide-react'
+import { isCurrency, titleOf, type Card, type Colour, type Days } from '@/lib/bai/board'
 import { chartData, format, ringBreakdown, type ChartData } from '@/lib/bai/data'
+
+import {Plot,designFor} from './gallery/Plot'
+import {Week} from './Readout'
+import {hours} from '@/lib/bai/hours'
+import {lens} from '@/lib/bai/lens'
+import {useDay} from '@/components/bai-day/shared'
+const StudioPlots=lazy(()=>import('./StudioPlots'))
 
 // SVG patterns, the one-shot reveal mask, glow and staggered bar entrances
 // adapted from EvilCharts (Gurbinder, MIT, world/licenses/evilcharts.txt).
@@ -12,9 +19,11 @@ export const palette: Record<Colour, string> = {
 const icons = {
   messages: Inbox, parcels: Package, contracts: ClipboardCheck, revenue: BadgeDollarSign,
   wallet: WalletCards, bookings: CalendarDays, orders: ShoppingBag, leads: UserRoundPlus,
+  claims: Headset, invoices: FileText, margin: CircleDollarSign, surcharges: Truck, stock: Box, supply: PackageOpen,
+  outstanding: CircleDollarSign, jobs: BriefcaseBusiness, interviews: CalendarCheck, spend: Megaphone, returns: Undo2,
   production: Factory, social: MessageCircle, custom: Layers3,
 }
-function colours(colour: Colour) {
+export function colours(colour: Colour) {
   const rest: Colour[] = ['violet', 'mint', 'amber', 'blue', 'rose']
   return [colour, ...rest.filter(c => c !== colour)].map(c => palette[c])
 }
@@ -37,8 +46,10 @@ function path(points: number[][]) {
 }
 
 function Timeline({ card, data, cursor, select, en, days, today, shades, preview }: PlotProps & { preview: boolean }) {
-  const id = (preview ? 'ba-preview-' : 'ba-plot-') + card.id + '-'
-  const bars = card.style === 'bars'
+  const id = (preview ? 'ba-preview-' : 'ba-plot-') + card.id + '-' + useId().replace(/[^a-zA-Z0-9]/g,'')
+  const studio=['stacked','layers','duo','compare'].includes(card.style)
+  const {still}=useDay()
+  const bars = ['bars','stacked','duo'].includes(card.style)
   const step = 600 / (bars ? days : days - 1)
   const high = Math.max(...data.values, 1)
   const points = data.values.map((n, i) => [step * (i + (bars ? .5 : 0)), 146 - n / high * 126])
@@ -47,14 +58,19 @@ function Timeline({ card, data, cursor, select, en, days, today, shades, preview
   const x = pos?.[0] ?? 0
   const y = pos?.[1] ?? 0
   const percent = x / 6
-  const currency = card.metric === 'revenue'
+  const currency = isCurrency(card.metric)
   function where(e: PointerEvent<HTMLElement>) {
     const rect = e.currentTarget.getBoundingClientRect()
     const u = (e.clientX - rect.x) / rect.width * 600
     select(Math.min(days - 1, Math.max(0, bars ? Math.floor(u / step) : Math.round(u / step))))
   }
   return <span className="ba-timeline" onPointerMove={where} onPointerDown={where} onPointerLeave={() => select(-1)}>
-    <svg viewBox="0 0 600 154" preserveAspectRatio="none" aria-hidden="true">
+    {studio?<span aria-hidden="true" className="ba-native-plot">
+      <Suspense fallback={<span className="ba-plot-load"/>}>
+        <StudioPlots style={card.style} data={data} shades={shades} still={still}/>
+      </Suspense>
+      {pos&&<span className="ba-studio-rule" style={{left:percent+'%'}}/>}
+    </span>:<><svg viewBox="0 0 600 154"  preserveAspectRatio="none" aria-hidden="true">
       <defs>
         <linearGradient id={id + 'fill'} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor={shades[0]} stopOpacity={bars ? .95 : .49}/>
@@ -96,6 +112,7 @@ function Timeline({ card, data, cursor, select, en, days, today, shades, preview
       {pos && <line x1={x} x2={x} y1="3" y2="146" stroke={shades[0]} strokeDasharray="3 3" opacity=".75"/>}
     </svg>
     {!bars && <span className="ba-pin" style={{ left: (pos ? percent : 100) + '%', top: (pos ? y : points[points.length - 1][1]) / 1.54 + '%' }}/>}
+    </>}
     <span className="ba-axis">{[0, 1, 2, 3].map(i => <span key={i}>{dayName(today, days, Math.round(i * (days - 1) / 3), en)}</span>)}</span>
     {pos && <span className="ba-tooltip" role="status" style={{ left: 'clamp(0px, calc(' + percent + '% - 95px), 100% - 190px)' }}>
       <span>{dayName(today, days, cursor, en)} <b>{format(data.values[cursor], en, currency)}</b></span>
@@ -106,7 +123,7 @@ function Timeline({ card, data, cursor, select, en, days, today, shades, preview
 
 function Ring({ card, data, cursor, select, en, shades, ring }: PlotProps & { ring: ReturnType<typeof ringBreakdown> }) {
   const selected = ring.series[cursor]
-  const currency = card.metric === 'revenue'
+  const currency = isCurrency(card.metric)
   const share = (n: number) => format(n / ring.total * 100, en) + '%'
   const centre = selected ? share(selected.total) : format(data.total, en)
   const denominator = (en ? 'of ' : 'z ') + format(ring.total, en, currency)
@@ -134,7 +151,7 @@ function Ring({ card, data, cursor, select, en, shades, ring }: PlotProps & { ri
         <circle cx="100" cy="100" r="60" fill="none" stroke="#ffffff3d" strokeDasharray=".8 4.43" strokeWidth="4"/>
       </svg>
       <span role="status" title={ring.focused ? format(data.total, en) + ' ' + denominator : undefined}>
-        <strong style={{ '--digits': centre.length } as CSSProperties}>{centre}</strong>
+        <strong style={{ '--digits': centre.length } as Record<string, string | number>}>{centre}</strong>
         <small>{caption}</small></span>
     </span>
     <span className="ba-legend">
@@ -149,40 +166,61 @@ export function Chart({ en, card, days, today, edit, highlight = false, wide = f
   edit?: () => void; highlight?: boolean; wide?: boolean
 }) {
   const [cursor, select] = useState(-1)
-  const shades = colours(card.colour)
+  const {still}=useDay()
+  const shades = useMemo(()=>colours(card.colour),[card.colour])
   const Icon = icons[card.metric]
-  const data = chartData(card, days, en)
+  const raw = useMemo(()=>chartData(card, days, en),[card,days,en])
+  const data:ChartData = ['compare','duo'].includes(card.style)?{...raw,series:[
+    {...raw.series[0],name:en?'Current':'Teraz',values:raw.values,total:raw.total},
+    {...raw.series[0],name:en?'Previous':'Poprzednio',values:raw.previous,total:raw.prior},
+  ]}:raw
+  const grid=useMemo(()=>card.style==='hours'?hours(raw,today,en):undefined,[card.style,raw,today,en])
+  const entry=designFor(card)
+  const opt=useMemo(()=>entry?lens(card,days,en,today,entry):undefined,[card,days,en,today,entry])
   const ring = card.style === 'ring' ? ringBreakdown(card, days, en, data) : undefined
   const up = Number(data.change) >= 0
   const title = titleOf(card, en)
   const props: PlotProps = { card, en, data, days, today, cursor, select, shades }
-  const last = ring ? ring.series.length - 1 : days - 1
-  const display = format(data.total, en, card.metric === 'revenue')
+  const last = grid?167:opt ? opt.ticks.length-1 : ring ? ring.series.length - 1 : days - 1
+  const display = format(data.total, en, isCurrency(card.metric))
   function onKey(e: KeyboardEvent) {
+    if(entry&&edit&&(e.key==='Enter'||e.key===' ')&&e.target===e.currentTarget){e.preventDefault();edit();return}
+    if(grid&&(e.key==='ArrowDown'||e.key==='ArrowUp')){
+      e.preventDefault()
+      const delta=e.key==='ArrowDown'?24:-24
+      select(((cursor<0?grid.highest:cursor)+delta+168)%168)
+      return
+    }
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
       e.preventDefault()
       const delta = e.key === 'ArrowRight' ? 1 : -1
       select(cursor < 0 ? delta === 1 ? 0 : last : (cursor + delta + last + 1) % (last + 1))
     } else if (e.key === 'Escape') select(-1)
   }
-  const Tag = edit ? 'button' : 'div'
+  const Tag = edit&&!entry ? 'button' : 'div'
+  const editLabel=(en?'Edit chart':'Edytuj wykres') + ' · ' + title + ' · ' +display
   return <Tag className="ba-chart" data-style={card.style} data-highlight={highlight} data-wide={wide}
-    style={{ '--series': shades[0] } as CSSProperties} onClick={edit} tabIndex={0} role={edit ? undefined : 'group'} onBlur={() => select(-1)}
-    onKeyDown={onKey} aria-label={edit ? undefined : title + ' · ' + display}
+    style={{ '--series': shades[0] } as Record<string, string | number>} onClick={edit} tabIndex={0} role={edit ? entry ? 'button' : undefined : 'group'} onBlur={() => select(-1)}
+    onKeyDown={onKey} aria-label={edit ? entry?editLabel:undefined : title + ' · ' + display}
     aria-describedby={edit ? 'ba-chart-help' : undefined}>
     {edit && <span className="ba-sr">{en ? 'Edit chart' : 'Edytuj wykres'}</span>}
     <span className="ba-chart-top"><Icon/><span>{title}</span></span>
     {!ring && <span className="ba-figure">
       <strong>{display}</strong>
-      {data.change !== null && <span data-up={up} title={(en ? 'Previous period · ' : 'Poprzedni okres · ') + format(data.prior, en, card.metric === 'revenue')}>
+      {data.change !== null && <span data-up={up} title={(en ? 'Previous period · ' : 'Poprzedni okres · ') + format(data.prior, en, isCurrency(card.metric))}>
         {up ? <ArrowUpRight/> : <ArrowDownRight/>}{format(Math.abs(data.change), en)}%
       </span>}
     </span>}
-    {ring ? <Ring {...props} ring={ring}/> : <>
+    {grid?<Week grid={grid} en={en} cursor={cursor} select={select} currency={isCurrency(card.metric)}/>:entry&&opt?<div className="ba-custom-plot">
+      <Plot key={[entry.id,days,card.part,card.metric].join('-')} entry={entry} card={card} en={en} days={days} today={today} shades={shades} still={still}/>
+      <div className="ba-plot-info" role="status">{opt.blocks[cursor]?<>
+        <b>{opt.ticks[cursor]}</b> · {opt.blocks[cursor].map((n,i)=>opt.heads[i]+' '+opt.total(n)).join(' · ')}
+      </>:opt.desc}</div>
+    </div>:ring ? <Ring {...props} ring={ring}/> : <>
       <Timeline {...props} preview={!edit}/>
       <span className="ba-legend">
         {data.series.map((s, i) => <span key={s.name}>
-          <i style={{ background: shades[i] }}/>{s.name}<strong>{format(s.total, en, card.metric === 'revenue')}</strong>
+          <i style={{ background: shades[i] }}/>{s.name}<strong>{format(s.total, en, isCurrency(card.metric))}</strong>
         </span>)}
       </span>
     </>}
