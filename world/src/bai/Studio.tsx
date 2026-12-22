@@ -5,7 +5,7 @@ import {
   Activity,ArrowDown,ArrowRight,ArrowUp,Box,BriefcaseBusiness,ChartNoAxesCombined,Check,ChevronDown,ChevronLeft,
   ChevronRight,CodeXml,Copy,Expand,Focus,Grid2x2,Hand,History,Inbox,Layers3,LayoutDashboard,Maximize2,MessagesSquare,
   Minimize2,Minus,Map as MapIcon,MousePointer2,PanelTop,Plus,RotateCcw,Scan,ShieldCheck,SlidersHorizontal,Sparkles,Square,Undo2,
-  UsersRound,WalletCards,Workflow,X,
+  UserRound,UsersRound,Workflow,X,
 } from 'lucide-react'
 import {useDay} from '@/components/bai-day/shared'
 import {cardStage,departments,steps} from '@/components/bai-day/model'
@@ -31,7 +31,7 @@ type Focus='all'|'sources'|'hub'|'team'|'client'|`plot-${number}`
 type Flow=ReactFlowInstance<Piece,Edge>
 const types={...nodeTypes,station:Station}
 const targets=['sources','hub','team','client'] as const
-const icons=[Inbox,Workflow,UsersRound,WalletCards]
+const icons=[Inbox,Workflow,UsersRound,ChartNoAxesCombined]
 const limit=(v:number,lo:number,hi:number)=>Math.min(hi,Math.max(lo,v))
 const height=520
 function object(id:string,type:Piece['type'],x:number,mid:number,w:number,h:number,text:string,data:Piece['data']={}):Piece{
@@ -69,7 +69,7 @@ function layout(scene:Scene,en:boolean){
     ...scene.inputs.map((feed,index)=>object('source-'+index,'port',0,height/2+(index-(n-1)/2)*gap,236,78,feed[1],{index})),
     object('hub','hub',344,height/2,182,182,'B-AI'),
     object('team','team',643,height/2,358,446,en?'Team':'Zespół'),
-    object('client','client',1103,height/2,246,!scene.rows.length?492:346,en?'Recipient':'Odbiorca')
+    object('client','client',1103,height/2,246,!scene.rows.length?492:346,!scene.rows.length?(en?'Customer':'Klient'):scene.result)
   ]
 }
 function graph(scene:Scene):Edge[]{
@@ -369,7 +369,7 @@ export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,t
   const [drag,hand]=useState(false)
   const canPan=wide||!phone||drag
   const tool=(next:boolean)=>{expand(next);hand(false)}
-  const stepsNames=[t('Źródła','Sources'),'B-AI',t('Zespół','Team'),example==='cases'?'Wallet':t('Wynik','Result')]
+  const stepsNames=[t('Źródła','Sources'),'B-AI',t('Zespół','Team'),example==='cases'?t('Klient','Customer'):t('Wynik','Result')]
   const [guide,help]=useState(false)
   const previousRequest=useRef<typeof request>(undefined)
   useEffect(()=>standing({workflow:map?'map':example,tech}),[standing,example,map,tech])
@@ -469,7 +469,7 @@ export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,t
     </div>
     <div className="fc-footer" ref={tray}>
       {map?<button className="fc-map-close" onClick={toggleMap}><ChevronLeft/>{scene.title}</button>:<div className="fc-targets" role="group" aria-label={t('Przejdź do elementu','Focus object')}>
-        {targets.map((id,i)=>{const Icon=icons[i];return <button key={id} onClick={()=>choose(id)} aria-pressed={focus===id} data-testid={'focus-'+id}>
+        {targets.map((id,i)=>{const Icon=id==='client'&&example==='cases'?UserRound:icons[i];return <button key={id} onClick={()=>choose(id)} aria-pressed={focus===id} data-testid={'focus-'+id}>
           <Icon/>{stepsNames[i]}</button>})}
       </div>}
       <div className="fc-tools">

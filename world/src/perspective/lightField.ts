@@ -18,6 +18,7 @@ export function lightField(canvas:HTMLCanvasElement) {
   let frame=0, last=0, phase=0, from=0, mode=-1, mix=0, start=0
   let active=true
   let delayed=0, economical=slow
+  let previous=0, pressure=0, staticField=false
   function draw(t:number) {
     ctx.clearRect(0,0,w,h)
     const mobile = w/h < .87
@@ -106,7 +107,18 @@ export function lightField(canvas:HTMLCanvasElement) {
   function tick(now:number) {
     frame=0
     if(document.hidden || !active || mode < 0 || !w || document.documentElement.hasAttribute('data-overlay')) return
-    const fixed=media.matches
+    // Measure real frame intervals before the drawing throttle. Skip isolated
+    // stalls. Preserve the interactive mark if the full scene is too costly.
+    if(!staticField && !media.matches && previous && mix===mode) {
+      const interval=now-previous
+      pressure=interval>74 && interval<1000 ? pressure+1 : max(0,pressure-1)
+      if(pressure>=10) {
+        staticField=true
+        canvas.dataset.staticField=''
+      }
+    }
+    previous=now
+    const fixed=media.matches || staticField
     const delta=now-last
     const blend=fixed ? 1 : min(1,max(0,(now-start)/280))
     if(!fixed) frame=requestAnimationFrame(tick)
@@ -127,11 +139,11 @@ export function lightField(canvas:HTMLCanvasElement) {
     mix=from+(mode-from)*blend*blend*(3-2*blend)
     x=fixed ? 0 : x+(targetX-x)*.065
     y=fixed ? 0 : y+(targetY-y)*.065
-    draw(fixed ? 0 : phase)
+    draw(media.matches ? 0 : phase)
   }
   function wake(){
     cancelAnimationFrame(frame)
-    last=0
+    previous=last=pressure=0
     tick(performance.now())
   }
   const overlay=new MutationObserver(wake)
@@ -164,6 +176,7 @@ export function lightField(canvas:HTMLCanvasElement) {
       wake()
     },
     dispose(){
+      delete canvas.dataset.staticField
       resize.disconnect()
       visibility.disconnect()
       overlay.disconnect()

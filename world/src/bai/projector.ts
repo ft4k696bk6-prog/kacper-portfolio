@@ -19,14 +19,18 @@ const palettes = {
   mint: ['#108bc5', '#16bbd1', '#43e7cf', '#86ffed', '#ddfff9'],
 }
 const idle: Signal[] = ['brain', 'infinity', 'bulb', 'globe', 'heart', 'atom', 'cube', 'knot', 'dna', 'rocket']
+const highlights: Signal[] = ['bulb', 'cube', 'infinity', 'box', 'chart']
 const spring = Float32Array.from({ length: limit }, (_, i) => (Math.sin((i + 1) * 127.1) + 1) * .5)
 const starts = Float32Array.from({ length: limit }, (_, i) => ((i * 331) % 71) / 71)
 const fuzz = Float32Array.from({ length: limit }, (_, i) => Math.cos(i * 83.97))
 
-export function mountProjector(canvas: HTMLCanvasElement, button: HTMLButtonElement, still: boolean,
+export function mountProjector(canvas: HTMLCanvasElement, button: HTMLElement, still: boolean,
   notify: (name: Pose) => void, preview = false) {
   const ctx = canvas.getContext('2d')
   if (!ctx) return
+  // The portfolio link inherits drag, keyboard and activation from its tile group.
+  const linked = button.tagName === 'A'
+  const cycle = linked ? highlights : idle
   const camera = new Quaternion()
   const euler = new Euler()
   const v = new Vector3()
@@ -51,7 +55,7 @@ export function mountProjector(canvas: HTMLCanvasElement, button: HTMLButtonElem
   let pointerX = 0, pointerY = 0, force = 0, drift = 0, delta = 0, turn = 0
   let time = 0, last = 0, frame = 0, progress = 1, visible = true
   let dx = 0, dy = 0, pitch = 0, yaw = 0, roll = 0, twist = 0, holding = false
-  let width = 0, manual = -1, idleIndex = 0, next = 11
+  let width = 0, manual = -1, idleIndex = 0, next = linked ? 6.4 : 11
   let enter = false, pointer = -1, startX = 0, startY = 0, dragged = false
   let before = 0, count = 0, changed = 0, disposed = false
 
@@ -253,19 +257,23 @@ export function mountProjector(canvas: HTMLCanvasElement, button: HTMLButtonElem
   }
   function tick(now: number) {
     if (now - last >= 1000 / 30 - 1.5) {
-      const dt = min(.065, (now - last) / 1000)
+      // A slow frame must not stretch the portfolio's idle sequence.
+      // Keep spring integration bounded independently of the visible clock.
+      const elapsed = (now - last) / 1000
+      const dt = min(.065, elapsed)
+      const advance = linked ? min(.5, elapsed) : dt
       delta = dt
-      time += dt
+      time += advance
       last = now
       if (!holding && !preview && time > manual) {
         if (cue !== 'orbit') display(cue)
         else if (time > next) {
           if (current === 'orbit') {
-            display(idle[idleIndex++ % idle.length])
+            display(cycle[idleIndex++ % cycle.length])
             next = time + 4.7
           } else {
             display('orbit')
-            next = time + 13.4
+            next = time + (linked ? 8.5 : 13.4)
           }
         }
       }
@@ -274,7 +282,7 @@ export function mountProjector(canvas: HTMLCanvasElement, button: HTMLButtonElem
       pitch += (dy - pitch) * rate
       roll += (twist - roll) * rate
       if (!holding) twist *= .928
-      progress = min(1, progress + dt / .66)
+      progress = min(1, progress + min(.22, advance) / .66)
       paint()
       delta = 0
       force *= Math.exp(-9 * dt)
@@ -347,26 +355,28 @@ export function mountProjector(canvas: HTMLCanvasElement, button: HTMLButtonElem
   const signal = events.signal
   button.addEventListener('pointerenter', () => { enter = true }, { signal })
   button.addEventListener('pointerleave', () => { enter = false }, { signal })
-  button.addEventListener('pointerdown', e => {
-    if (e.button !== 0 || !e.isPrimary || still) return
-    startX = e.clientX
-    startY = e.clientY
-    dragged = false
-    holding = true
-    scatter(e, 1.04)
-    pointer = e.pointerId
-    button.setPointerCapture(pointer)
-  }, { signal })
-  button.addEventListener('lostpointercapture', release, { signal })
-  button.addEventListener('click', e => {
-    if (!dragged || !e.detail) step(1)
-    dragged = false
-  }, { signal })
-  button.addEventListener('keydown', e => {
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
-    e.preventDefault()
-    step(e.key === 'ArrowRight' ? 1 : -1)
-  }, { signal })
+  if (!linked) {
+    button.addEventListener('pointerdown', e => {
+      if (e.button !== 0 || !e.isPrimary || still) return
+      startX = e.clientX
+      startY = e.clientY
+      dragged = false
+      holding = true
+      scatter(e, 1.04)
+      pointer = e.pointerId
+      button.setPointerCapture(pointer)
+    }, { signal })
+    button.addEventListener('lostpointercapture', release, { signal })
+    button.addEventListener('click', e => {
+      if (!dragged || !e.detail) step(1)
+      dragged = false
+    }, { signal })
+    button.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+      e.preventDefault()
+      step(e.key === 'ArrowRight' ? 1 : -1)
+    }, { signal })
+  }
   if (!still) window.addEventListener('pointermove', move, { signal, passive: true })
   document.addEventListener('visibilitychange', resume, { signal })
   intersection.observe(canvas)
@@ -380,7 +390,7 @@ export function mountProjector(canvas: HTMLCanvasElement, button: HTMLButtonElem
       cue = name
       manual = -1
       display(cue)
-      next = time + 11
+      next = time + (linked ? 7.5 : 11)
     },
     dispose() {
       disposed = true

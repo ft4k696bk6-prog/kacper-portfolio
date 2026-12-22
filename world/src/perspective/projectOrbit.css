@@ -1,0 +1,79 @@
+/* The mark floats above the right shoulder, clear of the face and the
+   left-hand stack. Its hit area moves with the rest of the portfolio. */
+.heroScene .project-orbit {
+  --halo-color: 97 155 255;
+  position: absolute;
+  z-index: 6;
+  display: grid;
+  justify-items: center;
+  top: 0;
+  right: 2%;
+  width: min(20cqw, 142px);
+  border-radius: 48% 48% 23% 23%;
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+}
+.project-orbit[data-shape=bulb], .project-orbit[data-shape=cup], .project-orbit[data-shape=box] { --halo-color: 255 173 75; }
+.project-orbit[data-shape=card], .project-orbit[data-shape=infinity] { --halo-color: 100 252 214; }
+.project-orbit[data-shape=chart] { --halo-color: 183 142 255; }
+.project-form {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+.project-form::before {
+  content: "";
+  position: absolute;
+  inset: -18%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #090e228c 5%, rgb(var(--halo-color) / .16) 53%, transparent 92%);
+}
+.project-form img, .project-form canvas {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 1px 3px #010817) drop-shadow(0 0 7px rgb(var(--halo-color) / .52));
+}
+.project-form img { width: 87%; height: auto; }
+.project-form canvas, .project-orbit[data-shape] .project-form img { visibility: hidden; }
+.project-orbit[data-shape] .project-form canvas { visibility: visible; }
+.project-sign {
+  margin-top: -3%;
+  display: flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 2rem;
+  background: linear-gradient(140deg, #1c2134ec, #080a14ee);
+  border: 1px solid rgb(var(--halo-color) / .36);
+  box-shadow: inset 0 1px #ffffff18, 0 4px 14px #02051060;
+}
+.project-sign img { width: clamp(36px, 7cqw, 47px); height: auto; }
+.project-orbit:is(:hover, :focus-visible) .project-sign { border-color: rgb(var(--halo-color)); }
+@media (prefers-reduced-motion:no-preference) {
+  .project-form { transition: scale .32s ease; }
+  .project-orbit:is(:hover, :focus-visible) .project-form { scale: 1.07; }
+}
+@media(min-width:768px) and (max-width:1023px) {
+  .heroScene .project-orbit { top: 2%; width: min(23cqw, 108px); }
+}
+@media(max-width:767px) and (orientation:portrait) {
+  .hero .heroScene .project-orbit { top: 3%; right: 0; width: min(27cqw, 115px); }
+  .studio .hero .heroScene .tileIsto { top: auto; bottom: 6%; right: 0; width: 34%; z-index: 6; }
+  .hero .heroScene .tileIsto .tileCaption { justify-content: flex-start; }
+  .hero .heroScene .tileIsto .tileCaption strong { margin-left: 0; }
+}
+@media(max-width:767px) and (orientation:landscape) {
+  .heroScene .project-orbit { width: 24cqw; top: 1%; }
+}
+
+
+/* Keep focus, hover, drag and shape changes responsive on slower devices. */
+.current[data-static-field] ~ .hero .heroScene :is(.heroTile, .tileVisual img, .cardevoArtwork),
+.current[data-static-field] ~ .hero .heroScene :is(.cardevoCutout, .tileVisual)::after {
+  animation-play-state: paused;
+}
+.current[data-static-field] ~ .hero .project-form canvas { filter: none; }

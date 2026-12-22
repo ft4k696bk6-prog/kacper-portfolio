@@ -187,7 +187,9 @@ export default function Projects({ engineering, en }: { engineering: boolean; en
                   onClick={() => select(p.path)}
                 >
                   <span className="book-identity" aria-hidden="true">
-                    {p.logo ? (
+                    {p.image === 'b-ai' ? (
+                      <span className="book-bai"><img src="/bai/orbit.svg" width="32" height="32" alt="" draggable="false" /><img src="/bai/wordmark.svg" width="65" height="24" alt="" draggable="false" /></span>
+                    ) : p.logo ? (
                       <span className="book-brand-logo"><img src={'/images/brands/' + p.logo} alt="" draggable={false} /></span>
                     ) : p.mark}
                   </span>

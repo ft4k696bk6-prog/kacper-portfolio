@@ -12,8 +12,8 @@ export function baiFilms(lang: AutomationLanguage) {
         ? (mobile ? "A claim on your phone" : "A claim on your desktop")
         : (mobile ? "Reklamacja na telefonie" : "Reklamacja na komputerze"),
       text: en
-        ? "Five channels feed one queue. Find the urgent case, check the customer’s Wallet pass, trace Instagram replies and change a chart in chat."
-        : "Z pięciu kanałów powstaje jedna kolejka. Zobacz, czyj termin upływa jutro, sprawdź status w Wallet i odpowiedzi na Instagramie. Na koniec zmień wykres w czacie.",
+        ? "Five channels feed one queue. Find the urgent case, see what the customer sees, trace Instagram replies and change a chart in chat."
+        : "Z pięciu kanałów powstaje jedna kolejka. Zobacz, komu trzeba odpisać jutro i jaki status widzi klient. Sprawdź odpowiedzi na Instagramie i zmień wykres w czacie.",
     } as const;
   };
   return [

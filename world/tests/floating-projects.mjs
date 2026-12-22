@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 
 const mobile = !!process.env.MOBILE
-const browser = mobile ? await webkit.launch() : await chromium.launch({
+const browser = mobile ? await webkit.launch({executablePath:process.env.WK_PATH}) : await chromium.launch({
   executablePath: process.env.CHROMIUM || '/usr/bin/chromium', args:['--disable-webgl'],
 })
 const page = await browser.newPage({
@@ -51,7 +51,13 @@ try {
   await page.goto(origin+'/')
   await page.waitForFunction(()=>document.querySelector('.client-loop-track')?.style.transform)
   await page.evaluate(async () => { await document.fonts.ready })
-  assert.equal(await page.locator('.heroScene [data-portfolio-tile]').count(),4)
+  assert.equal(await page.locator('.heroScene [data-portfolio-tile]').count(),5)
+  const bai = page.locator('[data-portfolio-tile=bai]')
+  assert.equal(await bai.getAttribute('href'), '/b-ai/')
+  assert.equal(await page.locator('.project-book[data-active=true] h3').innerText(),'B-AI')
+  assert.equal(await page.locator('.project-book').first().getAttribute('data-active'),'true')
+  await bai.waitFor({state:'visible'})
+  if (!process.env.STILL) await page.waitForSelector('[data-portfolio-tile=bai][data-shape]')
   assert.equal(await reset.isVisible(),false)
   const {x,y} = await point(tile)
   if (mobile) {

@@ -36,7 +36,7 @@ export function episodes(en:boolean):Record<Example,Scene>{
       rule:t('Łączymy tylko potwierdzone wątki. Sprawa z najbliższym terminem trafia na górę. Pracownik decyduje o reklamacji.','Link verified conversations only. The earliest deadline goes first. A team member decides the claim.'),
       guard:t('Nieznany profil czeka na weryfikację. Status trafia wyłącznie do uprawnionego odbiorcy.','Hold unmatched profiles. Only an authorised recipient may see the status.'),
       trace:'channel + event_id → order_id → case_id → due_at ↑',action:t('Przejdź proces krok po kroku','Walk through intake'),
-      rows:[],measure:'RMA-024',result:t('Status w Wallet','Status in Wallet'),
+      rows:[],measure:'RMA-024',result:t('Co widzi klient?','What does the customer see?'),
       note:t('Karta pokazuje ostatni potwierdzony etap jednej sprawy.','The pass shows the last confirmed step of one case.'),
       check:'case_id + revision → pass_id',ask:t('Co zrobić, jeśli klient pyta na trzech kanałach?','What if a customer contacts us on three channels?'),
     },

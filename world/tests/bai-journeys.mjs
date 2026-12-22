@@ -66,7 +66,7 @@ async function run(width,en){
     assert.ok(await visible('[data-canvas-card="1"]'))
     assert.ok(await visible('#przestrzen'))
     await shot('heat')
-    await ask(tq('Pokaż status w Wallet','Show the Wallet status'))
+    await ask(tq('Pokaż, co widzi klient','Show what the customer sees'))
     assert.equal(await test('choose-workflow').inputValue(),'cases')
     assert.ok(await visible('.fc-client'))
     await ask(tq('Zmień wykres wiadomości na diagram Sankeya','Change messages to a Sankey chart'))

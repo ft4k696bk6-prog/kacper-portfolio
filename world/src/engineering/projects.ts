@@ -30,6 +30,76 @@ type Study = {
 
 const cases: Study[] = [
   {
+    slug: 'b-ai',
+    name: 'B-AI',
+    status: text('Wdrożenia na zamówienie', 'Custom implementations'),
+    intro: text(
+      'Jak połączyć wiadomości klientów, zamówienia i zadania w CRM, żeby zespół widział, kto czeka na odpowiedź?',
+      'How do you connect messages, orders and CRM tasks so the team can see who still needs a reply?',
+    ),
+    problem: text(
+      'Klient pisze na Instagramie, a potem dosyła e-mailem numer zamówienia. Dwie osoby mogą zacząć odpowiadać na to samo pytanie. Trudniej też zauważyć, że nikt nie zajął się prośbą o zwrot.',
+      'A customer messages the shop on Instagram and then emails an order number. Two people may start replying to the same question while the request for a refund goes unnoticed.',
+    ),
+    role: text(
+      'Projektuję cyfrowych pracowników B-AI pod konkretne zadania. Ustalam z zespołem, skąd brać dane, kiedy założyć sprawę w CRM i kto może zatwierdzić odpowiedź. W publicznym czacie można wypróbować panel na przykładowych danych.',
+      'I build B-AI digital workers around specific tasks. Together we decide which records to use, when to create a CRM case and who can approve a reply. The public chat lets you try the dashboard with sample data.',
+    ),
+    flow: [
+      stage(
+        'Wiadomość klienta', 'Customer message',
+        'Sklep dostaje pytanie „Gdzie jest paczka 4821? Chcę zwrotu pieniędzy”. W tym przykładzie zapisujemy źródło wiadomości i jej identyfikator.',
+        'The shop receives “Where is parcel 4821? I want a refund.” In this example we record the source and the message ID.',
+      ),
+      stage(
+        'Weryfikacja zamówienia', 'Order verification',
+        'Przed pokazaniem szczegółów trzeba potwierdzić tożsamość klienta i powiązanie z zamówieniem. Jeśli danych brakuje, sprawa trafia do obsługi bez ujawniania danych przesyłki.',
+        'Before sharing details, the shop must verify the customer and their link to the order. If either check fails, support takes over without disclosing shipment data.',
+      ),
+      stage(
+        'Jedna sprawa w CRM', 'One CRM case',
+        'Identyfikator zdarzenia chroni przed ponownym utworzeniem tego samego zadania. Wiadomości z różnych kanałów łączymy dopiero po potwierdzeniu, że dotyczą tej samej sprawy.',
+        'The event ID prevents a retry from opening a duplicate task. Messages from different channels are linked only after the team confirms that they belong to the same case.',
+      ),
+      stage(
+        'Szkic odpowiedzi', 'Draft reply',
+        'B-AI może przygotować odpowiedź na podstawie ostatniego statusu od przewoźnika. Gdy status jest nieaktualny, pracownik dostaje zadanie sprawdzenia przesyłki.',
+        'B-AI can draft a reply from the latest carrier update. If that update is stale, a member of the team gets a task to investigate the shipment.',
+      ),
+      stage(
+        'Decyzja pracownika', 'Staff review',
+        'Pracownik może zaakceptować lub wstrzymać odpowiedź. Zgoda na wysłanie wiadomości nie uruchamia zwrotu pieniędzy. Taka operacja ma oddzielne uprawnienia.',
+        'An agent can approve the reply or put it on hold. Approving a message never issues a refund. A refund requires separate permission.',
+      ),
+      stage(
+        'Panel obsługi', 'Service dashboard',
+        'W tym układzie licznik oczekujących odpowiedzi zmienia się po potwierdzeniu wysyłki. Zadanie dotyczące zwrotu nadal ma właściciela i termin.',
+        'Here the pending reply count changes once delivery to the messaging service is confirmed. The refund task keeps its owner and due date.',
+      ),
+    ],
+    architecture: text(
+      'Każdy kanał ma osobny zakres dostępu. Warstwa integracji przekazuje zdarzenie do kolejki zadań, a panel pokazuje stan sprawy. Odczyt, przygotowanie szkicu i wysyłka to trzy osobne operacje.',
+      'Each channel has its own access scope. The integration passes an event to a task queue and the dashboard displays the case status. Reading, drafting and sending are separate operations.',
+    ),
+    decision: text(
+      'Oddzielam zapis zlecenia od jego wykonania. Po utracie połączenia można sprawdzić, czy zadanie już istnieje i czy dostawca potwierdził wysyłkę. Niepewny wynik wymaga sprawdzenia przed ponowieniem.',
+      'I record the task separately from its execution. After a lost connection, the team can check whether the task exists and whether the provider accepted the message. An uncertain result needs review before a retry.',
+    ),
+    effect: text(
+      'W publicznym B-AI można poprosić o wykres wiadomości bez odpowiedzi, zmienić jego typ i przenieść go w panelu. Po wdrożeniu źródła danych, przypisanie spraw i reguły akceptacji zależą od procesu firmy.',
+      'In the public B-AI chat, request a chart of unanswered messages, change its type and move it on the dashboard. Each business chooses its data sources, case owners and approval rules during implementation.',
+    ),
+    limit: text(
+      'Przykład sklepu używa fikcyjnego zamówienia. Dostęp do poczty, kont społecznościowych i CRM wymaga zgody firmy i sprawdzenia uprawnień u dostawcy usługi.',
+      'The shop example uses a fictional order. Email, social accounts and CRM access require the company’s permission and a check of the provider’s access rules.',
+    ),
+    sample: text(
+      'Powtórz odbiór wiadomości, wstrzymaj odpowiedź i wróć do jej oceny. Sprawdź, czy w symulacji pozostaje jedna sprawa i czy zespół nadal musi rozpatrzyć zwrot.',
+      'Replay the message, hold the reply and review it again. Check that the simulation keeps one case open and leaves the refund decision with the team.',
+    ),
+    scenario: text('Spóźniona przesyłka i prośba o zwrot', 'Late delivery and a refund request'),
+  },
+  {
     slug: 'b-crm',
     name: 'B-CRM',
     status: text('Produkcja · osobne demo', 'Production · separate demo'),
@@ -316,76 +386,6 @@ const cases: Study[] = [
       'O 100 USD wyżej na aukcji, o 2 457 zł więcej za auto',
       'A $100 bid increase adds PLN 2,457 to the total',
     ),
-  },
-  {
-    slug: 'b-ai',
-    name: 'B-AI',
-    status: text('Wdrożenia na zamówienie', 'Custom implementations'),
-    intro: text(
-      'Jak połączyć wiadomości klientów, zamówienia i zadania w CRM, żeby zespół widział, kto czeka na odpowiedź?',
-      'How do you connect messages, orders and CRM tasks so the team can see who still needs a reply?',
-    ),
-    problem: text(
-      'Klient pisze na Instagramie, a potem dosyła e-mailem numer zamówienia. Dwie osoby mogą zacząć odpowiadać na to samo pytanie. Trudniej też zauważyć, że nikt nie zajął się prośbą o zwrot.',
-      'A customer messages the shop on Instagram and then emails an order number. Two people may start replying to the same question while the request for a refund goes unnoticed.',
-    ),
-    role: text(
-      'Projektuję cyfrowych pracowników B-AI pod konkretne zadania. Ustalam z zespołem, skąd brać dane, kiedy założyć sprawę w CRM i kto może zatwierdzić odpowiedź. W publicznym czacie można wypróbować panel na przykładowych danych.',
-      'I build B-AI digital workers around specific tasks. Together we decide which records to use, when to create a CRM case and who can approve a reply. The public chat lets you try the dashboard with sample data.',
-    ),
-    flow: [
-      stage(
-        'Wiadomość klienta', 'Customer message',
-        'Sklep dostaje pytanie „Gdzie jest paczka 4821? Chcę zwrotu pieniędzy”. W tym przykładzie zapisujemy źródło wiadomości i jej identyfikator.',
-        'The shop receives “Where is parcel 4821? I want a refund.” In this example we record the source and the message ID.',
-      ),
-      stage(
-        'Weryfikacja zamówienia', 'Order verification',
-        'Przed pokazaniem szczegółów trzeba potwierdzić tożsamość klienta i powiązanie z zamówieniem. Jeśli danych brakuje, sprawa trafia do obsługi bez ujawniania danych przesyłki.',
-        'Before sharing details, the shop must verify the customer and their link to the order. If either check fails, support takes over without disclosing shipment data.',
-      ),
-      stage(
-        'Jedna sprawa w CRM', 'One CRM case',
-        'Identyfikator zdarzenia chroni przed ponownym utworzeniem tego samego zadania. Wiadomości z różnych kanałów łączymy dopiero po potwierdzeniu, że dotyczą tej samej sprawy.',
-        'The event ID prevents a retry from opening a duplicate task. Messages from different channels are linked only after the team confirms that they belong to the same case.',
-      ),
-      stage(
-        'Szkic odpowiedzi', 'Draft reply',
-        'B-AI może przygotować odpowiedź na podstawie ostatniego statusu od przewoźnika. Gdy status jest nieaktualny, pracownik dostaje zadanie sprawdzenia przesyłki.',
-        'B-AI can draft a reply from the latest carrier update. If that update is stale, a member of the team gets a task to investigate the shipment.',
-      ),
-      stage(
-        'Decyzja pracownika', 'Staff review',
-        'Pracownik może zaakceptować lub wstrzymać odpowiedź. Zgoda na wysłanie wiadomości nie uruchamia zwrotu pieniędzy. Taka operacja ma oddzielne uprawnienia.',
-        'An agent can approve the reply or put it on hold. Approving a message never issues a refund. A refund requires separate permission.',
-      ),
-      stage(
-        'Panel obsługi', 'Service dashboard',
-        'W tym układzie licznik oczekujących odpowiedzi zmienia się po potwierdzeniu wysyłki. Zadanie dotyczące zwrotu nadal ma właściciela i termin.',
-        'Here the pending reply count changes once delivery to the messaging service is confirmed. The refund task keeps its owner and due date.',
-      ),
-    ],
-    architecture: text(
-      'Każdy kanał ma osobny zakres dostępu. Warstwa integracji przekazuje zdarzenie do kolejki zadań, a panel pokazuje stan sprawy. Odczyt, przygotowanie szkicu i wysyłka to trzy osobne operacje.',
-      'Each channel has its own access scope. The integration passes an event to a task queue and the dashboard displays the case status. Reading, drafting and sending are separate operations.',
-    ),
-    decision: text(
-      'Oddzielam zapis zlecenia od jego wykonania. Po utracie połączenia można sprawdzić, czy zadanie już istnieje i czy dostawca potwierdził wysyłkę. Niepewny wynik wymaga sprawdzenia przed ponowieniem.',
-      'I record the task separately from its execution. After a lost connection, the team can check whether the task exists and whether the provider accepted the message. An uncertain result needs review before a retry.',
-    ),
-    effect: text(
-      'W publicznym B-AI można poprosić o wykres wiadomości bez odpowiedzi, zmienić jego typ i przenieść go w panelu. Po wdrożeniu źródła danych, przypisanie spraw i reguły akceptacji zależą od procesu firmy.',
-      'In the public B-AI chat, request a chart of unanswered messages, change its type and move it on the dashboard. Each business chooses its data sources, case owners and approval rules during implementation.',
-    ),
-    limit: text(
-      'Przykład sklepu używa fikcyjnego zamówienia. Dostęp do poczty, kont społecznościowych i CRM wymaga zgody firmy i sprawdzenia uprawnień u dostawcy usługi.',
-      'The shop example uses a fictional order. Email, social accounts and CRM access require the company’s permission and a check of the provider’s access rules.',
-    ),
-    sample: text(
-      'Powtórz odbiór wiadomości, wstrzymaj odpowiedź i wróć do jej oceny. Sprawdź, czy w symulacji pozostaje jedna sprawa i czy zespół nadal musi rozpatrzyć zwrot.',
-      'Replay the message, hold the reply and review it again. Check that the simulation keeps one case open and leaves the refund decision with the team.',
-    ),
-    scenario: text('Spóźniona przesyłka i prośba o zwrot', 'Late delivery and a refund request'),
   },
   {
     slug: 'portfolio',

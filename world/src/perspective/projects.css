@@ -118,6 +118,7 @@
   height: var(--identity);
   transform: none;
 }
+.book-bai { display: flex; align-items: center; gap: .5rem; }
 .book-brand-logo { display: grid; grid-template: minmax(0,1fr) / minmax(0,1fr); place-items: center; width: 165px; height: 44px; overflow: hidden; }
 .book-brand-logo img { width: 100%; height: 100%; object-fit: contain; min-height: 0; mix-blend-mode: screen; }
 .book-brand-logo img[src$="jalapeno.jpg"] { transform: scale(4); }
