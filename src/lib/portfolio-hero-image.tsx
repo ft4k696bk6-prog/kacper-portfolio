@@ -4,15 +4,16 @@ import { join } from "node:path";
 
 /** Social preview uses the *same, real* project screenshots and untouched portrait as the home hero. */
 export async function renderPortfolioHeroImage(width=1200,height=630){
- const file=async(name:string,type:string)=>"data:image/"+type+";base64,"+
-  (await readFile(join(process.cwd(),"public",name))).toString("base64");
+ // The serverless file tracer needs the entire path at each read. A
+ // dynamic suffix can bundle the whole public site, including every movie.
  const [portrait,star,isto,crm,font]=await Promise.all([
-  file("images/profile-3-cutout.png","png"),
-  file("images/projects/starcars-live-current.jpg","jpeg"),
-  file("images/projects/isto-live-nov08.jpg","jpeg"),
-  file("images/projects/bcrm-admin-dashboard.jpg","jpeg"),
+  readFile(join(process.cwd(),"public/images/profile-3-cutout.png")),
+  readFile(join(process.cwd(),"public/images/projects/starcars-live-current.jpg")),
+  readFile(join(process.cwd(),"public/images/projects/isto-live-nov08.jpg")),
+  readFile(join(process.cwd(),"public/images/projects/bcrm-admin-dashboard.jpg")),
   readFile(join(process.cwd(),"public/fonts/OpenSans-Regular.ttf"))
  ]);
+ const uri=(data:Buffer,type:"png"|"jpeg")=>"data:image/"+type+";base64,"+data.toString("base64");
  const stretch=height/630;
  const labelStyle={display:"flex",alignItems:"center",justifyContent:"space-between",
   background:"#111",color:"#efefef",padding:"9px 13px",fontSize:17} as const;
@@ -45,13 +46,13 @@ export async function renderPortfolioHeroImage(width=1200,height=630){
      <div style={{display:"flex",border:"1px solid #999",color:"#fff",padding:"13px 21px",borderRadius:7,fontSize:17}}>Realizacje</div>
     </div>
    </div>
-   {tile(star,"StarCars",639,138,244,-3)}
-   {tile(isto,"Isto Kebab",1002,196,190,3)}
+   {tile(uri(star,"jpeg"),"StarCars",639,138,244,-3)}
+   {tile(uri(isto,"jpeg"),"Isto Kebab",1002,196,190,3)}
    <div style={{position:"absolute",left:738,top:68*stretch,width:420,height:562*stretch,display:"flex",alignItems:"flex-end",justifyContent:"center"}}>
     {/* eslint-disable-next-line @next/next/no-img-element */}
-    <img src={portrait} alt="" style={{width:420,height:550*stretch,objectFit:"contain",objectPosition:"center bottom"}}/>
+    <img src={uri(portrait,"png")} alt="" style={{width:420,height:550*stretch,objectFit:"contain",objectPosition:"center bottom"}}/>
    </div>
-   {tile(crm,"B-CRM",614,425,306,-2)}
+   {tile(uri(crm,"jpeg"),"B-CRM",614,425,306,-2)}
   </div>,
   {width,height,fonts:[{name:"Open Sans",data:font,style:"normal",weight:400}]}
  );
