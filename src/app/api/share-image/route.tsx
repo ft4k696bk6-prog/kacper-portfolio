@@ -5,7 +5,6 @@ import sharp from 'sharp'
 
 export const runtime = 'nodejs'
 const W = 1200, H = 630
-const root = join(process.cwd(), 'public')
 const jpeg = (bytes: Buffer) => 'data:image/jpeg;base64,' + bytes.toString('base64')
 const headers = { 'Cache-Control': 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400' }
 type View = 'business' | 'engineering' | 'world'
@@ -18,12 +17,13 @@ export async function GET(request: Request) {
   const raw = params.get('view')
   const view:View = raw === 'engineering' || raw === 'world' ? raw : 'business'
   const en = params.get('lang') === 'en'
-  const font = await readFile(join(root,'fonts/OpenSans-Regular.ttf'))
+  // Keep complete file paths at each read so Next traces only the three required assets.
+  const font = await readFile(join(process.cwd(), 'public/fonts/OpenSans-Regular.ttf'))
   const imageOptions = { width:W,height:H,fonts:[{name:'Open Sans',data:font,weight:400 as const,style:'normal' as const}],headers }
   if(view === 'world') {
     const accent = '#8db7ff'
     const subtitle = en ? 'An interactive engineering portfolio' : 'Interaktywne portfolio inżynierskie'
-    const core = jpeg(await readFile(join(root,'images/projects/final-core.jpg')))
+    const core = jpeg(await readFile(join(process.cwd(), 'public/images/projects/final-core.jpg')))
     return new ImageResponse(
       <div style={{width:W,height:H,display:'flex',position:'relative',background:'#070c17',color:'#f8fbff',fontFamily:'Open Sans',overflow:'hidden'}}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -40,7 +40,7 @@ export async function GET(request: Request) {
       </div>,imageOptions)
   }
 
-  const portrait = await readFile(join(root, 'images/profile-3-cutout.png'))
+  const portrait = await readFile(join(process.cwd(), 'public/images/profile-3-cutout.png'))
   const engineering = view === 'engineering'
   const accent = engineering ? '#85afff' : '#e5c586'
   const heading = engineering
