@@ -103,6 +103,8 @@ describe("Consent-gated acquisition measurements", () => {
     const params = new URLSearchParams("service=private&phone=123456789&q=personal&email=mail%40test.dev&utm_term=email%40test.dev&utm_content=123456789&utm_campaign=crm_demo&utm_medium=organic&utm_source=guide");
     expect(publicAnalyticsPath("/en/contact", params)).toBe("/en/contact?utm_source=guide&utm_medium=organic&utm_campaign=crm_demo");
     expect(publicAnalyticsPath("/b-ai", params, true)).toBe("/b-ai/");
+    expect(publicAnalyticsPath("/en/b-ai", params, true)).toBe("/en/b-ai/");
+    expect(publicAnalyticsPath("/en/case-studies/b-ai", params, true)).toBe("/en/case-studies/b-ai");
     expect(referringOrigin("https://example.com/hidden?email=private#chat")).toBe("https://example.com/");
     expect(referringOrigin("")).toBe("");
   });

@@ -122,6 +122,7 @@ try {
        },q)
       }
       await change('sales')
+      await el('.ba-command').getByRole('button',{name:t('Otwórz czat','Open chat'),exact:true}).click()
       await say(t('Zmień wykres sprzedaży na niebieski','Make the sales chart blue'))
       const last=await tail()
       assert.equal(JSON.parse(last.chart).colour,'blue')

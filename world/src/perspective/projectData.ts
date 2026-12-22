@@ -26,6 +26,13 @@ type Project = {
 
 export const projects: Project[] = [
   {
+    title: 'B-AI', category: 'apps', path: '/case-studies/b-ai', image: 'b-ai', mark: 'B-AI',
+    business: 'Cyfrowi pracownicy do sprzedaży, logistyki i obsługi klienta. Ułóż własny panel w czacie.~Digital workers for sales, logistics and customer service. Build your dashboard in chat.',
+    technology: 'TypeScript · React · Canvas',
+    engineering: 'Zmiany wykresów przechodzą walidację, a panel można przywrócić jednym kliknięciem.~Chart edits are validated and dashboard changes can be undone in one click.',
+    link: 'Poznaj B-AI~Explore B-AI',
+  },
+  {
     title: 'StarCars Import', category: 'web', path: '/case-studies/starcars',
     image: 'starcars-live-current', logo: 'starcars.svg', demo: 'https://star-cars.us',
     business: 'Import aut z USA i Kanady: oferta, kalkulator kosztów i kontakt.~US and Canadian car imports: services, a cost calculator and contact.',
@@ -56,13 +63,6 @@ export const projects: Project[] = [
     technology: 'ASP.NET Core · PostgreSQL · Wallet',
     engineering: 'Blokada karty chroni przed podwójnym odbiorem nagrody. Portfele odświeżają się po transakcji.~A row lock prevents double redemption. Wallet updates run after the transaction commits.',
     link: 'Zobacz Cardevo~Explore Cardevo',
-  },
-  {
-    title: 'B-AI', category: 'apps', path: '/case-studies/b-ai', image: 'b-ai', mark: 'B-AI',
-    business: 'Czat i panel dla firm. Od pytania klienta do zadania w CRM.~Business chat and dashboard. From customer enquiry to CRM task.',
-    technology: 'TypeScript · React · Canvas',
-    engineering: 'Zmiany wykresów przechodzą walidację, a panel można przywrócić jednym kliknięciem.~Chart edits are validated and dashboard changes can be undone in one click.',
-    link: 'Poznaj B-AI~Explore B-AI',
   },
   {
     title: 'Motomizer', category: 'web', path: '/case-studies/motomizer',

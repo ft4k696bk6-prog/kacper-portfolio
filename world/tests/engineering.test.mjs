@@ -9,7 +9,8 @@ test('Engineering, Express and the catalogue share the current B-AI product and 
   const project = findProject('b-ai')
   assert.equal(project.status, 'live')
   for (const en of [false, true]) {
-    const hero = caseStudies(en).find(item => item.slug === 'b-ai')
+    const hero = caseStudies(en)[0]
+    assert.equal(hero.slug, 'b-ai')
     const screenshot = '/bai/showcase/' + (en ? 'en' : 'pl') + '-desktop-panel.jpg'
     assert.equal(hero.proof, en ? '/en/b-ai/' : '/b-ai/')
     assert.equal(hero.image.src, screenshot)

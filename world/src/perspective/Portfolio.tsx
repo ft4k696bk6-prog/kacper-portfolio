@@ -30,6 +30,7 @@ import { ClientMarquee } from './ClientMarquee'
 import './portfolio.css'
 import './hero.css'
 import Projects from './Projects'
+import { ProjectOrbit } from './ProjectOrbit'
 import { Backdrop } from './Backdrop'
 import './themes.css'
 import { useFloatingProjects } from './useFloatingProjects'
@@ -86,6 +87,7 @@ function Portrait({ en, engineering }: Perspective) {
           sizes="(max-width:767px) min(86vw,410px), (max-width:1023px) 40vw, min(41vw,560px)"
           src="/images/profile-3-cutout.png" alt={en ? 'Portrait of Kacper Bernecki' : 'Portret Kacpra Berneckiego'} width="1024" height="1280" fetchPriority="high"/>
       </div>
+      <ProjectOrbit en={en}/>
       {examples.map(([name, tile, slug, image, path]) => (
         <a key={slug} data-build="trace" href={engineering && slug !== 'isto' ? tech + (slug === 'crm' ? 'b-crm/' : 'starcars/') : site + path} className={'heroTile ' + tile} data-portfolio-tile={slug}>
           <div className="tileVisual"><img {...projectPreview('/images/projects/' + image + '.jpg', 'tile')} alt="" width="640" height="400" /></div>

@@ -14,7 +14,7 @@ export default function EnglishCaseStudiesIndex(){
  const projects=Object.entries(englishRealizations);
  const structured={"@context":"https://schema.org","@type":"CollectionPage",name:"Projects and case studies",
   inLanguage:"en",url:canonical,mainEntity:{"@type":"ItemList",itemListElement:[
-   {name:"B-AI for business – chat and dashboard",url:"https://bernecki.dev/en/case-studies/b-ai"},
+   {name:"B-AI for business – digital workers",url:"https://bernecki.dev/en/case-studies/b-ai"},
    {name:"Re-Energy System — Meta Ads",url:"https://bernecki.dev/en/case-studies/re-energy-meta-ads"},
    ...projects.map(([slug,item])=>({name:item.title,url:slug === "isto-kebab-strona" ? "https://bernecki.dev/en/case-studies/isto-kebab" : `https://bernecki.dev/en/projects/${slug}`})),
    ...enCaseStudies.items.map(item=>({name:item.title,url:item.slug==="cardevo"?"https://bernecki.dev/en/case-studies/cardevo":`https://bernecki.dev/en/case-studies/${item.slug}`}))

@@ -46,6 +46,14 @@ describe('canvas commands are explicit, bounded and language-aware',()=>{
     expect(directReply('Show messages as an hourly heatmap',dashboard,true)?.edits?.[0]).toMatchObject({op:'update',style:'hours'})
     expect(outsideScope('Napisz kod do obliczania zadań')).toBe(true)
   })
+  it('opens the customer perspective by the same label as the board, without resolving personal records',()=>{
+    for(const text of ['Pokaż, co widzi klient','Otwórz widok klienta','Pokaż klienta na planszy','Show what the customer sees','Open the customer view','Show the customer on the board']){
+      expect(commands(text,dashboard),text).toEqual({example:'cases',focus:'client'})
+    }
+    for(const text of ['Pokaż klienta nr 987','Otwórz dane klienta','Pokaż historię zamówień klienta','Show customer data','Do not open the customer view','Open my customer view']){
+      expect(commands(text,dashboard),text).toBeUndefined()
+    }
+  })
   it('loads only allowlisted examples with no implicit dashboard change',()=>{
     expect(actionFromLink('?proces=bill')).toEqual({example:'bill',focus:'start'})
     expect(actionFromLink('?workflow=packing&view=engineering')).toMatchObject({example:'packing',tech:true})

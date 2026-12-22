@@ -1,6 +1,7 @@
 import { COOKIE_CONSENT_KEY } from '@/lib/preferences'
 
 const actions = [
+  'bai_intro_select','bai_intro_chat','bai_intro_explore',
   'bai_try','bai_video_start','bai_chat_start','bai_message','bai_dashboard_view',
   'bai_dashboard_edit','bai_contact_open','bai_setup_download','bai_example_select','bai_tool_select','bai_parcel_view','bai_faq_open','bai_sources_view','bai_team_switch',
   'bai_canvas_view','bai_map_open','bai_workflow_open','bai_technical_view','bai_gallery_open',

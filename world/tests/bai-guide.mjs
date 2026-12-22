@@ -116,7 +116,7 @@ async function exercise(en, width, height) {
     // A regular conversation can include a preview too. A short change
     // refers to that preview until approval, even after a page refresh.
     await page.evaluate(() => localStorage.clear())
-    await page.goto(base + t('/b-ai/', '/en/b-ai/') + '?preview')
+    await page.goto(base + t('/b-ai/', '/en/b-ai/') + '?preview#chat')
     await page.locator('.ba-mark canvas[data-ready]').waitFor()
     await send(t('Zaproponuj wykres dla sali restauracji', 'Suggest a chart for my dining room'))
     await page.waitForSelector('.ba-proposal [data-style=area]')

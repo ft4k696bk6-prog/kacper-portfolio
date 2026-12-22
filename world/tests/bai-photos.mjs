@@ -46,7 +46,7 @@ async function exercise(en, width, height) {
       symbol: bakery ? '🥐' : 'https://example.test/invalid.svg', reference: bakery ? 'bakery' : '../invalid', articlePhoto: bakery ? 3 : 999,
     } })
   })
-  await page.goto(base + t('/b-ai/', '/en/b-ai/'))
+  await page.goto(base + t('/b-ai/', '/en/b-ai/') + '#chat')
   await page.waitForSelector('.ba-mark canvas[data-ready]')
   const send = async input => {
     await page.locator('.ba-composer textarea').fill(input)

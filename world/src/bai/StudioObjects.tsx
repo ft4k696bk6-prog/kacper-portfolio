@@ -4,7 +4,7 @@ import {Handle, Position, getBezierPath, type EdgeProps, type Node, type NodePro
 import {
   ArrowDownWideNarrow,ArrowRight,BatteryFull,Check,ChevronRight,Clock3,CodeXml,FileCheck2,GripHorizontal,
   GripVertical,Hourglass,Inbox,Layers3,Network,PackageCheck,Pause,RefreshCw,Rotate3d,ScanLine,ShieldCheck,
-  Signal,SlidersHorizontal,SquareChartGantt,Truck,UsersRound,WalletCards,Wifi,Wrench,X,
+  Signal,SlidersHorizontal,SquareChartGantt,Truck,UserRound,UsersRound,Wifi,Wrench,X,
 } from 'lucide-react'
 import {caseId,queue,steps,cardStage,departments} from '@/components/bai-day/model'
 import {useDay} from '@/components/bai-day/shared'
@@ -150,14 +150,14 @@ function Pass(){
     <div className="fc-device">
       <div className="fc-screen">
         <div className="fc-signal"><time>{steps[state.step].time}</time><Grip/><span><Signal/><Wifi/><BatteryFull/></span></div>
-        <div className="fc-wallet"><Mark name="apple"/>Wallet<span>{tech?'pass_id · 24':t('Klient','Customer')}</span></div>
+        <div className="fc-wallet"><UserRound aria-hidden/>{t('Klient','Customer')}<span>{tech?'pass_id · 24':'Zbigniew K.'}</span></div>
         <div className="fc-ticket">
           <Appliance/>
           <button className="fc-pass-body nodrag" onClick={()=>inspect('client')} data-testid="show-ticket" aria-haspopup="dialog">
             <small>{tech?'case_id':t('Bilet serwisowy','Service pass')} · {caseId}</small>
             <strong key={i}>{status?copy(status.label):t('Czekam na dane','Awaiting data')}</strong>
             <span className="fc-step-line" aria-hidden>{steps.map((s,k)=><i key={s.time} data-done={k<=i}/>)}</span>
-            <span><WalletCards/>{tech?'revision · '+(i+1):status?t('7 grudnia','7 December')+' · '+status.time:t('Brak aktualizacji','No update')}</span>
+            <span><Clock3/>{tech?'revision · '+(i+1):status?t('7 grudnia','7 December')+' · '+status.time:t('Brak aktualizacji','No update')}</span>
           </button>
         </div>
         <button className="fc-sync nodrag" onClick={()=>dispatch({type:state.delayed?'sync':'delay'})} data-testid="hold-pass" aria-pressed={state.delayed}>

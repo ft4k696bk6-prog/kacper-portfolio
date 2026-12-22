@@ -89,8 +89,8 @@ export function BaiProject({ en }: { en: boolean }) {
   return <article className="bcs-project">
     <div>
       <h2>{en ? "B-AI for business" : "B-AI dla firm"}</h2>
-      <p>{en ? "Follow a customer claim from five channels to a single queue, then build your own dashboard in chat." :
-        "Sprawdź, jak zgłoszenia z pięciu kanałów trafiają do jednej kolejki. Potem ułóż własny panel w czacie."}</p>
+      <p>{en ? "See how digital workers flag shipping costs, follow up on quotes and track customer requests. Build your dashboard in chat." :
+        "Zobacz, jak cyfrowi pracownicy wykrywają dopłaty do paczek, pilnują ofert i śledzą zgłoszenia klientów. Ułóż własny panel w czacie."}</p>
       <a href={path}>{en ? "Explore the project" : "Zobacz projekt"}</a><TryBai en={en} place="projects"/>
     </div>
     <a href={path} aria-label={en ? "View B-AI dashboard preview" : "Zobacz podgląd panelu B-AI"}>

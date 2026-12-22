@@ -205,7 +205,7 @@ export default function Dashboard({ session, en, goChat, job, chooseJob }: Dashb
     return () => clearTimeout(timer)
   }, [highlight])
   function period(days: Days) { if (days !== board.days) apply([{ op: 'period', days }]) }
-  return <section className="ba-dashboard" id="panel" aria-labelledby="ba-panel-title">
+  return <section className="ba-dashboard" id="panel" tabIndex={-1} aria-labelledby="ba-panel-title">
     <div className="ba-container">
       <div className="ba-panel-title">
         <div>
@@ -306,7 +306,7 @@ export default function Dashboard({ session, en, goChat, job, chooseJob }: Dashb
         <input id="ba-command" type="text" value={request} onChange={e => type(e.target.value)} maxLength={questionLimit}
           placeholder={t('Np. Pokaż umowy jako niebieskie słupki', 'Try “Show contracts as blue bars”')}/>
         {request.trim() ? <button className="ba-light" disabled={session.pending} type="submit">{t('Zastosuj', 'Apply')}<CornerDownLeft/></button>
-          : <button className="ba-outline" type="button" onClick={goChat}>{t('Wróć do czatu', 'Back to chat')}<ArrowUp/></button>}
+          : <button className="ba-outline" type="button" onClick={goChat}>{t('Otwórz czat', 'Open chat')}<ArrowUp/></button>}
       </form>
       {source!==undefined && <OriginFlow board={board} en={en} start={source} close={()=>view(undefined)}/>}
       {collection&&<Suspense fallback={<p role="status">{t('Otwieram galerię…','Opening gallery…')}</p>}>

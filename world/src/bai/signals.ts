@@ -93,7 +93,7 @@ export type Signal = keyof typeof signals
 export const signalNames = Object.keys(signals) as Signal[]
 
 const hints: [Signal, RegExp][] = [
-  ['alert', /\b(idiot\w*|glupi\w*|debil\w*|baran\w*|kretyn\w*|bzdur\w*|chuj\w*|kurw\w*|pierd\w*|stupid|useless|fuck\w*|shut up|shit|moron|dumb|wykrzyknik|exclamation)\b|!!/],
+  ['alert', /\b(idiot\w*|glupi\w*|debil\w*|baran\w*|kretyn\w*|bzdur\w*|chuj\w*|kurw\w*|pierd\w*|(?:s|wy)pierdalaj|stupid|useless|fuck\w*|shut up|shit|moron|dumb|wykrzyknik|exclamation)\b|!!/],
   ['torch', /latark|flashlight|torch|szuk|znajdz|znale[zs]|sprawdz|dobierz|zidentyfik|odkryj|search|\bfind|look(?:ing)? (?:up|for)|\bcheck (?:for|whether|if)|\blocate/],
   ['bulb', /mysl|zarowk|inspir|idea|light\s?bulb|sugest|propon|propos|think/],
   ['brain', /mozg|brain|analiz|analy[sz]|porown|compar|inteligenc/],

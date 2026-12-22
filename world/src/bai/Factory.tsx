@@ -26,7 +26,11 @@ export function Factory(props:FactoryProps){
     const target=slot.current
     if(!target) return
     if(!window.IntersectionObserver){set(true);return}
-    const spy=new IntersectionObserver(([entry])=>{if(entry.isIntersecting){set(true);spy.disconnect()}},{rootMargin:'0px 0px -2px 0px'})
+    // A small part of the next section can be visible on entry. Don't pay
+    // for the diagram engine until the visitor starts exploring the board.
+    const spy=new IntersectionObserver(([entry])=>{
+      if(entry.isIntersecting && entry.intersectionRatio >= .25){set(true);spy.disconnect()}
+    }, {threshold: .25})
     spy.observe(target)
     return ()=>spy.disconnect()
   },[])
@@ -54,7 +58,7 @@ export function Factory(props:FactoryProps){
     <a href="#sprawa">{t('Zobacz przykład reklamacji','See the claim example')}</a>
   </div>
   return <div ref={slot} className="fc-slot">
-    <section id="przestrzen" data-wide={wide} data-tech={tech} className="fc" aria-label={t('Plansza B-AI','B-AI workspace')}
+    <section id="przestrzen" tabIndex={-1} data-wide={wide} data-tech={tech} className="fc" aria-label={t('Plansza B-AI','B-AI workspace')}
       role={wide?'dialog':undefined} aria-modal={wide||undefined}>
       {present?<Suspense fallback={text}>
         <Studio {...props} wide={wide} expand={expand} tech={tech} engineer={engineer}/>

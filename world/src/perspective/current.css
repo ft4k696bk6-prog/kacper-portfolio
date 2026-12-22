@@ -124,6 +124,8 @@ html:lang(en) .view-theme .hero h1 {font-size:clamp(24px,11.3cqw,72px)}
 @media (max-width:767px) and (orientation:portrait){
   .hero .tileIsto .tileCaption {justify-content:flex-end}
   .hero .tileIsto .tileCaption strong {margin-left:auto}
+}
+@media (max-width:767px), (max-width:1023px) and (max-height:540px) {
   .view-theme:has(.portfolio-home:not([hidden]))[data-hero-busy] [data-testid="ai-chat-bubble"] {visibility:hidden}
 }
 @media (max-width:767px) and (orientation:portrait) and (max-height:797px){

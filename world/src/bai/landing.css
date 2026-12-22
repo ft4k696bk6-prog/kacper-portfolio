@@ -82,7 +82,7 @@ html[data-scene=bai]:has(dialog[open]) { overflow: hidden; }
 .ba .ba-locale { gap: 7px; color: #d3d3de; font-size: 13px; }
 .ba .ba-menu-trigger, .ba :is(.ba-actions, .ba-menu) .ba-light span + span { display: none; }
 
-/* The entire first viewport is the working chat, including the scroll cue. */
+/* Full conversation view, opened explicitly from the product overview. */
 .ba-hero {
   min-height: max(700px, 100svh); position: relative; display: grid; align-items: center;
   padding: calc(var(--ba-header) + 10px) 20px 109px;
@@ -425,16 +425,17 @@ html[data-scene=bai]:has(dialog[open]) { overflow: hidden; }
 }
 
 .ba .ba-consent {
-  position:fixed; z-index:52; left:18px; bottom:max(16px, env(safe-area-inset-bottom)); width:min(340px, calc(100vw - 36px));
-  border:1px solid #ffffff27; background:linear-gradient(115deg,#171726,#101019); color:#d5d5e5;
-  border-radius:20px; box-shadow:0 12px 50px #0006; padding:16px; font-size:13px; line-height:1.55;
+  box-sizing:border-box; margin:0 auto 18px; max-width:1100px;
+  width:calc(100% - var(--ba-sides) * 2); position:relative;
+  display:flex; align-items:center; justify-content:space-between; gap:18px;
+  border:1px solid #ffffff20; background:#141522; color:#c8cade;
+  border-radius:17px; padding:11px 16px; font-size:12px; line-height:1.55;
 }
 .ba .ba-consent a {display:inline;text-decoration:underline;color:#ccc4ff}
-.ba-consent div {display:flex;gap:8px;margin-top:12px}
-.ba .ba-consent button {flex:1;min-height:42px;border-radius:26px;border:1px solid #ffffff38;background:#ffffff09;color:#fff;font-weight:550}
+.ba-consent div {display:flex;gap:8px;flex-shrink:0}
+.ba .ba-consent button {flex:1;min-width:94px;min-height:42px;border-radius:26px;border:1px solid #ffffff38;background:#ffffff09;color:#fff;font-weight:550}
 .ba .ba-consent button:hover {background:#ffffff18}
 @media(max-width:700px) {
-  .ba .ba-consent { left:10px;width:calc(100vw - 20px);padding:12px;font-size:12px;bottom:max(8px,env(safe-area-inset-bottom)) }
-  .ba-consent div {margin-top:8px}
+  .ba .ba-consent { display:grid; gap:8px; padding:12px; margin-bottom:12px; }
   .ba footer nav {flex-wrap:wrap}
 }

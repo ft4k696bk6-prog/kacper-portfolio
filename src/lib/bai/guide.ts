@@ -1,5 +1,5 @@
 import { changeBoard, label, newCard, validBoard, type Card, type Metric } from './board'
-import { followUp, outsideScope, plain, scopeReply, suggestedCategory, wantsEdit, type Reply } from './intent'
+import { followUp, outsideScope, overviewReply, plain, prefersOverview, scopeReply, suggestedCategory, wantsEdit, type Reply } from './intent'
 
 export type Proposal = Omit<Card, 'id'>
 type Copy = readonly [string, string]
@@ -62,6 +62,7 @@ function suggestion(en: boolean, metric: Metric, part: number, why: Copy, name?:
 // descriptions are handled by the same constrained adviser as normal chat.
 export function coach(text: string, en: boolean, draft?: Proposal): Reply | undefined {
   const q = plain(text).replace(/[.!?]+$/, '')
+  if (prefersOverview(q)) return overviewReply(en)
   if (outsideScope(q)) return scopeReply(en)
   // Interpret "make it green" on a copy of the proposed chart, never on a
   // real widget. The same small grammar is used for saved chart follow-ups.

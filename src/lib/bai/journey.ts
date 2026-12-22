@@ -71,13 +71,14 @@ export function commands(input:string,board:Board,current?:Example):Command|unde
   if(/\b3d\b/.test(q)&&(product||/zgloszenie usterki|reklamacj|serwis|service demo|service form|fault report/.test(q)))
     return {example:'cases',focus:'client',appliance:true}
   const example=subject(q)
-  const focus:Entry=/wallet|telefon klienta|widok klienta|customer view|odbiorc/.test(q)?'client':
+  const customer=/\b(?:wallet|telefon klienta|widok klienta|co widzi klient|customer view|what (?:the |a )?customer sees|klienta na planszy|customer on the (?:board|canvas))\b/.test(q)
+  const focus:Entry=customer||/odbiorc/.test(q)?'client':
     /zrodl|\bsources?\b/.test(q)?'sources':/kolejk|zespol|queue|team/.test(q)?'team':
     /router|centre|centrum|wezel/.test(q)?'hub':/calosc|wszystkie elementy|fit all|overview|oddal|zoom out/.test(q)?'all':'start'
   const tech=/engineering|technicz|inzynier|zapis zdarze|technical/.test(q)
   if(!example&&!space&&!tech&&focus==='start'&&!/proces (?:od|krok)|workflow/.test(q))return
-  if(!space&&!tech&&!example&&focus!=='start'&&!current&&!/wallet/.test(q))return
-  return {example:example??(focus==='client'&&/wallet/.test(q)?'cases':current),focus,...(tech?{tech:true}:/biznes|business/.test(q)?{tech:false}:{})}
+  if(!space&&!tech&&!example&&focus!=='start'&&!current&&!customer)return
+  return {example:example??(customer?'cases':current),focus,...(tech?{tech:true}:/biznes|business/.test(q)?{tech:false}:{})}
 }
 export function estimateTime(input:string){
   const q=plain(input)

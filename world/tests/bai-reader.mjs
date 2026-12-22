@@ -119,7 +119,10 @@ for(const en of [false,true])for(const width of (process.env.WIDTHS||'390,1440')
        if(k!=='demo')await page.goto(path+'#'+k)
        await wait(400)
        assert.equal(await el('#'+k).isVisible(),true,'visible #'+k)
-       assert.ok(await el('#'+k).evaluate(n=>n.getBoundingClientRect().top>=0&&n.getBoundingClientRect().top<innerHeight),'position #'+k)
+       // Anchors can start at fractional CSS pixels. Scrolling snaps to a
+       // device pixel, including -0.453125px at a 320px English viewport.
+       const top=await el('#'+k).evaluate(n=>n.getBoundingClientRect().top)
+       assert.ok(top>=-.5&&top<(await page.evaluate(()=>innerHeight)),'position #'+k+' at '+top)
      }
      const group=page.getByRole('group',{name:en?'Select sample channel':'Wybierz przykładowy kanał',exact:true})
      for(const source of ['Instagram','Messenger','WhatsApp','Gmail','Facebook']){

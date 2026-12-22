@@ -10,9 +10,9 @@ import type {ProductActions} from './BaiDay'
 import {useDay} from './shared'
 import './teams.css'
 
-function Brand({name}:{name:string}){
+function Brand({name,near}:{name:string;near:boolean}){
   const k=toolMarks[name]
-  return k?<svg aria-hidden="true" fill="currentColor" width="17" height="17"><use href={'/bai/systems.svg#'+k}/></svg>:
+  return k?<svg aria-hidden="true" fill="currentColor" width="17" height="17">{near?<use href={'/bai/systems.svg#'+k}/>:<text x="8.5" y="14" textAnchor="middle">{name[0]}</text>}</svg>:
     <span className="te-letter" aria-hidden="true">{name[0]}</span>
 }
 const pick=(i:number,n:number)=>(i+n)%n
@@ -23,6 +23,20 @@ export function TeamExplorer({actions}:{actions:ProductActions}){
   const [tool,setTool]=useState<string>()
   const [expanded,expand]=useState(false)
   const row=useRef<HTMLDivElement>(null)
+  const section=useRef<HTMLElement>(null)
+  const [near,loadArtwork]=useState(false)
+  useEffect(()=>{
+    // Native lazy loading may fetch the catalogue several screens early.
+    // Keep its text, links and layout available from the first HTML response.
+    if(!section.current || !window.IntersectionObserver){loadArtwork(true);return}
+    const observer=new IntersectionObserver(([entry])=>{
+      if(!entry.isIntersecting)return
+      loadArtwork(true)
+      observer.disconnect()
+    }, {rootMargin:'480px 0px'})
+    observer.observe(section.current)
+    return ()=>observer.disconnect()
+  },[])
   const results=useMemo(()=>findTeams(query),[query])
   const position=Math.max(0,results.findIndex(r=>r.team.id===selected))
   const item=results[position]
@@ -66,7 +80,7 @@ export function TeamExplorer({actions}:{actions:ProductActions}){
     act(target.team.id,target.tool)
   }
   const lang=en?'en':'pl'
-  return <section id="examples" data-current-team={active?.id} className="te" aria-labelledby="team-explorer-title" tabIndex={-1}>
+  return <section id="examples" ref={section} data-current-team={active?.id} className="te" aria-labelledby="team-explorer-title" tabIndex={-1}>
     <div className="te-intro">
       <div>
         <span className="ba-eyeline"><Layers size={17}/>{t('B-AI gotowy do wdrożenia','B-AI is ready to deploy')}</span>
@@ -118,7 +132,7 @@ export function TeamExplorer({actions}:{actions:ProductActions}){
             <span className="te-ring"/><span className="te-ring"/>
             {/* A local, pre-sized WebP file, also served by the standalone Vite build. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img width="156" height="123" alt="" loading="lazy" decoding="async" src={'/bai/work/'+active.scene+'-0.webp'}/>
+            <img width="156" height="123" alt="" loading="lazy" decoding="async" src={near?'/bai/work/'+active.scene+'-0.webp':'/bai/orbit.svg'}/>
           </div>
           <div className="te-ticket">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -132,7 +146,7 @@ export function TeamExplorer({actions}:{actions:ProductActions}){
           <div className="te-tags" role="group" aria-label={t('Wybierz narzędzie do rozmowy','Choose a tool to discuss')}>
             {active.tools.map(name=><button type="button" key={name}
               onClick={()=>{setTool(chosen===name?undefined:name);if(name!==chosen)baiEvent('bai_tool_select')}} aria-pressed={chosen===name}>
-              <Brand name={name}/>{name}{chosen===name&&<Check size={15}/>}</button>)}
+              <Brand name={name} near={near}/>{name}{chosen===name&&<Check size={15}/>}</button>)}
           </div>
           <div className="te-note">
             <small>{t('To przykładowe połączenia. Zakres ustalamy według wersji programu, dostępu do danych i zasad dostawcy.','These are possible connections. Features depend on your software version, data access and provider terms.')}</small>

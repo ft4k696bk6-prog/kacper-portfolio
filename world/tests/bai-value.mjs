@@ -29,7 +29,7 @@ async function run(width,en){
   }
   const route=base+(en?'/en':'')+(process.env.APP?'/b-ai/':'/case-studies/b-ai')
   try{
-    await p.goto(route,{waitUntil:'domcontentloaded'})
+    await p.goto(route+'#chat',{waitUntil:'domcontentloaded'})
     await el('.day[data-hydrated=true]').waitFor({state:'attached'})
     await send(tq('Szukam programu do faktur','I need invoicing software'))
     const last=()=>p.locator('.ba-answer').last()

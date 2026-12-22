@@ -4,7 +4,9 @@ The public product pages live at [/b-ai/](https://bernecki.dev/b-ai/) and [/en/b
 
 ## What the visitor can do
 
-- Type a business question in either language, continue an earlier thread or try one of the illustrated examples. The B-AI logo starts a new chat and keeps saved conversations and the dashboard. Contact opens a dedicated callback form with a phone number and optional details. The form uses the shared guided contact endpoint with B-AI as the selected service. Chat text is excluded by default. A visitor can explicitly copy the most recent question into the editable description before sending.
+- Start with a business example. Support, sales, shipping and invoice tabs change the source icons, the particle sculpture and the outcome. A choice can be linked directly, for example `/b-ai/?example=packing`. The matching English page keeps the chosen task. The first screen needs no text input or paid inference.
+- Use the prominent action or scroll to the workspace. The three previews also lead to the workflow, dashboard and catalogue. On the claim workflow, the last step shows what the customer can see. An unverified identity requires review.
+- Use the optional chat button or `/b-ai/#chat` to enter the full conversation. Returning to the product view preserves an unfinished draft in the same page. Type a business question in either language, continue an earlier thread or try one of the illustrated examples. The B-AI logo starts a new chat and keeps saved conversations and the dashboard. Contact opens a dedicated callback form with a phone number and optional details. The form uses the shared guided contact endpoint with B-AI as the selected service. Chat text is excluded by default. A visitor can explicitly copy the most recent question into the editable description before sending.
 - Rotate the mark, scatter the dots, use arrow keys to browse 52 shapes, or pause animation. The mark reacts locally to typing, signals a pending response and can take on a symbol from the answer. Only the greeting rotates languages. The language switch links to the equivalent page.
 - Open the shapes icon to draw, enter short lettering or a pictogram, or generate a new sculpture. The drawing and lettering stay in memory on this device. They are never uploaded.
 - Edit one to eight sample charts, apply a preset, drag and drop widgets and undo changes. Use the drag handle on touch screens or focus it and use arrows, Home or End. Resize using the diagonal arrow, editor or chat. Small, medium and large adapt to the available space. On narrow screens the height changes.
@@ -12,7 +14,7 @@ The public product pages live at [/b-ai/](https://bernecki.dev/b-ai/) and [/en/b
 
 ## The workspace and rollout
 
-- One scroll or the workspace button moves from the conversation to the canvas. A visitor can pan, zoom, inspect a station, switch to its engineering view and bring the chat back. The canvas, editable charts and explanatory pages share examples. Unfiltered links such as `/b-ai/?proces=cases#przestrzen` contain a public workflow identifier only.
+- A visitor can pan, zoom, inspect a station, switch to its engineering view and bring the chat back. The canvas, editable charts and explanatory pages share examples. Unfiltered links such as `/b-ai/?proces=cases#przestrzen` contain a public workflow identifier only.
 - Keep the gallery filters, search and previews. The gallery currently lists 245 designs. 227 can be added to the dashboard. The remaining 18 have preview mode only. Preserve the upstream copyright and licence notices when updating the gallery.
 - `#examples` matches work in 21 areas to 210 named software, channel, data and file examples. The catalogue describes deployment possibilities. Check the customer's version, data rights, access, contract and API before offering a connection. A logo does not imply a partnership. `?team=transport#examples` plus the equivalent English URL selects a single public area. The on-page free-text filter stays local.
 - `#paczki` presents the result of a packing decision from synthetic shipments and a cost schedule. `src/lib/bai/parcel.ts` checks fit and protection, accounts for packing time and damage, and retains exceptions. Keep its recommendation aligned with the canvas and chat. The data are fixtures. There is no live supplier account or order submission. Verify each deployment's data sources, including A4G where available.
@@ -53,6 +55,8 @@ Run the project release gates in `AGENTS.md` and `docs/RELEASE-CHECKLIST.md`. Af
 
 ```sh
 (cd world && node --test tests/*.test.mjs)
+(cd world && node tests/bai-suite.mjs introduction entry analytics first-visit)
+(cd world && PROJECT=1 EN=1 node tests/bai-suite.mjs introduction)
 (cd world && node tests/bai-ui.mjs)
 (cd world && WEBKIT=1 node tests/bai-ui.mjs)
 (cd world && for feature in reactions guide ring widgets photos contact analytics; do node tests/bai-$feature.mjs || exit 1; done)
@@ -67,10 +71,12 @@ Check the production chat separately using fictitious business details, includin
 
 ## Project, measurement and bot controls
 
-The project shelf links to /case-studies/b-ai and /en/case-studies/b-ai. The chat and dashboard each have a separate image for each language and device under public/bai/showcase. Each language has two 54-second walkthroughs for desktop and mobile, with timed captions. Three earlier silent recordings show the Polish UI. Keep titles, summaries, video metadata and the twelve visible FAQ answers in sync with structured data. Recheck the gallery, project links, language switch and video playback using BASE_URL=http://localhost:3111 node tests/bai-showcase.mjs from world after a production build.
+The project shelf starts with B-AI and links to /case-studies/b-ai and /en/case-studies/b-ai. The particle mark near the portfolio portrait links to the product and reacts to focus or hover on nearby projects. It falls back to a static image with reduced motion. The chat and dashboard each have a separate image for each language and device under public/bai/showcase. Each language has two 54-second walkthroughs for desktop and mobile, with timed captions. Three earlier silent recordings show the Polish UI. Keep titles, summaries, video metadata and the twelve visible FAQ answers in sync with structured data. Recheck the gallery, project links, language switch and video playback using BASE_URL=http://localhost:3111 node tests/bai-showcase.mjs from world after a production build.
 
-The landing uses the portfolio GA4 tag only after an affirmative site-cookie-consent choice. The Cookies button in the footer reopens that choice. Filter GA4 Pages and screens by /b-ai/ and /en/b-ai/. The landing drops query strings from manual page views. The case study uses the normal portfolio reporting path. The offline analytics test checks the event queue and never contacts Google.
+The landing uses the portfolio GA4 tag only after an affirmative site-cookie-consent choice. The Cookies button in the footer reopens that choice. Filter GA4 Pages and screens by /b-ai/ and /en/b-ai/. Both B-AI routes remove query strings from manual page views. The page view effect follows the sanitised path, so changing a preview within the document keeps the same view. Fresh visits keep the consent choice in the document flow. Check direct workspace links before making a cookie choice on both routes. The offline analytics test checks the event queue and never contacts Google.
 
+- `bai_intro_select` counts changes of the preview tab. `bai_intro_explore` identifies the action to inspect the chosen task. `bai_intro_chat` identifies a click on the optional chat entry. Each records only a predefined example identifier alongside the page path and language.
+- `bai_canvas_view` counts a visit to the workspace lasting at least 350 ms, including entry by scrolling. Each document can count the canvas and the dashboard once each. Record the first user message separately from opening the chat.
 - bai_try identifies the button that opens the live experience. bai_video_start counts the first playback of a selected gallery video.
 - bai_chat_start counts the first user message in a thread. bai_message counts submissions, including locally handled commands. Neither is a billing counter.
 - bai_dashboard_view counts entry into the panel. bai_dashboard_edit marks a change to the board.
