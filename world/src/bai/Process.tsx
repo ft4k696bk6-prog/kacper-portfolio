@@ -97,6 +97,7 @@ export const Joint=memo(function Joint({data:{station='cases'},width=574}:NodePr
   const zoom=t('Powiększ na planszy','Zoom to workflow')+' · '+scene.title
   const open=t('Otwórz osobno','Open separately')+' · '+scene.title
   const close=t('Usuń z planszy','Remove from workspace')+' · '+scene.title
+  const mini=ctx.overviewTarget
   const drag=t('Przeciągnij cały proces','Drag the whole workflow')
   return <Workspace.Provider value={{...ctx,inline:true,scene,example:station,arrangement:'row',
     inspect:id=>ctx.inspect(id,station),jump:()=>ctx.jump(station)}}>
@@ -105,24 +106,39 @@ export const Joint=memo(function Joint({data:{station='cases'},width=574}:NodePr
       data-case={station==='cases'} style={{'--tone':tone(station)} as Record<string,string>}>
       <div className="bm-head">
         <span className="bm-handle fc-grip" title={drag} aria-hidden><GripHorizontal/></span>
-        <button className="bm-name nodrag" data-testid={'zoom-'+station} onClick={()=>ctx.locate?.(station)} aria-label={zoom} title={zoom}>
-          <img width={50} height={50} draggable={false} src={'/bai/work/'+station+'-0.webp'} alt=""/>
-          <strong>{station==='mailroom'?<><span>{scene.title}</span><span>{t('Skrzynka','Inbox')}</span></>:scene.title}</strong>
-        </button>
-        <Stage station={station}/>
-        <button type="button" className="bm-tool bm-zoom nodrag" data-testid={'inspect-'+station}
-          onClick={()=>ctx.locate?.(station)} aria-label={zoom} title={zoom}><Focus/></button>
-        <button type="button" className="bm-tool nodrag" data-testid={'detail-'+station}
-          onClick={()=>ctx.enter(station)} aria-label={open} title={open}><Maximize2/></button>
-        <button type="button" className="bm-tool bj-remove nodrag" data-testid={'remove-'+station}
-          onClick={()=>ctx.remove(station)} aria-label={close} title={close}><X/></button>
+        <div className="bm-controls" inert={mini}>
+          <button className="bm-name nodrag" data-testid={'zoom-'+station} onClick={()=>ctx.locate?.(station)} aria-label={zoom} title={zoom}>
+            <img width={50} height={50} draggable={false} src={'/bai/work/'+station+'-0.webp'} alt=""/>
+            <strong>{station==='mailroom'?<><span>{scene.title}</span><span>{t('Skrzynka','Inbox')}</span></>:scene.title}</strong>
+          </button>
+          <Stage station={station}/>
+          <button type="button" className="bm-tool bm-zoom nodrag" data-testid={'inspect-'+station}
+            onClick={()=>ctx.locate?.(station)} aria-label={zoom} title={zoom}><Focus/></button>
+          <button type="button" className="bm-tool nodrag" data-testid={'detail-'+station}
+            onClick={()=>ctx.enter(station)} aria-label={open} title={open}><Maximize2/></button>
+          <button type="button" className="bm-tool bj-remove nodrag" data-testid={'remove-'+station}
+            onClick={()=>ctx.remove(station)} aria-label={close} title={close}><X/></button>
+        </div>
       </div>
-      <Inputs line={width===916}/>
-      <div className="bm-work">
-        <Team/>
-        <span className="bm-deliver" aria-hidden><ArrowRight/></span>
-        <Client/>
+      <div className="bm-controls" inert={mini}>
+        <Inputs line={width===916}/>
+        <div className="bm-work">
+          <Team/>
+          <span className="bm-deliver" aria-hidden><ArrowRight/></span>
+          <Client/>
+        </div>
       </div>
+      {/* At overview scale a workflow is one zoom target for touch,
+          keyboard and assistive technology. Keep the drag grip available. */}
+      {mini&&<button type="button" className="bm-target nodrag" data-testid={'preview-'+station}
+        aria-label={zoom} aria-description={scene.inputs.map(input=>input[1]).join(', ')+' · '+scene.route}
+        onClick={e=>{
+          const tile=e.currentTarget.parentElement
+          ctx.locate?.(station)
+          if(!e.detail)requestAnimationFrame(()=>{
+            tile?.querySelector<HTMLButtonElement>('.bm-name')?.focus({preventScroll:true})
+          })
+        }}/>}
     </div>
   </Workspace.Provider>
 })

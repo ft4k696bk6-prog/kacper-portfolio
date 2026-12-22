@@ -231,14 +231,29 @@ export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,t
   const before=useRef<Map<string,DOMRect>|null>(null)
   const focusAfter=useRef(false)
   useLayoutEffect(()=>{
-    if(!focusAfter.current)return
-    const handle=requestAnimationFrame(()=>{
-      const slot=area.current?.closest('.fc')
-      const target=slot?.querySelector<HTMLElement>('[data-testid="'+(map?'station-':'module-')+example+'"]')
-      target?.focus({preventScroll:true})
-      focusAfter.current=false
-    })
-    return ()=>cancelAnimationFrame(handle)
+    const slot=area.current?.closest('.fc')
+    if(!focusAfter.current||!slot)return
+    // React Flow may mount and measure the replacement node in a later
+    // commit. A single animation frame can run before it is focusable.
+    const selector='[data-testid="'+(map?'station-':'module-')+example+'"]'
+    focusAfter.current=false
+    const observer=new MutationObserver(restore)
+    function stop(){
+      observer.disconnect()
+      document.removeEventListener('focusin',stop)
+      document.removeEventListener('pointerdown',stop,true)
+    }
+    function restore(){
+      const target=slot?.querySelector<HTMLElement>(selector)
+      if(!target)return
+      target.focus({preventScroll:true})
+      if(document.activeElement===target)stop()
+    }
+    observer.observe(slot,{subtree:true,childList:true,attributes:true,attributeFilter:['style','class']})
+    document.addEventListener('focusin',stop)
+    document.addEventListener('pointerdown',stop,true)
+    restore()
+    return stop
   },[example,map,selection.detail])
 
   useEffect(()=>{if(open==='machine')baiEvent('bai_service_view')},[open])
@@ -489,7 +504,8 @@ export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,t
       present(next.key,next.selection)
       if(focusBack)requestAnimationFrame(()=>{
         const frame=area.current
-        const target=frame?.querySelector<HTMLElement>('[data-testid="remove-'+next.key+'"]')
+        const target=frame?.querySelector<HTMLElement>('[data-testid="preview-'+next.key+'"]')??
+          frame?.querySelector<HTMLElement>('[data-testid="remove-'+next.key+'"]')
         const rail=frame?.closest('.fc')?.querySelector<HTMLElement>('[data-testid="module-'+next.key+'"]')
         ;(target||rail)?.focus({preventScroll:true})
       })
@@ -719,7 +735,8 @@ export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,t
           <button className="fc-instructions" onClick={()=>help(v=>!v)} aria-expanded={guide} {...micro(t('Jak przesuwać obiekty','Moving objects'))}>?</button>
         </div>
   )
-  return <Workspace.Provider value={{arrangement:layoutType,stories,enter:switchScene,selection,remove,playback,activeModule,locate:joined?locate:undefined,
+  const density=joined?(scale<.35||(size.w<570&&scale<.61)?'far':scale<.553?'small':scale<.758?'mid':'near'):undefined
+  return <Workspace.Provider value={{overviewTarget:density==='far'&&!activeModule,arrangement:layoutType,stories,enter:switchScene,selection,remove,playback,activeModule,locate:joined?locate:undefined,
       cue:joined&&playback.playing?playback.current?.to:cue,point,pause,scene,example,tech,prioritise,sort:()=>sort(v=>!v),inspect,inspectStation,jump,rows:visibleRows,selectRow,open,session,today:now,unpin,edit,sources}}>
     {map?<MapHeading chatOpen={chatOpen} project={project} tech={tech}
       count={selection.ids.length} restore={()=>present(selection.ids.at(-1)??example,{ids:selection.ids})}
@@ -769,17 +786,9 @@ export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,t
           <span>{stepsNames[i]}</span></button>})}
       </div>}
     </>}
-    <div className="fc-frame" data-arrangement={map||joined?undefined:layoutType} ref={area} data-pan={canPan} data-grid={gridmode} data-view={joined?
-        scale<.35||(size.w<570&&scale<.61)?'far':scale<.553?'small':scale<.758?'mid':'near':undefined}
+    <div className="fc-frame" data-arrangement={map||joined?undefined:layoutType} ref={area} data-pan={canPan} data-grid={gridmode} data-view={density}
       onTouchStart={onStart} onTouchEnd={onEnd} onTouchCancel={()=>{swipe.current=null}}
-      onPointerDownCapture={()=>{if(playing)playback.pause()}}
-      onClickCapture={e=>{
-        if(!joined||activeModule||e.currentTarget.dataset.view!=='far'||!e.detail||!(e.target instanceof Element)||e.target.closest('dialog'))return
-        const tile=e.target.closest<HTMLElement>('.bm-process')
-        if(!tile||e.target.closest('.fc-grip'))return
-        const id=selection.ids.find(key=>tile.dataset.testid==='joint-'+key)
-        if(id){e.preventDefault();e.stopPropagation();locate(id)}
-      }}>
+      onPointerDownCapture={()=>{if(playing)playback.pause()}}>
       {map&&<MapLayout/>}
       {joined&&spread&&focus==='all'&&scale<.61&&<div className="bm-tap">
         <Focus/>{t('Dotknij procesu, żeby przybliżyć','Tap a workflow to zoom in')}

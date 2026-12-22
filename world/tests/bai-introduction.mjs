@@ -145,6 +145,7 @@ async function check(width,en,project) {
     await test('clear-group').click()
     await test('open-chat').click()
     await composer.waitFor()
+    await page.waitForFunction(()=>document.activeElement?.matches('.ba-composer textarea'))
     assert.equal(new URL(page.url()).hash,'#chat')
     const draft=en?'A quote for 12 parcels':'Wycena 12 paczek'
     await composer.fill(draft)

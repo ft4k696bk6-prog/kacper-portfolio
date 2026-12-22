@@ -1,4 +1,4 @@
-import {lazy,Suspense,useEffect,useRef,useState,type RefObject} from 'react'
+import {lazy,Suspense,useEffect,useLayoutEffect,useRef,useState,type RefObject} from 'react'
 import {useDay} from '@/components/bai-day/shared'
 import {Introduction,type StartProps} from './Introduction'
 import type {Jump} from '@/lib/bai/journey'
@@ -21,7 +21,8 @@ export function Factory(props:FactoryProps){
   const [wide,expand]=useState(false)
   const [tech,engineer]=useState(false)
   const [map,showMap]=useState(true)
-  useEffect(()=>{
+  // Read a shared board's perspective before the first interactive paint.
+  useLayoutEffect(()=>{
     if(props.target){
       set(true)
       // Make the conversation available even when measurement is delayed.

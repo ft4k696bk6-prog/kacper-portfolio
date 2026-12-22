@@ -3,7 +3,7 @@
 import '../fonts.css'
 import './landing.css'
 import { ArrowUp, Globe2, Menu } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useSession } from './session'
 import {useEntrance} from './useEntrance'
 import { useStill } from './Light'
@@ -108,15 +108,22 @@ export default function App({ en, project = false }: { en: boolean; project?: bo
   }, job,goCanvas)
   const top=useRef<HTMLDivElement>(null)
   useEntrance(top, chatOpen, !!session.current, still)
+  // A chat link should not summon the keyboard on arrival. Only move focus
+  // on an explicit request, once the previously hidden composer is mounted.
+  const [chatRequest, requestChat] = useState(0)
+  const focusedRequest = useRef(0)
+  useLayoutEffect(() => {
+    if (!chatOpen || focusedRequest.current === chatRequest) return
+    focusedRequest.current = chatRequest
+    go('chat')
+    field.current?.focus({ preventScroll: true })
+  }, [chatOpen, chatRequest, go])
   // Reading an example never starts a thread or sends a prompt.
   const goChat = () => {
     setMenu(false)
     setChatOpen(true)
     if (location.hash !== '#chat') history.replaceState(history.state, '', '#chat')
-    requestAnimationFrame(() => {
-      go('chat')
-      field.current?.focus({ preventScroll: true })
-    })
+    requestChat(id => id + 1)
   }
   function ask() {
     baiEvent('bai_intro_chat', workflow==='map'?'hero':workflow)

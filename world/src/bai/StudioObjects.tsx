@@ -30,7 +30,7 @@ type BoardContext={
   inspect:(id:Inspect,station?:Example)=>void;jump:(station?:Example)=>void;open:Inspect|null;session:Session;today:number
   inline?:boolean;inspectStation?:Example
   rows:Partial<Record<Example,number>>;selectRow:(station:Example,row:number)=>void
-  locate?:(station:Example)=>void; activeModule?:Example
+  locate?:(station:Example)=>void; activeModule?:Example; overviewTarget?:boolean
   unpin:(id:number)=>void;edit:(card:Card)=>void;sources:(card:Card)=>void
 }
 export const Workspace = createContext<BoardContext|null>(null)
