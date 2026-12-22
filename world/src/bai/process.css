@@ -127,7 +127,9 @@
 
 
 .ba .bm-process[data-slim=true]{
-  --head:49px;--source:85px;--fork:22px;--rule:34px;--path:22px;--foot:7px;--inset:7px;
+  /* Allow two lines each for the service and the field in five-port
+     layouts. Keep the queue and the result at the same vertical offset. */
+  --head:47px;--source:94px;--fork:19px;--rule:34px;--path:18px;--foot:7px;--inset:7px;
   border-radius:20px;
 }
 .ba .bm-process[data-slim=true] .bm-head{gap:4px}
@@ -136,9 +138,9 @@
 .ba .bm-process[data-slim=true] .bm-name img{width:37px;height:37px}
 .ba .bm-process[data-slim=true] .bm-head .bm-zoom{display:none}
 .ba .bm-process[data-slim=true] .bm-inlets{gap:4px}
-.ba .bm-process[data-slim=true] .bm-port{border-radius:13px;padding:3px;gap:4px}
+.ba .bm-process[data-slim=true] .bm-port{border-radius:13px;padding:2px;gap:2px}
 .ba .bm-process[data-slim=true] .bm-port>b{font-size:13px}
-.ba .bm-process[data-slim=true] .bm-port small{font-size:12px}
+.ba .bm-process[data-slim=true] .bm-port small{font-size:12px;text-wrap:balance}
 .ba .bm-process[data-slim=true] .bm-port .fc-icon{width:26px;height:26px}
 .ba .bm-process[data-slim=true] .bm-port .fc-icon[data-brand=facebook] svg{width:27px;height:27px}
 .ba .bm-process[data-slim=true] .bm-rule{font-size:15px}

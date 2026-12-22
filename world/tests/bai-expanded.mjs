@@ -43,6 +43,16 @@ async function exercise(width){
     assert.equal(await p.locator('.bm-process').count(),count)
     assert.equal(await test('module-'+key).getAttribute('aria-current'),'step')
   }
+  const checkPorts=async()=>{
+    const overflow=await p.locator('.bm-port').evaluateAll(ports=>ports.filter(port=>{
+      const box=port.getBoundingClientRect()
+      return [...port.children].some(child=>{
+        const r=child.getBoundingClientRect()
+        return r.height&&(r.top<box.top-1||r.bottom>box.bottom+1||r.left<box.left-1||r.right>box.right+1)
+      })
+    }).map(port=>port.dataset.testid))
+    assert.deepEqual(overflow,[],'source icons and both labels stay inside their own port')
+  }
   const close=async()=>{
     await p.keyboard.press('Escape')
     await p.locator('dialog[open]').waitFor({state:'hidden'})
@@ -81,6 +91,7 @@ async function exercise(width){
       await wait()
       await p.waitForFunction(()=>document.querySelector('[data-testid=module-quality]')?.getAttribute('aria-current')==='step')
     }else await locate('quality')
+    await checkPorts()
     await click('source-quality-1')
     await p.locator('dialog[open]').waitFor()
     assert.match(await p.locator('dialog h2').innerText(),/serial|seryjne/i)
@@ -128,6 +139,9 @@ async function exercise(width){
     await click('flow-play')
     await click('canvas-engineering')
     await wait()
+    await locate('packing')
+    await checkPorts()
+    await shot('shipping-fields')
     for(const id of ['bill','quality']){
       await locate(id)
       await click('rule-'+id)
