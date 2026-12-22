@@ -9,15 +9,15 @@ export function AutomationDemos({ kind, lang }: { kind: "case" | "social" | "inb
     <>
       {(kind === "case" || kind === "inbox") && <div>
         <h2 className="mb-5 text-3xl font-semibold">{en ? "From message to reviewed reply" : "Od wiadomości do sprawdzonej odpowiedzi"}</h2>
-        <BAIInboxDemo lang={lang} />
+        <BAIInboxDemo project={kind === "case"} lang={lang} />
       </div>}
       {(kind === "case" || kind === "social") && <div id={kind === "case" ? "publikacje-demo" : undefined} className="scroll-mt-24">
         <h2 className="mb-5 text-3xl font-semibold">{en ? "Prepare, review and schedule a post" : "Przygotuj, sprawdź i zaplanuj post"}</h2>
-        <BAIPublishingDemo lang={lang} />
+        <BAIPublishingDemo project={kind === "case"} lang={lang} />
       </div>}
       {kind === "case" && <div id="crm-demo" className="scroll-mt-24">
         <h2 className="mb-5 text-3xl font-semibold">{en ? "From an instruction to an assigned task" : "Od polecenia do zadania dla pracownika"}</h2>
-        <BAITaskDemo lang={lang} />
+        <BAITaskDemo project lang={lang} />
       </div>}
     </>
   );

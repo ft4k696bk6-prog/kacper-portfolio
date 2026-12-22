@@ -63,6 +63,6 @@ export function workerDraft(hash: string, en: boolean): string {
     }
   } catch { /* Use the published example alone. */ }
   return task.task[en ? 1 : 0] + workload + (en
-    ? ' What could B-AI take on, what should my team approve and how would we test this?'
-    : ' Co może przejąć B-AI, co powinien zatwierdzać mój zespół i jak to sprawdzić w pilotażu?')
+    ? ' What could B-AI take on, what should my team approve and how can we measure the results?'
+    : ' Co może przejąć B-AI, co powinien zatwierdzać mój zespół i jak ocenić efekt wdrożenia?')
 }

@@ -21,7 +21,9 @@ export default {
       if (!file || file === 'shell.css' || file === 'fonts.css') return
       const dir = file.includes('/') ? file.split('/')[0] : 'hub'
       const business = result.opts.from.includes('/business/')
-      const scenes = shared[file] ?? [business || dir === 'perspective' || dir === 'engineering' ? 'portfolio' : dir]
+      // The public B-AI landing and its portfolio case study mount the same UI.
+      const sharedBai = dir === 'bai' || file.startsWith('components/bai-day/')
+      const scenes = sharedBai ? ['portfolio','bai'] : shared[file] ?? [business || dir === 'perspective' || dir === 'engineering' ? 'portfolio' : dir]
       const scope = ':where(' + scenes.map(id => '[data-scene="' + id + '"]').join(',') + ')'
       root.walkRules(rule => {
         if (rule.parent.type === 'atrule' && rule.parent.name.endsWith('keyframes')) return

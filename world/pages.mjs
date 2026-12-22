@@ -99,6 +99,8 @@ for(const path of [...paths,...await allPaths()]){
     meta.robots?'<meta name="robots" content="'+xml(meta.robots)+'"/>':'',
     ...Object.entries({title:meta.ogTitle||meta.title,type:meta.ogType||'website',description:meta.ogDescription||meta.description,url:meta.canonical,image:url(meta.image),...shareImageMeta(meta.image),locale:language==='uk'?'uk_UA':en?'en_US':'pl_PL'}).map(([k,v])=>'<meta property="og:'+k+'" content="'+xml(v)+'"/>'),
     ...Object.entries({card:meta.twitter||'summary_large_image',title:meta.title,description:meta.description,image:url(meta.image)}).map(([k,v])=>'<meta name="twitter:'+k+'" content="'+xml(v)+'"/>'),
+    /^(?:\/en)?\/case-studies\/b-ai$/.test(path) ? ['latin', 'latin-ext'].map(part =>
+      '<link rel="preload" href="/fonts/geist-'+part+'.woff2" as="font" type="font/woff2" crossorigin>').join('') : '',
     home?'<script>'+portfolioIntro+'</script>':'',
     css,'<link rel="modulepreload" href="/'+portfolioEntry.file+'">',
   ].join('\n')

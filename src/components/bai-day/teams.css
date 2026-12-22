@@ -1,0 +1,100 @@
+.day .te{width:min(1216px,100%);margin:clamp(86px,8vw,142px) auto 0;scroll-margin-block-start:calc(var(--ba-header,78px) + 32px)}
+.day :is(.sh-story,.te):focus-visible{outline:none}
+.day .te-intro{display:grid;grid-template-columns:1.55fr 1fr;gap:32px;align-items:end;margin:0 0 42px}
+.day .te-intro h2{color:#f6f7ff;margin:18px 0 0;font-size:clamp(36px,4.2vw,66px);font-weight:535;line-height:1.02;letter-spacing:-.061em;text-wrap:balance;max-width:680px}
+.day .te-intro p{font-size:clamp(16px,1.42vw,20px);line-height:1.5;color:#b9bbcc;max-width:466px;letter-spacing:-.02em}
+.day .te-finder,.day .te-filter,.day .te-more,.day .te-more>a,.day .te-more>button,.day .te-areas,.day .te-links,.day .te-note,.day .te-pager,.day .te-ticket>span,.day .te-search,.day .te-tags,.day .te-tags button{display:flex;align-items:center}
+.day .te-finder{gap:20px;margin-block:0 21px}
+.day .te-search{padding:0 16px;flex:auto;background:#111119;border:1px solid #ffffff21;border-radius:16px;gap:12px;min-width:0;color:#a8adc5}
+.day .te-search:focus-within{box-shadow:0 0 0 3px #8b84f629;border-color:#aaa2ff}
+.day .te-search input{appearance:none;flex:1;background:none;border:none;min-width:0;padding:0;outline:none;height:54px;font-size:16px;color:#edeeff}
+.day .te-search input::placeholder{color:#a7aac0;opacity:1}
+.day .te-search input::-webkit-search-cancel-button{appearance:none}
+.day .te-search button{display:grid;place-items:center;min-height:44px;min-width:42px}
+.day .te-count{color:#b4b6c8;font-size:14px}
+.day .te-pager{gap:7px}
+.day .te-pager button,.day .te-expand{width:44px;height:44px;flex:none;display:grid;place-items:center;border:1px solid #d5d9ff22;border-radius:50%;background:#c9ccff07}
+.day .te-filter{gap:12px;align-items:flex-start;margin-bottom:25px;position:relative}
+.day .te-areas{gap:8px;overflow:auto;scrollbar-width:none;flex:auto;min-width:0;padding:5px 3px;margin:-5px -3px;scroll-padding-inline:6px;overscroll-behavior-inline:contain}
+.day .te-areas::-webkit-scrollbar{display:none}
+.day .te-filter[data-expanded=true] .te-areas{flex-wrap:wrap}
+.day .te-filter[data-expanded=true] .te-expand svg{transform:rotate(180deg)}
+.day .te-areas button,.day .te-tags button{flex:none;padding:9px 16px;min-height:44px;line-height:1.25;color:#babdce;font-size:14px;border:1px solid #d7d9ff20;border-radius:50px;max-width:100%;text-align:center;letter-spacing:-.015em}
+.day .te :is(.te-pager,.te-areas,.te-tags) button:hover:not(:disabled),.day .te-expand:hover{color:white;border-color:#d5cfff60;background:#a49dff12}
+.day .te-areas button[aria-pressed=true],.day .te-tags button[aria-pressed=true]{color:#ecebff;background:linear-gradient(115deg,#242039,#19192a);border-color:#b8adff60}
+.day .te-decision{display:grid;grid-template-columns:1.16fr 1fr;align-items:center;gap:0 7%;--pad:clamp(24px,3.8vw,60px);padding:0 var(--pad);background:radial-gradient(ellipse 52% 91% at 79% 9%,#4436923b,transparent),linear-gradient(145deg,#14141f,#101018 65%,#0d0e17);border:1px solid #c5cbff29;border-radius:28px;position:relative;overflow:hidden}
+.day .te-work{padding-block:var(--pad);min-width:0}
+.day .te-pitch h3{margin:0 0 20px;font-size:clamp(32px,3.25vw,50px);font-weight:525;color:#f6f7ff;letter-spacing:-.052em;line-height:1.07;text-wrap:balance}
+.day .te-pitch p{font-size:clamp(16px,1.21vw,18px);line-height:1.55;color:#c0c3d6}
+.day .te-links{margin-top:32px;gap:8px 18px;flex-wrap:wrap}
+.day .te-links .day-light{background:linear-gradient(114deg,#eff2ff,#d0cdff);min-height:47px}
+.day .te-links .day-link{padding-inline:0;color:#cfcaff}
+.day .te-signal{display:grid;justify-items:center;align-content:center;position:relative;isolation:isolate;padding:28px 0 34px;min-width:0;align-self:stretch}
+.day .te-signal:before{content:"";position:absolute;inset:0 calc(0px - var(--pad)) 0 -18%;background-image:radial-gradient(circle,#aaa9ee33 1px,transparent 1.15px);background-size:18px 18px;mask-image:radial-gradient(ellipse 64% 67% at center,black,transparent);z-index:-1}
+.day .te-stack{width:100%;min-height:145px;position:relative;display:grid;place-items:center}
+.day .te-stack img{position:relative;width:min(180px,55%);height:145px;object-fit:contain;filter:drop-shadow(0 18px 28px #090a2c90)}
+.day .te-ring{position:absolute;width:72%;aspect-ratio:1;border:1px solid #b0abf52b;border-radius:50%;background:radial-gradient(circle,#5653cd55 0%,transparent 67%);pointer-events:none}
+.day .te-ring:nth-child(2){width:95%;border-color:#b0abf519;background:none}
+.day .te-ticket{position:relative;width:min(100%,395px);z-index:1;border:1px solid #c1c6ff32;border-radius:19px;padding:18px 21px 20px;background:linear-gradient(117deg,#222337f5,#181924fa);box-shadow:inset 0 1px 0 #fff1,0 20px 34px -16px #0204158c}
+.day .te-ticket>span{gap:8px;color:#c6c6ee;font-size:13px;font-weight:470;margin-bottom:13px}
+.day .te-ticket>span i{font-style:normal;margin-left:auto;color:#b7bad3;font-size:12px}
+.day .te-ticket strong{font-weight:565;font-size:18px;letter-spacing:-.03em;line-height:1.31;display:block}
+.day .te-ticket p{color:#c3c6d9;margin-top:8px;font-size:15px;line-height:1.44}
+.day .te-platforms{grid-column:1/-1;border-top:1px solid #ffffff1a;padding:25px 0 29px;position:relative;min-width:0}
+.day .te-platforms>p{font-size:16px;color:#e7e8f9;font-weight:510;margin-bottom:15px}
+.day .te-tags{gap:8px;flex-wrap:wrap}
+.day .te-tags button{gap:8px;padding:7px 12px;min-height:42px;border-radius:12px;background:#ffffff06;color:#d9d9e7;font-size:14px}
+.day .te-tags button svg{color:#cbc9ff}
+.day .te-letter{font-size:14px;line-height:1.1;display:grid;place-items:center;font-weight:650;letter-spacing:-.04em;border-radius:6px;background:#d6d5f020;width:20px;height:20px;color:#d7d7fa}
+.day .te-note{gap:10px 24px;flex-wrap:wrap;margin-top:16px;justify-content:space-between}
+.day .te-note small{color:#a9adc3;font-size:13px;max-width:76ch;line-height:1.51}
+.day .te-note .day-link{padding:0;color:#c6c0ff}
+.day .te-more{gap:6px 26px;flex-wrap:wrap;justify-content:space-between;margin-top:16px}
+.day .te-more>a,.day .te-more>button{color:#c7c7ec;gap:10px;font-size:15px;font-weight:470;min-height:44px;letter-spacing:-.022em}
+.day .te-more>a:hover,.day .te-more>button:hover{color:#fff}
+.day .te-missing{border-radius:24px;padding:clamp(20px,4vw,48px);background:#12131c;border:1px solid #c7ccee30}
+.day .te-missing h3{font-size:clamp(24px,3vw,34px);line-height:1.12;font-weight:550;letter-spacing:-.04em}
+.day .te-missing p{margin:14px 0 20px;max-width:65ch;color:#b9bbcf}
+.day .te-missing .day-link{margin-left:14px}
+@media(prefers-reduced-motion:no-preference){
+.day[data-still=false] .te-ticket{animation:te-arrive .36s cubic-bezier(.15,.55,.3,1)}
+.day[data-still=false] .te-stack img{animation:te-arrive .6s cubic-bezier(.1,.83,.44,1)}
+@keyframes te-arrive{from{opacity:.3;transform:translateY(12px)}to{opacity:1;transform:none}}
+}
+@media(max-width:940px){
+.day .te-intro{grid-template-columns:1fr;gap:17px;margin-bottom:26px}
+.day .te-intro p{max-width:660px}
+.day .te-decision{gap:0 4%}
+.day .te-pitch h3{font-size:31px}
+.day .te-stack img{height:115px}
+.day .te-links{margin-top:20px}
+}
+@media(max-width:720px){
+.day .te-finder{flex-wrap:wrap;gap:10px 14px;margin-bottom:14px}
+.day .te-search{width:100%;flex:1 0 100%;padding-inline:13px;gap:9px}
+.day .te-search input{height:50px}
+.day .te-count{flex:1;font-size:13px}
+.day .te-decision{grid-template-columns:1fr;--pad:22px;border-radius:23px}
+.day .te-signal{padding:6px 0 26px}
+.day .te-stack{min-height:119px}
+.day .te-ticket{padding:16px 17px}
+.day .te-work{padding-bottom:0}
+.day .te-filter{margin-bottom:20px;gap:8px}
+.day .te-pitch h3{font-size:clamp(27px,7vw,34px);margin-bottom:14px}
+.day .te-links{gap:4px 13px}
+.day .te-links .day-light{flex:1 1 100%}
+.day .te-links .day-link{margin-inline:auto}
+.day .te-tags button{min-height:44px;padding:7px 10px;font-size:13px;gap:7px}
+.day .te-platforms{padding:23px 0}
+.day .te-platforms>p{margin-bottom:12px}
+.day .te-more{display:grid;justify-content:start;gap:0}
+.day .te-note .day-link{justify-content:flex-start;text-align:left}
+.day .te-more>a,.day .te-more>button{font-size:14px;gap:7px}
+}
+@media(max-width:370px){
+.day .te-decision{--pad:16px}
+.day .te-search input{font-size:16px}
+.day .te-ticket>span{font-size:12px}
+.day .te-more>a{flex-wrap:wrap}
+.day .te-intro h2{font-size:32px}
+}

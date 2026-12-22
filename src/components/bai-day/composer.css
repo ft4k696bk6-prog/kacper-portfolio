@@ -1,0 +1,33 @@
+/* Adapted from the portfolio B-AI chat. Local scope to keep the live chat independent. */
+.day .day-editor .day-composer {
+  --radius: 28px; width: 100%; position: relative; margin-top: clamp(26px, 4.3svh, 46px);
+  display: flex; flex-direction: column; align-items: stretch; gap: 18px;
+  padding: 22px 15px 14px 23px; border-radius: var(--radius); border: 1px solid transparent;
+  background: linear-gradient(165deg, #191a27 0, #11121d 55%, #151523) padding-box,
+    linear-gradient(123deg, #757a9f96, #45475f 27%, #36354b 60%, #9b87daaa) border-box;
+  box-shadow: 0 8px 48px #02030c5e, 0 0 55px -20px #6555f13a, inset 0 1px #ffffff08;
+  transition: box-shadow .4s;
+}
+.day .day-editor .day-composer::before {
+  content:''; pointer-events: none; position: absolute; height: 2px; left: 16%; right: 16%; top: -1px;
+  background: linear-gradient(90deg, transparent, #8cb4ff90, #c2b9ffbf, #8761e570, transparent);
+  filter: blur(.45px); opacity: .73;
+}
+.day .day-editor .day-composer:focus-within { box-shadow: 0 0 0 1px #a798ff8a, 0 8px 60px #02030c80, 0 0 48px -12px #7661ff38; }
+.day .day-editor .day-composer textarea {
+  display: block; width: 100%; padding: 0 9px 0 0; border: 0; background: transparent; line-height: 1.5;
+  min-height: 28px; max-height: 140px; resize: none; font-size: 17px; color: #fff; caret-color: #c4b8ff;
+}
+.day .day-editor .day-composer textarea:focus { outline: none; }
+.day .day-editor .day-composer textarea::placeholder { opacity: 1; color: #9c9eb4; }
+.day .day-editor .day-compose-tools { display: flex; align-items: center; gap: 10px; }
+.day .day-editor .day-compose-tools .ba-text { margin-right: auto; }
+.day .day-editor .day-compose-tools .ba-icon { width:34px; height:36px; }
+.day .day-editor .day-compose-tools .ba-icon + .ba-icon { margin-left:-5px; }
+.day .day-editor .day-send {
+  width: 44px; height: 44px; flex-shrink: 0; color: #16162b; border-radius: 100%;
+  background: linear-gradient(140deg, #fff, #cac4ff); box-shadow: 0 0 22px #8b75ff3d, inset 0 1px 3px white;
+}
+.day .day-editor .day-send:disabled { opacity: .91; }
+.day .day-editor .day-send:hover:not(:disabled) { box-shadow: 0 0 30px #a699ffa1; transform: translateY(-1px); }
+.day .day-editor .day-send svg { width: 24px; height: 24px; stroke-width: 2.15; }

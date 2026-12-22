@@ -55,8 +55,15 @@ const field = "mt-2 block w-full min-w-0 rounded-lg border border-white/25 bg-[#
 const action = "min-h-11 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-black disabled:opacity-50";
 const outline = "min-h-11 rounded-lg border border-white/25 px-4 py-2 text-sm hover:border-white/55";
 
-export function BAIPublishingDemo({ lang }: { lang: AutomationLanguage }) {
-  const ui = copy[lang];
+export function BAIPublishingDemo({ lang, project = false }: { lang: AutomationLanguage; project?: boolean }) {
+  const ui = !project ? copy[lang] : lang === "pl" ? {
+    ...copy.pl, modes: ["Gotowy post", "Dodaj opis do zdjęcia", "Zacznij od pomysłu"],
+    brief: "Co chcesz pokazać?", checklist: "Sprawdź materiał, opisy, profile i termin.",
+    hint: "Plik zostaje na urządzeniu. W tej próbie można sprawdzić różne wersje bez publikowania.",
+  } : {
+    ...copy.en, modes: ["Finished post", "Caption my photo", "Start with an idea"],
+    brief: "What would you like to show?", hint: "Your file stays on this device. Try different versions without publishing anything.",
+  };
   const [mode, setMode] = useState<Mode>("own");
   const [brief, setBrief] = useState(ui.seed);
   const [caption, setCaption] = useState(ui.example);

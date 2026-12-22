@@ -1,3 +1,4 @@
+import { productCase } from "./bai-product";
 import type { AutomationKind, AutomationLanguage } from "./automation-routes";
 import { digitalEmployees } from "./digital-employees";
 import { expansionContent } from "./automation-expansion";
@@ -31,7 +32,7 @@ export const automationContent: Record<AutomationKind, Record<AutomationLanguage
         ],
         [
           "AI odpowiada na podstawie wiedzy firmy",
-          "Asystent może przygotować odpowiedź na podstawie zaakceptowanego cennika, FAQ i zasad obsługi, zebrać brakujące informacje i przekazać sprawę pracownikowi. Pilotaż zaczyna się od szkiców, a nie od niekontrolowanego wysyłania."
+          "Asystent może przygotować odpowiedź na podstawie zaakceptowanego cennika, FAQ i zasad obsługi, zebrać brakujące informacje i przekazać sprawę pracownikowi. Możesz wymagać, aby pracownik zatwierdził wiadomość przed wysyłką."
         ],
         [
           "Przykład: zapytanie o usługę",
@@ -57,7 +58,7 @@ export const automationContent: Record<AutomationKind, Record<AutomationLanguage
         ],
         [
           "Ile kosztuje integracja wiadomości i AI?",
-          "Wycena zależy od kanałów, liczby kont i użytkowników, dostępnych API, zakresu automatyzacji i opłat dostawców. Po rozmowie określam zakres pilotażu i osobno koszty utrzymania."
+          "Wycena zależy od kanałów, liczby kont i użytkowników, dostępnych API, zakresu automatyzacji i opłat dostawców. Po rozmowie określam zakres wdrożenia i osobno koszty utrzymania."
         ]
       ]
     },
@@ -99,11 +100,11 @@ export const automationContent: Record<AutomationKind, Record<AutomationLanguage
         ],
         [
           "Can AI send replies automatically?",
-          "The pilot begins with drafts. Automatic sending is a separate decision after testing and subject to channel rules."
+          "Your team can review each draft before it goes out. Automatic sending is a separate decision after testing and subject to channel rules."
         ],
         [
           "How much does this cost?",
-          "I scope the pilot, implementation and ongoing provider charges individually after reviewing the workflow."
+          "After reviewing your workflow, I quote separately for implementation and ongoing provider fees."
         ]
       ]
     }
@@ -151,7 +152,7 @@ export const automationContent: Record<AutomationKind, Record<AutomationLanguage
         ],
         [
           "Jak zmierzyć opłacalność?",
-          "Porównujemy czas obsługi, liczbę ręcznych kroków, jakość danych i koszt utrzymania przed i po pilotażu. Nie deklaruję oszczędności bez pomiaru."
+          "Porównujemy czas obsługi, liczbę ręcznych kroków, jakość danych i koszt utrzymania przed wdrożeniem i po nim. Nie deklaruję oszczędności bez pomiaru."
         ],
         [
           "Czy wdrażasz automatyzację zdalnie?",
@@ -178,7 +179,7 @@ export const automationContent: Record<AutomationKind, Record<AutomationLanguage
           "Use deterministic rules for predictable tasks and AI for classification, summaries and suggestions. High-risk actions stay subject to human approval."
         ],
         [
-          "Pilot and measurement",
+          "Rollout and measurement",
           "Map the process, establish a baseline, connect one source, test error paths and permissions, then evaluate the result. Document ownership and maintenance."
         ]
       ],
@@ -201,7 +202,7 @@ export const automationContent: Record<AutomationKind, Record<AutomationLanguage
         ],
         [
           "How do you measure ROI?",
-          "Compare handling time, manual steps, data quality and maintenance costs before and after the pilot."
+          "Compare handling time, manual steps, data quality and maintenance costs before and after launch."
         ],
         [
           "Can the implementation be remote?",
@@ -210,116 +211,7 @@ export const automationContent: Record<AutomationKind, Record<AutomationLanguage
       ]
     }
   },
-  "case": {
-    "pl": {
-      "title": "B-AI dla firm | Automatyzacja obsługi klienta i panel CRM",
-      "h1": "B-AI dla firm",
-      "desc": "Zobacz, jak B-AI zamienia wiadomości klientów w zadania w CRM. Obejrzyj filmy z telefonu i komputera. Wypróbuj czat i ułóż własny panel zamówień.",
-      "intro": "Kto czeka na odpowiedź? Które zamówienia trzeba dziś wysłać? B-AI łączy wiadomości, sprzedaż i zadania zespołu. Sprawdź na przykładowych danych, co może przejąć w Twojej firmie.",
-      "sections": [
-        [
-          "Sklep z trzema skrzynkami",
-          "Klient pyta na Instagramie o kurtkę. Po podłączeniu stanów magazynowych i cennika dostaw B-AI może sprawdzić rozmiar, przygotować odpowiedź z linkiem i przekazać nietypową prośbę pracownikowi. W panelu widać, ile pytań czeka na odpowiedź."
-        ],
-        [
-          "Wypożyczalnia z listą rezerwacji",
-          "Właściciel wypożyczalni kajaków chce wiedzieć, ile osób nie potwierdziło jutrzejszego terminu. W czacie wpisuje „Dodaj wykres oczekujących rezerwacji”. Po połączeniu z kalendarzem pracownik może sprawdzić listę przed wysłaniem przypomnień."
-        ],
-        [
-          "Od zapytania do zadania w CRM",
-          "Klient prosi o wycenę. Zamiast przeklejać wiadomość, handlowiec może dostać w CRM opis sprawy, termin kontaktu i listę brakujących informacji. Nietypowa cena lub rabat czeka na decyzję osoby odpowiedzialnej."
-        ],
-        [
-          "Publikacje dla kilku marek",
-          "Jeden zespół obsługuje różne profile. B-AI może dopasować tekst do marki, przypisać szkic do właściwego konta i poprosić o akceptację. W teście powstały cztery szkice dla czterech marek. Żaden nie został opublikowany."
-        ],
-        [
-          "Co sprawdziłem we własnych projektach",
-          "B-AI rozwijam na bazie doświadczeń z B-Code, Cardevo, Bernecki.dev, StarCars i Re-Energy System. W teście 1 grudnia 2026 roku system odczytał 85 pozycji z wiadomości prywatnych i 18 wyników z Gmaila. Jedna odpowiedź trafiła do szkiców."
-        ],
-        [
-          "Jak zacząć wdrożenie",
-          "Wybierz sprawę, która regularnie wraca. Ustalimy źródło danych, uprawnienia oraz moment, w którym potrzebna jest decyzja człowieka. Na próbce spraw sprawdzimy poprawność odpowiedzi i zmierzymy czas do pierwszego kontaktu."
-        ]
-      ],
-      "faq": [
-        [
-          "Co to jest B-AI i kto je wdraża?",
-          "B-AI to asystent dla firm z własnym panelem sterowania. Kacper Bernecki wdraża go na zamówienie, łączy wybrane narzędzia i ustala z zespołem, które decyzje wymagają zatwierdzenia."
-        ],
-        [
-          "Co można przetestować na stronie?",
-          "Opisz swoją firmę lub wpisz „Pokaż wiadomości bez odpowiedzi na wykresie słupkowym”. Możesz przesuwać i powiększać wykresy. Publiczny czat korzysta z przykładowych danych i nie ma dostępu do kont Twojej firmy."
-        ],
-        [
-          "Czy B-AI obsłuży Instagram, Messengera i CRM?",
-          "Można połączyć firmowe skrzynki z CRM, jeśli konta mają odpowiednie uprawnienia. Najpierw sprawdzamy dostęp, potem ustalamy, kiedy przygotować szkic odpowiedzi, utworzyć zadanie lub poprosić pracownika o decyzję."
-        ],
-        [
-          "Ile kosztuje wdrożenie B-AI?",
-          "Na wycenę wpływają liczba wiadomości, kanały kontaktu, dostęp do CRM i zasady zatwierdzania. Osobno wyceniamy uruchomienie i testy oraz bieżące użytkowanie i wsparcie."
-        ],
-        [
-          "Gdzie zapisuje się historia czatu?",
-          "Historia zostaje w bieżącym profilu przeglądarki. Gdy odpowiedź wymaga przetworzenia rozmowy, przekazujemy ograniczony fragment. Używaj przykładów bez danych osobowych i poufnych informacji."
-        ]
-      ]
-    },
-    "en": {
-      "title": "B-AI for business | Customer service and a custom dashboard",
-      "h1": "B-AI for business",
-      "desc": "See how B-AI turns customer messages into CRM tasks. Watch desktop and mobile demos, then try the chat and customise your own dashboard with sample orders.",
-      "intro": "Which customers still need a reply? Which orders are waiting to ship? B-AI brings messages, sales and team tasks together. Try it with sample data, then ask what it could do for your business.",
-      "sections": [
-        [
-          "An online shop with three inboxes",
-          "A customer asks about a jacket on Instagram. With access to stock and delivery information, B-AI can check the size, draft a reply with a product link and flag an unusual request for a team member. The dashboard can show which enquiries still need a reply."
-        ],
-        [
-          "A booking desk with a waiting list",
-          "A kayak rental desk needs to see tomorrow’s unconfirmed bookings. Ask B-AI to create a chart of pending bookings. In a connected system, a member of staff can check the list before sending reminders."
-        ],
-        [
-          "From enquiry to a CRM task",
-          "A customer requests a quote. A sales rep can receive a CRM task with a summary, a follow-up date and a list of missing details. Special pricing and discounts stay with the person authorised to approve them."
-        ],
-        [
-          "Publishing for several brands",
-          "B-AI can adapt a draft to a brand, assign it to the correct account and request approval. In one test it saved four drafts across four brands. None were published."
-        ],
-        [
-          "What I tested in my own projects",
-          "B-AI builds on work with B-Code, Cardevo, Bernecki.dev, StarCars and Re-Energy System. On 1 December 2026 the system read 85 direct message items and 18 Gmail results. It saved one draft reply for review."
-        ],
-        [
-          "Where to start",
-          "Choose a recurring task. We identify the data source, check permissions and agree where a person needs to make a decision. We then review reply quality and measure time to first contact on a sample of enquiries."
-        ]
-      ],
-      "faq": [
-        [
-          "What is B-AI and who builds it?",
-          "B-AI is a business assistant and custom dashboard by Kacper Bernecki. Each implementation connects selected tools and defines which actions the team approves."
-        ],
-        [
-          "What can I try here?",
-          "Ask a question about your business or type “Show unanswered messages as a bar chart”. Move and resize the widgets. The public chat uses sample figures and cannot access your company accounts."
-        ],
-        [
-          "Does B-AI work with Instagram, Messenger and a CRM?",
-          "A rollout can connect eligible business inboxes to a CRM. We check access first, then agree when to draft a reply, assign a task or involve a person."
-        ],
-        [
-          "How much does a rollout cost?",
-          "A quote depends on message volume, channels, CRM access and approval rules. Setup and testing are priced separately from ongoing usage and support."
-        ],
-        [
-          "Where are chats saved?",
-          "History stays in the current browser profile. A limited part of the conversation is sent for processing when needed. Use fictional examples and leave out personal or confidential information."
-        ]
-      ]
-    }
-  },
+  case: productCase,
   "social": {
     "pl": {
       "title": "Automatyzacja social media z AI – Facebook i Instagram",
@@ -367,7 +259,7 @@ export const automationContent: Record<AutomationKind, Record<AutomationLanguage
         ],
         [
           "Czy mogę zatwierdzić post z telefonu?",
-          "Można zaprojektować mobilną kolejkę, w której widzisz konkretną wersję treści, konto i termin oraz decydujesz o publikacji. Zakres ustalamy w pilotażu."
+          "Można zaprojektować mobilną kolejkę, w której widzisz konkretną wersję treści, konto i termin oraz decydujesz o publikacji. Ty decydujesz, kto może zatwierdzać treści."
         ],
         [
           "Czy można publikować równocześnie na kilku profilach?",
@@ -425,7 +317,7 @@ export const automationContent: Record<AutomationKind, Record<AutomationLanguage
         ],
         [
           "Can I approve posts on my phone?",
-          "A mobile review queue can show the exact version, destination and scheduled time for approval. Scope is agreed in the pilot."
+          "A mobile review queue can show the exact version, destination and scheduled time for approval. You decide who can approve each post."
         ],
         [
           "Can I publish to multiple profiles?",

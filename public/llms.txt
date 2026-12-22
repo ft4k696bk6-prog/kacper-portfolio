@@ -41,9 +41,15 @@ Kacper Bernecki tworzy i rozwija strony internetowe, aplikacje i systemy CRM, ł
 
 ## Udokumentowane projekty
 
-- [Cyfrowi pracownicy dla firm](https://bernecki.dev/cyfrowi-pracownicy) — wdrożenia B-AI, sześć zastosowań, kalkulator czasu obsługi i zasady wyceny.
-- [B-AI dla firm](https://bernecki.dev/case-studies/b-ai) — czat i panel na komputerze i telefonie, przykładowe procesy i wyniki testów.
-- [Wypróbuj B-AI](https://bernecki.dev/b-ai/) — publiczny czat i interaktywny panel na przykładowych danych.
+- [Cyfrowi pracownicy dla firm](https://bernecki.dev/cyfrowi-pracownicy) — Kacper Bernecki wdraża B-AI w firmach. Zakres pracy, uprawnienia, źródła danych i zasady akceptacji ustala z zespołem klienta.
+- [B-AI w firmie](https://bernecki.dev/case-studies/b-ai) — obejrzyj pracę na komputerze i telefonie, sprawdź przykładowe zadania i zobacz, od czego zależy wycena.
+- [Wypróbuj B-AI](https://bernecki.dev/b-ai/) — w czacie opiszesz zadanie, na planszy prześledzisz przepływ danych, a w panelu zmienisz wykresy. Dane na stronie są przykładowe.
+- [Programy dla firm](https://bernecki.dev/programy-dla-firm) — 30 procesów, w tym produkcja, zakupy, dokumenty, obsługa klienta i praca w terenie.
+- [Pozyskiwanie klientów B2B](https://bernecki.dev/programy-dla-firm/pozyskiwanie-klientow-b2b) — powiąż źródło zapytania z ofertą, kolejnym kontaktem i wynikiem sprzedaży.
+- [Zlecenia transportowe](https://bernecki.dev/programy-dla-firm/program-do-zlecen-transportowych) — sprawdź, które opóźnienie może zmienić plan kolejnej dostawy.
+- [Koszty wysyłki](https://bernecki.dev/programy-dla-firm/optymalizacja-kosztow-wysylki) — B-AI porównuje wymiary, ochronę towaru i stawki, po czym proponuje zmianę kartonu dla wybranych przesyłek.
+- [Obsługa reklamacji](https://bernecki.dev/programy-dla-firm/system-do-obslugi-reklamacji) — od wiadomości klienta i dokumentów zakupu do terminu i odpowiedzi serwisu.
+- [Obieg faktur kosztowych](https://bernecki.dev/programy-dla-firm/obieg-faktur-kosztowych) — porównaj dokument z zamówieniem i skieruj rozbieżność do odpowiedniej osoby.
 
 - StarCars — strona importera aut z USA, kalkulator orientacyjnych kosztów, formularze kontaktowe: https://bernecki.dev/case-studies/starcars ; https://star-cars.us
 - Isto Kebab — strona restauracji, menu, proces składania zamówień: https://bernecki.dev/realizacje/isto-kebab-strona ; https://isto.bernecki.dev
@@ -84,9 +90,15 @@ Kacper Bernecki is a Poland-based developer working directly with companies on s
 - [Social media publishing automation](https://bernecki.dev/en/services/social-media-automation)
 - [Booking automation](https://bernecki.dev/en/services/booking-automation)
 - [AI implementation costs](https://bernecki.dev/en/insights/ai-implementation-cost)
-- [Custom digital employees](https://bernecki.dev/en/services/digital-employees) — workflows, handling time calculator and pricing factors.
-- [B-AI case study](https://bernecki.dev/en/case-studies/b-ai) — desktop and mobile examples, videos and documented tests.
-- [Try the B-AI chat and dashboard](https://bernecki.dev/en/b-ai/) — interactive examples with sample data.
+- [Digital employees for business](https://bernecki.dev/en/services/digital-employees) — Kacper Bernecki deploys B-AI for companies. Each team agrees on tasks, permissions, data sources and approval rules.
+- [B-AI at work](https://bernecki.dev/en/case-studies/b-ai) — watch desktop and mobile walkthroughs, try sample tasks and see what affects the cost of deployment.
+- [Try B-AI](https://bernecki.dev/en/b-ai/) — describe a task in chat, follow the flow of information on the canvas and customise dashboard charts. The public workspace uses sample data.
+- [Business software](https://bernecki.dev/en/business-software) — explore 30 workflows across manufacturing, procurement, document management, customer support and field service.
+- [B2B lead generation](https://bernecki.dev/en/business-software/b2b-lead-generation) — track an enquiry from its source to a quote, a follow-up and a sale.
+- [Transport order management](https://bernecki.dev/en/business-software/transport-order-management) — identify delays that could affect the next delivery.
+- [Shipping cost optimisation](https://bernecki.dev/en/business-software/shipping-cost-optimisation) — B-AI checks dimensions, protective packaging and carrier rates before recommending a different box for a group of shipments.
+- [Complaint management](https://bernecki.dev/en/business-software/complaint-management-software) — connect messages and purchase records to service deadlines and replies.
+- [Invoice approval](https://bernecki.dev/en/business-software/invoice-approval-workflow) — match invoices to purchase orders and route discrepancies to the right person.
 - [B-AI engineering](https://bernecki.dev/en/engineering/b-ai/) — from an incoming message to a reviewed CRM task.
 - [Kacper Bernecki and workflow automation](https://bernecki.dev/en/kacper-automates)
 

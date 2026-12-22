@@ -3,16 +3,30 @@ import type { AutomationLanguage } from "./automation-routes";
 export const baiMedia = "/bai/showcase/";
 export function baiFilms(lang: AutomationLanguage) {
   const en = lang === "en";
+  const tour = (device: "desktop" | "mobile") => {
+    const mobile = device === "mobile";
+    const id = lang + "-tour-" + device;
+    return {
+      id, device, lang, duration: 54, poster: id, captions: true, surface: device,
+      name: en
+        ? (mobile ? "A claim on your phone" : "A claim on your desktop")
+        : (mobile ? "Reklamacja na telefonie" : "Reklamacja na komputerze"),
+      text: en
+        ? "Five channels feed one queue. Find the urgent case, check the customer’s Wallet pass, trace Instagram replies and change a chart in chat."
+        : "Z pięciu kanałów powstaje jedna kolejka. Zobacz, czyj termin upływa jutro, sprawdź status w Wallet i odpowiedzi na Instagramie. Na koniec zmień wykres w czacie.",
+    } as const;
+  };
   return [
-    { id: "desktop", duration: 25, poster: "desktop-panel",
+    tour("desktop"), tour("mobile"),
+    { id: "desktop", device: "desktop", surface: "desktop", lang: "pl", duration: 25, poster: "pl-desktop-panel", captions: false,
       name: en ? "B-AI on desktop" : "B-AI na komputerze",
       text: en ? "The chat icon responds to typing. The dashboard shows unanswered messages, parcels, contracts and sales. A bar chart changes to a line chart." :
         "Znak czatu reaguje na wpisywane pytanie. Panel pokazuje wiadomości bez odpowiedzi, paczki, umowy i sprzedaż. Wykres słupkowy zmienia się w liniowy." },
-    { id: "mobile", duration: 42, poster: "mobile-chat",
+    { id: "mobile", device: "mobile", surface: "mobile", lang: "pl", duration: 42, poster: "pl-mobile-chat", captions: false,
       name: en ? "B-AI on mobile" : "B-AI w telefonie",
       text: en ? "A kayak rental owner asks for a chart of pending bookings. They change the colour, save the chart and switch to a ring view." :
         "Właściciel wypożyczalni kajaków prosi o wykres oczekujących rezerwacji. Zmienia kolor, zapisuje wykres w panelu i wybiera widok pierścieniowy." },
-    { id: "shapes", duration: 48, poster: "desktop-chat",
+    { id: "shapes", device: "desktop", surface: "shapes", lang: "pl", duration: 48, poster: "pl-desktop-chat", captions: false,
       name: en ? "Shapes and charts" : "Kształty i wykresy",
       text: en ? "The particle logo turns into a brain and a parcel. A drawing becomes a new shape. A chat command changes the layout of the dashboard." :
         "Z punktów powstają mózg i paczka. Własny rysunek zmienia się w nowy kształt. Polecenie w czacie zmienia układ panelu." },

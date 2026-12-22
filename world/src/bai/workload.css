@@ -1,0 +1,33 @@
+.ba .ba-workload{--tone:#82e8ce;isolation:isolate;width:min(100%,520px);border:1px solid #ffffff20;background:radial-gradient(ellipse at 12% 0%,#4239773d,transparent 70%),#151622;
+  border-radius:21px;padding:20px;margin-block:17px;font-size:15px;letter-spacing:-.02em;color:#f2f4ff;font-variant-numeric:tabular-nums}
+.ba .ba-workload[data-down=true]{--tone:#ffb786}
+.ba .ba-work-what,.ba .ba-work-summary,.ba .ba-workload label>span,.ba .ba-work-bars>div{display:flex;align-items:center;gap:8px}
+.ba .ba-work-what{color:#c3bafa;font-size:14px;line-height:1.35}
+.ba .ba-work-what span:last-child{color:#d8d8e8;min-width:0}
+.ba .ba-work-what svg{width:17px;flex:none}
+.ba .ba-work-summary{gap:20px;align-items:flex-start;flex-wrap:wrap;margin:15px 0}
+.ba .ba-work-summary>div{display:flex;flex-direction:column;min-width:36%}
+.ba .ba-work-summary small{color:#c8c8d8;font-size:13px}
+.ba .ba-work-summary b{font-size:clamp(20px,2.1vw,28px);font-weight:550;letter-spacing:-.038em;line-height:1.3}
+.ba .ba-work-summary div:first-child b{color:var(--tone)}
+.ba .ba-work-bars{display:flex;flex-direction:column;gap:3px}
+.ba .ba-work-bars>div{font-size:13px;color:#cecee0}
+.ba .ba-work-bars>div>span:first-child{min-width:4.15em}
+.ba .ba-work-bars>div>span:last-child{min-width:4.6em;text-align:right}
+.ba .ba-work-bars i{display:block;flex:1;background:#080911;overflow:hidden;border-radius:4px;height:7px;min-width:32px}
+.ba .ba-work-bars i span{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#8571e5,#c5bfff)}
+.ba .ba-work-bars div:nth-child(2) i span{background:var(--tone)}
+.ba .ba-workload label{display:block;margin-top:16px}
+.ba .ba-workload label>span{justify-content:space-between;font-size:14px}
+.ba .ba-workload label b{color:#ddd9ff;white-space:nowrap;font-weight:550}
+.ba .ba-workload label input{display:block;width:100%;height:34px;cursor:pointer;accent-color:#c1b6ff}
+.ba .ba-workload p{font-size:13px;color:#c0c1d5;line-height:1.46;margin-top:3px}
+.ba .ba-workload .ba-outline{min-height:42px;width:100%;margin-top:15px;font-size:14px}
+@media(max-width:520px){
+  .ba .ba-workload{padding:14px}
+  .ba .ba-work-what{font-size:13px;gap:4px}
+  .ba .ba-work-summary{gap:7px 14px}
+  .ba .ba-work-summary>div{min-width:41%}
+  .ba .ba-workload label>span,.ba .ba-work-bars>div{font-size:13px}
+  .ba .ba-work-bars>div{gap:5px}
+}

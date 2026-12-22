@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties, type PointerEvent } from 'react'
+import { useRef, useState, type PointerEvent } from 'react'
 import { Check, Dices, Grid2X2, Orbit, Pause, Pencil, Play, RotateCcw, Trash2, Type, Undo2 } from 'lucide-react'
 import { pictogram } from '@/lib/bai/pictogram'
 import { Dialog } from './Dialog'
@@ -123,7 +123,7 @@ export default function ShapeStudio({ en, still, toggleMotion, close, use, last 
           <p id="ba-word-help">{t('Do 6 znaków lub jedno emoji. Spróbuj np. „Studio” albo „🦋”.', 'Up to 6 characters or one emoji. Try “Studio” or “🦋”.')}</p>
         </>}
         <div className="ba-paints" role="group" aria-label={t('Kolor znaku', 'Shape colour')}>
-          {tints.map(key => <button key={key} style={{ '--paint': swatches[key][0] } as CSSProperties}
+          {tints.map(key => <button key={key} style={{ '--paint': swatches[key][0] } as Record<string, string | number>}
             aria-label={swatches[key][en ? 2 : 1]} aria-pressed={key === tint} onClick={() => colour(key)}>
             {key === tint && <Check/>}
           </button>)}

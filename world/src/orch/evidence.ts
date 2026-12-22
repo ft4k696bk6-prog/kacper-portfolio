@@ -20,7 +20,7 @@ export const sources = {
 }
 export const labels: Record<Status, Pair> = {
   design: ['Dokumentacja B-AI', 'B-AI design'],
-  pilot: ['Test B-AI', 'B-AI pilot'],
+  pilot: ['Test B-AI', 'B-AI test'],
   product: ['Opis realizacji', 'Project record'],
   crm: ['Demo B-CRM', 'B-CRM demo'],
   game: ['Mechanika gry', 'Game mechanic'],

@@ -173,12 +173,13 @@ function Sections({engineering,en}:Perspective){
 function Detail({page,parent}:{page:PageData;parent?:boolean}){
   const {path,content,caseId,en,search}=page
   const project = projectLinks(path, en)
+  const productPage=project?.slug==='b-ai' && !caseId
   const [mounted,setMounted]=useState(false)
   useEffect(()=>setMounted(true),[])
   const home=(en?'/en/':'/')+(page.engineering?'engineering/':'')
   return <>
     <PageIdentity page={page}/>
-    {project ? <nav className="return-line case-navigation" aria-label={en ? 'Project navigation' : 'Nawigacja projektu'}>
+    {productPage ? null : project ? <nav className="return-line case-navigation" aria-label={en ? 'Project navigation' : 'Nawigacja projektu'}>
       <a href={home + (caseId ? '#technical-projects' : '#projects')} data-return-projects="">
         <ArrowLeft size={16} aria-hidden />{en ? 'All projects' : 'Wszystkie projekty'}
       </a>
@@ -186,11 +187,11 @@ function Detail({page,parent}:{page:PageData;parent?:boolean}){
         {caseId ? (en ? 'Business case' : 'Wersja biznesowa') : (en ? 'Engineering case' : 'Wersja techniczna')}
         <ArrowRight size={16} aria-hidden />
       </a>
-    </nav> : <div className="return-line" data-workers={path === automationRoutes.workers[en ? 'en' : 'pl'] || undefined}>
+    </nav> : <nav className="return-line" aria-label={en ? 'Return navigation' : 'Powrót do strony'} data-workers={path === automationRoutes.workers[en ? 'en' : 'pl'] || undefined}>
       <a href={home} onClick={e=>{if(parent && !e.metaKey && !e.ctrlKey && !e.shiftKey){e.preventDefault();returnPage()}}}>
         {parent ? (en?'Back':'Wróć') : (en?'Home':'Strona główna')}
       </a>
-    </div>}
+    </nav>}
     {caseId?<main className="direct-case"><CaseArticle en={en} caseId={caseId}/></main>:
       <div className="restored">
         {isContact(path)? <main className="direct-contact">
@@ -198,22 +199,31 @@ function Detail({page,parent}:{page:PageData;parent?:boolean}){
           <ContactPanel key={mounted ? location.href : path} en={en} url={path+search} booking={mounted && /^#(booking|kalendarz)$/.test(location.hash)} close={parent?returnPage:()=>location.assign(home)}/>
         </main> : content}
       </div>}
-    <RelatedReading path={path}/>
+    {!productPage && <RelatedReading path={path}/>}
   </>
 }
 
 export default function Portfolio({engineering,en,view}: Perspective & {view?:View}){
-  const [client,setClient]=useState(false)
-  useEffect(()=>setClient(true),[])
   const base=(en?'/en':'')+(engineering?'/engineering':'') || '/'
   const {page,panel,parent}=view ?? {page:{en,engineering,path:base,search:'',meta:homeMeta(en,engineering)}} as View
   const detail=!!(page.content || page.caseId)
+  // Activity keeps an existing conversation across pages. Avoid loading the
+  // separate portfolio assistant until the first page that actually uses it.
+  const hideAssistant=page.engineering || projectLinks(page.path, page.en)?.slug === 'b-ai' ||
+    /^\/(?:programy-dla-firm|en\/business-software)(?:\/|$)/.test(page.path) ||
+    page.path === resourcePath('market',page.en) || page.path === automationRoutes.workers[page.en ? 'en' : 'pl']
+  const [assistantMounted,mountAssistant]=useState(false)
+  useEffect(()=>{ if(!hideAssistant)mountAssistant(true) },[hideAssistant])
   const [lastHome,rememberHome]=useState<PageData|null>(detail?null:page)
   if(!detail && (lastHome?.path!==page.path || lastHome.en!==page.en))rememberHome(page)
   const [stack,setStack]=useState<View[]>([])
   // A bounded stack keeps the last two subpages alive across Back and Forward.
   const keyOf=(p:PageData)=>p.path+p.search
-  const retained=stack.filter(v=>keyOf(v.page)!==keyOf(page)).slice(-2)
+  // Unmount the interactive workspace when navigating away. A hidden copy
+  // would keep scroll listeners and duplicate chat, form and anchor IDs.
+  const retained=stack.filter(({page:previous})=>keyOf(previous)!==keyOf(page)
+    && !/^\/(?:en\/)?case-studies\/b-ai\/?$/.test(previous.path)
+    && !/^\/(?:programy-dla-firm|en\/business-software)(?:\/|$)/.test(previous.path)).slice(-2)
   if(detail && view && stack.at(-1)?.page!==page)setStack([...retained,view])
   const entries=detail && view ? [...retained,view] : []
   const menuURL=page.path+(page.search?page.search+'&':'?')+'menu=1'
@@ -231,8 +241,7 @@ export default function Portfolio({engineering,en,view}: Perspective & {view?:Vi
       <SiteFooter/>
       <div className="restored">
         <AnalyticsConsent/>
-        {client && <Activity mode={page.engineering || projectLinks(page.path, page.en)?.slug === 'b-ai' ||
-          page.path === resourcePath('market',page.en) || page.path === automationRoutes.workers[page.en ? 'en' : 'pl'] ? 'hidden' : 'visible'}>
+        {assistantMounted && <Activity mode={hideAssistant ? 'hidden' : 'visible'}>
           <Suspense fallback={null}><Assistant/></Suspense>
         </Activity>}
       </div>
