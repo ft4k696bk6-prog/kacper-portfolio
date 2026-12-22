@@ -109,7 +109,9 @@ export function poseFor(text: string, reply?: Message): Pose {
   if (!clean) return 'orbit'
   if (/^b[ -]?ai[!?.]*$/.test(clean)) return { kind: 'word', text: 'B-AI', tint: 'ice' }
   const signal = signalFor(clean)
-  if (reply?.retry || reply?.fallback || signal === 'alert') return 'alert'
+  if (signal === 'alert' || ((reply?.retry || reply?.fallback) && !reply.context && !reply.proposal)) return 'alert'
+  if (reply?.context?.area === 'field' || reply?.context?.area === 'appointments') return 'calendar'
+  if (reply?.context?.area === 'transport' || reply?.context?.area === 'routes') return 'truck'
   if (reply?.board) return 'chart'
   if (signal === 'heart' || signal === 'smile') return signal
   if (!reply && (signal === 'torch' || signal === 'brain' || signal === 'bulb')) return signal

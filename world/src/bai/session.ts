@@ -91,6 +91,16 @@ async function ask(messages: Message[], board: Board, en: boolean, controller: A
     if(guided)return guided
     return {...offlineReply(turns,en),fallback:false}
   }
+  const example = () => ({
+    ...(guide ? guideFallback(en, draft, question) : advice(question, en, previousContext) ?? offlineReply(turns, en)),
+    fallback: true, contact: true, retry: true,
+  })
+  // A visitor can continue a suggested example locally. A new question still
+  // requires normal browser verification, and we never retry automatically.
+  if (!guide && previous?.fallback && choicesOf(previous.choices)?.includes(question)) {
+    const next = advice(question, en, previousContext)
+    if (next) return { ...next, fallback: true, contact: true }
+  }
   const timer = window.setTimeout(() => controller.abort('timeout'), 22000)
   try {
     const response = await fetch('/api/b-ai', {
@@ -99,11 +109,7 @@ async function ask(messages: Message[], board: Board, en: boolean, controller: A
       body: JSON.stringify({ messages: turns, language: en ? 'en' : 'pl', board, ...(guide && { guide, draft }) }),
       signal: controller.signal,
     })
-    if (response.status === 403) return {
-      answer: en ? 'We could not verify this browser. Reload the page and try again, or request a callback.'
-        : 'Nie udało się zweryfikować przeglądarki. Odśwież stronę i spróbuj ponownie lub poproś o kontakt.',
-      contact: true, retry: true,
-    }
+    if (response.status === 403) return example()
     if (response.status === 429) return {
       ...(guide && guideFallback(en, draft, question)),
       answer: en
@@ -112,6 +118,7 @@ async function ask(messages: Message[], board: Board, en: boolean, controller: A
       contact: true, retry: true,
     }
     const result = response.ok && await response.json()
+    if (result?.fallback === true && !guide) return example()
     if (typeof result?.answer === 'string' && result.answer.trim()) return {
       context:!guide&&!result.showBoard&&!result.edits?.length&&!result.proposal
         ? advice(question,en,previousContext)?.context:undefined,
@@ -126,7 +133,7 @@ async function ask(messages: Message[], board: Board, en: boolean, controller: A
     }
   } catch { /* The examples and local dashboard stay usable offline. */ }
   finally { clearTimeout(timer) }
-  return { ...(guide ? guideFallback(en, draft, question) : advice(question,en,previousContext)??offlineReply(turns, en)), retry: true }
+  return example()
 }
 
 export function useSession(en: boolean, revealPanel: (cardId?: number) => void, department: Role = 'owner', goCanvas:(target:Jump)=>void=()=>{}) {

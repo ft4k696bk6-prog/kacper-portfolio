@@ -30,7 +30,10 @@ try {
     assert.equal(await loc('#wdrozenie').count(),1)
     assert.match(await loc('#paczki').textContent(),/948/)
     assert.doesNotMatch(await loc('main').evaluate(n=>{const node=n.cloneNode(true);node.querySelectorAll('script,style').forEach(child=>child.remove());return node.textContent}),/Evil Charts|pilotaż|pilocie|\bpilot\b|parcel calculator|kalkulator pacz/i)
-    if (!project) continue
+    if (!project) {
+      assert.equal(await loc('.ba-actions .ba-light').getAttribute('href'), '#contact')
+      continue
+    }
     const videos = []
     function visit(node) {
       if (!node || typeof node !== 'object') return

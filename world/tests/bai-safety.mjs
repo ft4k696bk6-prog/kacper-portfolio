@@ -27,6 +27,7 @@ try {
    try{
     if(part==='privacy')await p.addInitScript(()=>sessionStorage.setItem('bernecki:bai:undo:1','invalid'))
     await p.goto(url+(part==='contact'?'#contact':'#panel'))
+    await el('.day[data-hydrated=true]').waitFor({state:'attached'})
     assert.equal(await p.locator('html[data-bai-preview]').count(),1)
     if(part==='pilot'){
      await p.goto(url+'#pilot')
@@ -106,7 +107,7 @@ try {
      const board=async()=>await p.evaluate(()=>Object.fromEntries(Object.entries(localStorage).filter(([k])=>k.startsWith('bernecki:bai:dashboard:1'))))
      const tail=async()=>await p.evaluate(()=>JSON.parse(localStorage.getItem('bernecki:bai:history:1'))[0].messages.at(-1))
      const change=async id=>{
-       if(mobile)await p.getByTestId('change-view').selectOption(id)
+       if(await p.getByTestId('change-view').isVisible())await p.getByTestId('change-view').selectOption(id)
        else await el('.ba-desks button[data-job="'+id+'"]').click()
        await p.waitForFunction(role=>document.querySelector('.ba-desks button[data-job="'+role+'"]')?.getAttribute('aria-pressed')==='true',id)
      }

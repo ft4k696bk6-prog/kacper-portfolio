@@ -1,8 +1,9 @@
 import {describe,expect,it} from 'vitest'
 import {teams,toolCount} from '@/content/bai-teams'
-import {areaKeys} from '@/content/operations'
+import {areaKeys,workflowIndex} from '@/content/operations'
 import {findTeams,questionFor,requestedTeam} from './explorer'
 import {advice} from './journey'
+import {printMetric} from './buyer'
 
 describe('Business examples and system finder',()=>{
   it('finds the right teams from products, tasks, spelling and Polish characters',()=>{
@@ -53,6 +54,36 @@ describe('Common buying questions in chat',()=>{
       expect(reply?.context?.area,q).toBe(id)
       expect(reply?.answer,q).toContain('?')
       expect(reply?.choices?.length).toBeGreaterThanOrEqual(2)
+    }
+  })
+})
+
+describe('Operational follow-up in the example catalogue',()=>{
+  it('distinguishes a late visit from booking and delivery problems',()=>{
+    for(const [text,area,clue,en] of [
+      ['Mamy flotę 12 samochodów w firmie meblarskiej. Gdy montażyści utkną u klienta, chciałbym wiedzieć, które kolejne adresy są zagrożone. Co wtedy?', 'field', 'dojazd', false],
+      ['Our technicians may be late to a customer. What would work?', 'field', 'travel', true],
+      ['Kurier się spóźnia. Jak uprzedzić recepcję przed wizytą?', 'appointments', 'przesyłk', false],
+      ['We schedule dental labs for 11 clinics. A courier misses a collection and a crown may arrive too late. How could B-AI let reception know before the next appointment?', 'appointments', 'courier', true],
+      ['Kierowca utknął w korku. Które dostawy są zagrożone?', 'routes', 'dostaw', false],
+      ['Our drivers are stuck in traffic. Can you help?', 'routes', 'delivery', true],
+    ] as const){
+      const reply=advice(text,en)
+      expect(reply?.context?.area).toBe(area)
+      expect(reply?.answer.toLowerCase(),text).toContain(clue)
+      expect(reply?.answer.endsWith('?')).toBe(true)
+      const measure=advice(reply?.choices?.[0]??'',en,reply?.context)
+      expect(measure?.contact).toBe(true)
+      expect(measure?.answer).not.toMatch(/prób[yę]|trial|pilot/i)
+    }
+  })
+  it('offers an area-specific measure even when the canvas uses a related example',()=>{
+    for(const en of [false,true]){
+      const metrics=areaKeys.map(area=>{
+        const example=workflowIndex[area].scene
+        return printMetric(example,{example,area,step:1},en)
+      })
+      expect(new Set(metrics).size).toBe(areaKeys.length)
     }
   })
 })

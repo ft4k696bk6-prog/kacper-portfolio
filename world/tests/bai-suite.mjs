@@ -12,7 +12,7 @@ import {chromium,webkit} from 'playwright'
 
 process.chdir(fileURLToPath(new URL('../',import.meta.url)))
 const previewChecks=['entry','canvas','map','service','pins','journeys','readouts','selection','safety','gallery','locale','value','programs','workflows','day','reader','showcase']
-const offlineChecks=['analytics','index','guide','contact','photos','widgets','reactions','ui','ring']
+const offlineChecks=['analytics','index','guide','contact','first-visit','photos','widgets','reactions','ui','ring']
 const wk=process.env.WEBKIT==='1'
 const available=new Set([...previewChecks,...offlineChecks])
 const requested=process.argv.slice(2)

@@ -23,3 +23,27 @@
 .ba .ba-history .ba-temporary{width:100%;margin-top:8px;min-height:44px}
 .ba .ba-history .ba-privacy-note{font-size:13px;color:#b8bbcf;line-height:1.55;margin-top:12px}
 .ba .ba-history .ba-threads{min-height:105px}
+
+.ba .ba-schedule{
+  width:min(100%,500px);margin:16px 0 10px;padding:14px 18px 0;container-type:inline-size;
+  background:linear-gradient(115deg,#181928,#121320);color:#e8e9f8;
+  border:1px solid #ffffff24;border-radius:20px;font-size:14px;line-height:1.45
+}
+.ba .ba-schedule>div,.ba .ba-schedule summary{display:flex;align-items:center;gap:8px}
+.ba .ba-schedule svg{color:#bbafff;flex:none}
+.ba .ba-schedule small{margin-left:auto;color:#b5b5d0;font-size:13px}
+.ba .ba-schedule .ba-schedule-time{margin:17px 0 12px;gap:clamp(7px,5cqi,24px);color:#bcbed7;font-size:13px}
+.ba .ba-schedule-time b{display:block;color:white;font-size:clamp(18px,7cqi,26px);font-weight:550;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.ba .ba-schedule-time strong{margin-left:auto;border-radius:16px;white-space:nowrap;background:#61373865;color:#ffd2ac;padding:4px 10px;font-weight:550}
+.ba .ba-schedule details{border-top:1px solid #ffffff20}
+.ba .ba-schedule summary{justify-content:space-between;cursor:pointer;min-height:46px;color:#d4cbff;list-style:none}
+.ba .ba-schedule summary:focus-visible{outline:2px solid #bcb2ff;outline-offset:3px}
+.ba .ba-schedule summary::-webkit-details-marker{display:none}
+.ba .ba-schedule details[open] summary svg{transform:rotate(180deg)}
+.ba .ba-schedule details p{line-height:1.55}
+.ba .ba-schedule details a{min-height:44px;color:#cfc5ff;text-decoration:underline;text-underline-offset:4px}
+@container(max-width:232px){
+  .ba .ba-schedule .ba-schedule-time{gap:7px;flex-wrap:wrap}
+  .ba .ba-schedule-time strong{padding:3px 6px;font-size:12px}
+  .ba .ba-schedule summary{font-size:13px}
+}
