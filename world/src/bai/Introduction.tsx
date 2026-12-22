@@ -138,12 +138,12 @@ export function MapBrand({cue,pause}:{cue?:Example;pause?:()=>void}){
 // The same face is rendered in the initial HTML, the movable map and the
 // persistent list beside a workflow. Only the two large views rotate.
 type FaceProps={
-  id:Example;scene:Scene;tech:boolean;active?:boolean;selected?:boolean;dock?:boolean;initial?:boolean
+  id:Example;scene:Scene;tech:boolean;active?:boolean;selected?:boolean;dock?:boolean;initial?:boolean;joined?:boolean
   enter:(key:Example)=>void; point?:(id?:Example)=>void
 }
-export const ModuleTile=memo(function ModuleTile({id,scene,tech,active,selected,dock,enter,point,initial}:FaceProps){
+export const ModuleTile=memo(function ModuleTile({id,scene,tech,active,selected,dock,enter,point,initial,joined}:FaceProps){
   const {t,still,en}=useDay()
-  const hint = selected?t('Zobacz szczegóły','View details'):dock?t('Dodaj do planszy','Add to workspace'):''
+  const hint = selected&&joined?t('Powiększ na planszy','Zoom to workflow'):selected?t('Zobacz szczegóły','View details'):dock?t('Dodaj do planszy','Add to workspace'):''
   const value=scene.measure
   const hints:Record<Example,string>={
     cases:t('Termin jutro','Due tomorrow'),mailroom:t('3 działy','3 teams'),

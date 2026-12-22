@@ -32,13 +32,13 @@ export const Station=memo(function Station({data:{station='cases'}}:NodeProps<Pi
   return <ModuleTile id={station} scene={stories[station]} tech={tech} selected={selection.ids.includes(station)} enter={enter} point={point}/>
 })
 
-export const Centre=memo(function Centre(){
+export const Centre=memo(function Centre({data:{bridge}}:NodeProps<Piece>){
   const {cue,pause,playback,tech}=useExample()
   const {t}=useDay()
   const {current,playing,phase,done}=playback
   return <>
     <MapBrand cue={cue} pause={pause}/>
-    {current&&<div className="bj-caption">
+    {current&&!bridge&&<div className="bj-caption">
       <img width={65} height={22} alt="B-AI" src="/bai/wordmark.svg" draggable={false}/>
       <span data-running={playing}>
         {tech?current.field:done?t('Przepływ zakończony','Workflow complete'):
@@ -79,7 +79,8 @@ export function MapLines({nodes,hot}:{nodes:Piece[];hot?:Example}){
 
 export function Modules(){
   const {t,still}=useDay()
-  const {example,stories,tech,enter,selection}=useExample()
+  const {example,stories,tech,enter,selection,locate,activeModule}=useExample()
+  const key=activeModule??example
   const bar=useRef<HTMLElement>(null)
   useLayoutEffect(()=>{
     const list=bar.current,item=list?.querySelector<HTMLElement>('[data-active=true]')
@@ -90,12 +91,15 @@ export function Modules(){
       const y=item.offsetTop+(item.offsetHeight-list.clientHeight)/2
       list.scrollTo({left:x,top:y,behavior:still?'instant':'smooth'})
     }
-    const observer=new ResizeObserver(center)
+    let pending=0
+    const observer=new ResizeObserver(()=>{
+      if(!pending)pending=requestAnimationFrame(()=>{pending=0;center()})
+    })
     observer.observe(list)
     center()
-    return ()=>observer.disconnect()
-  },[example,still])
+    return ()=>{observer.disconnect();cancelAnimationFrame(pending)}
+  },[key,still])
   return <nav className="bi-rail" ref={bar} aria-label={t('Dodaj proces lub otwórz szczegóły','Add a workflow or view details')}>
-    {modules.map(id=><ModuleTile key={id} id={id} scene={stories[id]} tech={tech} active={id===example} selected={selection.ids.includes(id)} dock enter={enter}/>)}
+    {modules.map(id=><ModuleTile key={id} id={id} scene={stories[id]} tech={tech} active={id===key} selected={selection.ids.includes(id)} dock joined={!!locate} enter={locate&&selection.ids.includes(id)?locate:enter}/>)}
   </nav>
 }

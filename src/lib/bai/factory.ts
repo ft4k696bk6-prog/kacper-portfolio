@@ -6,7 +6,11 @@ import { shipmentPlan, dimensionLabel } from './parcel'
 import type { Metric } from './board'
 
 export type Feed = 'gmail'|'facebook'|'instagram'|'group'|'store'|'allegro'|'shopify'|'courier'|'warehouse'|'tariff'|'ksef'|'returns'|'googleads'|'meta'|'erp'|'phone'|'supplier'|'service'|'scanner'|'whatsapp'|'document'|'calendar'|'crm'|'stripe'|'app'
-export type Port = [Feed,string,string,string,string]
+type SourceRouting = {
+  rule:string; guard:string; check:string
+  destination?:'bill'|'hiring'|'cases'
+}
+export type Port = [Feed,string,string,string,string,SourceRouting?]
 export type Example = 'cases'|'mailroom'|'packing'|'bill'|'campaign'|'stock'|'quality'|'quote'|'hiring'|'payments'
 export type Scene = {
   title:string; hook:string; lead:string; owner:Role; metric:Metric; inputs:Port[]
@@ -46,10 +50,29 @@ export function episodes(en:boolean):Record<Example,Scene>{
       lead:t('Na ten sam adres przychodzą faktury, reklamacje i CV.','Invoices, claims and applications arrive in one inbox.'),
       owner:'support',metric:'messages',
       inputs:[
-        ['gmail','Gmail',t('Faktura od kuriera','Carrier invoice'),'FV-78 · pdf',t('Dokument zawiera numery trzech paczek. Zobaczy je osoba uprawniona do rozliczeń.','The document lists three parcels. An authorised finance user sees the references.')],
-        ['app',t('Formularz','Form'),t('Kandydat do pracy','Job applicant'),'HR-03 · private',t('Obsługa widzi wyłącznie przekazanie do kadr. Załącznik pozostaje w strefie rekrutacji.','Support only sees the routing event. The attachment stays in recruitment.')],
-        ['store',t('Sklep online','Web store'),t('Reklamacja','Claim'),'RMA-024',t('Numer zamówienia prowadzi do otwartej sprawy.','The order reference points to an open case.')],
-        ['document',t('Wiadomość','Message'),t('„Podeślecie to?”','“Can you send it?”'),'Q-15 · review',t('Brakuje numeru sprawy i informacji, o co prosi nadawca. Pracownik prosi o doprecyzowanie.','The sender gave no case number or clear request. Staff ask for clarification.')],
+        ['gmail','Gmail',t('Faktura od kuriera','Carrier invoice'),'FV-78 · pdf',t('Dokument zawiera numery trzech paczek. Zobaczy je osoba uprawniona do rozliczeń.','The document lists three parcels. An authorised finance user sees the references.'),{
+          destination:'bill',
+          rule:t('B-AI przypisuje fakturę FV-78 do finansów. Numery paczek łączą opłaty kuriera z pomiarami magazynu.','B-AI routes invoice FV-78 to finance and matches the carrier’s charges to warehouse measurements by parcel ID.'),
+          guard:t('Finanse sprawdzają dopłatę 3,40 zł za P-319. Tylko uprawniona osoba może zgłosić ją kurierowi.','Finance checks the PLN 3.40 surcharge for P-319. Only an authorised person can dispute it with the carrier.'),
+          check:'invoice_id = FV-78 → parcel_id = P-319 → billing.review',
+        }],
+        ['app',t('Formularz','Form'),t('Kandydat do pracy','Job applicant'),'HR-03 · private',t('Obsługa widzi wyłącznie przekazanie do kadr. Załącznik pozostaje w strefie rekrutacji.','Support only sees the routing event. The attachment stays in recruitment.'),{
+          destination:'hiring',
+          rule:t('B-AI zapisuje w skrzynce numer HR-03 i przekazuje zgłoszenie rekruterowi. Załącznik pozostaje w dokumentacji kadr.','B-AI records HR-03 in the inbox and routes the application to a recruiter. The attachment stays in HR.'),
+          guard:t('Rekruter sprawdza aplikację i decyduje o zaproszeniu na rozmowę. Dostęp do CV zależy od uprawnień.','A recruiter reviews the application and decides whether to offer an interview. Only authorised staff can open the CV.'),
+          check:'HR-03 → hr.recruitment · inbox.attachment = hidden',
+        }],
+        ['store',t('Sklep online','Web store'),t('Reklamacja','Claim'),'RMA-024',t('Numer zamówienia prowadzi do otwartej sprawy.','The order reference points to an open case.'),{
+          destination:'cases',
+          rule:t('Po numerze Z-714 B-AI dopisuje wiadomość o ekspresie do reklamacji RMA-024. Termin odpowiedzi mija jutro o 16:00.','B-AI uses order Z-714 to add the message about the coffee machine to claim RMA-024. A reply is due by 4 pm tomorrow.'),
+          guard:t('Obsługa potwierdza, że nadawca ma dostęp do zamówienia. Dopiero wtedy może przekazać mu status naprawy.','Support checks the sender is authorised to access this order before sharing repair updates.'),
+          check:'order_id = Z-714 → case_id = RMA-024 → verify_sender',
+        }],
+        ['document',t('Wiadomość','Message'),t('„Podeślecie to?”','“Can you send it?”'),'Q-15 · review',t('Brakuje numeru sprawy i informacji, o co prosi nadawca. Pracownik prosi o doprecyzowanie.','The sender gave no case number or clear request. Staff ask for clarification.'),{
+          rule:t('B-AI zostawia wiadomość Q-15 w kolejce obsługi i proponuje pytanie o numer zamówienia.','B-AI keeps message Q-15 in the support queue and drafts a request for the order number.'),
+          guard:t('Pracownik zatwierdza pytanie. Do czasu potwierdzenia numeru wiadomość pozostaje bez przypisanej sprawy.','A team member approves the question. The message stays unassigned until the order number is confirmed.'),
+          check:'Q-15 → missing(order_id) → manual_review',
+        }],
       ],route:t('Rozdzielam pracę','Routing work'),
       rule:t('Każda wiadomość dostaje numer i właściciela. Niepewne zgłoszenie czeka w kolejce do oceny.','Assign a reference and an owner. Hold uncertain requests in a review queue.'),
       guard:t('Kadry dostają dokumenty kandydata. Pozostałe działy widzą jedynie przekazanie.','HR receives applicant documents. Other teams can see only the transfer.'),

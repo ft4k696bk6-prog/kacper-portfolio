@@ -2,6 +2,18 @@ import {describe,it,expect} from 'vitest'
 import {episodes,type Example} from './factory'
 import {localEvent,routeEvent,emptyRun,rowDetail,inspection} from './event'
 const scenes=Object.keys(episodes(false)) as Example[]
+describe('inbox routing',()=>{
+  it.each([false,true])('keeps invoice, HR, claim and ambiguous messages separate, English %s',en=>{
+    const {inputs,rows}=episodes(en).mailroom
+    expect(inputs.map(port=>port[5]?.destination)).toEqual(['bill','hiring','cases',undefined])
+    for(const [i,port] of inputs.entries()){
+      const rule=port[5]!
+      expect(rule.rule).toContain(rows[i]?.[0]??'Q-15')
+      expect(rule.check).toContain(rows[i]?.[0]??'Q-15')
+      if(i!==1)expect(rule.rule+' '+rule.guard).not.toMatch(/HR-03|CV|recruit|kadr/i)
+    }
+  })
+})
 describe('canvas event inspector',()=>{
   it.each(scenes)('%s one task, one event key, repeat does not create another task',example=>{
     const seed=localEvent(example)

@@ -1,7 +1,7 @@
 import type { Selection } from '@/lib/bai/selection'
 import type { Playback } from './Joined'
 import {rowDetail} from '@/lib/bai/event'
-import {createContext, memo, useContext, useId, useRef, useState, type PointerEvent} from 'react'
+import {createContext, memo, useContext, useId, useRef, type PointerEvent} from 'react'
 import {Handle, Position, getBezierPath, type EdgeProps, type Node, type NodeProps} from '@xyflow/react'
 import {
   ArrowDownWideNarrow,ArrowRight,BatteryFull,Check,ChevronRight,Clock3,CodeXml,FileCheck2,GripHorizontal,
@@ -18,7 +18,7 @@ import {SourceBar} from './OriginFlow'
 import {ServiceMark,hue} from './Brands'
 import type {Session} from './session'
 
-export type Piece=Node<{station?:Example;index?:number;cardId?:number;arrangement?:Arrangement},'joint'|'station'|'centre'|'port'|'hub'|'team'|'client'|'plot'>
+export type Piece=Node<{station?:Example;index?:number;cardId?:number;arrangement?:Arrangement;moved?:boolean;bridge?:boolean;frame?:string},'joint'|'station'|'centre'|'port'|'hub'|'team'|'client'|'plot'>
 export type Inspect='access'|'hub'|'team'|'client'|'mark'|'process'|'machine'|number
 export type Arrangement='row'|'stacked'|'compact'
 type BoardContext={
@@ -27,7 +27,10 @@ type BoardContext={
   cue?:Example;point:(key?:Example)=>void;pause?:()=>void
   stories:Record<Example,Scene>;enter:(id:Example)=>void
   scene:Scene;example:Example;tech:boolean;prioritise:boolean;sort:()=>void
-  inspect:(id:Inspect)=>void;jump:()=>void;open:Inspect|null;session:Session;today:number
+  inspect:(id:Inspect,station?:Example)=>void;jump:(station?:Example)=>void;open:Inspect|null;session:Session;today:number
+  inline?:boolean;inspectStation?:Example
+  rows:Partial<Record<Example,number>>;selectRow:(station:Example,row:number)=>void
+  locate?:(station:Example)=>void; activeModule?:Example
   unpin:(id:number)=>void;edit:(card:Card)=>void;sources:(card:Card)=>void
 }
 export const Workspace = createContext<BoardContext|null>(null)
@@ -106,11 +109,10 @@ function CaseTeam(){
     </button>
   </div>
 }
-function Team(){
+export function Team(){
   const {t,copy,en}=useDay()
-  const {tech,scene,example,inspect,jump,arrangement}=useExample()
-  const [selection,display]=useState({key:example,row:0})
-  const index=selection.key===example?selection.row:0
+  const {tech,scene,example,inspect,jump,arrangement,rows,selectRow,inline}=useExample()
+  const index=rows[example]??0
   const reason=rowDetail(example,index,en)
   if(arrangement==='compact')return <>{inlet}
     <div className="fc-brief fc-surface">
@@ -124,21 +126,21 @@ function Team(){
       </button>
     </div>{outlet}</>
   return <>
-    {arrangement==='stacked'?top:inlet}
+    {!inline&&(arrangement==='stacked'?top:inlet)}
     {example==='cases'?<CaseTeam/>:
     <div className="fc-team fc-surface fc-records">
       <div className="fc-heading"><Grip/><span><UsersRound/>{copy(departments[scene.owner])}</span>
         <button className="nodrag" onClick={()=>inspect('team')} aria-haspopup="dialog"><CodeXml/>{t('Reguła','Rule')}</button></div>
       <div className="fc-rows">
-        {scene.rows.map(([id,label,value],i)=><button className="nodrag" key={i} onClick={()=>display({key:example,row:i})} aria-pressed={i===index}>
+        {scene.rows.map(([id,label,value],i)=><button className="nodrag" key={i} onClick={()=>selectRow(example,i)} aria-pressed={i===index}>
           <span><i>{i===index?<Check/>:'0'+(i+1)}</i><small>{id}</small></span>
           <span>{label}</span><b>{value}</b>
         </button>)}
       </div>
       <p className="fc-detail" data-testid="row-reason" aria-live="polite">{tech?reason[1]:reason[0]}</p>
-      <button className="nodrag fc-forward" data-testid="scene-action" onClick={jump}>{scene.action}<ArrowRight/></button>
+      <button className="nodrag fc-forward" data-testid="scene-action" onClick={()=>jump()}>{scene.action}<ArrowRight/></button>
     </div>}
-    {outlet}
+    {!inline&&outlet}
   </>
 }
 function Appliance(){
@@ -188,9 +190,9 @@ function Pass(){
     </div>
   </div>
 }
-function Client(){
-  const {t,copy,state}=useDay()
-  const {example,scene,tech,inspect,arrangement}=useExample()
+export function Client(){
+  const {t,copy,state,en}=useDay()
+  const {example,scene,tech,inspect,arrangement,inline,rows,playback}=useExample()
   if(arrangement==='compact'){
     const status=steps[cardStage(state)]
     const claim=example==='cases'
@@ -204,7 +206,29 @@ function Client(){
         </button>
       </div></>
   }
-  return <>{inlet}
+  if(inline&&example==='mailroom'){
+    const i=rows.mailroom??2
+    const [ref,,owner]=scene.rows[i]
+    const destination=scene.inputs[i][5]?.destination
+    const link=playback.steps.findIndex(s=>s.from==='mailroom'&&s.to===destination)
+    const description=[
+      t('Trzy przesyłki do rozliczenia','Three shipments to check'),
+      t('Załącznik tylko dla kadr','Only HR can open the file'),
+      t('Termin jutro o 16:00','Reply by 4 pm tomorrow'),
+    ][i]
+    return <div className="fc-receipt fc-surface" data-testid="inbox-result">
+      <Grip/>
+      <span><Inbox/>{owner}</span>
+      <strong>{ref}</strong>
+      <b>{description}</b>
+      <p>{tech?rowDetail(example,i,en)[1]:scene.inputs[i][4]}</p>
+      {link<0?<button className="nodrag" onClick={()=>inspect(i)}><ShieldCheck/>{t('Źródło','Source')}</button>:
+        <button className="nodrag" data-testid="inbox-follow" onClick={()=>playback.send(link)}>
+          <ArrowRight/>{t('Prześledź','Follow')}
+        </button>}
+    </div>
+  }
+  return <>{!inline&&inlet}
     {example==='cases'?<Pass/>:
       <div className="fc-receipt fc-surface">
         <Grip/>

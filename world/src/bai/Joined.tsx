@@ -1,98 +1,142 @@
-import { memo, useEffect, useMemo, useState } from 'react'
-import { ViewportPortal, type NodeProps } from '@xyflow/react'
+import { useEffect, useMemo, useState } from 'react'
+import { ViewportPortal } from '@xyflow/react'
 import {
-  ArrowRight, Check, ChevronLeft, ChevronRight, CircleCheck, GripHorizontal, LockKeyhole,
-  Maximize2, Pause, Play, RotateCcw, X,
+  ArrowRight, ChevronLeft, ChevronRight, CircleCheck, LockKeyhole,
+  Pause, Play, RotateCcw,
 } from 'lucide-react'
 import { useDay } from '@/components/bai-day/shared'
-import { steps as claimSteps } from '@/components/bai-day/model'
 import { baiEvent } from '@/lib/bai/analytics'
 import type { Example, Scene } from '@/lib/bai/factory'
 import { handoffs } from '@/lib/bai/handoffs'
 import { modules } from '@/lib/bai/selection'
-import { ServiceMark } from './Brands'
 import { accents } from './Introduction'
 import { useExample, type Piece } from './StudioObjects'
 import './joined.css'
 
 type Size = {w:number;h:number}
 type Stories = Record<Example,Scene>
-const tone=(key:Example)=>accents[modules.indexOf(key)]
-const cap=(lo:number,v:number,hi:number)=>Math.max(lo,Math.min(v,hi))
-
-// Same physical canvas as the company map. The nodes are measured in
-// screen pixels at zoom 1, each with its own drag handle and focus target.
-export function groupLayout({w,h}:Size,ids:Example[],stories:Stories):Piece[]{
+export const tone=(key:Example)=>accents[modules.indexOf(key)]
+// The workspace grows with each process. World coordinates stay
+// independent of zoom, so a chart and an entire process can be dragged
+// together and inspected at any scale.
+function routeHeight(width:number){return width===444?173:width===916?143:205}
+export function groupLayout({w,h}:Size,ids:Example[],stories:Stories,overview=false):Piece[]{
   if(!w||!h||ids.length<2)return []
-  const vertical=w<480||w<600&&h>w*.72||w<=830&&h>w*1.03
-  const pad=cap(7,Math.min(w,h)*.029,27)
-  const gap=cap(5,h*.023,19)
   const count=ids.length
-  const rows=Math.ceil(count/2)
-  const result:Piece[]=[]
-  function card(key:Example,x:number,y:number,width:number,height:number){
-    result.push({id:'group-'+key,type:'joint',data:{station:key},position:{x,y},width,height,
-      dragHandle:'.fc-grip',ariaLabel:stories[key].title,ariaRole:'group'})
+  const frame=w+'/'+h+'/'+Number(overview)
+  if(overview&&count===2){
+    // Use the full portrait area when fitting two workflows together.
+    // Zooming in restores the touch-sized controls and port descriptions.
+    const width=940,height=595,gap=176
+    const board:Piece[]=ids.map((station,i)=>({
+      id:'group-'+station,type:'joint',data:{station,index:i},width,height,
+      position:{x:0,y:i*(height+gap)},dragHandle:'.bm-handle',
+      ariaLabel:stories[station].title,ariaRole:'group',
+    }))
+    board.push({id:'group-core',type:'centre',data:{bridge:true,frame},
+      width:148,height:148,position:{x:width/2-74,y:height+gap/2-74},
+      ariaLabel:'B-AI',ariaRole:'group',focusable:false,draggable:false,selectable:false})
+    return board
   }
-  let cx=w/2,cy=h/2,size:number
-  if(vertical){
-    const paired=count>2
-    const above=paired?Math.floor(rows/2):1
-    const below=paired?rows-above:1
-    const middle=cap(46,h*(count>6?.17:.225),171)
-    const rh=Math.min(224,(h-2*pad-middle-gap*(above+below))/(above+below))
-    const rw=Math.min(paired?(w-2*pad-gap)/2:w-2*pad,416)
-    size=middle
-    cy=(h+(above-below)*(rh+gap))/2
-    ids.forEach((key,i)=>{
-      const r=paired?Math.floor(i/2):i
-      const top=r<above
-      const last=paired&&i===count-1&&count%2===1
-      const width=last?Math.min(rw*1.52,w-2*pad):rw
-      const x=paired&&!last?cx+(i%2?gap/2:-rw-gap/2):cx-width/2
-      const y=top?cy-size/2-(above-r)*(rh+gap):cy+size/2+gap+(r-above)*(rh+gap)
-      card(key,x,y,width,rh)
-    })
-  }else if(count>6&&h<236&&w>=500){
-    // On a landscape phone, give each area two columns and leave a
-    // corridor for the signals. Never shrink ten rows into tap slivers.
-    const n=Math.ceil(count/4)
-    size=cap(50,w*.107,112)
-    const rh=(h-2*pad-gap*(n-1))/n
-    const rw=(w-2*pad-2*gap-size-40)/4
-    ids.forEach((key,i)=>{
-      const right=i%2===1, pair=Math.floor(i/2)%2
-      const x=right?cx+size/2+20+pair*(rw+gap):cx-size/2-20-rw-pair*(rw+gap)
-      card(key,x,pad+Math.floor(i/4)*(rh+gap),rw,rh)
-    })
-  }else{
-    // Leave room for the workflow picker on desktop. A shorter second
-    // column is centred on the same core instead of leaving a gap below it.
-    cx=w*(w>900?.445:.475)
-    const rh=Math.min(300,(h-2*pad-gap*(rows-1))/rows)
-    size=Math.min(cap(84,w*.151,240),h*.7)
-    const free=cap(36,w*.076,140)
-    const rw=Math.min(cx-pad-free-size/2,407)
-    const end=Math.min(w-pad-cx-size/2-free,438)
-    ids.forEach((key,i)=>{
-      const right=i%2===1
-      const n=right?Math.floor(count/2):rows
-      const width=right?end:rw
-      const y=cy+(Math.floor(i/2)-(n-1)/2)*(rh+gap)-rh/2
-      card(key,right?cx+size/2+free:cx-size/2-free-width,y,width,rh)
-    })
+  if(h<287&&w>510){
+    // A rotated phone has space for a single horizontal flow. When
+    // fitted, keep all the workflows on the two sides of the common hub.
+    const columns=count<=4?2:4
+    const width=916,height=242,gap=165
+    const board:Piece[]=ids.map((station,i)=>({
+      id:'group-'+station,type:'joint',data:{station,index:i},width,height,
+      position:{x:(width+gap)*(i%columns),y:Math.floor(i/columns)*(height+68)},
+      dragHandle:'.bm-handle',ariaLabel:stories[station].title,ariaRole:'group',
+    }))
+    board.push({id:'group-core',type:'centre',data:{frame},
+      width:122,height:122,position:{x:(width+gap)*columns/2-gap/2-61,y:(Math.ceil(count/columns)-1)*155+82},
+      ariaLabel:'B-AI',ariaRole:'group',focusable:false,draggable:false,selectable:false})
+    return board
   }
-  result.push({id:'group-core',type:'centre',data:{},position:{x:cx-size/2,y:cy-size/2},width:size,height:size,
+  const portrait=overview||w/h<1.38
+  const columns=portrait||count===2||count===4?2:count<7?3:4
+  const slim=w<570&&!overview
+  const width=overview?(count>=5?742:574):slim?444:columns===2&&count===4&&!portrait?810:columns===3&&count>3?742:574
+  const height=slim?541:595
+  // Leave a real route for the connector in the gaps. A half-filled
+  // final row can use its spare space for the common B-AI node.
+  const pad=overview?166:columns===2?(slim?108:count===2?183:247):columns===4?192:80
+  const space=columns===2?pad:68
+  const leading=columns===3&&count===3, middle=columns===3&&count===6
+  const top=leading?158:0, stride=height+(middle?226:68)
+  const span=width*columns+space*(columns-1)+(columns===4?pad-space:0)
+  const board:Piece[]=ids.map((station,i)=>{
+    const col=i%columns,row=Math.floor(i/columns)
+    const last=count===5&&i>=3&&columns===3
+    const x=overview&&count%2&&i===count-1?(span-width)/2:last?col*(span-width):col*(width+space)+(columns===4&&col>=2?pad-space:0)
+    return {
+      id:'group-'+station,type:'joint',data:{station,index:i},width,height,
+      position:{x,y:top+row*stride},dragHandle:'.bm-handle',
+      ariaLabel:stories[station].title,ariaRole:'group',
+    }
+  })
+  const size=leading?140:middle?187:columns===3?264:pad-40
+  const y=leading?size/2:middle?height+113:columns===3?stride+routeHeight(width)+24:
+    routeHeight(width)+(Math.ceil(count/columns)-1)*stride/2
+  board.push({id:'group-core',type:'centre',data:{bridge:leading||middle,frame},
+    position:{x:(span-size)/2,y:y-size/2},width:size,height:size,
     ariaLabel:'B-AI',ariaRole:'group',focusable:false,draggable:false,selectable:false})
-  return result
+  return board
 }
 
-type Run={key:string;index:number;playing:boolean;done:boolean}
-export function usePlayback(ids:Example[],en:boolean,active:boolean){
+// Trace a signal along the free edge of its own tile. In a three-column
+// layout it turns at the aisle, instead of passing through another queue.
+function signalPath(node:Piece,hub:Piece,send:boolean){
+  const {width=0,height=0,position}=node
+  const a=position.x+(width===916?284:width/2),b=position.y+routeHeight(width)
+  const x=hub.position.x+hub.width!/2,y=hub.position.y+hub.height!/2
+  const dir=x>a?1:-1, distance=Math.abs(a-x)
+  const bend=distance<=width/2+15
+  const reach=distance>width*1.35&&Math.abs(y-b)<height/2
+  const odd=hub.data.bridge||hub.width===264
+  if((odd&&!node.data.moved&&(hub.data.bridge||Math.abs(y-b)>height/2))||bend||reach){
+    const seam=reach?position.y-34:y<b?position.y-34:position.y+height+34
+    const along=width===940?(b<y?-1:1):dir
+    const side=position.x+width/2+along*(width/2+(bend?18:43))
+    const xs=reach?x-28*dir:x,ys=hub.data.bridge?y:seam
+    const points=[[a,b],[side,b],[side,ys],[xs,ys],[xs,y],[x,y]]
+    const path=(send?points:points.reverse()).filter(([px,py],i,v)=>!i||px!==v[i-1][0]||py!==v[i-1][1])
+    return path.map(([px,py],i)=>{
+      if(!i)return 'M'+px+' '+py
+      if(i===path.length-1)return 'L'+px+' '+py
+      const towards=([u,v]:number[])=>{
+        const k=Math.min(.48,32/Math.hypot(u-px,v-py))
+        return (px+(u-px)*k)+' '+(py+(v-py)*k)
+      }
+      return 'L'+towards(path[i-1])+' Q'+px+' '+py+' '+towards(path[i+1])
+    }).join(' ')
+  }
+  const f=`${a+(x-a)*.92} ${b}`
+  const s=`${x} ${y+(b-y)*.68}`
+  return send?`M${a} ${b} C${f}, ${s}, ${x} ${y}`:`M${x} ${y} C${s}, ${f}, ${a} ${b}`
+}
+
+type Run={key:string;index:number;playing:boolean;done:boolean;preview?:boolean;once?:boolean}
+function stepFor(steps:ReturnType<typeof handoffs>,station?:Example){
+  if(!station)return 0
+  const destination=steps.findIndex(s=>s.to===station)
+  return destination>=0?destination:Math.max(0,steps.findIndex(s=>s.from===station))
+}
+// A hand-off arrives on a specific record. Let the visitor inspect a
+// different row on any tile without changing the others.
+export function linkedRow(id:Example,current?:ReturnType<typeof handoffs>[number]){
+  if(id==='mailroom')return current?.to==='hiring'?1:current?.from==='mailroom'&&current.to==='bill'?0:2
+  if(id==='hiring')return 1
+  if(id==='cases'||id==='payments')return 0
+  return 1
+}
+
+export function usePlayback(ids:Example[],en:boolean,active:boolean,added?:Example){
   const key=ids.join(',')
   const steps=useMemo(()=>handoffs(ids,en),[ids,en])
   const [run,setRun]=useState<Run>({key,index:0,playing:false,done:false})
-  const {index,done}=run.key===key?run:{index:0,done:false}
+  const first=stepFor(steps,added)
+  const {index,done}=run.key===key?run:{index:first,done:false}
   const playing=run.key===key&&active&&run.playing
   const current=steps[index]
   const [phase,setPhase]=useState(0)
@@ -103,29 +147,41 @@ export function usePlayback(ids:Example[],en:boolean,active:boolean){
     return ()=>{clearTimeout(inspect);clearTimeout(receive)}
   },[key,index,playing])
   useEffect(()=>{
-    if(!active||run.key!==key)setRun(old=>old.key===key?{...old,playing:false}:{key,index:0,playing:false,done:false})
-  },[active,key,run.key])
+    if(!active||run.key!==key)setRun(old=>old.key===key?{...old,playing:false}:{key,index:first,playing:false,done:false,preview:true})
+  },[active,key,run.key,first])
   useEffect(()=>{
     if(!playing||!current)return
     const timer=setTimeout(()=>{
       setPhase(0)
-      if(index+1<steps.length)setRun({key,index:index+1,playing:true,done:false})
+      if(run.once)setRun({key,index,playing:false,done:false,preview:true})
+      else if(index+1<steps.length)setRun({key,index:index+1,playing:true,done:false})
       else setRun({key,index,playing:false,done:true})
     },5200)
     return ()=>clearTimeout(timer)
-  },[key,index,current,playing,steps.length])
+  },[key,index,current,playing,steps.length,run.once])
   useEffect(()=>{
     const stop=()=>{if(document.hidden)setRun(old=>old.playing?{...old,playing:false}:old)}
     document.addEventListener('visibilitychange',stop)
     return ()=>document.removeEventListener('visibilitychange',stop)
   },[])
+  const pause=()=>setRun(old=>old.playing?{...old,playing:false}:old)
   const seek=(i:number)=>setRun({key,index:(i+steps.length)%steps.length,playing:false,done:false})
   const play=()=>{
     if(!playing)baiEvent('bai_group_play')
     setPhase(0)
-    setRun({key,index:done?0:index,playing:!playing,done:false})
+    setRun({key,index:done||run.preview?0:index,playing:!playing,done:false})
   }
-  return {steps,current,index,done,playing,seek,play,phase:playing?phase:0}
+  const send=(n:number)=>{
+    if(!steps[n])return
+    baiEvent('bai_group_play')
+    setPhase(0)
+    setRun({key,index:n,playing:true,done:false,once:true})
+  }
+  const showStep=(station:Example)=>{
+    if(!current||current.from===station||current.to===station)pause()
+    else seek(stepFor(steps,station))
+  }
+  return {steps,current,index,done,playing,seek,play,pause,send,showStep,phase:playing?phase:0}
 }
 export type Playback=ReturnType<typeof usePlayback>
 
@@ -145,94 +201,40 @@ export function Controls(){
 
 export function Transfer({chatOpen}:{chatOpen:boolean}){
   const {t,en}=useDay()
-  const {playback:{current,playing,done,index,steps},stories,tech}=useExample()
+  const {playback:{current,playing,done,index,steps,seek},stories,tech,locate,activeModule}=useExample()
   const Title=chatOpen?'h2':'h1'
   if(!current)return null
   const name=(key:Example)=>!en&&key==='mailroom'?'Skrzynka':stories[key].title
-  const left=current.from?name(current.from):'B-AI'
+  const endpoint=(id:Example|undefined,side:string)=>id?<button type="button" className="bm-link"
+    data-testid={'flow-'+side} data-target={activeModule===id} style={{'--tone':tone(id)} as Record<string,string>}
+    title={t('Przybliż','Zoom to')+' · '+name(id)} onClick={()=>locate?.(id)}>
+    <img alt="" width={32} height={32} src={'/bai/work/'+id+'-0.webp'} draggable={false}/>{name(id)}
+  </button>:'B-AI'
   return <div className="fc-question bj-transfer" data-testid="flow-step" data-from={current.from} data-to={current.to}
     data-playing={playing} data-step={index} data-end={done} aria-live="polite" aria-atomic="true">
-    <Title>{done?<CircleCheck/>:current.private?<LockKeyhole/>:null}{left}<ArrowRight aria-label={t('do','to')}/>{name(current.to)}</Title>
+    <Title>{done?<CircleCheck/>:current.private?<LockKeyhole/>:null}{endpoint(current.from,'from')}<ArrowRight aria-label={t('do','to')}/>{endpoint(current.to,'to')}</Title>
     <p>{steps.map((step,n)=><span key={step.to} aria-hidden={index!==n}>
       {tech?<><code>{step.field}</code><span> · </span></>:null}{step.message}
     </span>)}</p>
-    <div className="bj-track" aria-hidden>{steps.map(({to},n)=><i key={to} data-active={index===n} data-complete={n<index||done}/>)}</div>
+    <div className="bj-track" role="group" aria-label={t('Kroki procesu','Workflow steps')}>{steps.map(({from,to},n)=>{
+      const label=(n+1)+'. '+(from?name(from):'B-AI')+' → '+name(to)
+      return <button key={to} data-testid={'flow-step-'+n} aria-label={label} title={label} aria-current={index===n?'step':undefined}
+        onClick={()=>seek(n)}><i data-active={index===n} data-complete={n<index||done}/></button>
+    })}</div>
   </div>
 }
-
-const summary:Record<Example,[string,string,string,string]>={
-  cases:['Termin odpowiedzi','Reply due','Jutro, 16:00','Tomorrow, 4 pm'],
-  mailroom:['Odbiorcy wiadomości','Message recipients','3 działy','3 teams'],
-  packing:['Mniejszy karton dla 240 paczek','Smaller box for 240 parcels','w 30 dni','in 30 days'],
-  bill:['Dopłata za P-319','Fee on P-319','do sprawdzenia','to review'],
-  campaign:['Po zwrotach i kosztach','After returns and costs','dla K-02','for K-02'],
-  stock:['Zakup 12 zamiast 20 sztuk','Buying 12 instead of 20','mniej','less'],
-  quality:['Zgłoszenia z partii E7-B','Service reports for E7-B','3 z 40 sztuk','3 of 40 units'],
-  quote:['Oferta Z-702','Quote Z-702','Po terminie','Overdue'],
-  hiring:['Dostęp do CV','CV access','Tylko kadry','HR only'],
-  payments:['Różnica w kasie','Till variance','do wyjaśnienia','to check'],
-}
-export const Joint=memo(function Joint({data:{station='cases'}}:NodeProps<Piece>){
-  const {t,en,copy,state}=useDay()
-  const {stories,playback,enter,remove,tech}=useExample()
-  const scene=stories[station]
-  const {current,playing,index,steps,done,phase}=playback
-  const [pl,uk,total,amount]=summary[station]
-  const cash=['packing','bill','campaign','stock','payments'].includes(station)
-  const sender=current?.from===station,recipient=current?.to===station
-  const completed=done||steps.slice(0,index).some(step=>step.to===station||step.from===station)
-  const title=station==='mailroom'&&!en?'Skrzynka':scene.title
-  const open=t('Zobacz szczegóły','View details')+' · '+title
-  const close=t('Usuń z planszy','Remove from workspace')+' · '+title
-  const ref:Record<Example,string>={
-    cases:'RMA-024',mailroom:'FV-78',packing:'46 cm',bill:'P-319',campaign:'K-02',stock:t('12 szt.','12 units'),
-    quality:'E7-B',quote:'Z-702',hiring:'HR-03',payments:'POS'
-  }
-  const short:Partial<Record<Example,string>>={
-    packing:t('mniej','less'),bill:t('dopłaty','extra'),stock:t('mniej','less'),payments:t('brakuje','short'),
-  }
-  const small=station==='cases'&&state.step?copy(claimSteps[state.step].label):t(pl,uk)
-  return <div className="bj-card" data-testid={'joint-'+station} style={{'--tone':tone(station)} as Record<string,string>}
-    data-role={sender?'send':recipient?'receive':'wait'} data-playing={playing} data-complete={completed}
-    data-arrived={recipient&&playing&&phase===2}>
-    <span className="fc-grip" title={t('Przeciągnij kartę','Drag this card')} aria-hidden><GripHorizontal/></span>
-    <button type="button" className="bj-remove nodrag nopan" data-testid={'remove-'+station} onClick={()=>remove(station)} aria-label={close} title={close}><X/></button>
-    <button type="button" className="bj-main nodrag nopan" data-testid={'detail-'+station} onClick={()=>enter(station)} title={open} aria-label={open}>
-      <span className="bj-name">
-        <img alt="" width="68" height="68" draggable={false} src={'/bai/work/'+station+'-0.webp'}/>
-        <strong>{title}</strong>
-      </span>
-      <span className="bj-action">{tech?scene.trace:scene.route}</span>
-      <span className="bj-figure"><span>{small}</span>
-        <b>{cash?scene.measure:t(total,amount)}{cash&&<><small>{t(total,amount)}</small><small>{short[station]}</small></>}</b>
-      </span>
-      <span className="bj-bottom">
-        <span className="fc-services" aria-hidden>{scene.inputs.slice(0,4).map(([source],i)=><ServiceMark key={source+i} from={source}/>)}</span>
-        <span className="bj-status">{completed?<Check/>:station==='hiring'?<LockKeyhole/>:null}
-          {completed&&done?t('Gotowe','Done'):sender?
-            (playing&&phase>0?t('Wysłano','Sent'):t('Przekazuje','Sending')):recipient?
-              (playing&&phase===2?t('Odebrano','Received'):t('Odbiera','Receiving')):completed?t('Gotowe','Done'):ref[station]}</span>
-        <Maximize2/>
-      </span>
-    </button>
-  </div>
-})
 
 export function Signals({nodes}:{nodes:Piece[]}){
   const {playback:{current,playing,done}}=useExample()
   const hub=nodes.find(node=>node.type==='centre')
   if(!hub||!current)return null
-  const x=hub.position.x+hub.width!/2, y=hub.position.y+hub.height!/2
   return <ViewportPortal>
     <svg aria-hidden className="bi-wires bj-signals" data-playing={playing} data-done={done}>
-      {nodes.map(({id,data,position,width=0,height=0})=>{
+      {nodes.map(node=>{
+        const {id,data}=node
         if(!data.station)return null
         const send=current.from===data.station,receive=current.to===data.station
-        const a=position.x+width/2,b=position.y+height/2
-        const vertical=Math.abs(y-b)-height/2>Math.abs(x-a)-width/2
-        const f=vertical?`${a} ${(b+y)/2}`:`${(a+x)/2} ${b}`
-        const s=vertical?`${x} ${(b+y)/2}`:`${(a+x)/2} ${y}`
-        const line=send?`M${a} ${b} C${f}, ${s}, ${x} ${y}`:`M${x} ${y} C${s}, ${f}, ${a} ${b}`
+        const line=signalPath(node,hub,send)
         return <g key={id} style={{'--tone':tone(data.station)} as Record<string,string>}
           data-lit={send||receive} data-incoming={receive&&!!current.from}>
           <path d={line}/><path d={line} pathLength="100"/><path d={line} pathLength="100"/>

@@ -61,7 +61,7 @@ try {
     assert.equal(videos.length,5)
     assert.equal(new Set(videos.map(v=>v.contentUrl)).size,5)
     for (const v of videos) {
-      const modern = v.duration==='PT54S'
+      const modern = v.duration==='PT1M15S'
       assert.equal(v.inLanguage,modern?lang:'pl')
       assert.equal(await loc('.bcs-films a[href="'+new URL(v.contentUrl).pathname+'"]').count(),1)
       for (const url of [v.contentUrl,v.thumbnailUrl]) {
@@ -69,7 +69,7 @@ try {
         assert.ok((await stat(new URL('../dist'+new URL(url).pathname,import.meta.url))).size>1000)
       }
     }
-    assert.equal(videos.filter(v=>v.duration==='PT54S').length,2)
+    assert.equal(videos.filter(v=>v.duration==='PT1M15S').length,2)
     const schema=JSON.parse(await loc('main.bcs-page>script[type="application/ld+json"]').first().textContent())
     const questions=schema['@graph'].find(n=>n['@type']==='FAQPage').mainEntity
     assert.deepEqual(questions.map(q=>q.name),await loc('#faq summary').allTextContents())

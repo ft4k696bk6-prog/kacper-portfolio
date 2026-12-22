@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Maximize2, Monitor, Play, Smartphone, X } from "lucide-react";
-import { baiFilms, baiMedia, baiScreens } from "@/content/bai-media";
+import { baiFilms, baiMedia, filmLength, baiScreens } from "@/content/bai-media";
 import { baiEvent } from "@/lib/bai/analytics";
 import "./bai-showcase.css";
 
@@ -74,10 +74,10 @@ export function BaiShowcase({ en }: { en: boolean }) {
         </video>
       </div>
       <div className="bcs-caption" id="bcs-description">
-        <strong>{film.name} · 0:{film.duration}</strong> {film.text} {en && film.lang === "pl" && "Polish interface, no sound."}
+        <strong>{film.name} · {filmLength(film.duration)}</strong> {film.text} {en && film.lang === "pl" && "Polish interface, no sound."}
         <div className="bcs-clips">{films.filter(f => f.id !== film.id).map(f =>
           <button key={f.id} type="button" data-film={f.id} onClick={() => select(f.id)}>
-            <Play size={12} aria-hidden/>{f.name} · 0:{f.duration}
+            <Play size={12} aria-hidden/>{f.name} · {filmLength(f.duration)}
           </button>)}</div>
       </div>
     </>}

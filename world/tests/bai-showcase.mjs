@@ -70,8 +70,8 @@ async function exercise(width,height,en) {
       if(isTour){
         await video.evaluate(v=>{v.textTracks[v.textTracks.length-1].mode='showing'})
         await page.waitForFunction(()=>document.querySelector('.bcs video track')?.readyState===2)
-        assert.equal(await video.evaluate(v=>v.textTracks[v.textTracks.length-1].cues.length),8)
-        assert.ok(Math.abs((await video.evaluate(v=>v.duration))-54)<.2)
+        assert.equal(await video.evaluate(v=>v.textTracks[v.textTracks.length-1].cues.length),11)
+        assert.ok(Math.abs((await video.evaluate(v=>v.duration))-75)<.2)
       }
       await video.evaluate(v=>v.pause())
     }

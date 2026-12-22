@@ -1,4 +1,4 @@
-import {useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState,type KeyboardEvent as ReactKeyboardEvent} from 'react'
+import {useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState,type KeyboardEvent as ReactKeyboardEvent,type TouchEvent as ReactTouchEvent} from 'react'
 import {ReactFlow,Background,BackgroundVariant,applyNodeChanges,type ReactFlowInstance,type Edge, type Viewport, type NodeChange} from '@xyflow/react'
 import '@xyflow/react/dist/base.css'
 import {
@@ -9,7 +9,8 @@ import {
 import {useDay} from '@/components/bai-day/shared'
 import {cardStage,departments,steps} from '@/components/bai-day/model'
 import {include, removeFrom, type Selection} from '@/lib/bai/selection'
-import {Controls,Joint,Signals,Transfer,groupLayout,usePlayback} from './Joined'
+import {Controls,Signals,Transfer,groupLayout,linkedRow,usePlayback} from './Joined'
+import {Joint} from './Process'
 import {baiEvent} from '@/lib/bai/analytics'
 import {episodes,type Example,type Scene} from '@/lib/bai/factory'
 import {titleOf,type Card} from '@/lib/bai/board'
@@ -28,7 +29,8 @@ import {OriginFlow} from './OriginFlow'
 import type {FactoryProps} from './Factory'
 
 type Props=FactoryProps & ModeProps & {map:boolean;showMap:(value:boolean)=>void}
-type Focus='all'|'sources'|'hub'|'team'|'client'|`plot-${number}`
+type Pair=`pair:${Example}:${Example}`
+type Focus=Pair|`group-${Example}`|'all'|'sources'|'hub'|'team'|'client'|`plot-${number}`
 type Flow=ReactFlowInstance<Piece,Edge>
 const types={...nodeTypes,station:Station,centre:Centre,joint:Joint}
 const targets=['sources','hub','team','client'] as const
@@ -99,7 +101,8 @@ function graph(scene:Scene):Edge[]{
     thread('hub','team',.25,'#98c4ff','#c6a5ff'),thread('team','client',1.8,'#bca9ff','#71e6c6')]
 }
 function view(list:Piece[],width:number,height:number,focus:Focus,phone:boolean){
-  let visible=list.filter(n=>focus==='all'||(focus==='sources'?n.type==='port':n.id===focus))
+  const pair=focus.startsWith('pair:')?focus.split(':').slice(1):null
+  let visible=list.filter(n=>pair?pair.includes(n.data.station??''):focus==='all'||(focus==='sources'?n.type==='port':n.id===focus))
   if(!visible.length)visible=list
   if(!visible.length)return {x:0,y:0,zoom:1}
   const minX=Math.min(...visible.map(n=>n.position.x))
@@ -108,10 +111,12 @@ function view(list:Piece[],width:number,height:number,focus:Focus,phone:boolean)
   const maxY=Math.max(...visible.map(n=>n.position.y+n.height!))+(focus==='hub'?108:0)
   const isMap=list[0]?.type==='station'||list[0]?.type==='joint'
   // The initial map has already been laid out to this exact frame.
-  if(isMap && minX>=-1 && maxX<=width+1 && minY>=-1 && maxY<=height+1)return {x:0,y:0,zoom:1}
+  if(list[0]?.type==='station' && minX>=-1 && maxX<=width+1 && minY>=-1 && maxY<=height+1)return {x:0,y:0,zoom:1}
   const gap=phone?(isMap?18:24):Math.min(96,width*.06)
-  const scale=limit(Math.min((width-gap)/(maxX-minX),(height-(phone?18:32))/(maxY-minY)),.075,focus==='all'?1.3:phone?1.14:1.55)
-  return {x:(width-(minX+maxX)*scale)/2,y:(height-(minY+maxY)*scale)/2,zoom:scale}
+  const open=list[0]?.type==='joint'
+  const hint=open&&width<570&&height>276&&focus==='all'?24:0
+  const scale=limit(Math.min((width-(open?18:gap))/(maxX-minX),(height-hint-(open?16:phone?18:32))/(maxY-minY)),.075,focus==='all'?1.3:phone?1.14:1.55)
+  return {x:(width-(minX+maxX)*scale)/2,y:(height+hint-(minY+maxY)*scale)/2,zoom:scale}
 }
 function move(id:string,wide:boolean,expand:(state:boolean)=>void,fn:()=>void){
   if(wide)expand(false)
@@ -126,11 +131,27 @@ function micro(tip:string){
   return {title:tip,'aria-label':tip}
 }
 function Detail({close,ask}:{close:()=>void;ask:(text:string)=>void}){
-  const {t,copy,state,en}=useDay(),{scene,example,open,tech,jump,inspect}=useExample()
+  const {t,copy,state,en}=useDay(),ctx=useExample()
+  const {open,tech,jump}=ctx
+  const example=ctx.inspectStation??ctx.example,scene=ctx.stories[example]
+  const inspect=(id:Inspect)=>ctx.inspect(id,example)
   const note=state.note
   const source=typeof open==='number'?scene.inputs[open]:null
+  const routing=source?.[5],destination=routing?.destination
+  const attached=destination&&ctx.selection.ids.includes(destination)
+  const hop=destination&&ctx.locate?ctx.playback.steps.findIndex(step=>step.from===example&&step.to===destination):-1
+  const action=destination?(hop>=0?t('Prześledź','Follow'):attached?t('Pokaż','Show'):t('Dodaj','Add'))+' · '+ctx.stories[destination].title:scene.action
   const support=example==='cases',matched=support&&source?.[0]==='instagram'
   const title=source?.[1]||(open==='hub'?scene.route:open==='client'?scene.result:open==='mark'?'Marek N. · RMA-041':support?'Zbigniew K. · RMA-024':scene.title)
+  function continueFlow(){
+    if(matched){inspect('access');return}
+    close()
+    if(!destination){jump(example);return}
+    if(typeof open==='number')ctx.selectRow(example,open)
+    if(hop>=0)ctx.playback.send(hop)
+    else if(attached&&ctx.locate)ctx.locate(destination)
+    else ctx.enter(destination)
+  }
   const explanation=source?.[4]||(open==='mark'?t('5 maili, 3 wiadomości do strony na Facebooku i 2 wpisy dopisane przez pracownika. Termin odpowiedzi przypada za sześć dni, 13 grudnia.','5 emails, 3 Facebook messages and 2 notes entered by staff. A reply is due in six days, on 13 December.'):
     open==='team'&&support?t('Jutro o 16:00 mija termin odpowiedzi dla Zbigniewa. Pracownik ma już zgłoszenie, zamówienie Z-714 i historię kontaktu. Może sprawdzić szkic odpowiedzi i poprosić serwis o potwierdzenie.','Zbigniew needs a reply tomorrow by 16:00. Staff have the original claim, order Z-714 and conversation history. They can check the draft and ask the repair centre to confirm.'):
     open==='client'?scene.note:scene.lead)
@@ -147,17 +168,17 @@ function Detail({close,ask}:{close:()=>void;ask:(text:string)=>void}){
       </div>}
       {tech&&<code>{source?.[3]||scene.trace}</code>}
       <h3>{t('Co robi B-AI','What B-AI does')}</h3>
-      <p>{scene.rule}</p>
-      {tech&&<code>{support?'dedupe(channel, event_id) → verified_link → case_id → due_at':scene.check}</code>}
+      <p>{routing?.rule??scene.rule}</p>
+      {tech&&<code>{support?'dedupe(channel, event_id) → verified_link → case_id → due_at':routing?.check??scene.check}</code>}
       <h3><ShieldCheck/>{t('Co sprawdza człowiek','Where a person checks')}</h3>
-      <p>{scene.guard}</p>
+      <p>{routing?.guard??scene.guard}</p>
       {support&&open==='client'&&<div className="fc-log">
         <span>{t('W rejestrze','On record')} <b>{copy(steps[state.step].label)}</b></span>
         <span>{t('Na karcie','On the pass')} <b>{steps[cardStage(state)]?copy(steps[cardStage(state)].label):t('Brak potwierdzenia','Not confirmed')}</b></span>
         {state.delayed&&<p>{t('Aktualizacja czeka na ponowienie. Karta zachowuje ostatni potwierdzony wpis.','An update is pending. The pass retains the last confirmed state.')}</p>}
       </div>}
       <div className="fc-story-actions">
-        <button className="ba-light" onClick={()=>{if(matched)inspect('access');else{close();jump()}}}>{matched?t('Sprawdź dostęp','Check access'):scene.action}<ArrowRight/></button>
+        <button className="ba-light" data-testid="source-action" data-destination={destination} onClick={continueFlow}>{matched?t('Sprawdź dostęp','Check access'):action}<ArrowRight/></button>
         <button className="ba-outline" onClick={()=>{close();ask(scene.ask)}}><MessagesSquare/>{t('Zapytaj B-AI','Ask B-AI')}</button>
       </div>
     </div>
@@ -170,7 +191,13 @@ export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,t
   const [example,story]=useState<Example>(request?.example??'cases')
   const scene=stories[example]
   const [prioritise,sort]=useState(true)
-  const [open,inspect]=useState<Inspect|null>(null)
+  const [open,showDetail]=useState<Inspect|null>(null)
+  const [inspectStation,setInspectStation]=useState<Example>()
+  function inspect(id:Inspect|null,station?:Example){
+    showDetail(id);setInspectStation(station)
+  }
+  const [rows,setRows]=useState<Partial<Record<Example,number>>>({})
+  const selectRow=(key:Example,row:number)=>setRows(v=>({...v,[key]:row}))
   const [card,edit]=useState<Card|'add'|null>(null)
   const [origins,sources]=useState<Card|null>(null)
   const [list,listing]=useState(false)
@@ -181,6 +208,14 @@ export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,t
   const [size,measure]=useState({w:0,h:0})
   const [instance,setInstance]=useState<Flow>()
   const [scale,zoom]=useState(1)
+  const percent=useRef<HTMLSpanElement>(null)
+  // Updating the percentage on intermediate frames must not rerender
+  // every source, rule and chart while the camera is moving.
+  function readZoom(value:number){
+    const text=Math.round(value*100)+'%'
+    const label=percent.current?.firstChild
+    if(label&&label.nodeValue!==text)label.nodeValue=text
+  }
   const [nodes,update]=useState<Piece[]>(()=>layout(scene,en))
   const edges=useMemo(()=>graph(scene),[scene])
   const [focus,show]=useState<Focus>('all')
@@ -209,17 +244,31 @@ export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,t
   useEffect(()=>{if(open==='machine')baiEvent('bai_service_view')},[open])
   useEffect(()=>{if(tech)baiEvent('bai_technical_view')},[tech])
   const joined=!map&&selection.ids.length>1&&!selection.detail
-  const playback=usePlayback(selection.ids,en,joined)
+  const [added,newest]=useState<Example>()
+  const engine=usePlayback(selection.ids,en,joined,added)
   const [group,reflow]=useState<Piece[]>([])
+  const [lens,frameModule]=useState<Example|Pair|'all'|'auto'>('auto')
   const revision=selection.ids.join(',')
+  const autoOverview=size.w>=360&&size.h>=376&&(selection.ids.length<=5||size.w>600)
+  const spread=size.w<570&&size.h>276&&!engine.playing&&(lens==='all'||lens==='auto'&&autoOverview)
+  const groupFrame=size.w+'/'+size.h+'/'+Number(spread)
+  const template=useMemo(()=>groupLayout(size,selection.ids,stories,spread),[size,selection.ids,stories,spread])
   const jointSize=useRef('')
   useLayoutEffect(()=>{
     if(!joined||!size.w||!size.h||area.current?.clientWidth!==size.w||area.current?.clientHeight!==size.h)return
-    const signature=size.w+'/'+size.h+'/'+revision
+    const signature=groupFrame+'/'+revision
     if(signature===jointSize.current)return
+    const sameScale=jointSize.current.startsWith(groupFrame+'/')
     jointSize.current=signature
-    reflow(groupLayout(size,selection.ids,stories))
-  },[joined,stories,size,revision,selection.ids])
+    reflow(old=>template.map(node=>{
+      const moved=sameScale&&old.find(n=>n.id===node.id&&n.data.moved)
+      if(!moved)return node
+      const {x,y}=moved.position
+      const conflict=template.some(n=>n.id!==node.id&&x<n.position.x+n.width!&&x+node.width!>n.position.x&&
+        y<n.position.y+n.height!&&y+node.height!>n.position.y)
+      return conflict?node:{...node,position:moved.position,data:{...node.data,moved:true}}
+    }))
+  },[joined,size,revision,groupFrame,template])
   const [stations,arrange]=useState<Piece[]>([])
   const measured=useRef('')
   useLayoutEffect(()=>{
@@ -235,11 +284,52 @@ export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,t
   },[stories,size,map,instance])
   // Pinned charts keep their positions in the single workflow. Offset
   // them below the whole group here, without writing the offset to storage.
-  const shift=Math.max(0,size.h-500)
+  const shift=Math.max(0,...template.map(node=>node.position.y+node.height!-530))
+  const phoneGroup=size.w<790||size.h<335
+  const {playing,current:partner}=engine
+  const from=partner?.from,to=partner?.to
+  const follow=playing?(engine.phase===2||!from?to:from):undefined
+  // Follow both stations together whenever their inputs and outputs are
+  // readable. For a distant transfer, follow the package to the recipient.
+  const pair:Pair|undefined=from&&to?`pair:${from}:${to}`:undefined
+  const togetherInFrame=!phoneGroup&&pair&&view(group,size.w,size.h,pair,narrow).zoom>=.65
+  const guided=togetherInFrame?pair:follow
+  const anchored=group
+  const zoomTarget=playing&&guided?guided:lens==='auto'?(phoneGroup&&!autoOverview?example:'all'):lens
+  const singleFocus=zoomTarget==='all'||zoomTarget.startsWith('pair:')?undefined:zoomTarget as Example
+  const activeModule=joined?(follow??singleFocus):undefined
+  const fitTarget:Focus=singleFocus?`group-${singleFocus}`:zoomTarget as Pair|'all'
+  const playback={...engine,
+    pause:()=>{
+      if(!engine.playing)return
+      frameModule(zoomTarget)
+      engine.pause()
+    },
+    play:()=>{
+      if(playing)frameModule(zoomTarget)
+      else frameModule('auto')
+      engine.play()
+    },
+    send:(n:number)=>{
+      const step=engine.steps[n]
+      if(!step)return
+      frameModule(phoneGroup?step.to:'all')
+      engine.send(n)
+    },
+    seek:(n:number)=>{
+      const step=engine.steps[(n+engine.steps.length)%engine.steps.length]
+      if(!step)return
+      engine.seek(n)
+      frameModule(phoneGroup||lens!=='auto'&&lens!=='all'?step.to:'all')
+    },
+  }
+  const visibleRows=joined?Object.fromEntries(selection.ids.map(id=>[id,
+    playing&&(id===from||id===to)?linkedRow(id,partner):rows[id]??linkedRow(id,engine.steps.find(step=>step.from===id)??partner)
+  ])):rows
   function withPlots(base:Piece[],items=nodes){
     return [...base,...items.filter(n=>n.type==='plot').map(n=>({...n,position:{...n.position,y:n.position.y+shift}}))]
   }
-  const displayed=map?stations:joined?withPlots(group):nodes
+  const displayed=map?stations:joined?withPlots(anchored):nodes
   function moveNodes(changes:NodeChange<Piece>[]){
     if(!joined){
       (map?arrange:update)(old=>applyNodeChanges(changes,old))
@@ -249,7 +339,9 @@ export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,t
     const widgets=changes.filter(plot).map(c=>c.type==='position'&&c.position?{...c,position:{...c.position,y:c.position.y-shift}}:c)
     const teams=changes.filter(c=>!plot(c))
     if(widgets.length)update(old=>applyNodeChanges(widgets,old))
-    if(teams.length)reflow(old=>applyNodeChanges(teams,old))
+    if(teams.length)reflow(old=>applyNodeChanges(teams,old).map(n=>
+      teams.some(c=>c.type==='position'&&c.id===n.id&&c.position)?{...n,data:{...n.data,moved:true}}:n
+    ))
   }
   const fit=useCallback((target:Focus,ms=instant,using=nodes)=>{
     show(target)
@@ -263,11 +355,17 @@ export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,t
       setFine(matchMedia('(pointer:fine)').matches)
       measure(current=>current.w===w&&current.h===h?current:{w,h})
     }
-    const observer=new ResizeObserver(resize)
+    // Measure synchronously on navigation. On a subsequent resize,
+    // reflow outside the ResizeObserver delivery so the renderer and
+    // its child nodes can finish measuring in WebKit.
+    let pending=0
+    const observer=new ResizeObserver(()=>{
+      if(!pending)pending=requestAnimationFrame(()=>{pending=0;resize()})
+    })
     observer.observe(node)
     resize()
-    return ()=>observer.disconnect()
-  },[])
+    return ()=>{observer.disconnect();cancelAnimationFrame(pending)}
+  },[map,joined,tech,wide,chatOpen,revision])
   // A horizontal trackpad gesture can move freely across the workspace
   // without capturing vertical scrolling of the rest of the landing page.
   useEffect(()=>{
@@ -304,16 +402,19 @@ export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,t
     if(!instance||!size.w||!size.h)return
     if(map&&!stations.length)return
     // Wait for the resized nodes before taking measurements for the camera.
-    if(joined&&group.filter(n=>n.type==='joint').map(n=>n.data.station).join(',')!==revision)return
+    if(joined&&(group.at(-1)?.data.frame!==groupFrame||
+      group.filter(n=>n.type==='joint').map(n=>n.data.station).join(',')!==revision))return
     if(!map&&!joined&&nodes[0]?.data.arrangement!==layoutType)return
     if(area.current?.clientWidth!==size.w||area.current?.clientHeight!==size.h)return
-    const name=map?'map':joined?'joint-'+revision:(narrow?'focus':layoutType)+example,signature=size.w+'/'+size.h+'/'+name
+    const name=map?'map':joined?'joint-'+revision+'-'+fitTarget+'-'+Number(spread):(narrow?'focus':layoutType)+example,signature=size.w+'/'+size.h+'/'+name
     if(lastSize.current===signature)return
     const restart=!lastSize.current||lastSize.current.split('/')[2]!==name
+    const withinBoard=lastSize.current.split('/')[2]?.startsWith('joint-')
     lastSize.current=signature
-    if(map||joined){show('all');void instance.setViewport({x:0,y:0,zoom:1},{duration:0})}
+    if(map){show('all');void instance.setViewport({x:0,y:0,zoom:1},{duration:0})}
+    else if(joined)fit(fitTarget,restart&&withinBoard?instant:0,group)
     else fit(restart?(narrow?'team':'all'):focus,0)
-  },[size,example,narrow,fit,focus,instance,map,stations,nodes,layoutType,joined,revision,group])
+  },[size,example,narrow,fit,focus,instance,map,stations,nodes,layoutType,joined,revision,group,fitTarget,instant,spread,groupFrame])
   // Read only at the two ends of a transition. The cards then move on
   // compositor layers without animating React Flow's measured coordinates.
   function rememberPositions(){
@@ -351,6 +452,10 @@ export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,t
   }
   function present(key:Example,next:Selection){
     if(map)rememberPositions()
+    if(next.ids.join(',')!==revision){
+      newest(next.ids.length>selection.ids.length?key:undefined)
+      frameModule('auto')
+    }
     listing(false);talk(false);inspect(null);help(false)
     if(key===example&&!map&&!joined&&next.ids.length===1)fit(narrow?'team':'all')
     applyScene(key)
@@ -364,6 +469,16 @@ export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,t
     present(key,next)
   }
   const together=()=>present(example,{ids:selection.ids})
+  function locate(station:Example){
+    engine.showStep(station)
+    frameModule(station)
+    if(fitTarget===`group-${station}`)fit(fitTarget,instant,group)
+  }
+  function allProcesses(){
+    engine.pause()
+    frameModule('all')
+    if(fitTarget==='all')fit('all',instant,group)
+  }
   function remove(id:Example){
     const next=removeFrom(selection,id,example)
     baiEvent('bai_group_remove',id)
@@ -380,15 +495,16 @@ export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,t
       })
     }
   }
-  const jump=()=>{
-    if(scene.href){
-      const id=open!==null&&example==='cases'&&open==='client'?'karta':scene.href
+  const jump=(station:Example=example)=>{
+    const selected=stories[station]
+    if(selected.href){
+      const id=station==='cases'&&open==='client'?'karta':selected.href
       move(id,wide,expand,()=>{
         const section=document.getElementById(id)
         section?.scrollIntoView({block:'start',behavior:still?'instant':'smooth'})
         section?.focus({preventScroll:true})
       })
-    }else move('dzialy',wide,expand,()=>goToRole(scene.owner))
+    }else move('dzialy',wide,expand,()=>goToRole(selected.owner))
   }
   const placePin=(entry:Card)=>{
     const placed=nodes
@@ -403,7 +519,7 @@ export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,t
     requestAnimationFrame(()=>fit(dest,instant,joined?withPlots(group,stack):stack))
   }
   const pin=(entry:Card)=>{
-    listing(false);talk(false)
+    playback.pause();listing(false);talk(false)
     placePin(entry)
   }
   const unpin=(id:number)=>{
@@ -480,10 +596,18 @@ export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,t
     talk(true);listing(false)
     requestAnimationFrame(()=>message.current?.focus({preventScroll:true}))
   }
-  const choose=(target:Focus)=>{listing(false);talk(false);fit(target,instant,displayed)}
+  const choose=(target:Focus)=>{
+    listing(false);talk(false)
+    if(joined){
+      if(fitTarget!=='all'&&!displayed.some(n=>n.type==='plot')){allProcesses();return}
+      engine.pause();frameModule('all')
+    }
+    requestAnimationFrame(()=>fit(target,instant,displayed))
+  }
   function reset(){
     if(joined){
-      const initial=groupLayout(size,selection.ids,stories)
+      const initial=groupLayout(size,selection.ids,stories,size.w<570&&size.h>276)
+      playback.pause();frameModule('all')
       reflow(initial);fit('all',instant,initial);return
     }
     if(map){
@@ -518,6 +642,21 @@ export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,t
   const suggested=checkContext(last?.context)?.example
   const [drag,hand]=useState(false)
   const canPan=wide||!phone||drag
+  const swipe=useRef<Place|null>(null)
+  function onStart(e:ReactTouchEvent){
+    const touch=e.touches[0]
+    swipe.current=joined&&!canPan&&activeModule&&e.touches.length===1&&e.target instanceof Element
+      &&!e.target.closest('.fc-grip,.fc-machine,.fc-help,.ba-slot')?{x:touch.clientX,y:touch.clientY}:null
+  }
+  function onEnd(e:ReactTouchEvent){
+    const start=swipe.current
+    swipe.current=null
+    if(!start||!activeModule||e.changedTouches.length!==1)return
+    const {clientX,clientY}=e.changedTouches[0],dx=clientX-start.x
+    if(Math.abs(dx)<55||Math.abs(dx)<1.55*Math.abs(clientY-start.y))return
+    const ids=selection.ids
+    locate(ids[(ids.indexOf(activeModule)+(dx<0?1:-1)+ids.length)%ids.length])
+  }
   const tool=(next:boolean)=>{expand(next);hand(false)}
   const stepsNames=[t('Źródła','Sources'),'B-AI',t('Zespół','Team'),example==='cases'?t('Klient','Customer'):t('Wynik','Result')]
   const [guide,help]=useState(false)
@@ -558,7 +697,7 @@ export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,t
     previousRequest.current=request
     const entry=session.board.cards.find(c=>c.id===request.card)
     if(entry){placePin(entry);return}
-    if(joined){fit('all',0,group);return}
+    if(joined){frameModule('auto');return}
     if(request.appliance&&example==='cases'){
       fit(narrow?'client':'all',0)
       inspect('machine')
@@ -571,7 +710,7 @@ export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,t
   const zoomControls=(
         <div className="fc-zoom">
           <button onClick={()=>instance?.zoomOut({duration:instant/2})} disabled={scale<=.076} data-testid="canvas-out" {...micro(t('Oddal','Zoom out'))}><Minus/></button>
-          <button onClick={()=>choose('all')} {...micro(t('Pokaż całość','Fit all'))} data-testid="canvas-fit">{Math.round(scale*100)}%</button>
+          <button onClick={()=>choose('all')} {...micro(t('Pokaż całość','Fit all'))} data-testid="canvas-fit"><span ref={percent}>{Math.round(scale*100)+'%'}</span></button>
           <button onClick={()=>instance?.zoomIn({duration:instant/2})} disabled={scale>=2.249} {...micro(t('Przybliż','Zoom in'))} data-testid="canvas-in"><Plus/></button>
           <i/>
           <button onClick={()=>choose('all')} {...micro(t('Dopasuj do ekranu','Fit to screen'))}><Scan/></button>
@@ -580,8 +719,8 @@ export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,t
           <button className="fc-instructions" onClick={()=>help(v=>!v)} aria-expanded={guide} {...micro(t('Jak przesuwać obiekty','Moving objects'))}>?</button>
         </div>
   )
-  return <Workspace.Provider value={{arrangement:layoutType,stories,enter:switchScene,selection,remove,playback,
-      cue:joined&&playback.playing?playback.current?.to:cue,point,pause,scene,example,tech,prioritise,sort:()=>sort(v=>!v),inspect,jump,open,session,today:now,unpin,edit,sources}}>
+  return <Workspace.Provider value={{arrangement:layoutType,stories,enter:switchScene,selection,remove,playback,activeModule,locate:joined?locate:undefined,
+      cue:joined&&playback.playing?playback.current?.to:cue,point,pause,scene,example,tech,prioritise,sort:()=>sort(v=>!v),inspect,inspectStation,jump,rows:visibleRows,selectRow,open,session,today:now,unpin,edit,sources}}>
     {map?<MapHeading chatOpen={chatOpen} project={project} tech={tech}
       count={selection.ids.length} restore={()=>present(selection.ids.at(-1)??example,{ids:selection.ids})}
       clear={()=>activate('map',{ids:[]})}/>:
@@ -591,7 +730,11 @@ export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,t
           {...micro(t('Mapa firmy','Company map'))}>
           <MapIcon/><span>{t('Mapa','Map')}</span>
         </button>
-        {joined?<Controls/>:<>
+        {joined?<><Controls/>
+          <button type="button" className="bm-all" data-testid="flow-fit" onClick={allProcesses}
+            {...micro(t('Pokaż wszystkie otwarte procesy','Show all open workflows'))}>
+            <Layers3/><span>{t('Całość','Fit all')}</span>{selection.ids.length}
+          </button></>:<>
           {selection.ids.length>1&&
           <button type="button" className="bj-together" data-testid="flow-together" onClick={together}>
             <Layers3/>{t('Razem','Together')}<b>{selection.ids.length}</b>
@@ -626,12 +769,26 @@ export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,t
           <span>{stepsNames[i]}</span></button>})}
       </div>}
     </>}
-    <div className="fc-frame" data-arrangement={map||joined?undefined:layoutType} ref={area} data-pan={canPan} data-grid={gridmode}>
+    <div className="fc-frame" data-arrangement={map||joined?undefined:layoutType} ref={area} data-pan={canPan} data-grid={gridmode} data-view={joined?
+        scale<.35||(size.w<570&&scale<.61)?'far':scale<.553?'small':scale<.758?'mid':'near':undefined}
+      onTouchStart={onStart} onTouchEnd={onEnd} onTouchCancel={()=>{swipe.current=null}}
+      onPointerDownCapture={()=>{if(playing)playback.pause()}}
+      onClickCapture={e=>{
+        if(!joined||activeModule||e.currentTarget.dataset.view!=='far'||!e.detail||!(e.target instanceof Element)||e.target.closest('dialog'))return
+        const tile=e.target.closest<HTMLElement>('.bm-process')
+        if(!tile||e.target.closest('.fc-grip'))return
+        const id=selection.ids.find(key=>tile.dataset.testid==='joint-'+key)
+        if(id){e.preventDefault();e.stopPropagation();locate(id)}
+      }}>
       {map&&<MapLayout/>}
+      {joined&&spread&&focus==='all'&&scale<.61&&<div className="bm-tap">
+        <Focus/>{t('Dotknij procesu, żeby przybliżyć','Tap a workflow to zoom in')}
+      </div>}
       {size.w>0&&displayed.length>0&&<ReactFlow<Piece,Edge> colorMode="dark" nodeTypes={types} edgeTypes={edgeTypes}
         nodes={displayed} edges={map||joined?[]:edges} onNodesChange={moveNodes}
-        defaultViewport={view(displayed,size.w,size.h,!map&&!joined&&narrow?'team':'all',narrow)}
-        onInit={flow=>{setInstance(flow);zoom(flow.getZoom())}} onMove={(_,v:Viewport)=>zoom(v.zoom)}
+        defaultViewport={view(joined?group:displayed,size.w,size.h,joined?fitTarget:!map&&narrow?'team':'all',narrow)}
+        onInit={flow=>{setInstance(flow);zoom(flow.getZoom())}} onMove={(_,v:Viewport)=>readZoom(v.zoom)}
+        onMoveEnd={(_,v:Viewport)=>{readZoom(v.zoom);zoom(v.zoom)}}
         onPaneClick={()=>{talk(false);listing(false)}} nodesConnectable={false} edgesReconnectable={false} deleteKeyCode={null}
         elementsSelectable nodesFocusable autoPanOnNodeFocus autoPanOnNodeDrag nodeDragThreshold={4}
         panOnDrag={canPan} zoomOnScroll={false} panOnScroll={wide} zoomActivationKeyCode={['Meta','Control']}
@@ -643,13 +800,14 @@ export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,t
           'node.a11yDescription.ariaLiveMessage':({x,y})=>t(`Nowe położenie obiektu. X ${x}, Y ${y}.`,`New card position. X ${x}, Y ${y}.`),
         }}
         aria-label={t('Przesuwaj obiekty uchwytem lub klawiszami strzałek.','Move objects with a grip or the arrow keys.')}>
-          {joined&&<Signals nodes={group}/>}
+          {joined&&<Signals nodes={anchored}/>}
           {map&&<MapLines nodes={stations} hot={cue}/>}
           <Background variant={BackgroundVariant.Dots} gap={gridmode?16:21} size={gridmode?1.55:1} color={gridmode?'#484f70':'#343543'}/>
       </ReactFlow>}
       {guide&&<div className="fc-help">
         <button {...micro(t('Zamknij','Close'))} onClick={()=>help(false)}><X/></button>
         <b>{t('Swobodna plansza','Free canvas')}</b>
+        {joined&&<p>{t('Dodaj proces plusem. Wybierz jego nazwę, żeby przybliżyć źródła i wynik. Na telefonie przesuń palcem w bok między procesami.','Use + to add a workflow. Select its name to zoom in on sources and the result. Swipe between workflows on a phone.')}</p>}
         <p>{t('Przeciągnij kartę za uchwyt z kropkami. Klawiaturą wybierz kartę klawiszem Enter i przesuń strzałkami.','Drag a card by its grip. With a keyboard, select a card with Enter and move it with the arrow keys.')}</p>
         <p>{t('Przeciągnij tło w dowolnym kierunku. Powiększaj z Ctrl lub ⌘ i rolką. Na telefonie włącz pełny ekran i rozsuń dwa palce.','Drag the background in any direction. Zoom with Ctrl or ⌘ and the wheel. On mobile, enter full screen and pinch to zoom.')}</p>
         <button onClick={()=>grid(v=>!v)} aria-pressed={gridmode}><Grid2x2/>{t('Przyciągaj do siatki','Snap to grid')}{gridmode&&<Check/>}</button>
@@ -719,7 +877,7 @@ export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,t
         </div>
       </div>
       <p className="fc-instruction">
-        <button onClick={()=>help(v=>!v)} aria-expanded={guide}><Hand/>{wide?t('Przewijaj w dowolnym kierunku','Pan in any direction'):t('Przeciągnij tło lub uchwyt karty','Drag the background or a card grip')}</button>
+        <button onClick={()=>help(v=>!v)} aria-expanded={guide}><Hand/>{joined?t('Kliknij nazwę, żeby przybliżyć proces','Click a name to zoom in'):wide?t('Przewijaj w dowolnym kierunku','Pan in any direction'):t('Przeciągnij tło lub uchwyt karty','Drag the background or a card grip')}</button>
         <span aria-hidden="true">·</span>{joined?
           <button data-testid="flow-open-current" onClick={()=>switchScene(playback.current.to,true)}>
             {stories[playback.current.to].title} · {t('Szczegóły','Details')}<ChevronRight/>

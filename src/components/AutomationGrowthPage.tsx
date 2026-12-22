@@ -1,7 +1,7 @@
 import { ProductEnding } from "@/components/bai-day/Ending";
 import { DigitalWorkers } from "@/components/DigitalWorkers";
 import { BaiShowcase, TryBai } from "@/components/BAIShowcase";
-import { baiScreens, baiFilms, baiMedia } from "@/content/bai-media";
+import { baiScreens, baiFilms, baiMedia, filmLength } from "@/content/bai-media";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
@@ -73,7 +73,7 @@ export function AutomationGrowthPage({ kind, lang, demos, story }: { kind: Autom
   const videos = isBai ? baiFilms(lang).map(film => ({
     "@type": "VideoObject", "@id": canonical + "#film-" + film.id,
     name: film.name, description: film.text, inLanguage: film.lang,
-    uploadDate: film.captions ? "2026-12-22T00:00:00Z" : "2026-12-21T00:00:00Z", duration: "PT" + film.duration + "S",
+    uploadDate: film.captions ? "2026-12-22T00:00:00Z" : "2026-12-21T00:00:00Z", duration: filmLength(film.duration, true),
     thumbnailUrl: portfolioOrigin + baiMedia + film.poster + ".jpg",
     contentUrl: portfolioOrigin + baiMedia + film.id + ".mp4",
   })) : [];
@@ -177,7 +177,7 @@ export function AutomationGrowthPage({ kind, lang, demos, story }: { kind: Autom
         {isBai && <details className="bcs-films">
           <summary>{en ? "Watch all five recordings" : "Obejrzyj pięć nagrań z B-AI"}</summary>
           <div>{baiFilms(lang).map(film => <article key={film.id}>
-            <h2><a href={baiMedia + film.id + ".mp4"} target="_blank" rel="noopener noreferrer">{film.name} · 0:{film.duration}</a></h2>
+            <h2><a href={baiMedia + film.id + ".mp4"} target="_blank" rel="noopener noreferrer">{film.name} · {filmLength(film.duration)}</a></h2>
             <p>{film.text}</p>
           </article>)}</div>
           <p>{en ? "The first two videos show the English interface. The three earlier recordings are in Polish. All five are silent." : "Dwa pierwsze filmy pokazują obecny widok. Trzy kolejne to wcześniejsze nagrania. Wszystkie są bez dźwięku."}</p>

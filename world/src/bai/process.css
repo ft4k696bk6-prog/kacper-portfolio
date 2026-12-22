@@ -1,0 +1,430 @@
+/* A module is one movable workflow. Every port, queue and result is live. */
+.ba .fc-company .bm-all{
+  display:inline-flex;align-items:center;gap:6px;min-height:43px;padding:0 12px;
+  background:#afb8ff12;border:1px solid #9faeff37;color:#d9ddfa;border-radius:13px;
+  font-size:14px;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums;
+}
+.ba .fc-company .bm-all:hover{background:#a7b5ff24;color:white}
+.ba .fc-company .bm-all svg{width:17px}
+.ba .bm-process{
+  --inset:10px;--head:57px;--source:96px;--fork:32px;--rule:40px;--path:30px;--foot:10px;
+  position:relative;display:grid;isolation:isolate;width:100%;height:100%;
+  grid-template-rows:var(--head) var(--source) var(--fork) var(--rule) var(--path) minmax(0,1fr);
+  grid-template-columns:minmax(0,1fr);padding:0 var(--inset) var(--foot);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--tone) 6%,#10111e65),#0f102000 68%);
+  border-radius:25px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tone) 18%,transparent);
+  transition:box-shadow .3s;
+}
+.ba .bm-process:is([data-role=send],[data-role=receive]){
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tone) 42%,transparent),0 0 54px -21px color-mix(in srgb,var(--tone) 19%,transparent)
+}
+.ba .bm-process[data-arrived=true]{box-shadow:inset 0 0 0 2px var(--tone),0 0 45px -8px color-mix(in srgb,var(--tone) 26%,transparent)}
+.ba .bm-process .bm-head{display:flex;align-items:center;gap:7px;position:relative;padding-inline:0 2px}
+.ba .bm-process .bm-handle{height:36px;width:33px;padding:0;border-radius:13px}
+.ba .bm-process .bm-handle svg{width:23px}
+.ba .bm-process button.bm-name{gap:7px;min-width:0;justify-content:flex-start;letter-spacing:-.04em;border-radius:12px}
+.ba .bm-name img{width:45px;height:45px;object-fit:contain;filter:drop-shadow(0 3px 4px #0007)}
+.ba .bm-name strong{font-size:21px;font-weight:560;letter-spacing:-.044em;text-align:left;white-space:nowrap}
+.ba .bm-name:hover strong{color:var(--tone)}
+.ba .bm-head .bm-status{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-left:auto;margin-right:4px;
+  font-size:14px;font-weight:480;color:#b1b8cf;white-space:nowrap}
+.ba .bm-status svg{width:16px}
+.ba .bm-status[data-current=true]{color:var(--tone)}
+.ba .bm-status[data-ready=true]{color:#86e3c9}
+.ba .bm-status>i{background:var(--tone);width:6px;height:6px;border-radius:50%;box-shadow:0 0 10px var(--tone)}
+.ba .bm-head button.bm-tool{width:34px;height:34px;border-radius:11px;background:#a4baff09;
+  border:1px solid #eff4ff18;color:#b3b8d3;flex:none}
+.ba .bm-tool svg{width:17px;height:17px}
+.ba .bm-head button.bm-tool:hover{color:white;background:#ffffff17}
+.ba .bm-head button.bj-remove:hover{color:#ffb5a9;background:#ffb9ab17}
+.ba .bm-inlets{display:grid;gap:7px;width:100%;min-width:0}
+.ba .bm-inlets .bm-port{
+  position:relative;display:flex;flex-flow:column;justify-content:center;align-items:center;
+  text-align:center;gap:3px;border-radius:16px;border:1px solid color-mix(in srgb,var(--ink) 25%,#262737);
+  color:#eef0ff;background:linear-gradient(147deg,color-mix(in srgb,var(--ink) 9%,#191a28),#12131f 95%);
+  box-shadow:0 9px 22px -10px #000b,inset 0 1px #ffffff07;padding:2px;line-height:1.13;
+  min-width:0;transition:border-color .2s,box-shadow .2s;
+}
+.ba .bm-inlets .bm-port:is(:hover,:focus-visible){
+  border-color:var(--ink);box-shadow:0 0 26px color-mix(in srgb,var(--ink) 15%,transparent);
+}
+.ba .bm-port>.fc-icon{width:31px;height:31px;border-radius:10px}
+.ba .bm-port>.fc-icon svg{width:18px;height:18px}
+.ba .bm-port>.fc-icon:is([data-brand=gmail],[data-brand=googleads]) svg{width:22px;height:22px}
+.ba .bm-port>.fc-icon[data-brand=facebook] svg{width:32px;height:32px}
+.ba .bm-port>.fc-icon[data-brand=instagram] svg{width:21px;height:21px}
+.ba .bm-port>b{font-size:15px;font-weight:545;letter-spacing:-.032em}
+.ba .bm-port small{font-size:13px;color:#c0c5d8;letter-spacing:-.02em;overflow-wrap:anywhere;line-height:1.09}
+.ba .bm-branches,.ba .bm-output{width:100%;height:100%;overflow:visible;pointer-events:none}
+.ba .bm-output{--ink:#beb5ff}
+.ba .bm-process :is(.bm-branches,.bm-output) path{
+  stroke:var(--ink);fill:none;stroke-width:1.55;vector-effect:non-scaling-stroke;stroke-opacity:.72;
+}
+.ba .bm-branches circle{fill:var(--ink);stroke:var(--ink)}
+.ba .bm-branches [data-hot=true] path{stroke-opacity:1;stroke-width:2}
+.ba .bm-process :is(.bm-branches,.bm-output) path+path{
+  stroke:white;stroke-width:2;stroke-dasharray:3 110;stroke-opacity:.95;stroke-linecap:round;
+}
+.ba-top[data-still=false] .bm-process :is(.bm-branches,.bm-output) path+path{
+  animation:bm-pulse 2.5s linear var(--delay,0s) infinite
+}
+@keyframes bm-pulse{0%{stroke-dashoffset:5;opacity:0}12%,80%{opacity:1}95%,100%{stroke-dashoffset:-100;opacity:0}}
+.ba .bm-process button.bm-rule{
+  align-self:stretch;justify-self:center;gap:9px;white-space:nowrap;border:1px solid color-mix(in srgb,var(--tone) 57%,transparent);
+  padding:0 14px;min-width:170px;max-width:100%;border-radius:24px;
+  background:linear-gradient(110deg,color-mix(in srgb,var(--tone) 14%,#121320),#151723);
+  line-height:1.15;letter-spacing:-.018em;font-size:16px;font-weight:510;color:#e3e7ff;
+  box-shadow:0 0 26px color-mix(in srgb,var(--tone) 13%,transparent);
+}
+.ba .bm-rule svg{width:17px;color:var(--tone);flex:none}
+.ba .bm-rule:hover span{text-decoration:underline;text-underline-offset:3px}
+.ba .fc[data-tech=true] button.bm-rule span{
+  font:500 13px/1.16 'IBM Plex Mono',ui-monospace,monospace;white-space:normal;
+}
+.ba .bm-work{min-width:0;min-height:0;display:grid;align-items:stretch;
+  grid-template-columns:minmax(0,1.56fr) 32px minmax(0,1fr);position:relative}
+.ba .bm-work .bm-deliver{align-self:center;display:flex;justify-content:center;color:#a6d1fb;position:relative}
+.ba .bm-deliver svg{width:29px;height:27px;stroke-width:1.6}
+.ba .bm-work .fc-grip{display:none}
+.ba .bm-work .fc-team{padding:9px 12px 12px;gap:7px;border-radius:20px;min-height:0}
+.ba .bm-work .fc-heading{min-height:35px}
+.ba .bm-work .fc-heading>button{padding:5px 8px;min-width:0;min-height:32px;font-size:14px}
+.ba .bm-work .fc-rows{gap:6px}
+.ba .bm-work .fc-rows button{padding:6px 9px;min-height:46px;gap:7px}
+.ba .bm-work .fc-rows button span:first-child{width:82px;gap:6px}
+.ba .bm-work .fc-rows button i{height:20px;width:20px}
+.ba .bm-work .fc-rows button b{font-size:15px;max-width:91px}
+.ba .bm-work .fc-detail{font-size:14px;line-height:1.28;padding:0 3px;overflow-wrap:anywhere}
+.ba .bm-work .fc-forward{height:39px}
+.ba .bm-work .fc-orders{gap:7px}
+.ba .bm-work .fc-orders button{padding:6px 11px;gap:5px;border-radius:14px}
+.ba .bm-work .fc-person .fc-avatar{width:34px;height:34px;font-size:13px}
+.ba .bm-work .fc-person>span:nth-child(2){gap:2px}
+.ba .bm-work .fc-person strong{font-size:16px}
+.ba .bm-work .fc-due{gap:6px}
+.ba .bm-work .fc-stage{gap:4px}
+.ba .bm-work .fc-receipt{padding:15px;border-radius:20px}
+.ba .bm-work .fc-receipt>strong{font-size:26px;margin-top:3px;letter-spacing:-.05em}
+.ba .bm-work .fc-receipt>b{font-size:17px;line-height:1.24}
+.ba .bm-work .fc-receipt p{font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+.ba .bm-work .fc-device{border-radius:32px;padding:3px}
+.ba .bm-work .fc-screen{border-radius:29px;padding:4px 7px 0;border-width:4px}
+.ba .bm-work .fc-wallet{padding:4px 1px 9px;font-size:17px}
+.ba .bm-work .fc-wallet span{font-size:12px}
+.ba .bm-work .fc-signal{height:18px;padding:0 7px}
+.ba .bm-work .fc-signal:after{content:'';position:absolute;top:3px;left:36%;width:26%;height:13px;background:#06070b;border-radius:30px}
+.ba .bm-work .fc-ticket{grid-template-rows:49% auto;border-radius:14px}
+.ba .bm-work .fc-pass-body{padding:9px;gap:4px}
+.ba .bm-work .fc-pass-body strong{font-size:16px}
+.ba .bm-work .fc-home-indicator{height:3px;margin:2px auto 4px}
+.ba .bm-work .fc-sync{min-height:32px;margin:7px 0 5px}
+.ba .bm-work .fc-pass-body small{font-size:11.5px}
+.ba .bm-work .fc-machine>span{padding:7px;font-size:11px}
+.ba .bm-work .fc-machine>span b{font-size:12px}
+.ba .bm-work .fc-machine img{max-height:85%;max-width:91%}
+.ba .bm-work .fc-machine button.srv-open{width:auto;height:auto;min-width:44px;min-height:40px}
+.ba .bm-work .fc-machine button.srv-open span{min-height:26px}
+
+
+.ba .bm-process[data-slim=true]{
+  --head:49px;--source:85px;--fork:22px;--rule:34px;--path:22px;--foot:7px;--inset:7px;
+  border-radius:20px;
+}
+.ba .bm-process[data-slim=true] .bm-head{gap:4px}
+.ba .bm-process[data-slim=true] .bm-name{gap:4px}
+.ba .bm-process[data-slim=true] .bm-name strong{font-size:19px}
+.ba .bm-process[data-slim=true] .bm-name img{width:37px;height:37px}
+.ba .bm-process[data-slim=true] .bm-head .bm-zoom{display:none}
+.ba .bm-process[data-slim=true] .bm-inlets{gap:4px}
+.ba .bm-process[data-slim=true] .bm-port{border-radius:13px;padding:3px;gap:4px}
+.ba .bm-process[data-slim=true] .bm-port>b{font-size:13px}
+.ba .bm-process[data-slim=true] .bm-port small{font-size:12px}
+.ba .bm-process[data-slim=true] .bm-port .fc-icon{width:26px;height:26px}
+.ba .bm-process[data-slim=true] .bm-port .fc-icon[data-brand=facebook] svg{width:27px;height:27px}
+.ba .bm-process[data-slim=true] .bm-rule{font-size:15px}
+.ba .bm-process[data-slim=true] .bm-work{grid-template-columns:minmax(0,1.55fr) 18px minmax(0,1fr)}
+.ba .bm-process[data-slim=true] .bm-deliver svg{width:18px}
+.ba .bm-process[data-slim=true] .fc-heading>span:not(.fc-grip){font-size:15px;gap:4px}
+.ba .bm-process[data-slim=true] .fc-heading>span:not(.fc-grip) svg{width:15px}
+.ba .bm-process[data-slim=true] .fc-heading button{font-size:13px;gap:4px;padding:4px 7px}
+.ba .bm-process[data-slim=true] .fc-team{padding:7px 8px 8px;gap:6px;border-radius:16px}
+.ba .bm-process[data-slim=true] .fc-team button.fc-forward{font-size:13px;gap:5px}
+.ba .bm-process[data-slim=true] .fc-rows button{font-size:13.6px;min-height:44px;padding:6px;gap:5px}
+.ba .bm-process[data-slim=true] .fc-rows button span:first-child{width:57px}
+.ba .bm-process[data-slim=true] .fc-rows small{font-size:12.5px}
+.ba .bm-process[data-slim=true] .fc-rows i{display:none}
+.ba .bm-process[data-slim=true] .fc-rows b{font-size:14px;max-width:76px}
+.ba .bm-process[data-slim=true] .fc-detail{font-size:13.5px;line-height:1.26}
+.ba .bm-process[data-slim=true] .fc-orders .fc-item{padding-inline:7px}
+.ba .bm-process[data-slim=true] .fc-item .fc-person{gap:6px}
+.ba .bm-process[data-slim=true] .fc-item .fc-avatar{width:31px;height:31px}
+.ba .bm-process[data-slim=true] .fc-item small{font-size:12.5px}
+.ba .bm-process[data-slim=true] .fc-due span{font-size:12.2px;gap:3px}
+.ba .bm-process[data-slim=true] .fc-receipt{padding:13px 10px;gap:5px;border-radius:16px}
+.ba .bm-process[data-slim=true] .fc-receipt>strong{font-size:22px}
+.ba .bm-process[data-slim=true] .fc-receipt p{font-size:13.6px;line-height:1.32}
+.ba .bm-process[data-slim=true] .fc-receipt>b{font-size:15.5px}
+.ba .bm-process[data-slim=true] .fc-wallet{font-size:15px}
+.ba .bm-process[data-slim=true] .fc-wallet svg{display:none}
+.ba .bm-process[data-slim=true] .fc-wallet span{font-size:11.5px}
+.ba .bm-process[data-slim=true] .fc-pass-body{padding:9px 7px}
+.ba .bm-process[data-slim=true] .fc-pass-body strong{font-size:14px}
+.ba .bm-process[data-slim=true] .fc-pass-body small{font-size:11px}
+.ba .bm-process[data-slim=true] .fc-sync{font-size:12px;gap:3px}
+@media(min-width:1220px) and (max-width:1550px),(max-width:860px){.ba .fc-company .bm-all span{display:none}}
+@media(max-width:760px){
+  .ba .fc-company .bm-all{min-width:36px;min-height:39px;padding:0 6px;gap:3px;font-size:13px}
+  .ba .fc-company .bm-all svg{width:15px}
+  .ba .fc-company .bj-player button.bj-play span{display:none}
+  .ba .fc-company[data-joined=true] .fc-picker{gap:4px}
+}
+@media(max-width:434px){
+  .ba .fc-company[data-joined=true] .fc-modes>div button{font-size:0;min-width:34px;gap:0;padding:0 4px}
+  .ba .fc-company[data-joined=true] .fc-modes>div button svg{display:block;width:17px;height:17px}
+}
+
+
+/* Navigation is part of the transfer, including the stop markers. */
+.ba .fc .bj-transfer .bm-link{
+  display:inline-flex;align-items:center;gap:.31em;padding:0 3px;border-radius:10px;
+  color:inherit;line-height:inherit;font:inherit;letter-spacing:inherit;
+}
+.ba .bm-link img{width:1.13em;height:1.13em;filter:drop-shadow(0 1px 5px #0006)}
+.ba .fc .bj-transfer :is(.bm-link:hover,.bm-link[data-target=true]){color:var(--tone)}
+.ba .fc .bj-track{margin-block:0;max-width:225px;gap:0}
+.ba .fc .bj-track button{display:flex;align-items:center;flex:1;min-width:0;height:24px;padding:0 2px;border-radius:8px}
+.ba .fc .bj-track button:hover i{background:#eeeaff}
+.ba .fc .bj-track button i{height:3px;flex:1;transition:background .16s}
+.ba .fc .bj-transfer p{display:grid;min-height:0}
+.ba .fc .bj-transfer p>span{display:block;grid-area:1/1;align-self:center}
+.ba .fc .bj-transfer p>span[aria-hidden=true]{visibility:hidden}
+.ba .fc-frame[data-view] .bj-signals path{vector-effect:non-scaling-stroke}
+.ba .fc-frame[data-view] .bj-signals path:last-child{stroke-width:3}
+.ba .bm-rule img{display:none}
+.ba .bm-work .fc-team .fc-stage{min-height:44px;padding-block:0}
+.ba .bm-work .fc-client{width:calc(100% - 2px);max-width:228px;justify-self:center}
+.ba .bm-work .fc-client .fc-ticket{min-height:0}
+.ba .fc .bm-work .fc-team .fc-orders button{padding-block:3px;gap:3px}
+.ba .fc[data-tech=true] .bm-work .fc-item .fc-person small{display:none}
+.ba .fc[data-tech=true] .bm-work .fc-item .fc-mono{line-height:1.1}
+.ba .bm-work .fc-stage>strong{font-size:15px;line-height:1.1}
+.ba .bm-work .fc-stage>span{font-size:12px}
+.ba .bm-work .fc-heading>button{min-height:35px}
+.ba .bm-work .fc-stage>span svg{width:15px;height:15px}
+.ba .bm-work .fc-receipt button{gap:4px}
+.ba .bm-process[data-wide=true] .fc-rows button{font-size:16px}
+.ba .bm-process[data-wide=true] .fc-rows button b{font-size:17px}
+.ba .bm-process[data-wide=true] :is(.fc-receipt p,.fc-detail){font-size:16px;line-height:1.31}
+.ba .bm-process[data-wide=true] .bm-port>b{font-size:17px}
+.ba .bm-process[data-wide=true] .bm-port small{font-size:15px}
+.ba .bm-process[data-wide=true] .fc-receipt strong{font-size:31px}
+.ba .bm-process[data-wide=true] .bm-name strong{font-size:24px}
+@media(max-width:840px),(max-height:520px){
+  .ba .bm-process .bm-orbit{display:block}
+  .ba .bm-process .bm-orbit+svg{display:none}
+  .ba .fc .bj-track{margin-block:-2px 0}
+}
+@media(max-width:374px),(orientation:landscape) and (max-height:520px) and (max-width:949px){
+  .ba .fc .bj-transfer .bm-link img{display:none}
+}
+@media(orientation:landscape) and (max-height:520px){
+  .ba .fc .bj-track{display:none}
+  .ba .fc .bj-transfer p{display:grid;font-size:12px;line-height:1.13;margin-top:3px}
+  .ba .fc .bj-transfer p>span[aria-hidden=true]{display:none}
+  .ba .fc .bj-transfer p>span :is(code,span){display:none}
+  .ba .fc[data-map=false] .fc-title.fc-company[data-joined=true]{padding-block:0 3px}
+  .ba .fc .bj-transfer{max-width:100%}
+}
+/* Keep full controls and increase type as the whole board zooms out.
+   Secondary explanations remain available on a port, a team or a result. */
+.ba .fc-frame[data-view=mid] .bm-process[data-slim=false]:not([data-line=true]) .bm-name strong{font-size:24px}
+.ba .fc-frame[data-view=mid] .bm-process[data-slim=false]:not([data-line=true]) .bm-tool{width:39px;height:39px}
+.ba .fc-frame[data-view=mid] .bm-process[data-slim=false]:not([data-line=true]) .bm-zoom{display:none}
+.ba .fc-frame[data-view=mid] .bm-process[data-slim=false]:not([data-line=true]) .bm-port b{font-size:16px}
+.ba .fc-frame[data-view=mid] .bm-process[data-slim=false]:not([data-line=true]) .bm-port{gap:2px;padding:2px}
+.ba .fc-frame[data-view=mid] .bm-port small{font-size:13px}
+.ba .fc-frame[data-view=mid] .bm-process[data-slim=false]:not([data-line=true]) .bm-rule span{font-size:17px;white-space:normal}
+.ba .fc-frame[data-view=mid] .bm-process[data-slim=false]:not([data-line=true]) .fc-rows button{font-size:16px}
+.ba .fc-frame[data-view=mid] .bm-process[data-slim=false]:not([data-line=true]) .fc-rows button span:first-child{width:76px}
+.ba .fc-frame[data-view=mid] .bm-process[data-slim=false]:not([data-line=true]) .fc-rows button i{display:none}
+.ba .fc-frame[data-view=mid] .bm-process[data-slim=false]:not([data-line=true]) .fc-rows button :is(small,b){font-size:16px}
+.ba .fc-frame[data-view=mid] .bm-process[data-slim=false]:not([data-line=true]) .fc-team button.fc-forward{font-size:15px}
+.ba .fc-frame[data-view=mid] .bm-process[data-slim=false]:not([data-line=true]) :is(.fc-receipt p,.fc-detail){font-size:15px;line-height:1.29}
+
+.ba .fc-frame:is([data-view=small],[data-view=far]) .bm-process[data-slim=false]:not([data-line=true]){
+  --head:61px;--source:96px;--fork:20px;--rule:56px;--path:20px;--foot:10px;
+  --sm:clamp(17px,3.12cqw,23px);--md:clamp(19px,3.34cqw,25px);
+  container-type:inline-size;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--tone) 7%,#0f102099),#0f102000 68%)
+}
+.ba .fc-frame:is([data-view=small],[data-view=far]) .bm-process[data-slim=false]:not([data-line=true]) .bm-port>.fc-icon{width:37px;height:37px;border-radius:11px}
+.ba .fc-frame:is([data-view=small],[data-view=far]) .bm-process .bm-port svg{width:31px;height:31px}
+.ba .fc-frame:is([data-view=small],[data-view=far]) .bm-process :is(.bm-port small,.bm-zoom){display:none}
+.ba .fc-frame:is([data-view=small],[data-view=far]) .bm-process[data-slim=false]:not([data-line=true]) :is(.bm-port b,.bm-status){font-size:var(--sm);line-height:1.04}
+.ba .fc-frame:is([data-view=small],[data-view=far]) .bm-process[data-slim=false]:not([data-line=true]) .bm-rule span{font-size:var(--md);white-space:normal}
+.ba .fc-frame:is([data-view=small],[data-view=far]) .bm-rule svg{width:23px}
+.ba .fc-frame:is([data-view=small],[data-view=far]) .bm-process[data-slim=false]:not([data-line=true]) .bm-name strong{font-size:clamp(24px,4.25cqw,33px)}
+.ba .fc-frame:is([data-view=small],[data-view=far]) .bm-process[data-slim=false]:not([data-line=true]) .bm-name img{width:58px;height:58px}
+.ba .fc-frame:is([data-view=small],[data-view=far]) .bm-process[data-slim=false]:not([data-line=true]) :is(.bm-tool,.bm-handle){width:53px;height:53px;border-radius:16px}
+.ba .fc-frame:is([data-view=small],[data-view=far]) .bm-process[data-slim=false]:not([data-line=true]) .bm-head svg{width:27px;height:27px}
+.ba .fc-frame:is([data-view=small],[data-view=far]) .bm-process[data-slim=false]:not([data-line=true]) .bm-head .bm-status svg{width:21px;height:21px}
+
+
+.ba .fc-frame:is([data-view=small],[data-view=far]) .bm-process[data-slim=false]:not([data-line=true]) .bm-work{
+  & .fc-team{padding:9px 10px 11px;gap:7px;box-shadow:none;min-height:0}
+  & .fc-heading{min-height:44px}
+  & .fc-heading>span:not(.fc-grip){font-size:var(--md);gap:4px}
+  & .fc-heading>button{padding:4px 8px;min-height:46px;font-size:var(--sm)}
+  & .fc-rows{flex:1}
+  & .fc-rows button{padding:4px 8px;flex:1;min-height:0;font-size:var(--sm);letter-spacing:-.03em}
+  & .fc-rows button span:first-child{width:25%;gap:3px}
+  & .fc-rows button small{font-size:calc(var(--sm) - 2px);letter-spacing:-.04em;white-space:nowrap}
+  & .fc-rows button b{font-size:var(--sm);max-width:38%}
+  & .fc-rows button i,& .fc-detail,& .fc-person small,& .fc-mono,& .fc-receipt p{display:none}
+  & .fc-rows button[aria-pressed=true]{border-color:#afbaff79;box-shadow:inset 4px 0 var(--tone)}
+  & .fc-team button.fc-forward{font-size:var(--sm);height:52px;padding:2px 6px;gap:5px}
+  & .fc-forward svg,& .fc-heading svg{width:20px}
+  & .fc-receipt{padding:18px 14px;gap:7px}
+  & .fc-receipt>span:nth-child(2){font-size:var(--sm)}
+  & .fc-receipt>strong{font-size:clamp(34px,6cqw,46px)}
+  & .fc-receipt>b{flex:1;font-size:var(--md)}
+  & .fc-receipt button{font-size:var(--sm);min-height:52px}
+  & .fc-orders{gap:7px}
+  & .fc-person strong{font-size:var(--md)}
+  & .fc-due,& .fc-due code{font-size:var(--sm);letter-spacing:-.03em}
+  & .fc-person .fc-avatar{width:33px;height:33px;font-size:16px}
+  & .fc-stage{flex-flow:row;align-items:center;justify-content:space-between;gap:6px;min-height:32px}
+  & .fc-stage strong{font-size:var(--sm)}
+  & .fc-stage>span{font-size:16px;flex:none}
+  & .fc-wallet{font-size:22px}
+  & .fc-wallet>span{font-size:14px}
+  & .fc-wallet>svg,& .fc-pass-body small,& .fc-pass-body span:last-child{display:none}
+  & .fc-machine>span{font-size:17px}
+  & .fc-machine>span b{font-size:18px}
+  & .fc-machine button.srv-open{min-width:72px;min-height:54px}
+  & .fc-machine button.srv-open span{min-height:37px;font-size:19px}
+  & .fc-ticket{grid-template-rows:58% auto}
+  & .fc-pass-body{padding:4px 9px}
+  & .fc-pass-body strong{font-size:20px}
+  & .fc-sync{min-height:44px;font-size:18px}
+}
+.ba .fc-frame[data-view=far] .bm-process :is(button,.fc-machine){cursor:zoom-in}
+.ba .fc-frame[data-view=far] .bm-process:hover{box-shadow:inset 0 0 0 4px var(--tone)}
+.ba .fc-frame[data-view=far] .bm-process .bm-head .bm-zoom{display:none}
+.ba .fc-frame[data-view=far] .bm-process .bm-head .bm-status{margin-right:5px;font-size:0;gap:0}
+.ba .fc-frame[data-view=far] .bm-process .bm-head .bm-status>i{width:16px;height:16px}
+.ba .fc-frame[data-view=far] .bm-process .bm-head .bm-name strong{font-size:clamp(27px,6cqw,44px)}
+.ba .fc-frame[data-view=far] .bm-process[data-slim=true]{container-type:inline-size}
+.ba .fc-frame[data-view=far] .bm-process[data-slim=true] .bm-port>b{font-size:16px}
+.ba .fc-frame[data-view=far] .bm-process[data-slim=true] .bm-port>.fc-icon{width:40px;height:40px}
+
+
+.ba .bm-name strong span+span,.ba .fc-frame:is([data-view=far],[data-view=small]) .bm-name strong span:first-child{display:none}
+.ba .fc-frame:is([data-view=far],[data-view=small]) .bm-name strong span+span{display:inline}
+.ba .bm-process .bm-work{grid-template-rows:minmax(0,1fr)}
+.ba .bm-branches,.ba .bm-output{min-block-size:0}
+.ba .bm-process .bm-inlets{grid-template-rows:minmax(0,1fr)}
+.ba .bm-process .bm-port{min-block-size:0}
+.ba .bm-process .bm-port>.fc-icon{flex-shrink:0}
+.ba .fc-title.fc-company[data-joined=true]{padding-block:5px 5px}
+.ba .fc .bj-transfer p{margin-top:5px}
+.ba .fc .bj-transfer h1,.ba .fc .bj-transfer h2{line-height:1.16}
+.ba .fc .bj-player button.bj-play:not(:only-child){min-width:0}
+.ba .fc .bj-player button.bj-play span{display:inline}
+@media(min-width:1220px) and (max-width:1320px){
+  .ba .fc-title.fc-company[data-joined=true]{grid-template-columns:1fr minmax(0,42vw) 1fr;column-gap:5px}
+  .ba .fc-company[data-joined=true] .fc-picker{gap:4px}
+  .ba .fc-company[data-joined=true] button.bm-all{padding-inline:7px}
+}
+@media(max-width:760px){
+  .ba .fc-title.fc-company[data-joined=true]{padding-block:1px;row-gap:5px}
+  .ba .fc .bj-player button.bj-play span{display:none}
+}
+@media(min-width:377px) and (max-width:540px) and (orientation:portrait){
+  .ba .fc .fc-company[data-joined=true] button.bm-all span{display:inline}
+  .ba .fc .fc-company[data-joined=true] button.bm-all{font-size:12px}
+}
+@media(max-width:356px){
+  .ba .fc.fc .fc-company[data-joined=true] .fc-picker{gap:2px}
+  .ba .fc .fc-company[data-joined=true] .fc-picker .fcmap{min-width:30px;width:30px}
+  .ba .fc .fc-company[data-joined=true] .bm-all{min-width:30px;padding:0 3px}
+  .ba .fc .fc-company[data-joined=true] .fc-modes{gap:3px}
+  .ba .fc .fc-company[data-joined=true] .fc-modes>div button{min-width:30px;padding-inline:0}
+  .ba .fc .fc-company[data-joined=true] .fc-modes>button{width:31px;min-width:31px}
+  .ba .fc .bj-transfer>:is(h1,h2){gap:3px;font-size:17px}
+}
+
+
+/* Rotate the workflow with the phone. Five individual feeds still fit
+   beside the rule, the staff queue and the customer's live ticket. */
+.ba .fc-frame[data-view] .bm-process[data-line=true]{
+  grid-template-rows:48px minmax(0,1fr);
+  grid-template-columns:177px 42px 130px 32px minmax(0,1fr);
+  padding:0 10px 8px;
+  & .bm-head{grid-column:1/-1}
+  & .bm-head .bm-name strong{font-size:21px}
+  & .bm-head .bm-name img{width:37px;height:37px}
+  & .bm-inlets{grid-template-columns:1fr;gap:4px}
+  & .bm-inlets .bm-port{flex-flow:row;justify-content:flex-start;gap:5px;padding:1px 6px;border-radius:10px}
+  & .bm-inlets .bm-port .fc-icon{width:24px;height:24px;border-radius:7px}
+  & .bm-inlets .bm-port .fc-icon svg{width:19px;height:19px}
+  & .bm-inlets .bm-port b{font-size:15px;letter-spacing:-.03em}
+  & .bm-inlets .bm-port small,& .bm-rule svg{display:none}
+  & button.bm-rule{flex-flow:column;align-self:center;gap:8px;white-space:normal;width:100%;min-width:0;padding:12px 6px}
+  & .bm-rule .bm-orbit{display:block;width:58px;height:58px}
+  & .bm-rule span{font-size:16px;overflow-wrap:anywhere}
+  & .bm-outlet{display:grid;place-items:center;color:#c5d6ff}
+  & .bm-outlet svg{width:26px;height:26px}
+  & .bm-work{grid-template-columns:1.55fr 23px 1fr}
+  & .bm-work .fc-team{padding:3px 8px 7px;gap:4px;border-radius:15px}
+  & .bm-work .fc-heading{min-height:32px}
+  & .bm-work .fc-heading>button{min-height:30px;font-size:13px}
+  & .bm-work .fc-rows{flex:1;gap:3px}
+  & .bm-work .fc-rows button{padding:2px 6px;min-height:0;flex:1;font-size:14px;border-radius:8px}
+  & .bm-work .fc-rows button span:first-child{width:72px}
+  & .bm-work .fc-rows button small{font-size:14px}
+  & .bm-work .fc-rows button b{font-size:15px}
+  & .bm-work .fc-forward{height:31px;border-radius:10px}
+  & .fc-rows i,& .fc-detail,& .fc-receipt p,& .fc-avatar,& .fc-stage>span,& .fc-mono,& .fc-person small{display:none}
+  & .fc-receipt{padding:9px 10px;gap:3px;border-radius:15px}
+  & .fc-receipt strong{font-size:23px}
+  & .fc-receipt b{font-size:15px;flex:1}
+  & .fc-receipt button{min-height:31px}
+  & .fc-orders,& .fc-orders .fc-item{gap:1px}
+  & .bm-work .fc-team .fc-orders .fc-item{padding:1px 7px;border-radius:9px;gap:1px;line-height:1.08}
+  & .fc-person strong{font-size:14px}
+  & .fc-stage{min-height:16px}
+  & .fc-device,& .fc-screen{border-radius:18px}
+  & .fc-device{padding:2px}
+  & .fc-screen{display:flex;flex-flow:column;padding:2px 5px 0}
+  & .fc-wallet{padding:0 1px 3px;font-size:14px}
+  & .fc-wallet>span{font-size:12px}
+  & .fc-signal,& .fc-ticket .fc-machine>span,& .fc-pass-body small,& .fc-pass-body span:last-child{display:none}
+  & .fc-ticket{min-height:0;flex:1;grid-template-rows:1fr 40px}
+  & .fc-ticket .fc-pass-body{padding:1px 6px 6px;gap:1px;justify-content:center}
+  & .fc-ticket .fc-pass-body strong{font-size:14px}
+  & .fc-ticket .fc-pass-body .fc-step-line{margin:2px 0 0}
+  & .fc-machine img{max-height:100%}
+  & .fc-sync{min-height:25px;margin:3px 0 1px}
+}
+
+
+.ba .bm-process button.bm-link-step{
+  padding:0 10px;display:inline-flex;justify-content:center;align-items:center;gap:6px;border-radius:20px;
+  min-height:34px;background:#1f2335;border:1px solid #ffffff1a;color:#c4cce1;flex-shrink:0;
+}
+.ba .bm-process .bm-link-step svg{width:13px;height:13px;color:var(--tone)}
+.ba .bm-process button.bm-link-step:hover{border-color:var(--tone);background:#262a41;color:white}
+.ba .bm-process button.bm-link-step[data-current=true]{border-color:color-mix(in srgb,var(--tone) 46%,transparent);color:var(--tone)}
+.ba .bm-process[data-slim=true] button.bm-link-step{padding-inline:7px;gap:4px;font-size:13px}
+.ba .fc-frame[data-view=small] .bm-process[data-slim=false] button.bm-link-step{min-height:44px;font-size:calc(var(--sm,17px) - 1px)}
+.ba .fc-frame[data-view=far] .bm-process button.bm-link-step{margin-left:auto;background:none;border-color:transparent;padding:0;gap:0}
+.ba .fc-frame[data-view=far] .bm-process button.bm-link-step span{display:none}
+.ba .fc-frame[data-view=far] .bm-process button.bm-link-step svg{width:19px;height:19px}
+
+
+.ba .fc-frame .bm-tap{
+  display:flex;align-items:center;justify-content:center;gap:6px;position:absolute;inset:2px 0 auto;
+  z-index:4;font-size:12px;line-height:20px;letter-spacing:-.01em;color:#c5c6e0;pointer-events:none;
+}
+.ba .bm-tap svg{width:15px;height:15px;color:#c1b6ff}

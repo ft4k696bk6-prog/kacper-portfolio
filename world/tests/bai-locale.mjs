@@ -71,6 +71,8 @@ async function run(width,en){
     await change(!en)
     await test('joint-cases').waitFor()
     await test('joint-campaign').waitFor()
+    await test('module-campaign').click()
+    await p.waitForTimeout(510)
     await test('detail-campaign').click()
     await test('choose-workflow').waitFor()
     assert.equal(await test('choose-workflow').inputValue(),'campaign')

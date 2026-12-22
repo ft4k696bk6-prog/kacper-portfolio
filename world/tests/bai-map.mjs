@@ -122,6 +122,8 @@ async function run(width,en){
       if(index){
         await test('joint-'+id).waitFor()
         assert.equal(await p.locator('.bj-card').count(),index+1)
+        await test('module-'+id).click()
+        await p.waitForTimeout(process.env.MOTION?530:130)
         await test('detail-'+id).click()
       }
       await p.waitForTimeout(150)
@@ -142,6 +144,7 @@ async function run(width,en){
     await p.goto(url.replace('#','?'+tq('proces=mapa','workflow=map')+'&view=engineering#'))
     await unit('hiring').waitFor()
     await el('.react-flow__node-station').waitFor()
+    await p.waitForFunction(()=>document.querySelector('[data-testid="canvas-engineering"]')?.getAttribute('aria-pressed')==='true')
     assert.equal(await test('canvas-engineering').getAttribute('aria-pressed'),'true')
     await p.waitForTimeout(340)
     await unit('hiring').click()
