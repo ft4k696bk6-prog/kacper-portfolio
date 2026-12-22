@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { GoogleAnalytics } from '@/components/GoogleAnalytics'
 import { COOKIE_CONSENT_EVENT, COOKIE_CONSENT_KEY } from '@/lib/preferences'
-import { privacyUrl } from './Dialog'
+import { ConsentBar } from '@/components/bai-day/ConsentBar'
 
 type Choice = 'accepted' | 'rejected'
 export function Analytics({ en }: { en: boolean }) {
+  const [requested, request] = useState(false)
   const [choice, set] = useState<Choice | 'ask' | null>(null)
   useEffect(() => {
     function refresh() {
@@ -13,7 +14,7 @@ export function Analytics({ en }: { en: boolean }) {
         set(saved === 'accepted' || saved === 'rejected' ? saved : 'ask')
       } catch { set('rejected') }
     }
-    const ask = () => set('ask')
+    const ask = () => { request(true); set('ask') }
     if (location.hostname === 'bernecki.dev') refresh()
     window.addEventListener('storage', refresh)
     window.addEventListener('portfolio-open-cookie-settings', ask)
@@ -24,17 +25,12 @@ export function Analytics({ en }: { en: boolean }) {
   }, [])
 
   function choose(consent: Choice) {
+    request(false)
     try { localStorage.setItem(COOKIE_CONSENT_KEY, consent) } catch { set('rejected'); return }
     set(consent)
     window.dispatchEvent(new CustomEvent(COOKIE_CONSENT_EVENT, { detail: { consent } }))
   }
   if (choice === 'accepted' && location.hostname === 'bernecki.dev') return <GoogleAnalytics privatePath/>
   if (choice !== 'ask') return null
-  return <aside className="ba-consent" aria-label={en ? 'Analytics cookies' : 'Cookies analityczne'}>
-    <p>{en ? 'Can we use Google Analytics cookies to measure visits and feature use? Chat messages stay out of analytics.' :
-      'Czy możemy mierzyć odwiedziny i użycie funkcji za pomocą cookies Google Analytics? Treść rozmów nie trafia do statystyk.'}
-      {' '}<a href={privacyUrl(en)} target="_blank" rel="noopener noreferrer">{en ? 'Privacy' : 'Prywatność'}</a></p>
-    <div><button onClick={() => choose('rejected')}>{en ? 'Decline' : 'Odrzuć'}</button>
-      <button onClick={() => choose('accepted')}>{en ? 'Accept' : 'Akceptuj'}</button></div>
-  </aside>
+  return <ConsentBar choose={choose} en={en} requested={requested}/>
 }

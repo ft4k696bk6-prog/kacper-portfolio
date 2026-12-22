@@ -41,7 +41,7 @@ async function exercise(width, height, en, still) {
     const result = await new Promise(resolve => { respond = resolve; arrived() })
     await route.fulfill({ json: result }).catch(() => {})
   })
-  await page.goto(base + t('/b-ai/', '/en/b-ai/'))
+  await page.goto(base + t('/b-ai/', '/en/b-ai/') + '#chat')
   await page.waitForSelector('.ba-mark canvas[data-ready]')
   await page.evaluate(() => document.fonts.ready)
   await shape('orbit')
@@ -102,8 +102,12 @@ async function exercise(width, height, en, still) {
   }
   assert.equal(calls.length, 3)
   assert.ok(calls.every(req => req.messages.every(m => Object.keys(m).length === 2)))
+  assert.equal(await page.evaluate(() =>
+    JSON.parse(localStorage.getItem('bernecki:bai:history:1'))?.[0]?.messages?.at(-1)?.symbol
+  ), '🐢')
   await page.reload()
   await shape('glyph')
+  await main.locator('button[aria-label*="🐢"]').waitFor()
   assert.ok((await main.locator('button').getAttribute('aria-label')).includes('🐢'))
   await shot('restored')
   await page.close()

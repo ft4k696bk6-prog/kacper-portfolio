@@ -107,7 +107,7 @@ export function Directory({lang}:{lang:Region}){
     {!shown.length&&<div className="work-empty"><CircleHelp aria-hidden="true"/>
       <p>{t("Nie ma takiego przykładu w tym wyborze. Spróbuj krótszego hasła lub opisz swój przypadek w czacie.","No match in this selection. Try a shorter search or describe the problem in chat.")}</p>
       <button onClick={reset}>{t("Pokaż wszystkie","Show all")}</button>
-      <a href={(en?"/en":"")+"/b-ai/"}>{t("Otwórz czat","Open chat")}</a></div>}
+      <a href={(en?"/en":"")+"/b-ai/#chat"}>{t("Otwórz czat","Open chat")}</a></div>}
     </div>
   </section>
 }

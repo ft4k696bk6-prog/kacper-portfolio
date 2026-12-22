@@ -57,7 +57,7 @@ export function ProductEnding({en, project=false, contact}:{en:boolean;project?:
         <h2>{t('Co możemy przejąć w Twojej firmie?','What can we take off your team’s plate?')}</h2>
         <p>{t('Opowiedz, co regularnie zabiera Wam czas lub pieniądze. Wrócimy z propozycją zadań dla B-AI oraz wyceną wdrożenia i utrzymania.','Tell us what keeps costing your team time or money. We’ll suggest tasks B-AI can handle and quote separately for setup and ongoing support.')}</p>
         <div className={project?'bcs-end bo-actions':'bo-actions'}>
-          <a className="bo-try" href={project?product:'#chat'}>{t('Zapytaj B-AI','Ask B-AI')}<ArrowRight size={18} aria-hidden/></a>
+          <a className="bo-try" href={project?product+'#chat':'#chat'}>{t('Zapytaj B-AI','Ask B-AI')}<ArrowRight size={18} aria-hidden/></a>
           {contact?<button className="ba-light" type="button" onClick={contact} aria-haspopup="dialog">{t('Indywidualna wycena','Request a quote')}</button>:
             <a className="ba-light" href={product+'#contact'} aria-haspopup="dialog" onClick={e=>{
               if(e.ctrlKey||e.shiftKey||e.altKey||e.metaKey||e.defaultPrevented)return

@@ -34,7 +34,7 @@ async function exercise(en, width, height) {
       proposal: { metric:'bookings', colour:'blue', part:2, style:'ring', size:'medium' }, choices,
     } })
   })
-  await page.goto(base + t('/b-ai/', '/en/b-ai/'))
+  await page.goto(base + t('/b-ai/', '/en/b-ai/') + '#chat')
   await page.waitForSelector('.ba-mark canvas[data-ready]')
   await page.evaluate(() => document.fonts.ready)
   const before = await board()

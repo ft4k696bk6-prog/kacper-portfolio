@@ -16,12 +16,14 @@ export function GoogleAnalytics({ privatePath = false }: { privatePath?: boolean
   const measurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "G-9T1ZPCK96T";
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  // Preview tabs can update a shareable URL without opening a new page.
+  // Key the effect by the sanitised address that actually goes to analytics.
+  const pagePath = publicAnalyticsPath(pathname, searchParams, privatePath);
 
   useEffect(() => {
     if (!measurementId) return;
     (window as unknown as Record<string, boolean>)[`ga-disable-${measurementId}`] = false;
 
-    const pagePath = publicAnalyticsPath(pathname, searchParams, privatePath);
     let retry: ReturnType<typeof setTimeout> | undefined;
 
     function sendPageView() {
@@ -52,7 +54,7 @@ export function GoogleAnalytics({ privatePath = false }: { privatePath?: boolean
       if (retry) clearTimeout(retry);
       (window as unknown as Record<string, boolean>)[`ga-disable-${measurementId}`] = true;
     };
-  }, [measurementId, pathname, searchParams, privatePath]);
+  }, [measurementId, pagePath]);
 
   if (!measurementId) return null;
 

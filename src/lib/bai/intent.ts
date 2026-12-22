@@ -168,17 +168,30 @@ export function scopeReply(en: boolean): Reply {
     : 'Pomagam dobrać B-AI do Twojej firmy i zmienić ten panel. Zapytaj np. „Czy możesz przypominać o nieopłaconych zamówieniach?” albo napisz „Pokaż wiadomości jako słupki”.' }
 }
 
+// A visitor declining the chat should be able to leave it with one click.
+// Match a complete request so quoted customer feedback can still be discussed.
+export function prefersOverview(question: string) {
+  return /^(?:(?:wez |no |just |please )?(?:spierdalaj|wypierdalaj|odwal sie|daj (?:mi )?spokoj|zamknij sie|fuck off|shut up|go away|leave me alone)|nie chce (?:pisac|rozmawiac|gadac|czatu|czatowac)(?: z (?:toba|botem))?|chce tylko (?:zobaczyc|obejrzec)(?: produkt| przyklady)?|(?:i )?(?:don['’]?t|do not) want to (?:talk|chat)|(?:i(?:'m| am) )?just (?:looking|browsing)|no chat)[!.,? ]*$/.test(plain(question))
+}
+
+export function overviewReply(en: boolean): Reply {
+  return {answer: en
+    ? 'No problem. You can explore the examples and dashboard without chatting.'
+    : 'Jasne. Przykłady i panel możesz obejrzeć bez rozmowy.'}
+}
+
 // Keep simple dashboard operations instant, deterministic and free. Leave
 // ambiguous and compound requests to the language model with the same schema.
 export function directReply(question: string, board: Board, en: boolean): Reply | undefined {
   const q = plain(question)
+  if (prefersOverview(q)) return overviewReply(en)
   if (outsideScope(q)) return scopeReply(en)
   if (/^(czesc|hej(ka)?|hello|hi|hi there|witam|siema|dzien dobry|dobry wieczor)( b-?ai)?[!., ]*$/.test(q)) {
     return { answer: en
       ? 'Hi! Which part of your day would you like to hand over? Tell me about one recurring task and I’ll show you what B-AI could take care of.'
       : 'Cześć! Co najchętniej oddasz ze swojej listy zadań? Opisz jedną powtarzalną sprawę, a pokażę Ci, co może przejąć B-AI.' }
   }
-  if (/^(ty |jestes |you |you are |what a )?(idiot\w*|glupi\w*|debil\w*|kretyn\w*|baran\w*|stupid|useless|moron|fuck off|shut up)[!., ]*$/.test(q)) {
+  if (/^(ty |jestes |you |you are |what a )?(idiot\w*|glupi\w*|debil\w*|kretyn\w*|baran\w*|stupid|useless|moron)[!., ]*$/.test(q)) {
     return { answer: en
       ? 'What would you like me to change? Tell me which part of the answer or dashboard missed the mark.'
       : 'Co mam poprawić? Wskaż, co się nie zgadza w odpowiedzi lub na wykresie.' }

@@ -69,6 +69,8 @@ async function exercise(en, width, height) {
   assert.equal(await p.locator('.ba-chart').count(), 5)
   assert.equal(await p.locator('[class*="mascot"], [class*="companion"], .portfolio-shell, .bw-portal').count(), 0)
   await check(p, tag + 'intro')
+  await p.getByTestId('open-chat').click()
+  await p.locator('#chat .ba-mark canvas[data-ready]').waitFor()
   await p.locator('.ba-mark').click()
   await expectShape(p, 'brain')
   await p.locator('.ba-mark').press('ArrowRight')
@@ -219,7 +221,7 @@ async function twoTabs() {
     p.setDefaultTimeout(7500)
     const url = new URL(await playURL(p))
     await p.route('**/api/b-ai', r => r.abort())
-    await p.goto(url.origin + '/b-ai/')
+    await p.goto(url.origin + '/b-ai/#chat')
     await p.waitForSelector('.ba-mark canvas[data-ready]')
   }
   await send(first, 'Pokaż wiadomości jako niebieskie słupki za 7 dni.')

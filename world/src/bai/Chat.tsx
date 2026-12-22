@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
-import { ArrowDown, ArrowUp, ArrowUpRight, Check, ChevronDown, Copy, History as HistoryIcon, LayoutGrid, MessageCircle, Package, Plus, RotateCw, Shapes, ShieldCheck, SlidersHorizontal, Square, SquarePen } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowUp, ArrowUpRight, Check, ChevronDown, Copy, History as HistoryIcon, LayoutGrid, MessageCircle, Package, Plus, RotateCw, Shapes, ShieldCheck, SlidersHorizontal, Square, SquarePen } from 'lucide-react'
 import { departments, roles } from '@/components/bai-day/model'
 import { ServiceMark } from './Brands'
 import { episodes } from '@/lib/bai/factory'
@@ -13,7 +13,7 @@ import { choicesOf, proposalOf, type Proposal } from '@/lib/bai/guide'
 import { isTopic, topics } from '@/lib/bai/references'
 import { operationDraft } from '@/content/operations'
 import { workerDraft } from '@/lib/bai/planner'
-import { plain, questionLimit } from '@/lib/bai/intent'
+import { plain, prefersOverview, questionLimit } from '@/lib/bai/intent'
 import { delayedSchedule, scheduleAnswer } from '@/lib/bai/buyer'
 import ScheduleNote from './ScheduleNote'
 import { Greeting, Sculpture } from './Light'
@@ -76,7 +76,8 @@ function ProposalCard({ proposal, session, en }: { proposal: Proposal; session: 
   </section>
 }
 
-function Answer({ openContact, en, message, goPanel, retry, session, respond, asked }: {
+function Answer({ back, openContact, en, message, goPanel, retry, session, respond, asked }: {
+  back: () => void
   asked?:string;
   openContact: () => void; en: boolean; message: Message; goPanel: () => void; retry?: () => void; session: Session; respond?: (choice: string) => void
 }) {
@@ -126,6 +127,9 @@ function Answer({ openContact, en, message, goPanel, retry, session, respond, as
       {choices && <div className="ba-replies">{choices.map(choice =>
         <button key={choice} onClick={() => respond?.(choice)}>{choice}<ArrowUpRight/></button>)}</div>}
       <div className="ba-answer-actions">
+        {asked && prefersOverview(asked) && <button className="ba-text" onClick={back} data-testid="browse-instead">
+          <ArrowLeft aria-hidden/>{en ? 'Explore B-AI' : 'Wróć do prezentacji'}
+        </button>}
         {message.board && <button className="ba-text" onClick={goPanel}>{en ? 'View dashboard' : 'Zobacz panel'}<ArrowDown/></button>}
         {message.contact && <button className="ba-text" onClick={openContact} aria-haspopup="dialog">{en ? 'Discuss your project' : 'Omów wdrożenie'}</button>}
         {retry && <button className="ba-text" onClick={retry}><RotateCw/>{en ? 'Try again' : 'Spróbuj ponownie'}</button>}
@@ -138,6 +142,8 @@ function Answer({ openContact, en, message, goPanel, retry, session, respond, as
 }
 
 type Props = {
+  visible: boolean
+  back: () => void
   project: boolean
   openContact: () => void
   en: boolean; session: Session; still: boolean; goPanel: () => void; goChat: () => void
@@ -146,7 +152,7 @@ type Props = {
   toggleMotion?: () => void
 }
 
-export default function Chat({ project, openContact, en, session, still, goPanel, goChat, field, goSpace, toggleMotion }: Props) {
+export default function Chat({ visible, back, project, openContact, en, session, still, goPanel, goChat, field, goSpace, toggleMotion }: Props) {
   const [draft, type] = useState('')
   const [focused, focus] = useState(false)
   const [preview, hint] = useState<Signal>()
@@ -205,7 +211,7 @@ export default function Chat({ project, openContact, en, session, still, goPanel
     if (!area) return
     area.style.height = '0px'
     area.style.height = Math.min(140, area.scrollHeight) + 'px'
-  }, [draft, field, active])
+  }, [draft, field, active, visible])
   useEffect(() => {
     const node = feed.current
     if (!node) return
@@ -218,7 +224,7 @@ export default function Chat({ project, openContact, en, session, still, goPanel
       node.scrollTop = Math.min(node.scrollHeight - node.clientHeight,
         Math.max(0, start - 14, bottom.offsetTop - node.clientHeight * .48))
     }
-  }, [events, pending])
+  }, [events, pending, visible])
   function open(id?: string) {
     show(null)
     choose(undefined)
@@ -253,16 +259,16 @@ export default function Chat({ project, openContact, en, session, still, goPanel
   const next = <button type="button" className="ba-text" onClick={() => open()}><SquarePen/>{en ? 'New chat' : 'Nowa rozmowa'}</button>
   return <section className="ba-hero" data-active={active} id="chat" aria-label={en ? 'Chat with B-AI' : 'Rozmowa z B-AI'}>
     <div className="ba-center">
-      <Sculpture still={still} en={en} cue={cue} active={active} chosen={typeof chosen?.name === 'string' ? chosen : undefined}/>
+      {visible && <Sculpture still={still} en={en} cue={cue} active={active} chosen={typeof chosen?.name === 'string' ? chosen : undefined}/>}
       {active ? <>
         <div className="ba-thread-head">
-          <h1 className="ba-sr">{en ? 'Chat with B-AI' : 'Rozmowa z B-AI'}</h1>
+          {visible && <h1 className="ba-sr">{en ? 'Chat with B-AI' : 'Rozmowa z B-AI'}</h1>}
           {history}{next}
         </div>
         <div className="ba-feed" ref={feed} role="log" tabIndex={0} aria-label={en ? 'Conversation' : 'Przebieg rozmowy'}>
           {events.map((message, i) => message.role === 'user'
             ? <div className="ba-question" key={i}>{message.content}</div>
-            : <Answer asked={events[i-1]?.role==='user'?events[i-1].content:undefined} openContact={openContact} key={current?.id + '-' + i} en={en} message={message} goPanel={goPanel} session={session}
+            : <Answer back={back} asked={events[i-1]?.role==='user'?events[i-1].content:undefined} openContact={openContact} key={current?.id + '-' + i} en={en} message={message} goPanel={goPanel} session={session}
               respond={!pending && i === events.length - 1 ? submit : undefined}
               retry={!pending && message.retry && i === events.length - 1 ? () => submit(events[i - 1]?.content || '', true) : undefined}/>)}
           {pending ? <div className="ba-thinking" role="status"><img src="/bai/orbit.svg" alt="" width="32" height="32"/>
@@ -270,7 +276,7 @@ export default function Chat({ project, openContact, en, session, still, goPanel
           : last?.role === 'user' && <button className="ba-text" onClick={() => submit(last.content, true)}><RotateCw/>{en ? 'Try again' : 'Spróbuj ponownie'}</button>}
         </div>
       </> : <>
-        <Greeting project={project} en={en} paused={still || !!draft || focused || !!drawer}/>
+        {visible && <Greeting project={project} en={en} paused={still || !!draft || focused || !!drawer}/>}
         <p className="ba-tagline">{en ? 'Digital employees ready to work with your tools and teams.' : 'Cyfrowi pracownicy gotowi do wdrożenia w Twojej firmie.'}</p>
       </>}
       <form className="ba-composer" onSubmit={e => { e.preventDefault(); submit(draft) }}>
@@ -311,7 +317,10 @@ export default function Chat({ project, openContact, en, session, still, goPanel
         <button {...anticipate('bulb')} onClick={() => show('ideas')}><LayoutGrid/>{en ? 'More' : 'Więcej'}</button>
       </div>}
     </div>
-    <button className="ba-scroll" data-testid="go-space" onClick={goSpace}>{en ? 'Explore the workspace' : 'Zobacz, jak to działa'}<ChevronDown/></button>
+    <div className="ba-scroll ba-chat-links">
+      <button type="button" onClick={back} data-testid="return-overview"><ArrowLeft aria-hidden/>{en ? 'Overview' : 'O produkcie'}</button>
+      <button type="button" data-testid={visible ? 'go-space' : undefined} onClick={goSpace}>{en ? 'Workspace' : 'Plansza'}<ChevronDown aria-hidden/></button>
+    </div>
     {drawer === 'history' && <History session={session} en={en} close={() => show(null)} open={open}/>}
     {drawer === 'layouts' && <Dialog en={en} title={en ? 'Customise dashboard' : 'Dopasuj panel'} close={() => show(null)} type="ba-ideas ba-layouts">
       <p className="ba-small">{en ? 'Choose a business to replace the first five charts with examples. You can undo the change.'

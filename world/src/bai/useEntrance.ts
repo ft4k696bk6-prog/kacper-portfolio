@@ -2,17 +2,17 @@ import {useEffect,type RefObject} from 'react'
 
 // Complete a short, deliberate first scroll. Normal page scrolling wins on
 // reversal, long swipes, open dialogs, the conversation and the canvas.
-export function useEntrance(hero:RefObject<HTMLDivElement|null>,active:boolean,still:boolean){
+export function useEntrance(hero:RefObject<HTMLDivElement|null>,chatOpen:boolean,active:boolean,still:boolean){
   useEffect(()=>{
     const root=hero.current
-    if(!root||active)return
+    if(!root||(chatOpen&&active))return
     const stage=root.querySelector<HTMLElement>('#przestrzen')
-    const chat=root.querySelector<HTMLElement>('#chat')
-    if(!stage||!chat)return
+    const entry=root.querySelector<HTMLElement>(chatOpen?'#chat':'#start')
+    if(!stage||!entry)return
     let timer=0,armed=false,lastY=window.scrollY
     const reset=()=>{clearTimeout(timer);armed=false}
     const atStart=(advance=0)=>{
-      const rect=chat.getBoundingClientRect()
+      const rect=entry.getBoundingClientRect()
       return (Math.abs(rect.top)<10||(lastY<10&&Math.abs(rect.top+advance)<16))&&rect.height<=innerHeight+30&&!document.querySelector('dialog[open]')&&
         (!window.visualViewport||window.visualViewport.scale===1)
     }
@@ -51,22 +51,22 @@ export function useEntrance(hero:RefObject<HTMLDivElement|null>,active:boolean,s
       touching=false
     }
     const cancel=()=>{reset();touching=false}
-    chat.addEventListener('wheel',wheel,{passive:true})
-    chat.addEventListener('touchstart',start,{passive:true})
-    chat.addEventListener('touchend',stop,{passive:true})
-    chat.addEventListener('touchcancel',cancel,{passive:true})
+    entry.addEventListener('wheel',wheel,{passive:true})
+    entry.addEventListener('touchstart',start,{passive:true})
+    entry.addEventListener('touchend',stop,{passive:true})
+    entry.addEventListener('touchcancel',cancel,{passive:true})
     addEventListener('scroll',settle,{passive:true})
     addEventListener('keydown',cancel)
     addEventListener('pointerdown',cancel,{passive:true})
     return ()=>{
       reset()
-      chat.removeEventListener('wheel',wheel)
-      chat.removeEventListener('touchstart',start)
-      chat.removeEventListener('touchend',stop)
-      chat.removeEventListener('touchcancel',cancel)
+      entry.removeEventListener('wheel',wheel)
+      entry.removeEventListener('touchstart',start)
+      entry.removeEventListener('touchend',stop)
+      entry.removeEventListener('touchcancel',cancel)
       removeEventListener('scroll',settle)
       removeEventListener('keydown',cancel)
       removeEventListener('pointerdown',cancel)
     }
-  },[active,hero,still])
+  },[active,chatOpen,hero,still])
 }

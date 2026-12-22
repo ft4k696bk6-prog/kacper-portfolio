@@ -59,6 +59,12 @@ describe('local conversation shortcuts', () => {
     expect(run('Cześć!')?.answer).toContain('Cześć')
     expect(run('Ty idioto!')?.answer).toContain('poprawić')
     expect(run('Dziękuję')?.contact).toBe(true)
+    for (const line of ['Spierdalaj!', 'Daj mi spokój.', 'Nie chcę rozmawiać z botem']) {
+      expect(run(line)).toEqual({answer:'Jasne. Przykłady i panel możesz obejrzeć bez rozmowy.'})
+    }
+    expect(directReply('Just browsing', b, true)?.answer).toContain('without chatting')
+    // A customer quote is a business question for the adviser.
+    expect(run('Klient napisał „daj mi spokój”, jak obsłużyć reklamację?')).toBeUndefined()
     expect(run('Hej, mam kawiarnię. Co możesz zrobić?')).toBeUndefined()
   })
   it('edits the panel in Polish and English, leaving all other cards intact', () => {

@@ -30,8 +30,8 @@ const chapters = {
   },
   bai: {
     path: '/b-ai/', image: '/bai/share-pl.jpg',
-    title: 'B-AI | Cyfrowi pracownicy dla firm – wypróbuj czat i panel',
-    description: 'Zapytaj B-AI o sprzedaż, transport, produkcję i koszty. Zmień panel w rozmowie i zobacz, jak cyfrowi pracownicy mogą działać w Twojej firmie. Zamów wdrożenie.',
+    title: 'B-AI | Cyfrowi pracownicy i automatyzacja procesów w firmie',
+    description: 'Zobacz, jak B-AI pilnuje ofert, porządkuje zgłoszenia i sprawdza koszty wysyłek. Prześledź zadanie na planszy i zamów wdrożenie w narzędziach swojej firmy.',
   },
   orch: {
     path: '/orchestrator/', image: '/orch/core.jpg',
@@ -69,8 +69,8 @@ export function chapterMeta(scene: Chapter, en = false) {
   const english = (mode || scene === 'bai') && en
   const {path, image, title, description} = scene === 'bai' && en ? {
     path: '/en/b-ai/', image: '/bai/share-en.jpg',
-    title: 'B-AI | Digital employees for business – try chat and dashboards',
-    description: 'Ask B-AI about sales, shipping, manufacturing or costs. Customise your dashboard in chat and see how digital employees can work in your business. Get a quote.',
+    title: 'B-AI | Digital workers and business process automation',
+    description: 'See B-AI follow up on quotes, prioritise customer requests and check shipping charges. Explore a workflow and get a quote for a rollout in your own tools.',
   } : mode && en ? {
     path: engineeringPath(true, mode),
     image: portfolioShareImage('engineering', true),

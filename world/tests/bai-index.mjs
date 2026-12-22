@@ -15,15 +15,21 @@ try {
     const loc = selector => page.locator(selector)
     const headline = loc('h1')
     assert.equal(await headline.count(),1)
-    const expected = en ? 'What can I do for you?' : 'Co mam za Ciebie zrobić?'
+    const expected = project
+      ? en ? 'How does B-AI work in your business?' : 'Jak działa B-AI w Twojej firmie?'
+      : en ? 'Digital workers for your business' : 'Cyfrowi pracownicy dla Twojej firmy'
     const name = (await headline.textContent()).replace(/\s+/g,' ').trim()
-    assert.equal(name.split(expected).length,2,'One stable greeting in '+path)
+    assert.equal(name.split(expected).length,2,'One product heading in '+path)
     assert.ok(name.includes('B-AI'))
     assert.equal(await page.getByRole('heading', { level: 1, name, exact: true }).count(),1)
     assert.ok(!names.has(name), name)
     names.add(name)
     assert.equal(await loc('link[rel=canonical]').getAttribute('href'),'https://bernecki.dev'+path)
     assert.equal(await loc('link[hreflang]').count(),2)
+    assert.equal(await loc('.bi-select button').count(),4)
+    assert.equal(await loc('.bi-actions [href="#chat"]').count(),1)
+    assert.equal(await loc('.bi-actions [href="#przestrzen"]').count(),1)
+    assert.equal(await loc('.bi-next a').count(),3)
     assert.equal(await loc('#faq details').count(),12)
     assert.equal(await loc('#paczki input').count(),0)
     assert.equal(await loc('.ba-module').count(),4)

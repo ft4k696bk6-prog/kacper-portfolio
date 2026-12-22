@@ -11,6 +11,17 @@ function setup(value='accepted',hostname='bernecki.dev',local=false){
 }
 afterEach(()=>{vi.unstubAllGlobals();gtag.mockClear()})
 describe('consent and event minimisation',()=>{
+  it('measures overview choices, never the draft or URL parameters',()=>{
+    for(const action of ['bai_intro_chat','bai_intro_select','bai_intro_explore'] as const) {
+      setup('rejected')
+      expect(baiEvent(action,'bill')).toBeFalsy()
+      setup()
+      expect(baiEvent(action,'client name' as never)).toBeFalsy()
+      expect(baiEvent(action,'packing')).toBe(true)
+      expect(gtag).toHaveBeenLastCalledWith('event',action,{page_path:'/en/case-studies/b-ai',language:'en',content_id:'packing'})
+    }
+    expect(gtag).toHaveBeenCalledTimes(3)
+  })
   it('only confirms delivery to a present tag after opt-in',()=>{
     setup('rejected')
     expect(baiEvent('bai_canvas_view')).toBeFalsy()

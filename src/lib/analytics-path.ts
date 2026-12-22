@@ -2,7 +2,7 @@
 const utm = ["utm_source", "utm_medium", "utm_campaign", "utm_id", "utm_content", "utm_term"] as const;
 const clickIds = ["gclid", "gbraid", "wbraid", "msclkid"] as const;
 export function publicAnalyticsPath(path: string, search: Pick<URLSearchParams, "get">, privatePath = false) {
-  if (privatePath) return path.replace(/\/?$/, "/");
+  if (privatePath) return /^\/(en\/)?b-ai\/?$/.test(path) ? path.replace(/\/?$/, "/") : path;
   const keep = new URLSearchParams();
   for (const key of utm) {
     const value = search.get(key);

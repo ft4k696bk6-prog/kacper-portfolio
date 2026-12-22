@@ -29,6 +29,9 @@ try {
     await page.route('**/*.js', async route => { await blocked; await route.fallback() })
     try {
       await page.goto(origin + (en ? '/en/b-ai/' : '/b-ai/'), {waitUntil:'commit'})
+      assert.equal(await page.locator('.ba-composer textarea').first().isVisible(),false)
+      await page.getByTestId('open-chat').click({noWaitAfter:true})
+      await page.waitForURL(url=>url.hash==='#chat',{waitUntil:'commit'})
       await page.locator('.ba-composer textarea').first().fill(en ? 'Field service' : 'Przewozy krajowe')
       const contact = page.locator('.ba-header .ba-actions .ba-light')
       await contact.waitFor()

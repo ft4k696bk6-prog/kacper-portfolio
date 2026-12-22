@@ -45,10 +45,23 @@ async function run(width,en){
     await p.goto(route,{waitUntil:'domcontentloaded'})
     await el('.day[data-hydrated=true]').waitFor({state:'attached'})
     await p.waitForTimeout(475)
-    assert.deepEqual(assets.filter(path=>/AIMascotAssistant-|\/Studio-|\/bai\/(work|studio)\/|\.mp4$|\.vtt$/.test(path)),[],
-      'do not load the portfolio assistant, 3D models or workspace bundle before a visitor enters the workspace')
+    assert.deepEqual(assets.filter(path=>/AIMascotAssistant-|\/Studio-|\/bai\/(work|studio)\/|\.mp4$|\.vtt$/.test(path)
+      && path!=='/bai/work/cases-0.webp'),[],
+      'only the pictured object should load before anyone enters the workspace')
+    assert.equal(assets.includes('/bai/systems.svg'),false,'catalogue logos should wait for the catalogue')
+    if (process.env.APP) {
+      // The product uses ~22 scripts including shared icons in the built preview.
+      const scripts=new Set(assets.filter(path=>path.startsWith('/assets/') && path.endsWith('.js')))
+      assert.ok(scripts.size>0 && scripts.size<=40, 'unexpected entry script count '+scripts.size)
+    }
     const pos=()=>el('#przestrzen').evaluate(n=>n.getBoundingClientRect().top)
-    assert.ok(await pos()>=p.viewportSize().height-1,'chat fills the opening scene')
+    assert.equal(await test('product-intro').isVisible(),true)
+    assert.equal(await el('.ba-composer textarea').isVisible(),false)
+    const next=await test('go-space').boundingBox()
+    assert.ok(next.y+next.height<p.viewportSize().height,'the workspace action must be visible without scrolling')
+    assert.equal(await test('open-chat').getAttribute('href'),'#chat')
+    assert.equal(await el('.bi-next').locator('a').count(),3)
+    assert.ok(await pos()>=next.y+next.height,'the board follows its introduction')
     if(width>740&&!process.env.WEBKIT){
       await p.mouse.move(105,340)
       await p.mouse.wheel(0,125)
