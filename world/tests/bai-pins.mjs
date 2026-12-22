@@ -20,7 +20,7 @@ async function run(width,en){
   const test=k=>p.getByTestId(k).first(), el=s=>p.locator(s).first()
   const shot=async label=>{await p.waitForTimeout(190);if(dir)await p.screenshot({path:dir+'/'+here+'-'+label+'.png'})}
   const tq=(pl,eng)=>en?eng:pl
-  const url=base+(en?'/en':'')+(process.env.APP?'/b-ai/':'/case-studies/b-ai')+'#przestrzen'
+  const url=base+(en?'/en':'')+(process.env.APP?'/b-ai/':'/case-studies/b-ai')+'?workflow=cases#przestrzen'
   const pin=async n=>{
     await test('pin-menu').click()
     await test('pin-'+n).click()
@@ -65,7 +65,7 @@ async function run(width,en){
     await test('canvas-fit').click()
     await p.waitForTimeout(300)
     await shot('restore')
-    await p.goto(url.split('#')[0]+'#panel')
+    await p.goto(url.split('?')[0]+'#panel')
     const change=async(name)=>{
       await test('change-view').evaluate((node,v)=>{
         node.value=v
@@ -73,6 +73,12 @@ async function run(width,en){
       },name)
       await p.waitForTimeout(470)
     }
+    // The map and the dashboard never show another role's pins.
+    // Enter a workflow before checking which canvas pins are present.
+    await el('.ba-cards[data-shown=true]').waitFor()
+    await test('station-cases').click()
+    await test('choose-workflow').waitFor()
+    await p.waitForFunction(()=>document.querySelectorAll('.react-flow__node-plot').length===3)
     await change('hr')
     assert.equal(await slots().count(),0,'no plots from prior role')
     await change('owner')

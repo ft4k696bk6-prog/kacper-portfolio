@@ -22,6 +22,10 @@ async function run(width,en){
   const tq=(pl,eng)=>en?eng:pl
   const url=base+(en?'/en':'')+(process.env.APP?'/b-ai/':'/case-studies/b-ai')+'#przestrzen'
   const map=test('company-map')
+  async function controls(open=true){
+    const toggle=test('map-tools')
+    if(await toggle.isVisible()&&await toggle.getAttribute('aria-expanded')!==String(open))await toggle.click()
+  }
   const ids=['cases','mailroom','packing','bill','campaign','stock','quality','quote','hiring','payments']
   const unit=k=>test('station-'+k)
   const get=async s=>s.boundingBox()
@@ -42,18 +46,21 @@ async function run(width,en){
   }
   try{
     await p.goto(url)
-    await map.waitFor()
-    await p.waitForTimeout(600)
-    await map.click()
+    await el('.react-flow__node-station').waitFor()
+    assert.equal(await map.count(),0)
+    assert.equal(await p.locator('.bi-wires g').count(),10)
+    await p.waitForTimeout(380)
     await unit('cases').waitFor()
     await p.waitForTimeout(320)
     await check('all')
     await shot('all')
+    await controls()
     await test('canvas-engineering').click()
     await p.waitForTimeout(300)
     await check('technical')
     await shot('technical')
     await test('canvas-business').click()
+    await controls(false)
     const node=el('.react-flow__node[data-id=map-cases]')
     const old=await get(node)
     await node.focus()
@@ -63,6 +70,7 @@ async function run(width,en){
     await p.waitForTimeout(250)
     const moved=await get(node)
     assert.ok(moved.x>old.x+1,'arrow move '+moved.x+' vs '+old.x)
+    await controls()
     await test('canvas-reset').click()
     await p.waitForTimeout(320)
     await check('reset')
@@ -72,17 +80,22 @@ async function run(width,en){
       await el('.fc-frame').dispatchEvent('wheel',{deltaX:61,deltaY:5,bubbles:true,cancelable:true})
       await p.waitForTimeout(170)
       assert.ok((await get(node)).x<old.x-35,'horizontal pan')
+      await controls()
       await test('canvas-fit').click()
       await p.waitForTimeout(420)
     }
+    await controls()
     await test('canvas-expand').click()
     await p.waitForTimeout(435)
     const beforeZoom=await get(unit('stock'))
+    await controls()
     await test('canvas-in').click()
     await p.waitForTimeout(435)
     assert.ok((await get(unit('stock'))).width>beforeZoom.width*1.1,'zoom')
+    await controls()
     await test('canvas-fit').click()
     await p.waitForTimeout(435)
+    await controls(false)
     await check('wide')
     await shot('wide')
     if(width>701){
@@ -101,6 +114,7 @@ async function run(width,en){
         await p.mouse.move(2,2)
       }
     }
+    await controls()
     await test('canvas-expand').click()
     await p.waitForTimeout(300)
     for(const id of ids){
@@ -116,11 +130,13 @@ async function run(width,en){
     await input.press('Enter')
     await unit('hiring').waitFor()
     await p.waitForTimeout(340)
+    await unit('quote').click()
     await input.fill(tq('Pokaż jak sprawdzasz faktury','Show how you check invoices'))
     await input.press('Enter')
     await p.waitForFunction(()=>document.querySelector('[data-testid=choose-workflow]')?.value==='bill')
     await p.goto(url.replace('#','?'+tq('proces=mapa','workflow=map')+'&view=engineering#'))
     await unit('hiring').waitFor()
+    await el('.react-flow__node-station').waitFor()
     assert.equal(await test('canvas-engineering').getAttribute('aria-pressed'),'true')
     await p.waitForTimeout(340)
     await unit('hiring').click()

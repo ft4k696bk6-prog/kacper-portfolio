@@ -5,9 +5,9 @@ import {useEffect,type RefObject} from 'react'
 export function useEntrance(hero:RefObject<HTMLDivElement|null>,chatOpen:boolean,active:boolean,still:boolean){
   useEffect(()=>{
     const root=hero.current
-    if(!root||(chatOpen&&active))return
+    if(!root||!chatOpen||active)return
     const stage=root.querySelector<HTMLElement>('#przestrzen')
-    const entry=root.querySelector<HTMLElement>(chatOpen?'#chat':'#start')
+    const entry=root.querySelector<HTMLElement>('#chat')
     if(!stage||!entry)return
     let timer=0,armed=false,lastY=window.scrollY
     const reset=()=>{clearTimeout(timer);armed=false}

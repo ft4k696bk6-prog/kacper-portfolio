@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef, useState } from 'react'
-import { mountProjector } from './projector'
+import { mountProjector, observeCanvas } from './projector'
 import { kindOf, nameOf, tintOf, type Pose } from './poses'
 
 export function useStill() {
@@ -110,12 +110,12 @@ function drawSky(canvas: HTMLCanvasElement, still: boolean) {
     cancelAnimationFrame(frame)
     if (visible && !still && !document.hidden) frame = requestAnimationFrame(tick)
   }
-  const size = new ResizeObserver(() => {
+  const stopResize = observeCanvas(canvas, () => {
     width = canvas.clientWidth
     height = canvas.clientHeight
     const scale = Math.min(devicePixelRatio, width < 800 ? 1.75 : 1.4)
-    canvas.width = width * scale
-    canvas.height = height * scale
+    if(canvas.width!==Math.floor(width*scale))canvas.width = width * scale
+    if(canvas.height!==Math.floor(height*scale))canvas.height = height * scale
     ctx.setTransform(scale, 0, 0, scale, 0, 0)
     paint()
   })
@@ -125,13 +125,12 @@ function drawSky(canvas: HTMLCanvasElement, still: boolean) {
     targetX = e.clientX / innerWidth - .5
     targetY = e.clientY / innerHeight - .5
   }
-  size.observe(canvas)
   observer.observe(canvas)
   document.addEventListener('visibilitychange', visibility)
   if (!still) window.addEventListener('pointermove', follow, { passive: true })
   return () => {
     cancelAnimationFrame(frame)
-    size.disconnect()
+    stopResize()
     observer.disconnect()
     document.removeEventListener('visibilitychange', visibility)
     window.removeEventListener('pointermove', follow)

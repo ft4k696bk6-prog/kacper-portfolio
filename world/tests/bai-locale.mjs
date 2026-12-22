@@ -20,7 +20,7 @@ async function run(width,en){
   const test=k=>p.getByTestId(k).first(), el=s=>p.locator(s).first()
   const shot=async label=>{await p.waitForTimeout(190);if(dir)await p.screenshot({path:dir+'/'+here+'-'+label+'.png'})}
   const tq=(pl,eng)=>en?eng:pl
-  const url=base+(en?'/en':'')+(process.env.APP?'/b-ai/':'/case-studies/b-ai')+'#przestrzen'
+  const url=base+(en?'/en':'')+(process.env.APP?'/b-ai/':'/case-studies/b-ai')+'?workflow=cases#przestrzen'
   const change=async english=>{
     const loc=el('.ba-header .ba-locale:visible')
     await loc.click()
@@ -76,7 +76,7 @@ async function run(width,en){
     await header.locator('.ba-brand').click()
     await p.waitForTimeout(400)
     assert.ok((await el('.ba-composer').boundingBox()).y<810)
-    assert.ok(!/[?&](workflow|proces|view)=/.test(p.url()),'new chat excludes scene parameter')
+    assert.ok(!/[?&](workflow|proces|view|example)=/.test(p.url()),'new chat excludes scene parameter')
     await p.reload()
     await p.waitForTimeout(690)
     assert.ok(Math.abs(await p.evaluate(()=>window.scrollY))<80,'new chat survives reload')

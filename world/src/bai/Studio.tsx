@@ -1,11 +1,10 @@
-import {useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState,type RefObject} from 'react'
+import {useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState,type KeyboardEvent as ReactKeyboardEvent} from 'react'
 import {ReactFlow,Background,BackgroundVariant,applyNodeChanges,type ReactFlowInstance,type Edge, type Viewport} from '@xyflow/react'
 import '@xyflow/react/dist/base.css'
 import {
-  Activity,ArrowDown,ArrowRight,ArrowUp,Box,BriefcaseBusiness,ChartNoAxesCombined,Check,ChevronDown,ChevronLeft,
-  ChevronRight,CodeXml,Copy,Expand,Focus,Grid2x2,Hand,History,Inbox,Layers3,LayoutDashboard,Maximize2,MessagesSquare,
-  Minimize2,Minus,Map as MapIcon,MousePointer2,PanelTop,Plus,RotateCcw,Scan,ShieldCheck,SlidersHorizontal,Sparkles,Square,Undo2,
-  UserRound,UsersRound,Workflow,X,
+  ArrowDown,ArrowRight,ArrowUp,ChartNoAxesCombined,Check,ChevronDown,ChevronRight,Focus,Grid2x2,Hand,Inbox,
+  Layers3,LayoutDashboard,Map as MapIcon,MessagesSquare,Minus,Plus,RotateCcw,Scan,ShieldCheck,Sparkles,Square,
+  Undo2,UserRound,UsersRound,Workflow,X,
 } from 'lucide-react'
 import {useDay} from '@/components/bai-day/shared'
 import {cardStage,departments,steps} from '@/components/bai-day/model'
@@ -16,20 +15,20 @@ import {choicesOf,proposalOf} from '@/lib/bai/guide'
 import {checkContext} from '@/lib/bai/journey'
 import {questionLimit} from '@/lib/bai/intent'
 import {hue,ServiceMark} from './Brands'
-import {overview,Station} from './Overview'
-import {Workspace,useExample,nodeTypes,edgeTypes,type Piece,type Inspect} from './StudioObjects'
+import {overview,Station,Centre,MapLines,Modules} from './Overview'
+import {MapHeading,MapLayout,MapBar,ViewModes,type ModeProps} from './Introduction'
+import {Workspace,useExample,nodeTypes,edgeTypes,type Piece,type Inspect,type Arrangement} from './StudioObjects'
 import {Inspector,Verify} from './Simulation'
 import {Dialog} from './Dialog'
 import {ServiceSheet,ServiceNote} from './ServiceSheet'
 import {Editor} from './Dashboard'
 import {OriginFlow} from './OriginFlow'
 import type {FactoryProps} from './Factory'
-import './canvas.css'
 
-type Props=FactoryProps & {wide:boolean;expand:(on:boolean)=>void;tech:boolean;engineer:(on:boolean)=>void}
+type Props=FactoryProps & ModeProps & {map:boolean;showMap:(value:boolean)=>void}
 type Focus='all'|'sources'|'hub'|'team'|'client'|`plot-${number}`
 type Flow=ReactFlowInstance<Piece,Edge>
-const types={...nodeTypes,station:Station}
+const types={...nodeTypes,station:Station,centre:Centre}
 const targets=['sources','hub','team','client'] as const
 const icons=[Inbox,Workflow,UsersRound,ChartNoAxesCombined]
 const limit=(v:number,lo:number,hi:number)=>Math.min(hi,Math.max(lo,v))
@@ -63,13 +62,31 @@ function readPins(key:string,base:Piece[],cards:Card[],en:boolean){
   }catch{ /* The board still works with storage disabled. */ }
   return stack
 }
-function layout(scene:Scene,en:boolean){
+function layout(scene:Scene,en:boolean,arrangement:Arrangement='row'){
   const n=scene.inputs.length,gap=n>4?101:114
+  const result=!scene.rows.length?(en?'Customer':'Klient'):scene.result
+  if(arrangement==='compact'){
+    const spacing=n>4?43:53
+    return [
+      ...scene.inputs.map((feed,index)=>object('source-'+index,'port',0,108+(index-(n-1)/2)*spacing,192,spacing-6,feed[1],{index,arrangement})),
+      object('hub','hub',246,100,124,124,'B-AI'),
+      object('team','team',422,108,256,186,en?'Team':'Zespół'),
+      object('client','client',723,108,207,174,result),
+    ]
+  }
+  if(arrangement==='stacked'){
+    return [
+      ...scene.inputs.map((feed,index)=>object('source-'+index,'port',438+(index-(n-1)/2)*177-82,34,164,68,feed[1],{index,arrangement})),
+      object('hub','hub',360,195,156,156,'B-AI'),
+      object('team','team',98,558,358,446,en?'Team':'Zespół'),
+      object('client','client',532,558,246,!scene.rows.length?492:346,result),
+    ]
+  }
   return [
-    ...scene.inputs.map((feed,index)=>object('source-'+index,'port',0,height/2+(index-(n-1)/2)*gap,236,78,feed[1],{index})),
-    object('hub','hub',344,height/2,182,182,'B-AI'),
-    object('team','team',643,height/2,358,446,en?'Team':'Zespół'),
-    object('client','client',1103,height/2,246,!scene.rows.length?492:346,!scene.rows.length?(en?'Customer':'Klient'):scene.result)
+    ...scene.inputs.map((feed,index)=>object('source-'+index,'port',0,height/2+(index-(n-1)/2)*gap,236,78,feed[1],{index,arrangement})),
+    object('hub','hub',393,height/2,182,182,'B-AI'),
+    object('team','team',636,height/2,358,446,en?'Team':'Zespół'),
+    object('client','client',1054,height/2,246,!scene.rows.length?492:346,result)
   ]
 }
 function graph(scene:Scene):Edge[]{
@@ -88,7 +105,9 @@ function view(list:Piece[],width:number,height:number,focus:Focus,phone:boolean)
   const minY=Math.min(...visible.map(n=>n.position.y))-(focus==='hub'?45:0)
   const maxY=Math.max(...visible.map(n=>n.position.y+n.height!))+(focus==='hub'?108:0)
   const isMap=list[0]?.type==='station'
-  const gap=phone?(isMap?18:24):Math.min(124,width*.075)
+  // The initial map has already been laid out to this exact frame.
+  if(isMap && minX>=-1 && maxX<=width+1 && minY>=-1 && maxY<=height+1)return {x:0,y:0,zoom:1}
+  const gap=phone?(isMap?18:24):Math.min(96,width*.06)
   const scale=limit(Math.min((width-gap)/(maxX-minX),(height-(phone?18:32))/(maxY-minY)),.075,focus==='all'?1.3:phone?1.14:1.55)
   return {x:(width-(minX+maxX)*scale)/2,y:(height-(minY+maxY)*scale)/2,zoom:scale}
 }
@@ -143,10 +162,10 @@ function Detail({close,ask}:{close:()=>void;ask:(text:string)=>void}){
   </Dialog>
 }
 
-export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,tech,engineer,target:request,standing}:Props){
+export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,tech,engineer,target:request,standing,project,chatOpen,pause,ask,goExamples,activate,map,showMap}:Props){
   const {en,t,still,job,goToRole,assign}=useDay()
   const stories=useMemo(()=>episodes(en),[en])
-  const [example,story]=useState<Example>('cases')
+  const [example,story]=useState<Example>(request?.example??'cases')
   const scene=stories[example]
   const [prioritise,sort]=useState(true)
   const [open,inspect]=useState<Inspect|null>(null)
@@ -165,14 +184,41 @@ export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,t
   const [focus,show]=useState<Focus>('all')
   const area=useRef<HTMLDivElement>(null),message=useRef<HTMLInputElement>(null),tray=useRef<HTMLDivElement>(null)
   const pinTrigger=useRef<HTMLButtonElement>(null)
-  const narrow=size.w<=760,phone=narrow||!fine
+  // Use real node geometry for each aspect ratio. Fitting a desktop
+  // diagram to a short phone screen would make even the totals unreadable.
+  const layoutType:Arrangement=!wide&&size.w>=510&&size.h>0&&size.h<316&&size.w>size.h*2?'compact':
+    size.w>=620&&size.w<=1040&&size.h>size.w*.73?'stacked':'row'
+  const narrow=size.w<=760&&layoutType==='row',phone=narrow||!fine
   const instant=still?0:340
-  const [map,showMap]=useState(false)
+  const [cue,point]=useState<Example>()
+  const before=useRef<Map<string,DOMRect>|null>(null)
+  const focusAfter=useRef(false)
+  useLayoutEffect(()=>{
+    if(!focusAfter.current)return
+    const handle=requestAnimationFrame(()=>{
+      const slot=area.current?.closest('.fc')
+      const target=slot?.querySelector<HTMLElement>('[data-testid="'+(map?'station-':'module-')+example+'"]')
+      target?.focus({preventScroll:true})
+      focusAfter.current=false
+    })
+    return ()=>cancelAnimationFrame(handle)
+  },[example,map])
+
   useEffect(()=>{if(open==='machine')baiEvent('bai_service_view')},[open])
-  useEffect(()=>{if(map)baiEvent('bai_map_open')},[map])
   useEffect(()=>{if(tech)baiEvent('bai_technical_view')},[tech])
-  const [stations,arrange]=useState(()=>overview(stories,narrow))
-  useLayoutEffect(()=>{arrange(overview(stories,narrow))},[stories,narrow])
+  const [stations,arrange]=useState<Piece[]>([])
+  const measured=useRef('')
+  useLayoutEffect(()=>{
+    if(!map||!area.current||!size.w||!size.h||area.current.clientWidth!==size.w||area.current.clientHeight!==size.h)return
+    const signature=size.w+'/'+size.h
+    if(signature===measured.current)return
+    measured.current=signature
+    // A previous viewport can still refer to the portrait layout when
+    // the new card dimensions are being committed after a rotation.
+    const cells=overview(area.current,stories)
+    arrange(cells)
+    if(instance)void instance.setViewport({x:0,y:0,zoom:1},{duration:0})
+  },[stories,size,map,instance])
   const displayed=map?stations:nodes
   const fit=useCallback((target:Focus,ms=instant,using=nodes)=>{
     show(target)
@@ -208,32 +254,76 @@ export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,t
     target.addEventListener('wheel',pan,{passive:false})
     return ()=>target.removeEventListener('wheel',pan)
   },[instance,wide,size.w])
+  const positions=useRef(new Map<string,Piece[]>())
+  const arrangement=useRef<Arrangement>('row')
   const lastSize=useRef('')
   useLayoutEffect(()=>{
+    if(map||!size.w||!size.h||arrangement.current===layoutType)return
+    const base=nodes.filter(n=>n.type!=='plot')
+    positions.current.set(arrangement.current+example,base)
+    arrangement.current=layoutType
+    const stack=(positions.current.get(layoutType+example)??layout(scene,en,layoutType)).slice()
+    for(const node of nodes.filter(n=>n.type==='plot')){
+      const card=session.board.cards.find(c=>c.id===node.data.cardId)
+      if(card)stack.push(newPin(stack,card,en,node.position))
+    }
+    update(stack)
+  },[layoutType,example,map,size,nodes,scene,en,session.board.cards])
+  useLayoutEffect(()=>{
     if(!instance||!size.w||!size.h)return
-    if(map&&stations[0]?.data.mini!==narrow)return
-    const name=map?'map':example,signature=size.w+'/'+size.h+'/'+name
+    if(map&&!stations.length)return
+    // Wait for the resized nodes before taking measurements for the camera.
+    if(!map&&nodes[0]?.data.arrangement!==layoutType)return
+    if(area.current?.clientWidth!==size.w||area.current?.clientHeight!==size.h)return
+    const name=map?'map':(narrow?'focus':layoutType)+example,signature=size.w+'/'+size.h+'/'+name
     if(lastSize.current===signature)return
     const restart=!lastSize.current||lastSize.current.split('/')[2]!==name
     lastSize.current=signature
-    if(map)fit('all',0,stations)
+    if(map){show('all');void instance.setViewport({x:0,y:0,zoom:1},{duration:0})}
     else fit(restart?(narrow?'team':'all'):focus,0)
-  },[size,example,narrow,fit,focus,instance,map,stations])
-  const positions=useRef<Partial<Record<Example,Piece[]>>>({})
+  },[size,example,narrow,fit,focus,instance,map,stations,nodes,layoutType])
+  // Read only at the two ends of a transition. The cards then move on
+  // compositor layers without animating React Flow's measured coordinates.
+  function rememberPositions(){
+    const slot=area.current?.closest('.fc')
+    focusAfter.current=!!slot?.querySelector(':focus-visible')
+    if(!slot||still)return
+    before.current=new Map(Array.from(slot.querySelectorAll<HTMLElement>('.fc-place[data-id]'),node=>[node.dataset.id!,node.getBoundingClientRect()]))
+  }
+  useLayoutEffect(()=>{
+    if(!before.current)return
+    const id=requestAnimationFrame(()=>{
+      const previous=before.current
+      before.current=null
+      if(still||!previous)return
+      area.current?.closest('.fc')?.querySelectorAll<HTMLElement>('.fc-place[data-id]').forEach((el,i)=>{
+        const was=previous.get(el.dataset.id!),now=el.getBoundingClientRect()
+        if(!was||!now.width||!was.width||was.x+was.width<0||now.x+now.width<0)return
+        const dx=was.x+was.width/2-now.x-now.width/2,dy=was.y+was.height/2-now.y-now.height/2
+        el.animate([{translate:dx+'px '+dy+'px',opacity:.25,scale:.82},{translate:'0 0',opacity:1,scale:1}],
+          {duration:355,delay:i*12,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'})
+      })
+    })
+    return ()=>cancelAnimationFrame(id)
+  },[map,still])
   const toggleMap=()=>{
-    listing(false);talk(false);inspect(null);showMap(v=>!v)
+    rememberPositions();listing(false);talk(false);inspect(null);showMap(true);point(undefined);activate('map')
   }
   const applyScene=(key:Example)=>{
-    baiEvent('bai_workflow_open',key)
-    showMap(false)
+    showMap(false);point(undefined)
     if(key===example)return
-    positions.current[example]=nodes.filter(n=>n.type!=='plot')
-    update([...(positions.current[key]||layout(stories[key],en)),...nodes.filter(n=>n.type==='plot')])
+    const style=arrangement.current
+    positions.current.set(style+example,nodes.filter(n=>n.type!=='plot'))
+    update([...(positions.current.get(style+key)??layout(stories[key],en,style)),...nodes.filter(n=>n.type==='plot')])
     inspect(null);story(key)
   }
   const switchScene=(key:Example)=>{
+    if(map)rememberPositions()
     listing(false);talk(false)
+    if(key===example&&!map)fit(narrow?'team':'all')
+    baiEvent('bai_workflow_open',key)
     applyScene(key)
+    activate(key)
   }
   const jump=()=>{
     if(scene.href){
@@ -277,7 +367,7 @@ export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,t
       edit(null);sources(null)
       if(nodes.length!==stack.length||stack.some(n=>n.type==='plot')||nodes.some(n=>n.type==='plot')){
         update(stack)
-        fit(narrow?'team':'all',0,stack)
+        if(!map)fit(narrow?'team':'all',0,stack)
       }
       return
     }
@@ -309,7 +399,7 @@ export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,t
       if(pins.length)sessionStorage.setItem(key,JSON.stringify(pins))
       else sessionStorage.removeItem(key)
     }catch{ /* Session storage is optional. */ }
-  },[key,pinKey,session.ready,session.bound,session.board,job,nodes,en,fit,instant,narrow,focus])
+  },[key,pinKey,session.ready,session.bound,session.board,job,nodes,en,fit,instant,narrow,focus,map])
   const here=useRef(false)
   const liveBoard=useRef(session.board)
   useLayoutEffect(()=>{liveBoard.current=session.board},[session.board])
@@ -338,10 +428,11 @@ export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,t
   const choose=(target:Focus)=>{listing(false);talk(false);fit(target,instant,displayed)}
   function reset(){
     if(map){
-      const initial=overview(stories,narrow)
+      if(!area.current)return
+      const initial=overview(area.current,stories)
       arrange(initial);fit('all',instant,initial);return
     }
-    const stack=layout(scene,en)
+    const stack=layout(scene,en,layoutType)
     for(const pin of nodes.filter(n=>n.type==='plot')){
       const entry=session.board.cards.find(c=>c.id===pin.data.cardId)
       if(entry)stack.push(newPin(stack,entry,en))
@@ -371,6 +462,17 @@ export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,t
   const tool=(next:boolean)=>{expand(next);hand(false)}
   const stepsNames=[t('Źródła','Sources'),'B-AI',t('Zespół','Team'),example==='cases'?t('Klient','Customer'):t('Wynik','Result')]
   const [guide,help]=useState(false)
+  function onEscape(event:ReactKeyboardEvent){
+    if(event.key!=='Escape'||event.defaultPrevented||wide||chat||list||document.querySelector('dialog[open]'))return
+    const node=event.target
+    if(!(node instanceof Element)||node.closest('input,textarea,select,.react-flow__node.selected,[contenteditable=true]'))return
+    if(guide){event.preventDefault();help(false);return}
+    if(!map){
+      event.preventDefault()
+      toggleMap()
+      focusAfter.current=true
+    }
+  }
   const previousRequest=useRef<typeof request>(undefined)
   useEffect(()=>standing({workflow:map?'map':example,tech}),[standing,example,map,tech])
   // Close the previous tray when the command arrives. The reader can open
@@ -384,13 +486,15 @@ export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,t
   useLayoutEffect(()=>{
     if(pinKey!==key||!request||request===previousRequest.current||!instance||!size.w||!size.h)return
     if(request.map){
+      inspect(null);point(undefined)
       previousRequest.current=request
       if(map)fit('all',instant,stations)
       else showMap(true)
       return
     }
-    if(map){showMap(false);return}
+    if(map){showMap(false);point(undefined);return}
     if(request.example&&request.example!==example){applyScene(request.example);return}
+    if(area.current?.clientWidth!==size.w||area.current?.clientHeight!==size.h)return
     previousRequest.current=request
     const entry=session.board.cards.find(c=>c.id===request.card)
     if(entry){placePin(entry);return}
@@ -403,46 +507,54 @@ export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,t
   })
   const star=focus.startsWith('plot-')
   const [gridmode,grid]=useState(false)
-  return <Workspace.Provider value={{stories,enter:switchScene,scene,example,tech,prioritise,sort:()=>sort(v=>!v),inspect,jump,open,session,today:now,unpin,edit,sources}}>
-    <div className="fc-title fc-company">
+  const zoomControls=(
+        <div className="fc-zoom">
+          <button onClick={()=>instance?.zoomOut({duration:instant/2})} disabled={scale<=.076} data-testid="canvas-out" {...micro(t('Oddal','Zoom out'))}><Minus/></button>
+          <button onClick={()=>choose('all')} {...micro(t('Pokaż całość','Fit all'))} data-testid="canvas-fit">{Math.round(scale*100)}%</button>
+          <button onClick={()=>instance?.zoomIn({duration:instant/2})} disabled={scale>=2.249} {...micro(t('Przybliż','Zoom in'))} data-testid="canvas-in"><Plus/></button>
+          <i/>
+          <button onClick={()=>choose('all')} {...micro(t('Dopasuj do ekranu','Fit to screen'))}><Scan/></button>
+          <button onClick={reset} data-testid="canvas-reset" {...micro(t('Przywróć położenie kart','Reset card positions'))}><RotateCcw/></button>
+          {!wide&&phone&&<button aria-pressed={drag} onClick={()=>hand(v=>!v)} {...micro(t('Przesuwaj tło palcem','Drag background by touch'))}><Hand/></button>}
+          <button className="fc-instructions" onClick={()=>help(v=>!v)} aria-expanded={guide} {...micro(t('Jak przesuwać obiekty','Moving objects'))}>?</button>
+        </div>
+  )
+  return <Workspace.Provider value={{arrangement:layoutType,stories,enter:switchScene,cue,point,pause,scene,example,tech,prioritise,sort:()=>sort(v=>!v),inspect,jump,open,session,today:now,unpin,edit,sources}}>
+    {map?<MapHeading chatOpen={chatOpen} project={project} tech={tech}/>:
+    <div className="fc-title fc-company" onKeyDown={onEscape}>
       <div className="fc-picker">
+        <button className="fcmap" data-testid="company-map" onClick={toggleMap}
+          {...micro(t('Mapa firmy','Company map'))}>
+          <MapIcon/><span>{t('Mapa','Map')}</span>
+        </button>
         <div className="fc-select">
-          <Layers3/><b>{map?t('Procesy','Processes'):scene.title}</b><ChevronDown/>
-          <select aria-label={t('Wybierz proces','Choose a workflow')} value={map?'':example} data-testid="choose-workflow"
+          <Layers3/><b>{scene.title}</b><ChevronDown/>
+          <select aria-label={t('Wybierz proces','Choose a workflow')} value={example} data-testid="choose-workflow"
             onChange={e=>switchScene(e.target.value as Example)}>
-            {map&&<option value="" disabled>{t('Wybierz proces','Choose a workflow')}</option>}
             {Object.entries(stories).map(([id,obj])=><option key={id} value={id}>{obj.title}</option>)}
           </select>
         </div>
-        <div className="fc-cycle">
-          {([-1,1]).map(delta=>{
-            const keys=Object.keys(stories) as Example[],key=keys[(keys.indexOf(example)+keys.length+delta)%keys.length]
-            const Icon=delta<0?ChevronLeft:ChevronRight
-            return <button key={key} onClick={()=>switchScene(key)} {...micro(stories[key].title)}><Icon/></button>
-          })}
-        </div>
-        <button className="fcmap" data-testid="company-map" aria-pressed={map} onClick={toggleMap}
-          {...micro(map?t('Wróć do procesu','Back to workflow'):t('Mapa firmy','Company map'))}>
-          {map?<ChevronLeft/>:<MapIcon/>}<span>{map?t('Wróć','Back'):t('Mapa','Map')}</span>{!map&&<i>{Object.keys(stories).length}</i>}
-        </button>
       </div>
-      <div className="fc-question">
-        <h2>{map?tech?t('Prześledź zdarzenie','Trace an event'):t('Gdzie ucieka czas i marża?','Where do time and profit slip away?'):scene.hook}</h2>
-        <div hidden={!tech||map}><Inspector/></div>
-        {map?<p>{tech?t('Otwórz proces i sprawdź reguły na przykładowych danych.','Open a workflow to test its rules against sample data.'):
-          t('Wybierz jedną z 10 sytuacji. Przykładowe dane.','Explore 10 business scenarios with sample data.')}</p>:
-          !tech&&<p>{scene.lead}</p>}
+      <div className="fc-question" aria-live="polite">
+        {chatOpen?<h2>{scene.hook}</h2>:<h1>{scene.hook}</h1>}
+        <div hidden={!tech}><Inspector/></div>
+        {!tech&&<p>{scene.lead}</p>}
       </div>
-      <div className="fc-modes">
-        <div role="group" aria-label={t('Perspektywa','Perspective')}>
-          <button data-testid="canvas-business" aria-pressed={!tech} onClick={()=>engineer(false)}><BriefcaseBusiness/>{t('Biznes','Business')}</button>
-          <button data-testid="canvas-engineering" aria-pressed={tech} onClick={()=>engineer(true)}><CodeXml/>Engineering</button>
-        </div>
-        <button data-testid="canvas-expand" {...micro(wide?t('Wróć do strony','Back to page'):t('Pełny ekran','Full screen'))} onClick={()=>tool(!wide)}>{wide?<Minimize2/>:<Maximize2/>}</button>
+      <ViewModes tech={tech} engineer={engineer} wide={wide} expand={tool}/>
+    </div>}
+    <div className="bi-stage" onKeyDown={onEscape} data-workflow={map?undefined:example}>
+      {!map&&<>
+      <Modules/>
+      <div className="fc-targets" role="group" aria-label={t('Przejdź do elementu','Focus object')}>
+        {targets.map((id,i)=>{const Icon=id==='client'&&example==='cases'?UserRound:icons[i];return <button key={id} onClick={()=>choose(id)} aria-pressed={focus===id} data-testid={'focus-'+id}>
+          {id==='sources'?<span aria-hidden className="bi-origins">{scene.inputs.slice(0,3).map(([source],k)=><ServiceMark key={source+k} from={source}/>)}</span>
+            :id==='hub'?<img width={31} height={31} src="/bai/orbit.svg" alt="" draggable={false}/>:<Icon/>}
+          <span>{stepsNames[i]}</span></button>})}
       </div>
-    </div>
-    <div className="fc-frame" ref={area} data-pan={canPan} data-grid={gridmode}>
-      {size.w>0&&<ReactFlow<Piece,Edge> colorMode="dark" nodeTypes={types} edgeTypes={edgeTypes}
+    </>}
+    <div className="fc-frame" data-arrangement={map?undefined:layoutType} ref={area} data-pan={canPan} data-grid={gridmode}>
+      {map&&<MapLayout/>}
+      {size.w>0&&displayed.length>0&&<ReactFlow<Piece,Edge> colorMode="dark" nodeTypes={types} edgeTypes={edgeTypes}
         nodes={displayed} edges={map?[]:edges} onNodesChange={changes=>(map?arrange:update)(old=>applyNodeChanges(changes,old))}
         defaultViewport={view(displayed,size.w,size.h,!map&&narrow?'team':'all',narrow)}
         onInit={flow=>{setInstance(flow);zoom(flow.getZoom())}} onMove={(_,v:Viewport)=>zoom(v.zoom)}
@@ -457,6 +569,7 @@ export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,t
           'node.a11yDescription.ariaLiveMessage':({x,y})=>t(`Nowe położenie obiektu. X ${x}, Y ${y}.`,`New card position. X ${x}, Y ${y}.`),
         }}
         aria-label={t('Przesuwaj obiekty uchwytem lub klawiszami strzałek.','Move objects with a grip or the arrow keys.')}>
+          {map&&<MapLines nodes={stations} hot={cue}/>}
           <Background variant={BackgroundVariant.Dots} gap={gridmode?16:21} size={gridmode?1.55:1} color={gridmode?'#484f70':'#343543'}/>
       </ReactFlow>}
       {guide&&<div className="fc-help">
@@ -467,22 +580,13 @@ export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,t
         <button onClick={()=>grid(v=>!v)} aria-pressed={gridmode}><Grid2x2/>{t('Przyciągaj do siatki','Snap to grid')}{gridmode&&<Check/>}</button>
       </div>}
     </div>
-    <div className="fc-footer" ref={tray}>
-      {map?<button className="fc-map-close" onClick={toggleMap}><ChevronLeft/>{scene.title}</button>:<div className="fc-targets" role="group" aria-label={t('Przejdź do elementu','Focus object')}>
-        {targets.map((id,i)=>{const Icon=id==='client'&&example==='cases'?UserRound:icons[i];return <button key={id} onClick={()=>choose(id)} aria-pressed={focus===id} data-testid={'focus-'+id}>
-          <Icon/>{stepsNames[i]}</button>})}
-      </div>}
+    </div>
+    {map?<MapBar tech={tech} engineer={engineer} wide={wide} expand={tool} zoom={zoomControls}
+        ask={()=>move('chat',wide,expand,ask)} goPanel={()=>move('panel',wide,expand,goPanel)}
+        goExamples={()=>move('examples',wide,expand,goExamples)}/>:
+    <div className="fc-footer" onKeyDown={onEscape} ref={tray}>
       <div className="fc-tools">
-        <div className="fc-zoom">
-          <button onClick={()=>instance?.zoomOut({duration:instant/2})} disabled={scale<=.076} data-testid="canvas-out" {...micro(t('Oddal','Zoom out'))}><Minus/></button>
-          <button onClick={()=>choose('all')} {...micro(t('Pokaż całość','Fit all'))} data-testid="canvas-fit">{Math.round(scale*100)}%</button>
-          <button onClick={()=>instance?.zoomIn({duration:instant/2})} disabled={scale>=2.249} {...micro(t('Przybliż','Zoom in'))} data-testid="canvas-in"><Plus/></button>
-          <i/>
-          <button onClick={()=>choose('all')} {...micro(t('Dopasuj do ekranu','Fit to screen'))}><Scan/></button>
-          <button onClick={reset} data-testid="canvas-reset" {...micro(t('Przywróć położenie kart','Reset card positions'))}><RotateCcw/></button>
-          {!wide&&phone&&<button aria-pressed={drag} onClick={()=>hand(v=>!v)} {...micro(t('Przesuwaj tło palcem','Drag background by touch'))}><Hand/></button>}
-          <button className="fc-instructions" onClick={()=>help(v=>!v)} aria-expanded={guide} {...micro(t('Jak przesuwać obiekty','Moving objects'))}>?</button>
-        </div>
+        {zoomControls}
         <div className="fc-chat-slot">
           {chat&&<div className="fc-mini" data-testid="mini-chat">
             <div className="fc-mini-top"><button onClick={()=>move('chat',wide,expand,goChat)}><MessagesSquare/>{t('Cała rozmowa','Full chat')}<ArrowUp/></button>
@@ -538,9 +642,9 @@ export default function Studio({session,goPanel,goChat,canvasPanel,wide,expand,t
       </div>
       <p className="fc-instruction">
         <button onClick={()=>help(v=>!v)} aria-expanded={guide}><Hand/>{wide?t('Przewijaj w dowolnym kierunku','Pan in any direction'):t('Przeciągnij tło lub uchwyt karty','Drag the background or a card grip')}</button>
-        <span aria-hidden="true">·</span><button onClick={()=>map?toggleMap():star?choose('all'):jump()}>{map?scene.title:star?t('Wszystkie obiekty','All objects'):scene.action}<ChevronRight/></button>
+        <span aria-hidden="true">·</span><button onClick={()=>star?choose('all'):jump()}>{star?t('Wszystkie obiekty','All objects'):scene.action}<ChevronRight/></button>
       </p>
-    </div>
+    </div>}
     {open==='machine'?<ServiceSheet tech={tech} close={()=>inspect(null)}/>:open==='access'?<Verify close={()=>inspect(null)}/>:open!==null&&<Detail close={()=>inspect(null)} ask={input}/>}
     {card&&<Editor job={job} en={en} current={card} session={session} today={now} close={()=>edit(null)}/>}
     {origins&&<OriginFlow en={en} board={session.board} start={origins.id} close={()=>sources(null)}/>}

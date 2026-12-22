@@ -45,9 +45,14 @@ async function run(width,en){
     await p.goto(route,{waitUntil:'domcontentloaded'})
     await el('.day[data-hydrated=true]').waitFor({state:'attached'})
     await p.waitForTimeout(475)
-    assert.deepEqual(assets.filter(path=>/AIMascotAssistant-|\/Studio-|\/bai\/(work|studio)\/|\.mp4$|\.vtt$/.test(path)
-      && path!=='/bai/work/cases-0.webp'),[],
-      'only the pictured object should load before anyone enters the workspace')
+    await el('.react-flow__node-station').waitFor()
+    assert.equal(await p.locator('.react-flow__node-station').count(),10)
+    assert.equal(await p.locator('.react-flow__node-centre').count(),1)
+    const pictures=[...new Set(assets.filter(path=>path.startsWith('/bai/work/')))]
+    assert.equal(pictures.length,10,'the ten models should load once')
+    assert.ok(pictures.every(path=>/^\/bai\/work\/[a-z]+-0\.webp$/.test(path)),pictures.join(', '))
+    assert.deepEqual(assets.filter(path=>/AIMascotAssistant-|\/bai\/studio\/|\.mp4$|\.vtt$/.test(path)),[],
+      'the gallery, videos and the portfolio assistant should stay out of the first frame')
     assert.equal(assets.includes('/bai/systems.svg'),false,'catalogue logos should wait for the catalogue')
     if (process.env.APP) {
       // The product uses ~22 scripts including shared icons in the built preview.
@@ -57,19 +62,27 @@ async function run(width,en){
     const pos=()=>el('#przestrzen').evaluate(n=>n.getBoundingClientRect().top)
     assert.equal(await test('product-intro').isVisible(),true)
     assert.equal(await el('.ba-composer textarea').isVisible(),false)
-    const next=await test('go-space').boundingBox()
+    const next=await test('open-chat').boundingBox()
+    const frame=await el('.fc-frame').boundingBox()
+    for(const node of await p.locator('.react-flow__node-station').all()){
+      const box=await node.boundingBox()
+      assert.ok(box.y>=frame.y-1&&box.y+box.height<next.y+1,'all ten cards are visible before scrolling')
+    }
     assert.ok(next.y+next.height<p.viewportSize().height,'the workspace action must be visible without scrolling')
     assert.equal(await test('open-chat').getAttribute('href'),'#chat')
     assert.equal(await el('.bi-next').locator('a').count(),3)
-    assert.ok(await pos()>=next.y+next.height,'the board follows its introduction')
+    assert.ok(Math.abs(await pos())<6,'the workspace opens first')
+    const transform=()=>el('.react-flow__viewport').evaluate(n=>n.style.transform)
+    const initial=await transform()
     if(width>740&&!process.env.WEBKIT){
       await p.mouse.move(105,340)
       await p.mouse.wheel(0,125)
       await p.waitForTimeout(720)
-      assert.ok(Math.abs(await pos())<6,'one down scroll lands at the workspace')
+      assert.ok(await pos()<-65,'one down scroll moves toward the dashboard')
+      assert.equal(await transform(),initial,'normal scrolling cannot zoom the map')
       await p.mouse.wheel(0,-95)
       await p.waitForTimeout(340)
-      assert.ok(await pos()>20,'can always leave the canvas')
+      assert.ok(await pos()>-65,'can scroll back to the top of the map')
     }else if(!process.env.WEBKIT){
       const ctx=await p.context().newCDPSession(p)
       const point=(y)=>[{x:width-25,y}]
@@ -80,9 +93,15 @@ async function run(width,en){
       }
       await ctx.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
       await p.waitForTimeout(775)
-      assert.ok(Math.abs(await pos())<6,'one swipe lands at the workspace')
+      assert.ok(await pos()<-52,'one swipe moves toward the dashboard')
     }
     assert.deepEqual(await p.evaluate(()=>window.selectionWrites),[],'Loading must leave the tab selection unchanged')
+    await p.evaluate(()=>scrollTo(0,0))
+    await test('open-chat').click()
+    await p.waitForTimeout(310)
+    await test('go-space').click()
+    await p.waitForTimeout(360)
+    assert.ok(Math.abs(await pos())<6,'workspace action from chat lands on the map')
     await el('.ba-brand').click()
     await p.waitForTimeout(430)
     await send(tq('Obsługa reklamacji','Complaint handling'))

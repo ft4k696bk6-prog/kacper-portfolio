@@ -16,8 +16,8 @@ try {
     const headline = loc('h1')
     assert.equal(await headline.count(),1)
     const expected = project
-      ? en ? 'How does B-AI work in your business?' : 'Jak działa B-AI w Twojej firmie?'
-      : en ? 'Digital workers for your business' : 'Cyfrowi pracownicy dla Twojej firmy'
+      ? en ? 'How does B-AI work in a company?' : 'Jak działa B-AI w firmie?'
+      : en ? 'What can B-AI take on?' : 'Co może przejąć B-AI?'
     const name = (await headline.textContent()).replace(/\s+/g,' ').trim()
     assert.equal(name.split(expected).length,2,'One product heading in '+path)
     assert.ok(name.includes('B-AI'))
@@ -26,9 +26,20 @@ try {
     names.add(name)
     assert.equal(await loc('link[rel=canonical]').getAttribute('href'),'https://bernecki.dev'+path)
     assert.equal(await loc('link[hreflang]').count(),2)
-    assert.equal(await loc('.bi-select button').count(),4)
-    assert.equal(await loc('.bi-actions [href="#chat"]').count(),1)
-    assert.equal(await loc('.bi-actions [href="#przestrzen"]').count(),1)
+    const links=await loc('.bi-layout [data-slot] .fc-place a').evaluateAll(nodes=>nodes.map(a=>[a.dataset.testid,a.getAttribute('href')]))
+    const workflows=['cases','mailroom','packing','bill','campaign','stock','quality','quote','hiring','payments']
+    assert.deepEqual(links,workflows.map(id=>['station-'+id,'?'+(en?'workflow':'proces')+'='+id+'#work-'+id]))
+    for(const id of workflows){
+      const summary=loc('#work-'+id)
+      assert.equal(await summary.locator('h3').count(),3)
+      assert.ok((await summary.locator('p').count())>=4)
+      assert.ok((await summary.locator('[href^="mailto:"]').count())===1)
+    }
+    assert.equal(await loc('.bi-mesh .ba-mark').count(),1)
+    assert.equal(await loc('.bi-next [href="#chat"]').count(),1)
+    assert.equal(await loc('.bi-next [href="#panel"]').count(),1)
+    assert.equal(await loc('.bi-next [href="#examples"]').count(),1)
+    assert.equal(await loc('.ba-top').getAttribute('data-intro'),'true')
     assert.equal(await loc('.bi-next a').count(),3)
     assert.equal(await loc('#faq details').count(),12)
     assert.equal(await loc('#paczki input').count(),0)

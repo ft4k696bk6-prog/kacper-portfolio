@@ -3,7 +3,7 @@ import {createContext, memo, useContext, useId, useRef, useState, type PointerEv
 import {Handle, Position, getBezierPath, type EdgeProps, type Node, type NodeProps} from '@xyflow/react'
 import {
   ArrowDownWideNarrow,ArrowRight,BatteryFull,Check,ChevronRight,Clock3,CodeXml,FileCheck2,GripHorizontal,
-  GripVertical,Hourglass,Inbox,Layers3,Network,PackageCheck,Pause,RefreshCw,Rotate3d,ScanLine,ShieldCheck,
+  GripVertical,Inbox,Network,PackageCheck,Pause,RefreshCw,Rotate3d,ShieldCheck,
   Signal,SlidersHorizontal,SquareChartGantt,Truck,UserRound,UsersRound,Wifi,Wrench,X,
 } from 'lucide-react'
 import {caseId,queue,steps,cardStage,departments} from '@/components/bai-day/model'
@@ -11,13 +11,17 @@ import {useDay} from '@/components/bai-day/shared'
 import type {Card} from '@/lib/bai/board'
 import type {Scene,Example} from '@/lib/bai/factory'
 import {Chart} from './Charts'
+import {Sculpture} from './Light'
 import {SourceBar} from './OriginFlow'
-import {Mark,ServiceMark,hue} from './Brands'
+import {ServiceMark,hue} from './Brands'
 import type {Session} from './session'
 
-export type Piece=Node<{station?:Example;mini?:boolean;index?:number;cardId?:number},'station'|'port'|'hub'|'team'|'client'|'plot'>
+export type Piece=Node<{station?:Example;index?:number;cardId?:number;arrangement?:Arrangement},'station'|'centre'|'port'|'hub'|'team'|'client'|'plot'>
 export type Inspect='access'|'hub'|'team'|'client'|'mark'|'process'|'machine'|number
+export type Arrangement='row'|'stacked'|'compact'
 type BoardContext={
+  arrangement:Arrangement
+  cue?:Example;point:(key?:Example)=>void;pause?:()=>void
   stories:Record<Example,Scene>;enter:(id:Example)=>void
   scene:Scene;example:Example;tech:boolean;prioritise:boolean;sort:()=>void
   inspect:(id:Inspect)=>void;jump:()=>void;open:Inspect|null;session:Session;today:number
@@ -30,13 +34,15 @@ export function useExample(){
   return v
 }
 const inlet=<Handle position={Position.Left} type="target" isConnectable={false}/>
+const top=<Handle position={Position.Top} type="target" isConnectable={false}/>
+const bottom=<Handle position={Position.Bottom} type="source" isConnectable={false}/>
 const outlet=<Handle position={Position.Right} type="source" isConnectable={false}/>
 function Grip({tall=false}:{tall?:boolean}){
   const {t}=useDay(),Icon=tall?GripVertical:GripHorizontal
   return <span className="fc-grip" title={t('Przeciągnij kartę','Drag this card')} aria-hidden><Icon/></span>
 }
 const Port=memo(function Port({data:{index=0}}:NodeProps<Piece>){
-  const {scene,tech,open,inspect}=useExample()
+  const {scene,tech,open,inspect,arrangement}=useExample()
   const item=scene.inputs[index]
   if(!item)return null
   const [from,label,sub,ref]=item
@@ -44,21 +50,21 @@ const Port=memo(function Port({data:{index=0}}:NodeProps<Piece>){
     <Grip tall/>
     <button className="nodrag" onClick={()=>inspect(index)} data-testid={'port-'+index} aria-haspopup="dialog">
       <ServiceMark from={from}/><span><b>{label}</b><small>{tech?ref:sub}</small></span><ChevronRight/>
-    </button>{outlet}
+    </button>{arrangement==='stacked'?bottom:outlet}
   </div>
 })
 const Hub=memo(function Hub(){
-  const {t}=useDay(),{tech,inspect,scene}=useExample()
+  const {t,en,still}=useDay(),{tech,inspect,scene,arrangement}=useExample()
   return <div className="fc-hub">
-    {inlet}<Grip/>
-    <button className="nodrag" onClick={()=>inspect('hub')} aria-haspopup="dialog" data-testid="routing">
-      <span className="fc-core"><span/><img width="144" height="144" draggable="false" alt="" src="/bai/orbit.svg"/>
-        <img width="144" height="144" draggable="false" alt="" src="/bai/orbit.svg"/></span>
-      <span className="fc-core-caption"><b>B-AI</b>
-        <span><i/>{tech?'event.router':scene.route}</span>
-        <small>{tech?<CodeXml/>:<Network/>}{tech?t('Zobacz regułę','Inspect rule'):t('Jak to działa?','How does it work?')}</small>
-      </span>
-    </button>{outlet}
+    {arrangement==='stacked'?top:inlet}<Grip/>
+    <div className="fc-core nodrag nopan"><span/>
+      <Sculpture active cue="orbit" still={still} en={en}/>
+    </div>
+    <button className="nodrag fc-core-caption" onClick={()=>inspect('hub')} aria-haspopup="dialog" data-testid="routing">
+      <b>B-AI</b>
+      <span><i/>{tech?'event.router':scene.route}</span>
+      <small>{tech?<CodeXml/>:<Network/>}{tech?t('Zobacz regułę','Inspect rule'):t('Jak to działa?','How does it work?')}</small>
+    </button>{arrangement==='stacked'?bottom:outlet}
   </div>
 })
 const statuses=[Inbox,Truck,Wrench,PackageCheck,Check]
@@ -99,12 +105,23 @@ function CaseTeam(){
 }
 function Team(){
   const {t,copy,en}=useDay()
-  const {tech,scene,example,inspect,jump}=useExample()
+  const {tech,scene,example,inspect,jump,arrangement}=useExample()
   const [selection,display]=useState({key:example,row:0})
   const index=selection.key===example?selection.row:0
   const reason=rowDetail(example,index,en)
+  if(arrangement==='compact')return <>{inlet}
+    <div className="fc-brief fc-surface">
+      <Grip/>
+      <button className="nodrag" onClick={()=>inspect('team')} aria-haspopup="dialog">
+        <b><UsersRound/>{copy(departments[scene.owner])}<ChevronRight/></b>
+        {example==='cases'?<>
+          <span>Zbigniew K. <strong>{t('Jutro, 16:00','Tomorrow, 16:00')}</strong></span>
+          <span>Marek N. <strong>{t('Za 6 dni','In 6 days')}</strong></span>
+        </>:scene.rows.map(([id,label,value])=><span key={id}><i>{tech?id:label}</i><strong>{value}</strong></span>)}
+      </button>
+    </div>{outlet}</>
   return <>
-    {inlet}
+    {arrangement==='stacked'?top:inlet}
     {example==='cases'?<CaseTeam/>:
     <div className="fc-team fc-surface fc-records">
       <div className="fc-heading"><Grip/><span><UsersRound/>{copy(departments[scene.owner])}</span>
@@ -169,8 +186,21 @@ function Pass(){
   </div>
 }
 function Client(){
-  const {t}=useDay()
-  const {example,scene,tech,inspect}=useExample()
+  const {t,copy,state}=useDay()
+  const {example,scene,tech,inspect,arrangement}=useExample()
+  if(arrangement==='compact'){
+    const status=steps[cardStage(state)]
+    const claim=example==='cases'
+    return <>{inlet}
+      <div className="fc-brief fc-effect fc-surface">
+        <Grip/>
+        <button className="nodrag" onClick={()=>inspect('client')} aria-haspopup="dialog">
+          <b><FileCheck2/>{claim?t('Klient','Customer'):t('Wynik','Result')}<ChevronRight/></b>
+          <strong>{scene.measure}</strong>
+          <small>{claim?status?copy(status.label):t('Czekam na dane','Awaiting data'):scene.result}</small>
+        </button>
+      </div></>
+  }
   return <>{inlet}
     {example==='cases'?<Pass/>:
       <div className="fc-receipt fc-surface">

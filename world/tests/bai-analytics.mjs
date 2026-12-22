@@ -42,14 +42,16 @@ try {
     await page.goto(origin+path+'?ignore=private_query')
     const tap=key=>page.getByTestId(key).first().click()
     await loc('.ba-consent').waitFor()
-    await tap('preview-bill')
+    await loc('.react-flow__node-station').first().waitFor()
+    await tap('station-bill')
+    await loc('.bi-rail').waitFor()
     assert.deepEqual(await read(),[])
     if(process.env.SHOTS)await page.screenshot({path:process.env.SHOTS+'/'+(project?'case-':'')+(en?'en':'pl')+'-consent.png'})
     assert.deepEqual(ga,[])
     assert.deepEqual(insights,[])
     await loc('.ba-consent button').first().click()
     await page.reload()
-    await loc('.ba-mark canvas[data-ready]').waitFor()
+    await loc('.bi-stage[data-workflow=bill] .ba-mark canvas[data-ready]').waitFor()
     assert.equal(await loc('.ba-consent').count(),0)
     assert.deepEqual(ga,[])
     assert.deepEqual(insights,[])
@@ -58,7 +60,7 @@ try {
     await page.waitForFunction(()=>window.dataLayer?.some(row=>row[1]==='page_view'))
     assert.equal(ga.filter(url=>url==='/gtag/js').length,1)
     if (project) await page.waitForFunction(()=>!!document.querySelector('script[src="/_vercel/insights/script.js"]'))
-    await tap('preview-cases')
+    await tap('company-map')
     assert.equal((await read()).some(([name])=>name==='bai_workflow_open'),false)
     await tap('open-chat')
     await loc('.ba-composer textarea').fill(en?'Thanks':'Dziękuję')
@@ -68,7 +70,7 @@ try {
     await loc('.ba-contact[open] input[type=tel]').fill('123456789')
     await page.keyboard.press('Escape')
     await tap('return-overview')
-    await tap('go-space')
+    await tap('station-cases')
     await page.waitForFunction(()=>window.dataLayer?.some(row=>row[1]==='bai_canvas_view'))
     await page.getByTestId('sample-team').first().waitFor()
     if(!en)await tap('focus-client')
@@ -78,6 +80,7 @@ try {
     await tap('service-save')
     await page.getByTestId('service-confirmed').waitFor()
     await page.keyboard.press('Escape')
+    await tap('module-packing')
     await tap('company-map')
     await tap('station-bill')
     await tap('canvas-engineering')
@@ -97,17 +100,19 @@ try {
       await page.waitForTimeout(600)
     }
     const events=await read()
-    for (const id of ['bai_intro_select','bai_intro_chat','bai_intro_explore']) {
+    const visits={
+      bai_intro_chat:['hero'],bai_intro_select:['packing'],bai_intro_explore:['cases','bill'],
+      bai_workflow_open:['cases','packing','bill'],bai_map_open:[undefined,undefined]
+    }
+    for (const [id,expected] of Object.entries(visits)) {
       const entries=events.filter(([label])=>label===id)
-      assert.equal(entries.length,1,id)
-      assert.equal(entries[0][1].content_id,'cases')
-      assert.equal(entries[0][1].page_path,path)
+      assert.deepEqual(entries.map(row=>row[1].content_id),expected,id)
+      assert.ok(entries.every(row=>row[1].page_path===path))
     }
     for(const name of ['page_view','bai_contact_open','bai_chat_start','bai_message','bai_dashboard_view',
-      'bai_canvas_view','bai_map_open','bai_workflow_open','bai_technical_view','bai_chart_pin','bai_gallery_open','bai_service_view','bai_service_note']){
+      'bai_canvas_view','bai_technical_view','bai_chart_pin','bai_gallery_open','bai_service_view','bai_service_note']){
       assert.equal(events.filter(([label,data])=>label===name&&data.page_path===path).length,1,name)
     }
-    assert.equal(events.find(([key])=>key==='bai_workflow_open')[1].content_id,'bill')
     assert.doesNotMatch(JSON.stringify(events),/Dziękuję|Thanks|123456789|private_query|generate_lead|outlet|symptom|RMA-024|wylewka|spout/i)
     await settings()
     await loc('.ba-consent button').first().click()

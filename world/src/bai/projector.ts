@@ -10,6 +10,20 @@ import { signalNames, signals, type Signal } from './signals'
 const { PI, min, max, sin, cos, abs } = Math
 const clamp = (x: number) => min(1, max(0, x))
 const smooth = (x: number) => x * x * (3 - 2 * x)
+// Updating the bitmap during a ResizeObserver delivery invalidates intrinsic
+// sizing in WebKit. It can happen as the static map gives way to its canvas.
+export function observeCanvas(canvas:HTMLCanvasElement,paint:()=>void) {
+  let pending=0
+  const observer=new ResizeObserver(()=>{
+    if(!pending)pending=requestAnimationFrame(()=>{
+      pending=0
+      if(canvas.isConnected)paint()
+    })
+  })
+  observer.observe(canvas)
+  return ()=>{observer.disconnect();cancelAnimationFrame(pending)}
+}
+
 const palettes = {
   ice: ['#376bfd', '#538efd', '#75baff', '#a4d5ff', '#e4f6ff'],
   lilac: ['#6748e9', '#8365fc', '#b08bff', '#d2bdff', '#faf3ff'],
@@ -301,11 +315,11 @@ export function mountProjector(canvas: HTMLCanvasElement, button: HTMLElement, s
     }
   }
   const intersection = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; resume() })
-  const resize = new ResizeObserver(() => {
+  const stopResize = observeCanvas(canvas, () => {
     width = canvas.clientWidth
     if (!width) return
     const pixels = Math.round(width * min(2.5, max(1.5, devicePixelRatio)))
-    canvas.width = canvas.height = pixels
+    if(canvas.width!==pixels||canvas.height!==pixels)canvas.width = canvas.height = pixels
     ctx.setTransform(pixels / width, 0, 0, pixels / width, pixels / 2, pixels / 2)
     paint()
   })
@@ -325,18 +339,22 @@ export function mountProjector(canvas: HTMLCanvasElement, button: HTMLElement, s
     choose(signalNames[index])
   }
   function scatter(e: PointerEvent, power: number) {
-    if (still || !width) return
+    // The map and workflow can be zoomed independently of the canvas's
+    // CSS size. Pointer coordinates always use the rendered rectangle.
+    if (still || !width) return 0
     const box = canvas.getBoundingClientRect()
-    pointerX = (e.clientX - box.left - width / 2) / (width * .432)
-    pointerY = (e.clientY - box.top - width / 2) / (width * .432)
+    if (!box.width || !box.height) return 0
+    pointerX = ((e.clientX - box.left) / box.width - .5) / .432
+    pointerY = ((e.clientY - box.top) / box.height - .5) / .432
     force = min(1.7, max(force, power) + (power > .7 ? .3 : 0))
     drift = 1
+    return box.width
   }
   function move(e: PointerEvent) {
     if (still || !visible) return
-    if (holding || enter) scatter(e, holding ? .59 : .32)
-    if (holding && e.pointerId === pointer) {
-      const x = (e.clientX - startX) / width, y = (e.clientY - startY) / width
+    const span = (holding || enter) ? scatter(e, holding ? .59 : .32) : 0
+    if (holding && e.pointerId === pointer && span) {
+      const x = (e.clientX - startX) / span, y = (e.clientY - startY) / span
       dragged ||= abs(x) + abs(y) > .035
       dx = x * PI * 1.55
       dy = -y * PI * 1.25
@@ -380,7 +398,6 @@ export function mountProjector(canvas: HTMLCanvasElement, button: HTMLElement, s
   if (!still) window.addEventListener('pointermove', move, { signal, passive: true })
   document.addEventListener('visibilitychange', resume, { signal })
   intersection.observe(canvas)
-  resize.observe(canvas)
   notify(current)
   resume()
   return {
@@ -397,7 +414,7 @@ export function mountProjector(canvas: HTMLCanvasElement, button: HTMLElement, s
       events.abort()
       cancelAnimationFrame(frame)
       intersection.disconnect()
-      resize.disconnect()
+      stopResize()
     },
   }
 }

@@ -1,24 +1,31 @@
 import {lazy,Suspense,useEffect,useRef,useState,type RefObject} from 'react'
 import {useDay} from '@/components/bai-day/shared'
+import {Introduction,type StartProps} from './Introduction'
 import type {Jump} from '@/lib/bai/journey'
 import type {Example} from '@/lib/bai/factory'
 import type {Session} from './session'
 import './factory.css'
+import './canvas.css'
 
 const Studio=lazy(()=>import('./Studio'))
-export type FactoryProps={
+export type FactoryProps=StartProps & {
+  setPerspective:(value:boolean)=>void
   target?:Jump;standing:(state:{workflow:Example|'map';tech:boolean})=>void
   session:Session;goChat:()=>void;goPanel:()=>void
   canvasPanel:RefObject<((cardId?:number)=>boolean)|null>
 }
 export function Factory(props:FactoryProps){
-  const {t}=useDay(),slot=useRef<HTMLDivElement>(null)
+  const {en}=useDay()
+  const slot=useRef<HTMLDivElement>(null)
   const [present,set]=useState(false)
   const [wide,expand]=useState(false)
   const [tech,engineer]=useState(false)
+  const [map,showMap]=useState(true)
   useEffect(()=>{
     if(props.target){
       set(true)
+      // Make the conversation available even when measurement is delayed.
+      showMap(!!props.target.map)
       if(props.target.tech!==undefined)engineer(props.target.tech)
     }
   },[props.target])
@@ -26,8 +33,7 @@ export function Factory(props:FactoryProps){
     const target=slot.current
     if(!target) return
     if(!window.IntersectionObserver){set(true);return}
-    // A small part of the next section can be visible on entry. Don't pay
-    // for the diagram engine until the visitor starts exploring the board.
+    // Direct links to chat or the dashboard do not need the graph engine.
     const spy=new IntersectionObserver(([entry])=>{
       if(entry.isIntersecting && entry.intersectionRatio >= .25){set(true);spy.disconnect()}
     }, {threshold: .25})
@@ -51,17 +57,16 @@ export function Factory(props:FactoryProps){
     window.addEventListener('keydown',escape)
     return ()=>{window.removeEventListener('keydown',escape);hide.forEach(el=>{el.inert=false})}
   },[wide])
-  const text=<div className="fc-loading">
-    <img height={76} width={76} alt="" src="/bai/orbit.svg"/>
-    <h2>{t('Co trafia na początek kolejki?','What goes to the front of the queue?')}</h2>
-    <p>{t('Pięć maili, trzy wiadomości i dwa komentarze dotyczą jednej sprawy. Odpowiedź na drugą jest potrzebna już jutro.','Five emails, three messages and two comments concern one claim. Another needs a reply tomorrow.')}</p>
-    <a href="#sprawa">{t('Zobacz przykład reklamacji','See the claim example')}</a>
-  </div>
-  return <div ref={slot} className="fc-slot">
-    <section id="przestrzen" tabIndex={-1} data-wide={wide} data-tech={tech} className="fc" aria-label={t('Plansza B-AI','B-AI workspace')}
+  const modes={wide,expand,tech,engineer:(value:boolean)=>{engineer(value);props.setPerspective(value)}}
+  const text=<Introduction {...props} {...modes} activate={key=>{
+    props.activate(key)
+    props.session.goCanvas(key==='map'?{map:true,tech}:{example:key,tech})
+  }}/>
+  return <div id="start" ref={slot} className="fc-slot" tabIndex={-1} data-map={map}>
+    <section id="przestrzen" tabIndex={-1} data-map={map} data-wide={wide} data-tech={tech} className="fc" aria-label={en?'B-AI workspace':'Plansza B-AI'}
       role={wide?'dialog':undefined} aria-modal={wide||undefined}>
       {present?<Suspense fallback={text}>
-        <Studio {...props} wide={wide} expand={expand} tech={tech} engineer={engineer}/>
+        <Studio {...props} {...modes} map={map} showMap={showMap}/>
       </Suspense>:text}
     </section>
   </div>

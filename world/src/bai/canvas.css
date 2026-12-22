@@ -18,7 +18,7 @@
 .ba .fc-cycle button:focus-visible{outline-offset:-3px;border-radius:8px}
 .ba .fc-picker small{font-size:12px;color:#a6a9c2;font-variant-numeric:tabular-nums;padding-left:4px;white-space:nowrap}
 .ba .fc-question{text-align:center}
-.ba .fc-question>h2{color:#fbfbff;font-weight:510;font-size:clamp(23px,1.94vw,38px);letter-spacing:-.048em;line-height:1.16;text-wrap:balance}
+.ba .fc-question>:is(h1,h2){color:#fbfbff;font-weight:510;font-size:clamp(23px,1.94vw,38px);letter-spacing:-.048em;line-height:1.16;text-wrap:balance}
 .ba .fc-question>p{color:#b6b9ce;font-size:clamp(13px,1.03vw,17px);margin-top:7px;text-wrap:balance}
 .ba .fc[data-tech=true] .fc-question>p,.ba .fc-mono,.ba .fc[data-tech=true] .fc-port small,
 .ba .fc code,.ba .fc[data-tech=true] .fc-due code,.ba .fc[data-tech=true] .fc-stage strong{font-family:'IBM Plex Mono',ui-monospace,monospace;letter-spacing:-.015em}
@@ -67,14 +67,15 @@
 .ba .fc-port small,.ba .fc-port b{overflow:hidden;text-overflow:ellipsis}
 .ba .fc-hub{width:182px;height:182px;position:relative;text-align:center;border-radius:50%}
 .ba .fc-hub>.fc-grip{position:absolute;left:25%;right:25%;bottom:calc(100% + 6px);height:34px}
-.ba .fc-hub>button{width:100%;display:flex;flex-direction:column;position:relative;border-radius:50%;gap:0;text-align:center}
+.ba .fc-hub>button.fc-core-caption{width:100%;display:flex;flex-direction:column;position:relative;border-radius:14px;gap:4px;text-align:center}
 .ba .fc-core{display:grid;place-items:center;position:relative;isolation:isolate;flex-shrink:0;width:182px;height:182px;border-radius:50%;
   border:1px solid #a4afff66;background:radial-gradient(circle,#172454,#172044 42%,#0d1024 72%);
   box-shadow:0 0 0 6px #151b3677,0 0 0 7px #a0aeff30,inset 0 0 26px #7797ff50,0 0 80px 18px #3b61ca38}
 .ba .fc-core::before,.ba .fc-core::after{content:'';z-index:-1;position:absolute;inset:-25px;border:1px dashed #8998fa42;border-radius:50%}
 .ba .fc-core::after{inset:-47px;border-style:solid;border-color:#99a7ff12}
-.ba .fc-core img{position:absolute;left:50%;top:50%;translate:-50% -50%;width:79%;height:79%;filter:drop-shadow(0 0 7px #6ea6ff90);animation:fc-spin 29s linear infinite}
-.ba .fc-core img+img{animation:fc-spin 39s linear reverse infinite;opacity:.57;scale:.89}
+.ba .fc-core .ba-emblem { width:95%; margin:0; }
+.ba .fc-core .ba-mark span { display:none; }
+.ba .fc-core .ba-mark img { width:82%; height:82%; inset:9%; }
 .ba .fc-core>span{position:absolute;inset:0;animation:fc-spin 9s linear infinite}
 .ba .fc-core>span::after{content:'';width:5px;height:5px;position:absolute;inset:-27px auto auto 50%;background:#c9dcff;border-radius:100%;box-shadow:0 0 9px 3px #8cabff87}
 @keyframes fc-spin{to{rotate:1turn}}
@@ -84,7 +85,7 @@
 .ba .fc-core-caption span i{width:6px;height:6px;background:#6af3cb;border-radius:50%;box-shadow:0 0 9px #67dbb6}
 .ba .fc-core-caption small{font-size:13px;color:#adb0c8;margin-top:8px}
 .ba .fc-core-caption small svg{width:15px}
-.ba .fc-hub>button:hover .fc-core-caption small{color:white}
+.ba .fc-hub>button.fc-core-caption:hover small{color:white}
 .ba .fc-team{padding:9px 16px 16px;display:flex;flex-direction:column;gap:11px;background:linear-gradient(146deg,#222235,#101119 52%,#1a1928);box-shadow:0 12px 58px #0005,inset 0 1px #ffffff12}
 .ba .fc-heading,.ba .fc-plot-head{display:flex;align-items:center;justify-content:space-between;gap:7px;min-height:44px;position:relative}
 .ba .fc-heading .fc-grip,.ba .fc-plot-head .fc-grip{position:absolute;height:34px;top:-23px;left:25%;right:25%}
@@ -280,7 +281,7 @@
   .ba .fc-modes>button{height:40px;min-width:38px;width:38px;border-radius:12px}
   .ba .fc-modes>div{padding:3px;border-radius:13px}
   .ba .fc-title{gap:10px;padding-block:4px 8px}
-  .ba .fc-question>h2{font-size:clamp(18px,4.7vw,21px)}
+  .ba .fc-question>:is(h1,h2){font-size:clamp(18px,4.7vw,21px)}
   .ba .fc-question>p{font-size:13px;margin:5px auto 0;line-height:1.3;color:#b9bbd4}
   .ba .fc[data-tech=true] .fc-question>p{font-size:12px}
   .ba .fc-picker small,.ba .fc .fc-picker .fc-cycle{display:none}
@@ -337,7 +338,7 @@
 }
 @media(max-height:710px) and (max-width:760px){
  .ba .fc-question>p{display:none}
- .ba .fc-question>h2{font-size:16px}
+ .ba .fc-question>:is(h1,h2){font-size:16px}
  .ba .fc-targets{margin-bottom:3px}
  .ba .fc-tools{row-gap:5px}
  .ba .fc-title{gap:5px}

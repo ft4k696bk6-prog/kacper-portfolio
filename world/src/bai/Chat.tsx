@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
-import { ArrowDown, ArrowLeft, ArrowUp, ArrowUpRight, Check, ChevronDown, Copy, History as HistoryIcon, LayoutGrid, MessageCircle, Package, Plus, RotateCw, Shapes, ShieldCheck, SlidersHorizontal, Square, SquarePen } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowUp, ArrowUpRight, ChevronDown, History as HistoryIcon, LayoutGrid, MessageCircle, Package, Plus, RotateCw, Shapes, ShieldCheck, SlidersHorizontal, Square, SquarePen } from 'lucide-react'
 import { departments, roles } from '@/components/bai-day/model'
 import { ServiceMark } from './Brands'
 import { episodes } from '@/lib/bai/factory'
@@ -81,8 +81,6 @@ function Answer({ back, openContact, en, message, goPanel, retry, session, respo
   asked?:string;
   openContact: () => void; en: boolean; message: Message; goPanel: () => void; retry?: () => void; session: Session; respond?: (choice: string) => void
 }) {
-  const [copied, copy] = useState(false)
-  const [failed, fail] = useState(false)
   const context=checkContext(message.context)
   const delayed = !message.visual && context?.area && asked && scheduleAnswer(plain(asked), en) === message.content
     ? delayedSchedule(plain(asked)) : undefined
@@ -91,19 +89,12 @@ function Answer({ back, openContact, en, message, goPanel, retry, session, respo
   const proposal = respond && proposalOf(message.proposal)
   const choices = respond && choicesOf(message.choices)
   // Keep the question next to the possible answers, even when the preview
-  // fills the phone screen. Copy and chat history use the full transcript.
+  // fills the phone screen. Chat history uses the full transcript.
   const prompt = choices && message.content.match(/\n\n([^\n?？]{5,178}[?？])$/)
   const body = prompt ? message.content.slice(0, prompt.index) : message.content
   const photos = !delayed && isTopic(message.topic) && <Suspense fallback={<div className="ba-photo-loading" aria-hidden="true"/>}>
     <References topic={message.topic} en={en} articlePhoto={message.topic === message.reference ? message.articlePhoto : undefined}/>
   </Suspense>
-  async function copyAnswer() {
-    try {
-      await navigator.clipboard.writeText(message.content.replace(/\*\*([^*\n]+)\*\*/g, '$1'))
-      copy(true)
-      window.setTimeout(() => copy(false), 2000)
-    } catch { fail(true) }
-  }
   return <article className="ba-answer">
     <img src="/bai/orbit.svg" width="32" height="32" alt="B-AI"/>
     <div>
@@ -133,9 +124,6 @@ function Answer({ back, openContact, en, message, goPanel, retry, session, respo
         {message.board && <button className="ba-text" onClick={goPanel}>{en ? 'View dashboard' : 'Zobacz panel'}<ArrowDown/></button>}
         {message.contact && <button className="ba-text" onClick={openContact} aria-haspopup="dialog">{en ? 'Discuss your project' : 'Omów wdrożenie'}</button>}
         {retry && <button className="ba-text" onClick={retry}><RotateCw/>{en ? 'Try again' : 'Spróbuj ponownie'}</button>}
-        {failed ? <span>{en ? 'Select the text to copy it.' : 'Zaznacz tekst, by go skopiować.'}</span>
-          : <button className="ba-icon" onClick={copyAnswer} title={en ? 'Copy reply' : 'Kopiuj odpowiedź'}
-            aria-label={copied ? en ? 'Copied' : 'Skopiowano' : en ? 'Copy reply' : 'Kopiuj odpowiedź'}>{copied ? <Check/> : <Copy/>}</button>}
       </div>
     </div>
   </article>
@@ -318,7 +306,7 @@ export default function Chat({ visible, back, project, openContact, en, session,
       </div>}
     </div>
     <div className="ba-scroll ba-chat-links">
-      <button type="button" onClick={back} data-testid="return-overview"><ArrowLeft aria-hidden/>{en ? 'Overview' : 'O produkcie'}</button>
+      <button type="button" onClick={back} data-testid="return-overview"><ArrowLeft aria-hidden/>{en ? 'All workflows' : 'Wszystkie procesy'}</button>
       <button type="button" data-testid={visible ? 'go-space' : undefined} onClick={goSpace}>{en ? 'Workspace' : 'Plansza'}<ChevronDown aria-hidden/></button>
     </div>
     {drawer === 'history' && <History session={session} en={en} close={() => show(null)} open={open}/>}
