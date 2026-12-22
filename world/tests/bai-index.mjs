@@ -16,8 +16,8 @@ try {
     const headline = loc('h1')
     assert.equal(await headline.count(),1)
     const expected = project
-      ? en ? 'How does B-AI work in your business?' : 'Jak działa B-AI w Twojej firmie?'
-      : en ? 'Digital workers for your business' : 'Cyfrowi pracownicy dla Twojej firmy'
+      ? en ? 'How does B-AI work in a company?' : 'Jak działa B-AI w firmie?'
+      : en ? 'What can B-AI take on?' : 'Co może przejąć B-AI?'
     const name = (await headline.textContent()).replace(/\s+/g,' ').trim()
     assert.equal(name.split(expected).length,2,'One product heading in '+path)
     assert.ok(name.includes('B-AI'))
@@ -26,9 +26,20 @@ try {
     names.add(name)
     assert.equal(await loc('link[rel=canonical]').getAttribute('href'),'https://bernecki.dev'+path)
     assert.equal(await loc('link[hreflang]').count(),2)
-    assert.equal(await loc('.bi-select button').count(),4)
-    assert.equal(await loc('.bi-actions [href="#chat"]').count(),1)
-    assert.equal(await loc('.bi-actions [href="#przestrzen"]').count(),1)
+    const links=await loc('.bi-layout [data-slot] .fc-place a').evaluateAll(nodes=>nodes.map(a=>[a.dataset.testid,a.getAttribute('href')]))
+    const workflows=['cases','mailroom','packing','bill','campaign','stock','quality','quote','hiring','payments']
+    assert.deepEqual(links,workflows.map(id=>['station-'+id,'?'+(en?'workflow':'proces')+'='+id+'#work-'+id]))
+    for(const id of workflows){
+      const summary=loc('#work-'+id)
+      assert.equal(await summary.locator('h3').count(),3)
+      assert.ok((await summary.locator('p').count())>=4)
+      assert.ok((await summary.locator('[href^="mailto:"]').count())===1)
+    }
+    assert.equal(await loc('.bi-mesh .ba-mark').count(),1)
+    assert.equal(await loc('.bi-next [href="#chat"]').count(),1)
+    assert.equal(await loc('.bi-next [href="#panel"]').count(),1)
+    assert.equal(await loc('.bi-next [href="#examples"]').count(),1)
+    assert.equal(await loc('.ba-top').getAttribute('data-intro'),'true')
     assert.equal(await loc('.bi-next a').count(),3)
     assert.equal(await loc('#faq details').count(),12)
     assert.equal(await loc('#paczki input').count(),0)
@@ -50,7 +61,7 @@ try {
     assert.equal(videos.length,5)
     assert.equal(new Set(videos.map(v=>v.contentUrl)).size,5)
     for (const v of videos) {
-      const modern = v.duration==='PT54S'
+      const modern = v.duration==='PT1M15S'
       assert.equal(v.inLanguage,modern?lang:'pl')
       assert.equal(await loc('.bcs-films a[href="'+new URL(v.contentUrl).pathname+'"]').count(),1)
       for (const url of [v.contentUrl,v.thumbnailUrl]) {
@@ -58,7 +69,7 @@ try {
         assert.ok((await stat(new URL('../dist'+new URL(url).pathname,import.meta.url))).size>1000)
       }
     }
-    assert.equal(videos.filter(v=>v.duration==='PT54S').length,2)
+    assert.equal(videos.filter(v=>v.duration==='PT1M15S').length,2)
     const schema=JSON.parse(await loc('main.bcs-page>script[type="application/ld+json"]').first().textContent())
     const questions=schema['@graph'].find(n=>n['@type']==='FAQPage').mainEntity
     assert.deepEqual(questions.map(q=>q.name),await loc('#faq summary').allTextContents())

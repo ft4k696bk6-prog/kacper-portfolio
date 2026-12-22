@@ -59,6 +59,12 @@ async function ask(messages: Message[], board: Board, en: boolean, controller: A
   const previousContext=checkContext(previous?.context)
   const jump=guide?undefined:commands(question,board,previousContext?.example)
   if(jump){
+    if(jump.group){
+      const scenes=episodes(en)
+      const list=jump.group.map(id=>scenes[id].title).join(', ')
+      return {jump,answer:en?`Your canvas shows ${list}. Press Play to follow the hand-offs on sample data. Select a card for the full workflow.`:
+        `Na planszy są już ${list}. Naciśnij „Odtwórz”, żeby prześledzić przepływ na przykładowych danych. Kliknij kartę, żeby zobaczyć szczegóły.`}
+    }
     if(jump.appliance)return {answer:en?'Point to a part and choose a symptom. The service team gets a suggested follow-up when you confirm the example note.':
       'Wybierz część ekspresu i objaw. Gdy zatwierdzisz przykładową notatkę, zespół zobaczy ją wraz z pytaniem do klienta.',jump,context:{example:'cases',step:0}}
     if(jump.map)return {answer:en?'Pick a process on the map. You can trace a message, an expense or an order all the way to a decision.':'Wybierz proces na mapie. Zobaczysz, jak od wiadomości, kosztu lub zamówienia przejść do konkretnej decyzji.',jump}

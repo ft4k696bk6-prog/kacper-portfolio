@@ -8,7 +8,7 @@ import { discovery } from './discovery'
 import { requestedTeam } from './explorer'
 
 export type Entry = 'start'|'all'|'sources'|'hub'|'team'|'client'
-export type Jump = {appliance?:boolean;map?:boolean;example?:Example;focus?:Entry;tech?:boolean;card?:number}
+export type Jump = {group?:Example[];appliance?:boolean;map?:boolean;example?:Example;focus?:Entry;tech?:boolean;card?:number}
 export type Command = Jump & {missing?:Metric}
 export type Context = {example:Example;step:0|1|2;choice?:number;area?:AreaKey;invoice?:'choose'|'issue'}
 export type LocalReply = Reply & {context?:Context;jump?:Jump}
@@ -48,6 +48,20 @@ function subject(q:string):Example|undefined{
   if(key)return key
   return undefined
 }
+// An explicit list opens only the public examples. Match department
+// names, not incidental terms like "cost" in an ordinary question.
+const groupNames: [Example,RegExp][]=[
+  ['cases',/\b(?:reklamacj\w*|claims?|complaints?|rma)\b/],
+  ['mailroom',/\b(?:skrzynk\w*|poczt\w*|inbox)\b/],
+  ['packing',/\b(?:wysyl\w*|przesyl\w*|pakowani\w*|shipping|shipments?|packing)\b/],
+  ['bill',/\b(?:faktur\w*|invoices?|billing)\b/],
+  ['campaign',/\b(?:marketing\w*|kampani\w*|campaigns?)\b/],
+  ['stock',/\b(?:zakup\w*|purchasing|procurement)\b/],
+  ['quality',/\b(?:serwis\w*|service|repairs?)\b/],
+  ['quote',/\b(?:sprzedaz\w*|ofert\w*|sales|quotes?)\b/],
+  ['hiring',/\b(?:kadr\w*|rekrutacj\w*|hr|hiring)\b/],
+  ['payments',/\b(?:platnos\w*|payments?)\b/],
+]
 const suppressed=/\b(nie (?:otwieraj|pokazuj|przenos|przypinaj|chce|zmieniaj|dodawaj)|do not|don.t|dont|never)\b/
 export function commands(input:string,board:Board,current?:Example):Command|undefined{
   const q=plain(input)
@@ -63,6 +77,13 @@ export function commands(input:string,board:Board,current?:Example):Command|unde
       return {card:selected.id}
     }
     if(chart)return
+  }
+  if(/^(?:(?:prosze|please) )?(?:polacz|zestaw|otworz razem|pokaz razem|pokaz jak wspolpracuja|combine|connect|show together|show how .* work together)\b/.test(q)){
+    if(chart||restricted.test('pokaz '+q)||restricted.test(q)||/\b(?:real\w*|rzeczywist\w*|prywat\w*|bez|oprocz|without|except|nie|not|pay|send|usun|delete)\b/.test(q))return
+    const group=groupNames.map(([key,re])=>({key,pos:q.search(re)})).filter(item=>item.pos>=0)
+      .sort((a,b)=>a.pos-b.pos).map(item=>item.key)
+    if(group.length>=2)return {example:group.at(-1),group}
+    return
   }
   if(restricted.test(q)||!(/^(?:(?:prosze|please|teraz) )?(?:pokaz|otworz|przybliz|oddal|przejdz|zobacz|wez mnie|przelacz|odpal|uruchom|zobaczmy|show|open|focus|zoom|take me|go to|switch to|explore)\b/.test(q)))return
   if(chart||/\b(dni|days|ile|how many|cost of|ile kosztuje|jako|as a|as an|slupki|bars|green|ring|donut|radar|heatmap|hourly|sankey|linie|lines?|chart)\b/.test(q))return

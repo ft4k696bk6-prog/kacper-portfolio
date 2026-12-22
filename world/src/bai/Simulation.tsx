@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Check, ChevronRight, CircleDashed, Copy, Database, EyeOff, FileQuestion, Fingerprint, Inbox, LockKeyhole, Play, RotateCcw, ShieldCheck, TestTube2, X } from 'lucide-react'
 import { emptyRun, inspection, localEvent, routeEvent, type Run } from '@/lib/bai/event'
 import { useDay } from '@/components/bai-day/shared'
@@ -14,7 +14,7 @@ export function Verify({close}:{close:()=>void}){
   </Dialog>
 }
 
-export function Inspector(){
+export function Inspector({trigger}:{trigger?:(start:()=>void)=>ReactNode}={}){
   const {example,scene}=useExample()
   const {en,t}=useDay()
   const [results,store]=useState<Partial<Record<typeof example,Run>>>({})
@@ -52,9 +52,9 @@ export function Inspector(){
     store(prev=>({...prev,[example]:routeEvent(prev[example]||emptyRun,v)}))
   }
   return <>
-    <button className="fc-rehearse" data-testid="event-test" aria-haspopup="dialog" onClick={()=>open(true)}>
+    {trigger?trigger(()=>open(true)):<button className="fc-rehearse" data-testid="event-test" aria-haspopup="dialog" onClick={()=>open(true)}>
       <TestTube2/><span>{t('Test zdarzenia','Test an event')}</span><code>{round?statusText[status]:scene.trace}</code><ChevronRight/>
-    </button>
+    </button>}
     {visible&&<Dialog close={()=>open(false)} en={en} title={t('Test zdarzenia','Event test')} type="fc-inspector">
       <div className="fc-test-info"><span><Database/>{scene.title}</span><b>{t('Symulacja lokalna','Local simulation')}</b></div>
       <ol className="fc-checks">

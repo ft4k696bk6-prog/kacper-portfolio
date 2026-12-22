@@ -1,180 +1,251 @@
-import { useState, type MouseEvent } from 'react'
-import { ArrowDown, ChevronRight, MessageCircle, Pause, Play } from 'lucide-react'
-import { episodes, type Feed } from '@/lib/bai/factory'
-import { baiEvent } from '@/lib/bai/analytics'
-import { Sculpture } from './Light'
+import { memo, useEffect, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
+import { ArrowDown, ArrowRight, BriefcaseBusiness, Check, Plus, CodeXml, GripHorizontal, LayoutDashboard, Maximize2, MessageCircle, Minimize2, PanelsTopLeft, Pause, Play, SlidersHorizontal, X } from 'lucide-react'
+import { useDay } from '@/components/bai-day/shared'
+import { episodes, type Example, type Scene } from '@/lib/bai/factory'
 import { ServiceMark } from './Brands'
+import { Sculpture } from './Light'
 import type { Signal } from './signals'
 import './introduction.css'
 
-export const showcases = ['cases', 'quote', 'packing', 'bill'] as const
-export type Showcase = typeof showcases[number]
-type Props = {
+import { modules, type Selection } from '@/lib/bai/selection'
+const cues: Record<Example, Signal> = {
+  cases: 'cup', mailroom: 'mail', packing: 'box', bill: 'contract', campaign: 'chart',
+  stock: 'cart', quality: 'torch', quote: 'sales', hiring: 'people', payments: 'card',
+}
+const keys: Record<Example,string> = {
+  cases:'case_id',mailroom:'message_id',bill:'parcel_id',packing:'shipment_id',campaign:'order_id',
+  stock:'MOQ',hiring:'job_id',quote:'product_id',quality:'batch_id',payments:'payment_id',
+}
+export const accents = ['#a6bafa','#80aefe','#f6bc83','#c3acfa','#68dcbb','#78c0f6','#ffac6e','#b59bf7','#e7acf9','#7de6cc']
+const asset = (key: Example, angle=0) => '/bai/work/' + key + '-' + angle + '.webp'
+
+export type StartProps = {
   project: boolean
-  en: boolean
-  still: boolean
+  chatOpen: boolean
   pause?: () => void
-  selection: Showcase
-  pick: (key: Showcase) => void
-  inspect: () => void
-  openChat: () => void
-  go: (section: 'panel' | 'examples') => void
+  ask: () => void
+  goExamples: () => void
+  goPanel: () => void
+  selection: Selection
+  activate: (key: Example | 'map', next?: Selection) => void
+}
+export type ModeProps = {
+  wide: boolean
+  tech: boolean
+  engineer: (value: boolean) => void
+  expand: (value: boolean) => void
 }
 
-const feeds: Record<Showcase, Feed[]> = {
-  cases: ['gmail', 'facebook', 'instagram', 'store'],
-  quote: ['whatsapp', 'crm', 'allegro', 'warehouse'],
-  packing: ['shopify', 'scanner', 'erp', 'warehouse'],
-  bill: ['ksef', 'warehouse', 'gmail', 'tariff'],
-}
-const shapes: Record<Showcase, Signal> = { cases: 'orbit', quote: 'mail', packing: 'box', bill: 'contract' }
-
-// Proportions are shared with the CSS source positions. Tracers travel
-// towards the 3D mark, then down into the decision a visitor can inspect.
-const paths = [
-  'M111 64 H150 C229 64 196 165 274 165 H320',
-  'M70 208 H148 C194 208 196 165 244 165 H320',
-  'M529 64 H490 C411 64 444 165 366 165 H320',
-  'M570 208 H492 C446 208 444 165 396 165 H320',
-  'M320 221 V340',
-]
-
-function Sources({ example, labels }: { example: Showcase; labels: string[] }) {
-  return <div className="bi-wires">
-    <svg aria-hidden viewBox="0 0 640 340" preserveAspectRatio="none" fill="none">
-      {paths.map((d, i) => <g key={d} style={{'--bi-delay': -i * .66 + 's'} as Record<string,string>}>
-        <path d={d} vectorEffect="non-scaling-stroke"/>
-        <path d={d} pathLength="100" vectorEffect="non-scaling-stroke"/>
-      </g>)}
-    </svg>
-    <ul key={example}>
-      {feeds[example].map((feed, i) => <li key={feed} title={labels[i]}>
-        {feed === 'erp' ? <b className="bi-costs">{labels[i]}</b> : <><ServiceMark from={feed}/><span className="ba-sr">{labels[i]}</span></>}
-      </li>)}
-    </ul>
+export function ViewModes({wide,tech,engineer,expand}:ModeProps) {
+  const {t}=useDay()
+  const caption = wide ? t('Wróć do strony','Back to page') : t('Pełny ekran','Full screen')
+  return <div className="fc-modes">
+    <div role="group" aria-label={t('Perspektywa','Perspective')}>
+      <button data-testid="canvas-business" aria-label={t('Biznes','Business')} title={t('Biznes','Business')} aria-pressed={!tech} onClick={()=>engineer(false)}><BriefcaseBusiness/>{t('Biznes','Business')}</button>
+      <button data-testid="canvas-engineering" aria-label="Engineering" title="Engineering" aria-pressed={tech} onClick={()=>engineer(true)}><CodeXml/>Engineering</button>
+    </div>
+    <button data-testid="canvas-expand" title={caption} aria-label={caption} onClick={()=>expand(!wide)}>{wide?<Minimize2/>:<Maximize2/>}</button>
   </div>
 }
 
-function Miniature({ index }: { index: number }) {
-  if (index === 2) return <span aria-hidden className="bi-stack">
-    {(['gmail','whatsapp','instagram'] as const).map(from => <ServiceMark key={from} from={from}/>)}
-  </span>
-  return <svg viewBox="0 0 92 44" fill="none" aria-hidden>
-    {index === 0 ? <>
-      {[-14, 0, 14].map(y => <g key={y}>
-        <path d={`M11 ${22+y} C32 ${22+y} 22 22 43 22 H80`} stroke="currentColor" strokeOpacity=".64" strokeWidth="1.5"/>
-        <circle cx="9" cy={22+y} r="3" fill={y===0?'#99dbff':'currentColor'}/>
-      </g>)}
-      <circle cx="46" cy="22" r="13" fill="#22263f" stroke="#828eda"/>
-      <image href="/bai/orbit.svg" x="36" y="12" height="20" width="20"/>
-      <rect x="76" y="16" width="12" height="12" rx="4" fill="#8adfc5"/>
-    </> : <>
-      {[14,22,18,29,25,15,23,27,19,32,28,37].map((n,i) => <rect key={i} x={4+i*7.1} y={41-n} width="4.3" height={n} rx="2.1" fill={i>8?'#a698ff':'#8c81ee'} opacity={.38+i*.043}/>)}
-      <path d="M3 19C13 20 18 7 28 11S40 22 49 17S56 8 64 10S74 17 89 4" stroke="#91e0e5" strokeWidth="1.75" strokeLinecap="round"/>
-    </>}
-  </svg>
+export function MapHeading({project,chatOpen,tech,count,restore,clear}:Pick<StartProps,'project'|'chatOpen'> & {
+  tech:boolean;count?:number;restore?:()=>void;clear?:()=>void
+}){
+  const {t}=useDay()
+  const Title=chatOpen?'h2':'h1'
+  return <div className="bi-title" data-testid={chatOpen?undefined:"product-intro"}>
+    <Title id="bi-title">{project?t('Jak działa ','How does '):t('Co może przejąć ','What can ')}<span>B-AI</span>{project?t(' w firmie?',' work in a company?'):t('?',' take on?')}</Title>
+    {count?<div className="bj-resume">
+      <button onClick={restore} data-testid="resume-group"><PanelsTopLeft/>{t('Pokaż wybrane','Show selection')} · {count}</button>
+      <button onClick={clear} data-testid="clear-group"><X/>{t('Wyczyść','Clear')}</button>
+    </div>:<p>{tech?t('Wybierz proces i sprawdź reguły na przykładowych danych.','Choose a workflow and check its rules using sample data.'):
+      t('Wybierz kilka zadań dla cyfrowego pracownika. Dane przykładowe.','Choose tasks for your digital worker. See them work together on sample data.')}</p>}
+  </div>
 }
 
-function follow(fn: () => void) {
-  return (e: MouseEvent<HTMLAnchorElement>) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0 || e.defaultPrevented) return
+function follow(fn:()=>void){
+  return (e:MouseEvent<HTMLAnchorElement>)=>{
+    if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0||e.defaultPrevented)return
     e.preventDefault()
     fn()
   }
 }
 
-export function Introduction({ project, en, still, pause, selection, pick, inspect, openChat, go }: Props) {
-  const t = (pl: string, english: string) => en ? english : pl
-  const scene = episodes(en)[selection]
-  const labels = feeds[selection].map(id => scene.inputs.find(([key]) => key === id)![1])
-  const [title, detail] = {
-    cases: [
-      t('10 wiadomości, jedna sprawa', '10 messages, one case'),
-      t('B-AI łączy wątki Marka. Zgłoszenie Zbigniewa trafia wyżej, bo jutro o 16:00 mija termin odpowiedzi.', 'B-AI groups Marek’s messages and puts Zbigniew’s case first. His reply is due tomorrow at 4 pm.'),
-    ],
-    quote: [
-      t('Klient wciąż czeka na ofertę', 'A customer is waiting for a quote'),
-      t('Minął piątkowy termin. B-AI sprawdził zapasy i przygotował odpowiedź z propozycją innego koloru filtra.', 'Friday’s deadline has passed. The black filter is sold out. B-AI drafted a reply offering another colour.'),
-    ],
-    packing: [
-      t(`${scene.measure} mniej w 30 dni`, `Save ${scene.measure} in 30 days`),
-      t('240 z 300 paczek mieści się w kartonie 46 cm. Szacunek netto przed kosztem wdrożenia.', '240 of 300 shipments fit a 46 cm box. Net estimate before implementation costs.'),
-    ],
-    bill: [
-      t('Dopłata do wyjaśnienia', 'A surcharge to query'),
-      t(`B-AI wykrył dopłatę ${scene.measure} za gabaryt. Skan paczki pokazuje 46 cm przy limicie 50 cm.`, `B-AI flagged a ${scene.measure} surcharge. The parcel measures 46 cm, below the 50 cm limit.`),
-    ],
-  }[selection]
-  const preview = t('Dane przykładowe', 'Sample data')
-  const nav = [
-    ['przestrzen', t('Plansza', 'Workspace'), t('Od zgłoszenia do decyzji', 'From request to decision'), inspect],
-    ['panel', t('Panel sterowania', 'Dashboard'), t('Ułóż własne wykresy', 'Build your own charts'), () => go('panel')],
-    ['examples', t('Zastosowania', 'Use cases'), t('Znajdź swój dział i narzędzia', 'Find your team and tools'), () => go('examples')],
-  ] as const
-  const [turned, turn] = useState(false)
-  const pauseLabel = t(still ? 'Wznów animacje' : 'Wstrzymaj animacje', still ? 'Resume animation' : 'Pause animation')
-  return <section className="bi" id="start" tabIndex={-1} data-testid="product-intro" aria-labelledby="bi-title">
-    <div className="bi-main">
-      <div className="bi-copy">
-        <h1 id="bi-title">{project
-          ? <>{t('Jak działa B-AI', 'How does B-AI work')} <span>{t('w Twojej firmie?', 'in your business?')}</span></>
-          : <><span className="ba-sr">B-AI · </span>{t('Cyfrowi pracownicy', 'Digital workers')} <span>{t('dla Twojej firmy', 'for your business')}</span></>}</h1>
-        <p>{project ? t('Zobacz, jak cyfrowi pracownicy łączą wiadomości w jedną sprawę, pilnują ofert i wychwytują dopłaty na fakturach.',
-          'See how digital workers group messages into one case, follow up on quotes and flag unexpected charges on invoices.')
-          : t('B-AI odpowiada klientom, pilnuje ofert i sprawdza koszty wysyłek. Wdrażamy go w narzędziach, z których Twój zespół już korzysta.',
-          'B-AI replies to customers, follows up on quotes and checks shipping costs. We set it up in the tools your team already uses.')}</p>
-        <div className="bi-actions">
-          <a className="ba-light" href="#przestrzen" data-testid="go-space" onClick={follow(inspect)}>
-            {t('Zobacz, jak działa', 'See how it works')}<ArrowDown aria-hidden/>
-          </a>
-          <a href="#chat" className="ba-outline" data-testid="open-chat" onClick={follow(openChat)}>
-            <MessageCircle aria-hidden/>{t('Zapytaj B-AI', 'Ask B-AI')}
-          </a>
-        </div>
-      </div>
-      <div className="bi-preview" role="group" aria-label={t('Przykład pracy B-AI', 'B-AI at work')}>
-        <div className="bi-mesh">
-          <Sources example={selection} labels={labels}/>
-          <Sculpture cue={shapes[selection]} en={en} active={false} still={still}/>
-          {pause && <button className="ba-icon bi-pause" type="button" aria-label={pauseLabel} title={pauseLabel} onClick={pause}>
-            {still ? <Play aria-hidden/> : <Pause aria-hidden/>}
-          </button>}
-        </div>
-        <div className="bi-scenario">
-          <div className="bi-select" role="group" aria-label={t('Wybierz przykład', 'Choose an example')}>
-            {showcases.map((key,i) => <button key={key} type="button" data-testid={'preview-'+key}
-              aria-pressed={selection === key} aria-controls="bi-output"
-              onClick={() => {
-                if (key !== selection) {
-                  turn(true)
-                  pick(key)
-                  baiEvent('bai_intro_select', key)
-                }
-              }}>
-              {t(['Obsługa','Sprzedaż','Logistyka','Faktury'][i], ['Support','Sales','Shipping','Invoices'][i])}
-            </button>)}
-          </div>
-          <a href="#przestrzen" className="bi-output" id="bi-output" onClick={follow(inspect)} data-testid="preview-task">
-            <img key={selection} width="76" height="76" alt="" src={`/bai/work/${selection}-0.webp`}/>
-            <span aria-live={turned ? 'polite' : 'off'} aria-atomic="true">
-              <small>{preview}</small>
-              <strong>{title}</strong>
-              <span>{detail}</span>
-            </span>
-            <ChevronRight aria-hidden/>
-            <span className="ba-sr">{t('Otwórz na planszy','Open in workspace')}</span>
-          </a>
-        </div>
-      </div>
+function MapLinks({ask,goPanel,goExamples}:Pick<StartProps,'ask'|'goPanel'|'goExamples'>){
+  const {t}=useDay()
+  return <nav className="bi-next" aria-label={t('Odkryj B-AI', 'Explore B-AI')}>
+    <a className="bi-panel" href="#panel" onClick={follow(goPanel)}><LayoutDashboard/><span>{t('Panel','Dashboard')}<span>{t(' sterowania','')}</span></span><ArrowDown/></a>
+    <a href="#examples" onClick={follow(goExamples)}><PanelsTopLeft/><span>{t('Zastosowania','Use cases')}</span><ArrowDown/></a>
+    <a href="#chat" data-testid="open-chat" onClick={follow(ask)}><MessageCircle/><span>{t('Zapytaj B-AI','Ask B-AI')}</span></a>
+  </nav>
+}
+
+// On small screens prioritise choosing a task. Keep the existing zoom,
+// accessibility and perspective controls one tap away.
+export function MapBar(props:ModeProps & Pick<StartProps,'ask'|'goPanel'|'goExamples'> & {zoom?:ReactNode}){
+  const {t}=useDay()
+  const [open,toggle]=useState(false)
+  const bar=useRef<HTMLDivElement>(null)
+  const trigger=useRef<HTMLButtonElement>(null)
+  useEffect(()=>{
+    if(!open)return
+    function outside(e:Event){
+      if(e.target instanceof Node&&!bar.current?.contains(e.target))toggle(false)
+    }
+    function close(e:KeyboardEvent){
+      if(e.key==='Escape'){
+        e.preventDefault()
+        toggle(false)
+        trigger.current?.focus({preventScroll:true})
+      }
+    }
+    document.addEventListener('keydown',close)
+    document.addEventListener('pointerdown',outside)
+    document.addEventListener('focusin',outside)
+    return ()=>{
+      document.removeEventListener('keydown',close)
+      document.removeEventListener('pointerdown',outside)
+      document.removeEventListener('focusin',outside)
+    }
+  },[open])
+  return <div ref={bar} className="bi-bar" data-open={open}>
+    <MapLinks {...props}/>
+    <button className="bi-toggle" ref={trigger} data-testid="map-tools" aria-expanded={open} aria-controls="bi-tools"
+      aria-label={t('Ustawienia planszy','Workspace controls')} onClick={()=>toggle(!open)}>
+      {open?<X/>:<SlidersHorizontal/>}
+    </button>
+    <div className="bi-tools" id="bi-tools">
+      {props.zoom??<span className="bi-sample">{t('Dane przykładowe','Sample data')}</span>}
+      <ViewModes {...props} expand={value=>{
+        props.expand(value)
+        if(open){toggle(false);trigger.current?.focus({preventScroll:true})}
+      }}/>
     </div>
-    <a className="bi-guide" href="#przestrzen" onClick={follow(inspect)}>
-      <ArrowDown aria-hidden/>{t('Przewiń lub wybierz widok','Scroll down or pick a view')}
+  </div>
+}
+
+export function MapBrand({cue,pause}:{cue?:Example;pause?:()=>void}){
+  const {t,en,still}=useDay()
+  const label=still?t('Wznów animacje','Resume motion'):t('Wstrzymaj animacje','Pause motion')
+  return <div className="bi-mesh nodrag nopan">
+    <Sculpture cue={cue?cues[cue]:'orbit'} en={en} active={false} still={still}/>
+    {pause&&<button className="ba-icon bi-pause" type="button" aria-label={label} title={label} onClick={pause}>
+      {still?<Play aria-hidden/>:<Pause aria-hidden/>}
+    </button>}
+  </div>
+}
+
+// The same face is rendered in the initial HTML, the movable map and the
+// persistent list beside a workflow. Only the two large views rotate.
+type FaceProps={
+  id:Example;scene:Scene;tech:boolean;active?:boolean;selected?:boolean;dock?:boolean;initial?:boolean;joined?:boolean
+  enter:(key:Example)=>void; point?:(id?:Example)=>void
+}
+export const ModuleTile=memo(function ModuleTile({id,scene,tech,active,selected,dock,enter,point,initial,joined}:FaceProps){
+  const {t,still,en}=useDay()
+  const hint = selected&&joined?t('Powiększ na planszy','Zoom to workflow'):selected?t('Zobacz szczegóły','View details'):dock?t('Dodaj do planszy','Add to workspace'):''
+  const value=scene.measure
+  const hints:Record<Example,string>={
+    cases:t('Termin jutro','Due tomorrow'),mailroom:t('3 działy','3 teams'),
+    packing:t(value+' w 30 dni',value+' in 30 days'),bill:t(value+' do sprawdzenia','Check '+value),
+    campaign:t(value+' po kosztach',value+' after costs'),stock:t('Różnica '+value,'Gap of '+value),
+    quality:t('3 z 40 szt.','3 of 40 units'),quote:t('Po terminie','Overdue'),hiring:t('Dostęp do CV','CV access'),
+    payments:t('Brakuje '+value,value+' short'),
+  }
+  const short = ({
+    packing:t(value+' mniej',value+' less'),bill:t('Dopłata '+value,'Fee '+value),
+    stock:t(value+' mniej',value+' less'),campaign:value,
+  } as Partial<Record<Example,string>>)[id]??hints[id]
+  const [angle,turn]=useState(0)
+  const loaded=useRef(false)
+  const drag=useRef<{x:number;y:number;rotated:boolean}|null>(null)
+  function rotate(e:PointerEvent<HTMLAnchorElement>){
+    if(dock||still||e.pointerType==='touch'||e.buttons>1)return
+    if(drag.current&&Math.hypot(e.clientX-drag.current.x,e.clientY-drag.current.y)>6)drag.current.rotated=true
+    if(!loaded.current&&!(navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData){
+      loaded.current=true
+      for(const value of [-6,6,-12,12,-18,18,-24,24]){
+        const preload=new Image()
+        preload.src=asset(id,value)
+      }
+    }
+    if(!loaded.current)return
+    const rect=e.currentTarget.getBoundingClientRect()
+    turn(Math.min(4,Math.max(-4,Math.round(((e.clientX-rect.x)/rect.width-.5)*8)))*6)
+  }
+  return <div className="fc-place" data-active={active} data-chosen={selected||undefined} data-id={id} style={{['--tone' as string]:accents[modules.indexOf(id)]}}>
+    {!dock&&<span className="fc-grip" title={t('Przeciągnij kartę','Drag this card')} aria-hidden><GripHorizontal/></span>}
+    <a className="nodrag nopan" data-testid={(dock?'module-':'station-')+id}
+      href={'?'+(en?'workflow':'proces')+'='+id+(tech?'&view=engineering':'')+(initial?'#work-'+id:'#przestrzen')}
+      aria-current={active?'step':undefined} title={hint||undefined} aria-label={[scene.title,hint,tech?scene.trace:scene.hook].filter(Boolean).join('. ')} draggable={false}
+      onFocus={()=>point?.(id)} onBlur={()=>point?.()} onPointerEnter={e=>{if(e.pointerType!=='touch')point?.(id)}}
+      onPointerDown={e=>{drag.current={x:e.clientX,y:e.clientY,rotated:false}}}
+      onPointerCancel={()=>{drag.current=null;turn(0);point?.()}}
+      onClick={event=>{
+        if(event.detail&&drag.current?.rotated){event.preventDefault();drag.current=null;return}
+        follow(()=>enter(id))(event)
+      }} onPointerMove={rotate} onPointerLeave={()=>{turn(0);point?.()}}>
+      <img className="fc-model" width="136" height="136" alt="" draggable={false} src={asset(id,still||dock?0:angle)}/>
+      <span className="fc-dep">
+        <strong>{id==='mailroom'&&dock?t('Skrzynka','Inbox'):id==='mailroom'&&!en?<><span>Wspólna skrzynka</span><span>Skrzynka</span></>:scene.title}</strong>
+        {!dock&&(tech?<code>{scene.trace}</code>:<span>{scene.hook}</span>)}
+        {!dock&&<small>{tech?keys[id]:short}</small>}
+      </span>
+      {(dock||selected)&&<span className="bj-indicator" aria-hidden>{selected?<Check/>:<Plus/>}</span>}
+      {!dock&&<span className="fc-band">
+        <span className="fc-services" aria-hidden>{scene.inputs.slice(0,4).map(([source],i)=><ServiceMark key={source+i} from={source}/>)}</span>
+        <small>{tech?keys[id]:hints[id]}</small>
+        <ArrowRight/>
+      </span>}
     </a>
-    <nav className="bi-next" aria-label={t('Przejdź do sekcji', 'Explore B-AI')}>
-      {nav.map(([dest, name, text, action], index) => <a key={dest} href={'#'+dest} onClick={follow(action)}>
-        <Miniature index={index}/>
-        <span><strong>{name}</strong><small>{text}</small></span><ArrowDown aria-hidden/>
-      </a>)}
-    </nav>
-  </section>
+  </div>
+})
+
+// CSS sizes both the no-JavaScript version and the invisible measuring cells.
+// Nodes keep those coordinates in the actual zoomable workspace.
+export function MapLayout({children,brand}:{children?:(id:Example)=>ReactNode;brand?:ReactNode}){
+  return <div className="bi-layout" aria-hidden={!children||undefined}>
+    {modules.map(id=><div key={id} data-slot={id}>{children?.(id)}</div>)}
+    <div data-slot="core">{brand}</div>
+  </div>
+}
+
+export function Introduction(props:StartProps & ModeProps){
+  const {en,t}=useDay(),stories=episodes(en)
+  return <>
+    <MapHeading {...props}/>
+    <div className="bi-static">
+      <MapLayout brand={<MapBrand pause={props.pause}/>}>{id=><ModuleTile initial id={id} scene={stories[id]} tech={props.tech} enter={props.activate}/>}</MapLayout>
+    </div>
+    <MapBar {...props}/>
+    <noscript>
+      {modules.map(id=>{
+        const story=stories[id]
+        return <article className="bi-guide" key={id} id={'work-'+id}>
+          <div>
+            <a href="#start">{t('Wszystkie procesy','All workflows')}</a>
+            <h2>{story.title}</h2>
+            <p>{story.hook} {story.lead}</p>
+            <h3>{t('Źródła','Sources')}</h3>
+            <p>{story.inputs.map(i=>i[1]).join(' · ')}</p>
+            <h3>{t('Co robi B-AI','What B-AI does')}</h3>
+            <p>{story.rule}</p>
+            <h3>{t('Przykładowy wynik','Sample result')}</h3>
+            <p><b>{story.measure}</b> · {story.note}</p>
+            <p>{story.guard}</p>
+            <a href={'mailto:kacper@bernecki.dev?subject='+encodeURIComponent('B-AI · '+story.title)}>{t('Omów wdrożenie','Discuss your project')}</a>
+          </div>
+        </article>
+      })}
+      <article id="contact" className="bi-guide">
+        <div>
+          <a href="#start">{t('Wszystkie procesy','All workflows')}</a>
+          <h2>{t('Omów wdrożenie B-AI','Discuss your B-AI project')}</h2>
+          <p>{t('Opisz zadanie, które chcesz przekazać, i narzędzia, z których korzysta Twój zespół.',
+            'Tell us about the task you want to hand over and the tools your team uses.')}</p>
+          <a href="mailto:kacper@bernecki.dev?subject=B-AI">kacper@bernecki.dev</a>
+        </div>
+      </article>
+    </noscript>
+  </>
 }

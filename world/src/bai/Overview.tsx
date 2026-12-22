@@ -1,73 +1,105 @@
-import {memo,useRef,useState,type PointerEvent} from 'react'
-import {ArrowRight,GripHorizontal} from 'lucide-react'
-import type {NodeProps} from '@xyflow/react'
-import type {Example,Scene} from '@/lib/bai/factory'
-import {useDay} from '@/components/bai-day/shared'
-import {useExample,type Piece} from './StudioObjects'
-import {ServiceMark} from './Brands'
+import { memo, useLayoutEffect, useRef } from 'react'
+import { ViewportPortal, type NodeProps } from '@xyflow/react'
+import type { Example, Scene } from '@/lib/bai/factory'
+import { useDay } from '@/components/bai-day/shared'
+import { useExample, type Piece } from './StudioObjects'
+import { modules } from '@/lib/bai/selection'
+import { accents, MapBrand, ModuleTile } from './Introduction'
 import './overview.css'
 
-// On a tall viewport a pair of tall columns still leaves the entire overview
-// reachable. Coordinates are in the same graph as the detailed workstations.
-export function overview(stories:Record<Example,Scene>,mini:boolean):Piece[]{
-  const width=mini?243:348,height=mini?123:182
-  const dx=width+(mini?13:26),dy=height+(mini?15:32)
-  return (Object.keys(stories) as Example[]).map((station,i)=>{
-    const row=mini?Math.floor(i/2):i<3?0:i<7?1:2
-    const col=mini?i%2:i<3?i+.5:i<7?i-3:i-6.5
-    return {id:'map-'+station,type:'station',position:{x:col*dx,y:row*dy},data:{index:i,station,mini},
-      width,height,ariaLabel:stories[station].title,ariaRole:'group',dragHandle:'.fc-grip'}
+export function overview(frame:HTMLElement,stories:Record<Example,Scene>):Piece[]{
+  const grid=frame.querySelector<HTMLElement>('.bi-layout')
+  if(!grid)return []
+  const cell=(key:string)=>{
+    const node=grid.querySelector<HTMLElement>('[data-slot="'+key+'"]')!
+    return {position:{x:grid.offsetLeft+node.offsetLeft,y:grid.offsetTop+node.offsetTop},width:node.offsetWidth,height:node.offsetHeight}
+  }
+  const stationNodes:Piece[]=modules.map((station,index)=>({
+    id:'map-'+station,type:'station',...cell(station),data:{index,station},
+    ariaLabel:stories[station].title,ariaRole:'group',dragHandle:'.fc-grip',
+  }))
+  const core=cell('core')
+  const size=Math.min(core.width,core.height)
+  stationNodes.push({
+    id:'map-core',type:'centre',data:{},position:{x:core.position.x+(core.width-size)/2,y:core.position.y+(core.height-size)/2},
+    width:size,height:size,ariaLabel:'B-AI',ariaRole:'group',focusable:false,draggable:false,selectable:false,
   })
+  return stationNodes
 }
-const keys:Record<Example,string>={
-  cases:'case_id',mailroom:'message_id',bill:'parcel_id',packing:'shipment_id',campaign:'order_id',
-  stock:'MOQ',hiring:'job_id',quote:'product_id',quality:'batch_id',payments:'payment_id',
-}
-const accents=['#a6bafa','#80aefe','#f6bc83','#c3acfa','#68dcbb','#78c0f6','#ffac6e','#b59bf7','#e7acf9','#7de6cc']
-function model(id:Example,angle:number){return '/bai/work/'+id+'-'+angle+'.webp'}
-export const Station=memo(function Station({data:{station='cases',index=0,mini=false}}:NodeProps<Piece>){
-  const {t,still}=useDay()
-  const {example,stories,enter,tech}=useExample()
-  const story=stories[station]
-  const value=story.measure
-  const hint:Record<Example,string>={
-    cases:t('Termin jutro','Due tomorrow'),mailroom:t('3 działy','3 teams'),
-    packing:mini?value:t(value+' w 30 dni',value+' over 30 days'),bill:mini?value:t(value+' do sprawdzenia','Check '+value),
-    campaign:mini?value:t(value+' po kosztach',value+' after costs'),stock:mini?value:t('Różnica '+value,'Gap of '+value),
-    quality:t('3 z 40 szt.','3 of 40 units'),quote:t('Po terminie','Overdue'),hiring:t('Dostęp do CV','CV access'),
-    payments:mini?value:t('Brakuje '+value,value+' short')
-  }
-  const [angle,turn]=useState(0)
-  const loaded=useRef(false)
-  const active=example===station
-  function rotate(e:PointerEvent<HTMLButtonElement>){
-    if(still||e.pointerType==='touch'||e.buttons)return
-    if(!loaded.current&&!(navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData){
-      loaded.current=true
-      for(const value of [-6,6,-12,12,-18,18,-24,24]){
-        const preload=new Image()
-        preload.src=model(station,value)
-      }
-    }
-    if(!loaded.current)return
-    const rect=e.currentTarget.getBoundingClientRect()
-    turn(Math.min(4,Math.max(-4,Math.round(((e.clientX-rect.x)/rect.width-.5)*8)))*6)
-  }
-  return <div className="fc-place" data-active={active} data-id={station} data-mini={mini} style={{'--tone':accents[index]} as Record<string,string>}>
-    <span className="fc-grip" title={t('Przeciągnij kartę','Drag this card')} aria-hidden><GripHorizontal/></span>
-    <button className="nodrag" data-testid={'station-'+station} aria-label={story.title+'. '+(tech?story.trace:story.hook)}
-      onClick={()=>enter(station)} onPointerMove={rotate} onPointerLeave={()=>turn(0)}>
-      <img className="fc-model" width="136" height="136" alt="" draggable={false} src={model(station,still?0:angle)}/>
-      <span className="fc-dep">
-        <strong>{story.title}</strong>
-        {mini?tech?<code>{keys[station]}</code>:<small>{hint[station]}</small>:
-          tech?<code>{story.trace}</code>:<span>{story.hook}</span>}
-      </span>
-      <span className="fc-band">
-        <span className="fc-services" aria-hidden>{story.inputs.slice(0,mini?3:4).map(([id],i)=><ServiceMark key={id+i} from={id}/>)}</span>
-        {!mini&&<small>{tech?keys[station]:hint[station]}</small>}
-        <ArrowRight/>
-      </span>
-    </button>
-  </div>
+
+export const Station=memo(function Station({data:{station='cases'}}:NodeProps<Piece>){
+  const {stories,tech,enter,point,selection}=useExample()
+  return <ModuleTile id={station} scene={stories[station]} tech={tech} selected={selection.ids.includes(station)} enter={enter} point={point}/>
 })
+
+export const Centre=memo(function Centre({data:{bridge}}:NodeProps<Piece>){
+  const {cue,pause,playback,tech}=useExample()
+  const {t}=useDay()
+  const {current,playing,phase,done}=playback
+  return <>
+    <MapBrand cue={cue} pause={pause}/>
+    {current&&!bridge&&<div className="bj-caption">
+      <img width={65} height={22} alt="B-AI" src="/bai/wordmark.svg" draggable={false}/>
+      <span data-running={playing}>
+        {tech?current.field:done?t('Przepływ zakończony','Workflow complete'):
+          !playing?t('Dane przykładowe','Sample data'):
+          phase===0?t('Odczytuję dane','Reading data'):
+          phase===1?(current.private?t('Sprawdzam dostęp','Checking access'):t('Łączę dane','Matching records')):
+          t('Przekazuję wynik','Sending result')}
+      </span>
+    </div>}
+  </>
+})
+
+// Curves are drawn in world coordinates. Moving any card or changing the
+// camera keeps its connection attached to the same point on the sculpture.
+export function MapLines({nodes,hot}:{nodes:Piece[];hot?:Example}){
+  const core=nodes.find(node=>node.type==='centre')
+  if(!core)return null
+  const x=core.position.x+core.width!/2, y=core.position.y+core.height!/2
+  return <ViewportPortal>
+    <svg aria-hidden className="bi-wires">
+      {nodes.map(({id,data,position,width=0,height=0})=>{
+        if(!data.station)return null
+        const a=position.x+width/2,b=position.y+height/2
+        const dx=x-a,dy=y-b
+        const curve=Math.abs(dy)<height/2
+          ? `M${a} ${b} C${a+dx*.6} ${b}, ${x-dx*.4} ${y}, ${x} ${y}`
+          : `M${a} ${b} C${a} ${b+dy*.82}, ${x-dx*.42} ${y}, ${x} ${y}`
+        const i=data.index||0
+        return <g key={id} style={{['--tone' as string]:accents[i],['--delay' as string]:(-i*.49)+'s'}} data-lit={hot===data.station}>
+          <path d={curve}/>
+          <path d={curve} pathLength="100"/>
+          <path d={curve} pathLength="100"/>
+        </g>
+      })}
+    </svg>
+  </ViewportPortal>
+}
+
+export function Modules(){
+  const {t,still}=useDay()
+  const {example,stories,tech,enter,selection,locate,activeModule}=useExample()
+  const key=activeModule??example
+  const bar=useRef<HTMLElement>(null)
+  useLayoutEffect(()=>{
+    const list=bar.current,item=list?.querySelector<HTMLElement>('[data-active=true]')
+    if(!list||!item)return
+    function center(){
+      if(!list||!item)return
+      const x=item.offsetLeft+(item.offsetWidth-list.clientWidth)/2
+      const y=item.offsetTop+(item.offsetHeight-list.clientHeight)/2
+      list.scrollTo({left:x,top:y,behavior:still?'instant':'smooth'})
+    }
+    let pending=0
+    const observer=new ResizeObserver(()=>{
+      if(!pending)pending=requestAnimationFrame(()=>{pending=0;center()})
+    })
+    observer.observe(list)
+    center()
+    return ()=>{observer.disconnect();cancelAnimationFrame(pending)}
+  },[key,still])
+  return <nav className="bi-rail" ref={bar} aria-label={t('Dodaj proces lub otwórz szczegóły','Add a workflow or view details')}>
+    {modules.map(id=><ModuleTile key={id} id={id} scene={stories[id]} tech={tech} active={id===key} selected={selection.ids.includes(id)} dock joined={!!locate} enter={locate&&selection.ids.includes(id)?locate:enter}/>)}
+  </nav>
+}

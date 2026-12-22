@@ -1,19 +1,26 @@
 import type { AutomationLanguage } from "./automation-routes";
 
 export const baiMedia = "/bai/showcase/";
+export function filmLength(seconds: number, schema = false) {
+  const full = Math.floor(seconds / 60);
+  const rest = seconds % 60;
+  if (schema) return "PT" + (full ? full + "M" : "") + rest + "S";
+  return full + ":" + String(rest).padStart(2, "0");
+}
+
 export function baiFilms(lang: AutomationLanguage) {
   const en = lang === "en";
   const tour = (device: "desktop" | "mobile") => {
     const mobile = device === "mobile";
     const id = lang + "-tour-" + device;
     return {
-      id, device, lang, duration: 54, poster: id, captions: true, surface: device,
+      id, device, lang, duration: 75, poster: id, captions: true, surface: device,
       name: en
-        ? (mobile ? "A claim on your phone" : "A claim on your desktop")
-        : (mobile ? "Reklamacja na telefonie" : "Reklamacja na komputerze"),
+        ? (mobile ? "Five teams on mobile" : "Five teams on desktop")
+        : (mobile ? "Pięć działów na telefonie" : "Pięć działów na komputerze"),
       text: en
-        ? "Five channels feed one queue. Find the urgent case, see what the customer sees, trace Instagram replies and change a chart in chat."
-        : "Z pięciu kanałów powstaje jedna kolejka. Zobacz, komu trzeba odpisać jutro i jaki status widzi klient. Sprawdź odpowiedzi na Instagramie i zmień wykres w czacie.",
+        ? "Follow a claim from the inbox through support, service and shipping to an invoice. Open each source, test a duplicate entry and edit a chart in chat."
+        : "Prześledź sprawę od wiadomości przez reklamację, serwis i wysyłkę po fakturę. Otwórz źródła, sprawdź, co się stanie z duplikatem, i zmień wykres w czacie.",
     } as const;
   };
   return [

@@ -94,3 +94,15 @@ describe('sales discovery with a concrete next step',()=>{
     for(const q of ['23423, 8, 60','5 x 2','-400 spraw, 8 minut','400 spraw, 9999 minut','700000000000 prac, 10 minut','2+2','1 faktura, 0 minut'])expect(estimateTime(q),q).toBeUndefined()
   })
 })
+
+it('connects named examples in order and never interprets unrelated changes as a group',()=>{
+  const desired={example:'bill',group:['mailroom','cases','quality','packing','bill']}
+  for(const q of ['Połącz skrzynkę, reklamacje, serwis, wysyłkę i faktury','Connect inbox, claims, service, shipping and invoices'])
+    expect(commands(q,dashboard)).toEqual(desired)
+  expect(commands('Połącz sprzedaż i marketing z zakupami, kadrami i płatnościami',dashboard)?.group)
+    .toEqual(['quote','campaign','stock','hiring','payments'])
+  for(const q of ['Co z reklamacjami i fakturami?', 'Nie łącz skrzynki z kadrami', 'Połącz moje faktury i płatności',
+    'Connect claims without invoices','Connect my inbox to real payments','Połącz wykresy sprzedaży i zakupów',
+    'Połącz faktury i faktury','Connect claims with our inbox','Wyślij faktury i reklamacje'])
+    expect(commands(q,dashboard)?.group).toBeUndefined()
+})
