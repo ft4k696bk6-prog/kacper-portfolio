@@ -427,7 +427,7 @@ function Experience({ en }: Props) {
         <a href="#map" className="eng-link">{en ? 'Explore tools by project' : 'Zobacz zastosowania w projektach'}</a>
       </div>
       <div className="eng-credentials">
-        <h3 id="open-source">{en ? 'Open-source contributions' : 'Wkład w open source'}</h3>
+        <h3 id="open-source">{en ? 'Open-source contributions' : 'Wkład w open source'} ({contributions.length})</h3>
         <ul className="eng-contributions" aria-labelledby="open-source">
           {contributions.map((c) => (
             <li key={c.href}>
