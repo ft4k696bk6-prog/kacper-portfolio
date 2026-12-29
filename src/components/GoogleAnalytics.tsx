@@ -14,8 +14,8 @@ declare global {
 
 export function GoogleAnalytics({ privatePath = false }: { privatePath?: boolean }) {
   const measurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "G-9T1ZPCK96T";
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
+  const pathname = usePathname() ?? "/";
+  const searchParams = useSearchParams() ?? new URLSearchParams();
   // Preview tabs can update a shareable URL without opening a new page.
   // Key the effect by the sanitised address that actually goes to analytics.
   const pagePath = publicAnalyticsPath(pathname, searchParams, privatePath);

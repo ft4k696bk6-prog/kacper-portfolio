@@ -1,17 +1,32 @@
-import Link from "next/link";
+"use client";
+
+import { useEffect, useState } from "react";
+
+const copy = {
+  pl: { title: "404 – Nie znaleziono strony", home: "Wróć na stronę główną", link: "/" },
+  en: { title: "404 – Page not found", home: "Back to homepage", link: "/en" },
+} as const;
+
+type Locale = keyof typeof copy;
 
 export default function NotFound() {
+  const [locale, setLocale] = useState<Locale>("pl");
+  useEffect(() => {
+    if (/^\/(en|uk)(?:\/|$)/.test(window.location.pathname)) setLocale("en");
+  }, []);
+  useEffect(() => { document.documentElement.lang = locale; }, [locale]);
+  const t = copy[locale];
   return (
-    <main className="site-page mx-auto min-h-[75vh] max-w-6xl px-5 pb-24 pt-40 md:px-8 md:pt-48">
-      <p className="page-eyebrow">404 / Nie znaleziono strony</p>
-      <h1 className="mt-6 max-w-3xl">Tej strony tu nie ma.</h1>
-      <p className="page-intro mt-6 max-w-xl">
-        Sprawdź adres albo wróć do portfolio. Znajdziesz tam realizacje, ofertę i kontakt.
-      </p>
-      <div className="mt-9 flex flex-wrap gap-3">
-        <Link href="/" className="brand-action inline-flex px-5 py-3">Wróć do strony głównej</Link>
-        <Link href="/case-studies" className="brand-outline inline-flex rounded-lg px-5 py-3">Zobacz realizacje</Link>
-      </div>
+    <main className="site-page kb-error" lang={locale}>
+      <header className="kb-e-header">
+        <a className="kb-e-brand" href={t.link} aria-label={`bernecki.dev — ${t.home}`}><img src="/favicon.svg" alt="" width="34" height="34"/><span>bernecki.dev</span></a>
+        <div className="kb-e-lang" aria-label="Language"><button type="button" aria-pressed={locale === "pl"} onClick={() => setLocale("pl")}>PL</button><button type="button" aria-pressed={locale === "en"} onClick={() => setLocale("en")}>EN</button><noscript><a href="/en">English</a></noscript></div>
+      </header>
+      <section className="kb-e-stage" aria-label={t.title}>
+        <h1 className="kb-e-number" aria-label={t.title}>404</h1>
+        <a className="kb-e-return" href={t.link}><svg width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 12H4m6-6-6 6 6 6"/></svg>{t.home}</a>
+      </section>
+      <div className="kb-e-balance" aria-hidden="true"/>
     </main>
   );
 }

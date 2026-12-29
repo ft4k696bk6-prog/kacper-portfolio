@@ -239,7 +239,7 @@ export function AIMascotAssistant() {
   const prefersReducedMotion = useReducedMotion();
   const assistantRuntimeCopy = useMemo(() => getAssistantRuntimeCopy(lang), [lang]);
   const router = useRouter();
-  const pathname = usePathname();
+  const pathname = usePathname() ?? "/";
   const preview = typeof window === "undefined" || !["bernecki.dev", "www.bernecki.dev"].includes(window.location.hostname);
   const [consent, setConsent] = useState(false);
   const suppressNudges = !consent || focusPages.has(pathname);
