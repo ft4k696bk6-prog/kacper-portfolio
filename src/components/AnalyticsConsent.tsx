@@ -19,7 +19,7 @@ type ConsentState = "accepted" | "rejected" | null;
 
 export function AnalyticsConsent() {
   const { lang, t } = useLanguage();
-  const path = usePathname();
+  const path = usePathname() ?? "/";
   const product = /^\/(en\/)?case-studies\/b-ai\/?$/.test(path);
   const [slot, dock] = useState<HTMLElement | null>(null);
   const [requested, request] = useState(false);

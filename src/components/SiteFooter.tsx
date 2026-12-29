@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { cvDownload } from "@/lib/cv-download";
 
 export function SiteFooter() {
-  const path = usePathname()
+  const path = usePathname() ?? "/"
   const en = /^\/en(\/|$)/.test(path)
   const engineering = /^\/(en\/)?engineering(\/|$)/.test(path)
   const links = engineering ? [

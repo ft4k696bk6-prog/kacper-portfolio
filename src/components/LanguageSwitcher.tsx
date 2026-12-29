@@ -35,7 +35,7 @@ export function LanguageSwitcher() {
     document.addEventListener("keydown", closeOnEscape);
     return () => document.removeEventListener("keydown", closeOnEscape);
   }, [isOpen]);
-  const pathname = usePathname();
+  const pathname = usePathname() ?? "/";
   const isHomepage = pathname === "/" || pathname === "/en";
   const router = useRouter();
   // Every static business route has a real English counterpart, not just translated menu labels.
