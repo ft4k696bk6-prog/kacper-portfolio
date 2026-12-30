@@ -5,6 +5,7 @@ import { CalendarDays, ClipboardList, MessageCircle, Package, RotateCcw } from "
 import { trackAutomationContact } from "@/lib/lead-analytics";
 import { baiEvent } from "@/lib/bai/analytics";
 import { effort, minutesLimit, passEstimate, validWorkload, volumeLimit, workerTasks, type WorkerTask } from "@/lib/bai/planner";
+import { outcomePath } from "@/content/bai-outcomes";
 import { digitalEmployees } from "@/content/digital-employees";
 import "./digital-workers.css";
 
@@ -47,6 +48,7 @@ export function DigitalWorkers({ en }: { en: boolean }) {
       <div className="dw-links">
         <a href={url + "#contact"} onClick={() => trackAutomationContact("workers", "hero")}>{t("Indywidualna wycena", "Get a custom quote")}</a>
         <a href="#zastosowania">{t("Zobacz 6 zastosowań", "See 6 use cases")}</a>
+        <a className="dw-outcomes-link" href={outcomePath("hub",en?"en":"pl")}>{t("Wybierz 10 konkretnych rezultatów", "Choose 10 specific outcomes")}</a>
       </div>
     </div>
     <section className="dw-planner" aria-labelledby="dw-time">

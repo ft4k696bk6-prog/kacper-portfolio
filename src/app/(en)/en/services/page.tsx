@@ -16,6 +16,7 @@ export const metadata: Metadata = {
 };
 
 const highlights = [
+  ["AI and automation rescue", "/en/ai-rescue"],
   ["Custom software development", softwarePath(true)],
   ["Websites and online stores", "/en/services/websites"],
   ["Custom CRM systems", "/en/services/crm"],

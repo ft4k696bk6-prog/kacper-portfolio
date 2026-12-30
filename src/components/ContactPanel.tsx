@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { CalendarDays, Mail, MessageSquareText, ChevronRight } from "lucide-react";
 import { findAutomationKind, portfolioOrigin } from "@/content/automation-routes";
+import { isRescueTopic } from "@/content/ai-rescue";
+import { isOutcomeTopic } from "@/content/bai-outcomes";
 import { commercialServiceDetails } from "@/content/commercial-services";
 import { en as english } from "@/i18n/en";
 import { pl as polish } from "@/i18n/pl";
@@ -54,7 +56,7 @@ function contactOptions(en: boolean, url: string) {
   const input = new URL(url, portfolioOrigin).searchParams;
   const raw = input.get(en ? "service" : "usluga")?.trim() || "";
   const standard = services.some(([value]) => value === raw);
-  const commercial = raw === softwareLabels[en ? 1 : 0] || (en
+  const commercial = isRescueTopic(raw, en) || isOutcomeTopic(raw, en) || raw === softwareLabels[en ? 1 : 0] || (en
     ? specialties.some(key => specialistRoutes[key][2] === raw) || serviceKeys.some(key => serviceRoutes[key][1] === raw)
     : raw === socialPl || Object.values(commercialServiceDetails).some(item => item.title === raw));
   const packageId = input.get("pakiet") ?? "";

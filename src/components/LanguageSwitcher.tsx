@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { rescueKeys, rescuePath } from "@/content/ai-rescue";
+import { outcomePageKeys, outcomePath } from "@/content/bai-outcomes";
 import { usePathname, useRouter } from "next/navigation";
 import { CalendarDays, ChevronDown, Cookie, Mail, SkipForward } from "lucide-react";
 import { motion } from "framer-motion";
@@ -45,6 +47,8 @@ export function LanguageSwitcher() {
     "/case-studies/cardevo": "/en/case-studies/cardevo",
     ...automationTranslations,
     ...growthLanguageRoutes,
+    ...Object.fromEntries(rescueKeys.map(key=>[rescuePath(key,"pl"),rescuePath(key,"en")])),
+    ...Object.fromEntries(outcomePageKeys.map(key=>[outcomePath(key,"pl"),outcomePath(key,"en")])),
     "/blog": "/en/blog",
     "/rozwoj-biznesu": "/en/business",
     "/case-studies/re-energy-meta-ads": "/en/case-studies/re-energy-meta-ads",
@@ -129,7 +133,7 @@ export function LanguageSwitcher() {
   };
   useEffect(() => {
     if ((pathname.startsWith("/en/") || pathname==="/en") && lang !== "en") setLang("en");
-    if ((pathname.startsWith("/narzedzia") || pathname.startsWith("/poradniki") || pathname.startsWith("/blog") || pathname.startsWith("/realizacje/") || pathname in automationTranslations || pathname in growthLanguageRoutes ||
+    if ((pathname.startsWith("/narzedzia") || pathname.startsWith("/poradniki") || pathname.startsWith("/blog") || pathname.startsWith("/realizacje/") || pathname in automationTranslations || pathname in growthLanguageRoutes || pathname.startsWith("/pogotowie-ai") || pathname.startsWith("/cyfrowi-pracownicy/rezultaty") ||
       ["/case-studies","/case-studies/cardevo","/case-studies/re-energy-meta-ads","/reklamy-meta-ads-dla-firm",
        "/tworzenie-stron-internetowych","/crm-i-aplikacje-webowe","/marketing-i-reklamy","/rozwoj-biznesu","/cennik","/pakiety","/reklamy-online","/pozyskiwanie-klientow","/kontakt","/automatyzacja-leadow-i-sprzedazy"].includes(pathname)) &&
        lang !== "pl") setLang("pl");

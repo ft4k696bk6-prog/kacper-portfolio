@@ -1,3 +1,5 @@
+import { outcomePageKeys, outcomePath, outcomeAlternates } from "../content/bai-outcomes";
+import { rescueKeys, rescueAlternates, rescuePath } from "../content/ai-rescue";
 import { areaKeys, operationPath } from "../content/operations";
 import { resourcePaths } from "../content/decision-resources";
 import { buyerGuides, guidePath } from "../content/buyer-guides";
@@ -31,6 +33,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
   ];
 
   const entries: MetadataRoute.Sitemap = [
+    ...rescueKeys.flatMap(key => (["pl", "en"] as const).map(lang => ({
+      url: siteUrl + rescuePath(key, lang),
+      lastModified: new Date("2026-12-29"),
+      alternates: { languages: rescueAlternates(key) },
+    }))),
+    ...outcomePageKeys.flatMap(key => (["pl", "en"] as const).map(lang => ({
+      url: siteUrl + outcomePath(key, lang),
+      lastModified: new Date("2026-12-30"),
+      alternates: { languages: outcomeAlternates(key) },
+    }))),
     ...[undefined, ...areaKeys].flatMap(id => {
       const pl = siteUrl + operationPath("pl", id);
       const en = siteUrl + operationPath("en", id);

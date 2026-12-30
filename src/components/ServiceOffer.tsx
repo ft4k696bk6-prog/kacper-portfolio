@@ -1,3 +1,4 @@
+import { rescuePath } from "@/content/ai-rescue";
 import { resourcePath } from "@/content/decision-resources";
 import { ExampleQuote } from "./ExampleQuote";
 import { BuyerGuideLinks } from "./BuyerGuideLinks";
@@ -112,6 +113,8 @@ export function ServiceOffer({ serviceKey: key, en }: { serviceKey: ServiceKey; 
           <h3>{t("Przykładowe wdrożenie", "A practical example")}</h3>
           <p>{scenario}</p>
           <p className="svc-decision">{decision}</p>
+          {key === "dokonczenie-aplikacji" && <div className="svc-subnav"><Link href={rescuePath("lovable", en ? "en" : "pl")}>{t("Naprawa projektu Lovable", "Lovable app repair")}</Link><Link href={rescuePath("vercel", en ? "en" : "pl")}>{t("Naprawa wdrożenia Vercel", "Vercel deployment repair")}</Link></div>}
+          {key === "integracje-api" && <div className="svc-subnav"><Link href={rescuePath("automation", en ? "en" : "pl")}>{t("Naprawa automatyzacji Make i n8n", "Make and n8n workflow repair")}</Link><Link href={rescuePath("leads", en ? "en" : "pl")}>{t("Leady z Facebooka nie trafiają do CRM", "Facebook leads not reaching CRM")}</Link></div>}
         </div>
       </section>
       <section id="scope" className="svc-split" data-scope="">

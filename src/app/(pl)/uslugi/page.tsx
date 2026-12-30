@@ -10,6 +10,7 @@ export const metadata: Metadata = {
 };
 
 const offers = [
+  ["Pogotowie AI i automatyzacji", "/pogotowie-ai"],
   ["Software house i oprogramowanie na zamówienie", "/software-house"],
   ["Cyfrowi pracownicy", "/cyfrowi-pracownicy"],
   ["Znajdź wykonawcę strony lub CRM", "/wykonawca-stron-i-crm"],
@@ -95,7 +96,7 @@ export default function ServicesIndex() {
             <article className="rounded-2xl border border-white/15 bg-white/[0.04] p-6">
               <h3 className="text-lg font-semibold">Aplikacja już istnieje, ale nie jest gotowa</h3>
               <p className="mt-3 leading-7 text-white/70">Przejmuję do analizy repozytorium lub prototyp z narzędzia AI. Sprawdzamy błędy, integracje i brakujące funkcje. Agencja może zamówić tylko konkretny moduł lub etap prac.</p>
-              <div className="mt-5 space-y-3"><Link className="block underline underline-offset-4" href="/oferta/dokonczenie-aplikacji">Dokończenie aplikacji</Link><Link className="block underline underline-offset-4" href="/dla-agencji">Podwykonawstwo dla agencji</Link></div>
+              <div className="mt-5 space-y-3"><Link className="block underline underline-offset-4" href="/oferta/dokonczenie-aplikacji">Dokończenie aplikacji</Link><Link className="block underline underline-offset-4" href="/pogotowie-ai/naprawa-aplikacji-lovable">Naprawa projektu Lovable</Link><Link className="block underline underline-offset-4" href="/dla-agencji">Podwykonawstwo dla agencji</Link></div>
             </article>
             <article className="rounded-2xl border border-white/15 bg-white/[0.04] p-6">
               <h3 className="text-lg font-semibold">Systemy i skrzynki nie wymieniają danych</h3>
